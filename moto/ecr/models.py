@@ -407,10 +407,12 @@ class Image(BaseModel):
                 + hashlib.sha256("".join(layer_digests).encode("utf-8")).hexdigest()
             )
         else:
-            random_sha = hashlib.sha256(
-                f"{random.randint(0, 100)}".encode()
+            # A manifest list or image index is addressed by the digest of its
+            # own content, like in a registry
+            manifest_sha = hashlib.sha256(
+                self.image_manifest.encode("utf-8")
             ).hexdigest()
-            self._image_digest = f"sha256:{random_sha}"
+            self._image_digest = f"sha256:{manifest_sha}"
 
     def get_image_digest(self) -> str:
         if not self._image_digest:
