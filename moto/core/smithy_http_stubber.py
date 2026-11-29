@@ -21,7 +21,7 @@ import dataclasses
 from collections.abc import Callable
 from http.client import responses as http_reasons
 from io import BytesIO
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 from urllib.parse import urlparse
 
@@ -30,9 +30,16 @@ from botocore.compat import HTTPHeaders
 
 from moto.core.common_types import TYPE_RESPONSE
 
+if TYPE_CHECKING:
+    from smithy_http import Fields
+    from smithy_http.aio.aiohttp import AIOHTTPClient
+    from smithy_http.urllib3 import Urllib3HTTPClient
+
 
 class SmithyHTTPStubber:
-    def __init__(self, process_request: Callable[[AWSPreparedRequest], Any]):
+    def __init__(
+        self, process_request: Callable[[AWSPreparedRequest], TYPE_RESPONSE | None]
+    ):
         """
         :param process_request: Processes a request in-process, and returns either a response-tuple (status, headers, body), or None if the request should not be intercepted
         """
@@ -55,9 +62,13 @@ class SmithyHTTPStubber:
             patcher.stop()
         self._patchers.clear()
 
-    def _fake_send_methods(self, endpoint: str | None) -> list[tuple[type, Any]]:
+    def _fake_send_methods(
+        self, endpoint: str | None
+    ) -> list[tuple[type["AIOHTTPClient"] | type["Urllib3HTTPClient"], Any]]:
         sync_client, async_client = _installed_http_clients()
-        fake_send_methods: list[tuple[type, Any]] = []
+        fake_send_methods: list[
+            tuple[type[AIOHTTPClient] | type[Urllib3HTTPClient], Any]
+        ] = []
         if sync_client is not None:
             fake_send = self._fake_sync_send(sync_client.send, endpoint)
             fake_send_methods.append((sync_client, fake_send))
@@ -67,9 +78,15 @@ class SmithyHTTPStubber:
         return fake_send_methods
 
     def _fake_sync_send(self, original_send: Any, endpoint: str | None) -> Any:
-        from smithy_http import HTTPResponse
+        from smithy_http import HTTPRequest, HTTPResponse
+        from smithy_http.urllib3 import HTTPRequestConfiguration
 
-        def send(http_client: Any, request: Any, *, request_config: Any = None) -> Any:
+        def send(
+            http_client: Any,
+            request: HTTPRequest,
+            *,
+            request_config: HTTPRequestConfiguration | None = None,
+        ) -> HTTPResponse:
             if endpoint:
                 if _is_aws_request(request):
                     request = _redirect(request, endpoint)
@@ -97,10 +114,11 @@ class SmithyHTTPStubber:
     def _fake_async_send(self, original_send: Any, endpoint: str | None) -> Any:
         from smithy_core.aio.utils import list_async, read_streaming_blob_async
         from smithy_http import HTTPResponse
+        from smithy_http.interfaces import HTTPResponse as IHTTPResponse
 
         async def send(
             http_client: Any, request: Any, *, request_config: Any = None
-        ) -> Any:
+        ) -> IHTTPResponse:
             if endpoint:
                 if _is_aws_request(request):
                     request = _redirect(request, endpoint)
@@ -126,32 +144,26 @@ class SmithyHTTPStubber:
         return send
 
 
-_http_clients: tuple[Any, Any] | None = None
-
-
-def _installed_http_clients() -> tuple[Any, Any]:
+def _installed_http_clients() -> tuple[
+    type["Urllib3HTTPClient"] | None, type["AIOHTTPClient"] | None
+]:
     """
-    The (sync, async) HTTP clients of the AWS SDK for Python v4, if it is installed.
-    Only looked up once, as failed imports are not cached by Python.
+    The (sync, async) HTTP clients of the AWS SDK for Python v4, or None if not installed.
     """
-    global _http_clients
-    if _http_clients is None:
-        sync_client: Any = None
-        async_client: Any = None
-        try:
-            from smithy_http.urllib3 import Urllib3HTTPClient
+    try:
+        from smithy_http.urllib3 import Urllib3HTTPClient
 
-            sync_client = Urllib3HTTPClient
-        except ImportError:
-            pass
-        try:
-            from smithy_http.aio.aiohttp import AIOHTTPClient
+        sync_client = Urllib3HTTPClient
+    except ImportError:
+        sync_client = None
 
-            async_client = AIOHTTPClient
-        except ImportError:
-            pass
-        _http_clients = (sync_client, async_client)
-    return _http_clients
+    try:
+        from smithy_http.aio.aiohttp import AIOHTTPClient
+
+        async_client = AIOHTTPClient
+    except ImportError:
+        async_client = None
+    return sync_client, async_client
 
 
 def _to_botocore_request(request: Any, body: bytes) -> AWSPreparedRequest:
@@ -168,17 +180,17 @@ def _to_botocore_request(request: Any, body: bytes) -> AWSPreparedRequest:
     )
 
 
-def _from_moto_response(response: TYPE_RESPONSE) -> tuple[int, Any, bytes]:
+def _from_moto_response(response: TYPE_RESPONSE) -> tuple[int, "Fields", bytes]:
     from smithy_http import tuples_to_fields
 
     status, headers, body = response
     fields = tuples_to_fields(
-        (name, value.decode("utf-8") if isinstance(value, bytes) else str(value))
+        (name, value.decode() if isinstance(value, bytes) else str(value))
         for name, value in headers.items()
         if value is not None
     )
     if isinstance(body, str):
-        body = body.encode("utf-8")
+        body = body.encode()
     return int(status), fields, body or b""
 
 
