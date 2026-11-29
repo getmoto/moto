@@ -13,10 +13,6 @@ except ImportError:  # Requires Python 3.12+
     pytest.skip("aws-sdk-kms is not installed", allow_module_level=True)
 
 
-@pytest.mark.skip(
-    reason="Moto returns a 'null' body for operations without output, like CreateAlias/EnableKeyRotation/DisableKey, which the SDK can't parse (it expects '{}'). "
-    "Moto also doesn't throw a DisabledException when encrypting with a disabled key"
-)
 @mock_aws
 def test_envelope_encryption():
     """Create a customer-managed key, and use it for envelope encryption."""

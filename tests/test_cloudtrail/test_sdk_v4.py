@@ -16,11 +16,6 @@ except ImportError:  # Requires Python 3.12+
     )
 
 
-@pytest.mark.skip(
-    reason="Every request returns an empty 404: the SDK sends 'X-Amz-Target: CloudTrail_20131101.<Operation>', "
-    "but Moto's JSONRouter only recognizes botocore's targetPrefix 'com.amazonaws.cloudtrail.v20131101.CloudTrail_20131101'. "
-    "Also, DescribeTrails always returns HasCustomEventSelectors=False, even after PutEventSelectors"
-)
 @mock_aws
 def test_audit_trail_for_data_events():
     """Create an audit trail that records S3 data events, and toggle its logging."""

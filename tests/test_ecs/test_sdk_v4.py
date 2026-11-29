@@ -25,10 +25,6 @@ def _container(image: str) -> dict:
     }
 
 
-@pytest.mark.skip(
-    reason="CreateService fails with a KeyError: Moto requires networkConfiguration.awsvpcConfiguration.securityGroups "
-    "(KeyError in Service._validate_network), but AWS makes it optional and falls back to the VPC's default security group"
-)
 @mock_aws
 def test_roll_out_new_fargate_revision():
     """Run a Fargate web service, then roll out a new task definition revision."""

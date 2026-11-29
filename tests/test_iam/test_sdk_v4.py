@@ -17,10 +17,6 @@ except ImportError:  # Requires Python 3.12+
 from tests import DEFAULT_ACCOUNT_ID
 
 
-@pytest.mark.skip(
-    reason="Moto's DeletePolicy deletes a managed policy that is still attached to a role, "
-    "instead of raising DeleteConflict like AWS does"
-)
 @mock_aws
 def test_ec2_application_role():
     """Create a role for an application running on EC2, with managed and inline policies."""

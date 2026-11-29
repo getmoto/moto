@@ -13,11 +13,6 @@ except ImportError:  # Requires Python 3.12+
     pytest.skip("aws-sdk-bedrock-agent is not installed", allow_module_level=True)
 
 
-@pytest.mark.skip(
-    reason="Moto returns createdAt/updatedAt/preparedAt as epoch numbers (unix_time()), "
-    "but the service model uses timestampFormat date-time. botocore accepts both, "
-    "the SDK v4 JSON deserializer only accepts an ISO-8601 string and fails on CreateKnowledgeBase"
-)
 @mock_aws
 def test_support_agent_with_knowledge_base():
     """Create a knowledge base and an agent that answers questions using it, then tear both down."""

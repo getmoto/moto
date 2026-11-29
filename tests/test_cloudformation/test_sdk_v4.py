@@ -44,10 +44,6 @@ def notifications_template(with_dead_letter_queue: bool) -> str:
     )
 
 
-@pytest.mark.skip(
-    reason="Moto's CreateChangeSet defaults ChangeSetType to CREATE instead of UPDATE, "
-    "so a change set for an existing stack lists every resource as 'Add'"
-)
 @mock_aws
 def test_deploy_and_update_stack():
     """Deploy a stack, update it through a change set, and delete it again."""
