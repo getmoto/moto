@@ -1765,9 +1765,10 @@ def test_list_parts_returns_the_checksum_signed_into_a_presigned_upload_part():
             "ChecksumSHA256": checksum,
         },
     )
-    url = add_proxy_details(url) if is_test_proxy_mode() else url
-
-    resp = requests.put(url, data=body, headers={"x-amz-checksum-sha256": checksum})
+    kwargs = {"data": body}
+    if is_test_proxy_mode():
+        add_proxy_details(kwargs)
+    resp = requests.put(url, headers={"x-amz-checksum-sha256": checksum}, **kwargs)
     assert resp.status_code == 200
     assert resp.headers["x-amz-checksum-sha256"] == checksum
 
