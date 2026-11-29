@@ -28,11 +28,6 @@ LEXICON = """<?xml version="1.0" encoding="UTF-8"?>
 </lexicon>"""
 
 
-@pytest.mark.skip(
-    reason="GetLexicon on a deleted lexicon raises an unmodeled CallError instead of LexiconNotFoundException: "
-    "Moto's Polly errors have 'Content-Type: text/html' and no 'x-amzn-ErrorType' header (and status 400 instead of 404), "
-    "so the SDK ignores the '__type' in the body"
-)
 @mock_aws
 def test_narrate_with_custom_pronunciation():
     """Pick an English voice and narrate text using a custom pronunciation lexicon."""

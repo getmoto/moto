@@ -14,9 +14,6 @@ except ImportError:  # Requires Python 3.12+
     pytest.skip("aws-sdk-kinesis is not installed", allow_module_level=True)
 
 
-@pytest.mark.skip(
-    reason="Moto ignores the Tags-parameter of CreateStream, so ListTagsForStream returns no tags"
-)
 @mock_aws
 def test_clickstream():
     """Publish click events to a stream, and read them back from the shard."""
