@@ -1,4 +1,5 @@
 import json
+from typing import Any
 from unittest import SkipTest
 from uuid import uuid4
 
@@ -135,3 +136,72 @@ def test_send_event_bridge_message():
     assert event_detail["bucket"] == {"name": mocked_bucket.name}
     assert event_detail["object"]["key"] == mocked_key.name
     assert event_detail["reason"] == "ObjectCreated"
+
+
+def _receive_single_s3_object(sqs: Any, queue_url: str) -> dict[str, Any]:
+    # The notification configuration also delivers an s3:TestEvent
+    messages = sqs.receive_message(QueueUrl=queue_url, MaxNumberOfMessages=10)[
+        "Messages"
+    ]
+    records = [
+        record
+        for message in messages
+        for record in json.loads(message["Body"]).get("Records", [])
+    ]
+    assert len(records) == 1
+    return records[0]["s3"]["object"]
+
+
+@mock_aws
+def test_object_created_notification_includes_version_id():
+    s3 = boto3.client("s3", region_name=REGION_NAME)
+    sqs = boto3.client("sqs", region_name=REGION_NAME)
+    bucket_name = str(uuid4())
+    s3.create_bucket(Bucket=bucket_name)
+
+    queue_url = sqs.create_queue(QueueName="queue")["QueueUrl"]
+    queue_arn = sqs.get_queue_attributes(
+        QueueUrl=queue_url, AttributeNames=["QueueArn"]
+    )["Attributes"]["QueueArn"]
+    s3.put_bucket_versioning(
+        Bucket=bucket_name, VersioningConfiguration={"Status": "Enabled"}
+    )
+    s3.put_bucket_notification_configuration(
+        Bucket=bucket_name,
+        NotificationConfiguration={
+            "QueueConfigurations": [
+                {"QueueArn": queue_arn, "Events": ["s3:ObjectCreated:*"]}
+            ]
+        },
+    )
+
+    version_id = s3.put_object(Bucket=bucket_name, Key="key", Body=b"body")["VersionId"]
+
+    object_ = _receive_single_s3_object(sqs, queue_url)
+    assert object_["versionId"] == version_id
+
+
+@mock_aws
+def test_object_created_notification_omits_version_id_without_versioning():
+    s3 = boto3.client("s3", region_name=REGION_NAME)
+    sqs = boto3.client("sqs", region_name=REGION_NAME)
+    bucket_name = str(uuid4())
+    s3.create_bucket(Bucket=bucket_name)
+
+    queue_url = sqs.create_queue(QueueName="queue")["QueueUrl"]
+    queue_arn = sqs.get_queue_attributes(
+        QueueUrl=queue_url, AttributeNames=["QueueArn"]
+    )["Attributes"]["QueueArn"]
+    s3.put_bucket_notification_configuration(
+        Bucket=bucket_name,
+        NotificationConfiguration={
+            "QueueConfigurations": [
+                {"QueueArn": queue_arn, "Events": ["s3:ObjectCreated:*"]}
+            ]
+        },
+    )
+
+    s3.put_object(Bucket=bucket_name, Key="key", Body=b"body")
+
+    object_ = _receive_single_s3_object(sqs, queue_url)
+    assert "versionId" not in object_
