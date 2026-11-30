@@ -517,7 +517,13 @@ class FakeMultipart(BaseModel):
             checksum_builder.build(),
         )
 
-    def set_part(self, part_id: int, value: bytes) -> FakeKey:
+    def set_part(
+        self,
+        part_id: int,
+        value: bytes,
+        checksum_algorithm: str = "",
+        checksum_value: str | None = None,
+    ) -> FakeKey:
         if part_id < 1:
             raise NoSuchUpload(upload_id=part_id)
 
@@ -528,7 +534,9 @@ class FakeMultipart(BaseModel):
             region_name=self.region_name,
             encryption=self.sse_encryption,
             kms_key_id=self.kms_key_id,
+            checksum_value=checksum_value,
         )
+        key.checksum_algorithm = checksum_algorithm or None
         if part_id in self.parts:
             # We're overwriting the current part - dispose of it first
             self.parts[part_id].dispose()
@@ -2781,11 +2789,22 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         return bucket.multiparts
 
     def upload_part(
-        self, bucket_name: str, multipart_id: str, part_id: int, value: bytes
+        self,
+        bucket_name: str,
+        multipart_id: str,
+        part_id: int,
+        value: bytes,
+        checksum_algorithm: str = "",
+        checksum_value: str | None = None,
     ) -> FakeKey:
         bucket = self.get_bucket(bucket_name)
         multipart = bucket.multiparts[multipart_id]
-        return multipart.set_part(part_id, value)
+        return multipart.set_part(
+            part_id,
+            value,
+            checksum_algorithm=checksum_algorithm,
+            checksum_value=checksum_value,
+        )
 
     def upload_part_copy(
         self,
