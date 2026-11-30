@@ -4,7 +4,7 @@
 ruff==0.14.10
 click
 inflection
-lxml
+lxml<=6.2.0
 mypy
 typing-extensions
 packaging
