@@ -10,7 +10,7 @@ on:
     - cron: '00 12 * * 0'
   workflow_dispatch:
 env:
-  python-version: "3.12"
+  python-version: "3.15"
 jobs:
   test-sqs-protocols:
     name: "${{ matrix.protocol }} protocol, server mode: ${{ matrix.test-server-mode }}"
@@ -52,7 +52,7 @@ jobs:
           pip install botocore==1.29.126 boto3==1.26.126
       - name: Run tests
         run: |
-          pytest -sv tests/test_sqs
+          pytest -sv tests/test_sqs/test_sqs.py tests/test_sqs/test_server.py
         env:
           TEST_SERVER_MODE: ${{ matrix.test-server-mode }}
       - name: "Stop MotoServer"

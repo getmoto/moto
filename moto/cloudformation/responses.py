@@ -233,7 +233,7 @@ class CloudFormationResponse(BaseResponse):
         change_set_name = self._get_param("ChangeSetName")
         stack_body = self._get_param("TemplateBody")
         template_url = self._get_param("TemplateURL")
-        update_or_create = self._get_param("ChangeSetType", "CREATE")
+        update_or_create = self._get_param("ChangeSetType", "UPDATE")
         use_previous_template = self._get_bool_param("UsePreviousTemplate", False)
         if update_or_create == "UPDATE":
             stack = self.cloudformation_backend.get_stack(stack_name)
@@ -594,7 +594,8 @@ class CloudFormationResponse(BaseResponse):
         return ActionResult(result)
 
     def list_stack_sets(self) -> ActionResult:
-        stacksets = self.cloudformation_backend.list_stack_sets()
+        status = self._get_param("Status")
+        stacksets = self.cloudformation_backend.list_stack_sets(status=status)
         result = {"Summaries": stacksets}
         return ActionResult(result)
 
