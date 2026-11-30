@@ -1,0 +1,19 @@
+{
+  "version": 1.0,
+  "merge": {
+    "pagination": {
+      "GetDataLakeSources": {
+        "unique_attribute": ["account", "sourceName"]
+      },
+      "ListDataLakeExceptions": {
+        "unique_attribute": ["region", "timestamp"]
+      },
+      "ListLogSources": {
+        "unique_attribute": ["account", "region"]
+      },
+      "ListSubscribers": {
+        "unique_attribute": "subscriberId"
+      }
+    }
+  }
+}
