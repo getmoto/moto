@@ -4,7 +4,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote_plus
 
-from moto.core.utils import iso_8601_datetime_with_milliseconds, unix_time
+from moto.core.utils import iso_8601_datetime_with_milliseconds, utcnow
 
 if TYPE_CHECKING:
     from moto.s3.models import FakeBucket
@@ -183,7 +183,7 @@ def _send_event_bridge_message(
         event["detail-type"] = _detail_type(event_name)
         event["source"] = "aws.s3"
         event["account"] = account_id
-        event["time"] = unix_time()
+        event["time"] = utcnow()
         event["region"] = bucket.region_name
         event["resources"] = [bucket.arn]
         event["detail"] = {
