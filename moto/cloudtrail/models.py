@@ -1,5 +1,4 @@
 import re
-import time
 from collections.abc import Iterable
 from datetime import datetime
 from typing import Any
@@ -22,14 +21,10 @@ from .exceptions import (
 )
 
 
-def datetime2int(date: datetime) -> int:
-    return int(time.mktime(date.timetuple()))
-
-
 class TrailStatus:
     def __init__(self) -> None:
         self.is_logging = False
-        self.latest_delivery_time: int | None = None
+        self.latest_delivery_time: datetime | None = None
         self.latest_delivery_attempt: str | None = ""
         self.started: datetime | None = None
         self.stopped: datetime | None = None
@@ -37,7 +32,7 @@ class TrailStatus:
     def start_logging(self) -> None:
         self.is_logging = True
         self.started = utcnow()
-        self.latest_delivery_time = datetime2int(utcnow())
+        self.latest_delivery_time = utcnow()
         self.latest_delivery_attempt = iso_8601_datetime_without_milliseconds(utcnow())
 
     def stop_logging(self) -> None:
@@ -46,7 +41,7 @@ class TrailStatus:
 
     def description(self) -> dict[str, Any]:
         if self.is_logging:
-            self.latest_delivery_time = datetime2int(utcnow())
+            self.latest_delivery_time = utcnow()
             self.latest_delivery_attempt = iso_8601_datetime_without_milliseconds(
                 utcnow()
             )
@@ -60,13 +55,13 @@ class TrailStatus:
             "TimeLoggingStopped": "",
         }
         if self.started:
-            desc["StartLoggingTime"] = datetime2int(self.started)
+            desc["StartLoggingTime"] = self.started
             desc["TimeLoggingStarted"] = iso_8601_datetime_without_milliseconds(
                 self.started
             )
             desc["LatestDeliveryTime"] = self.latest_delivery_time
         if self.stopped:
-            desc["StopLoggingTime"] = datetime2int(self.stopped)
+            desc["StopLoggingTime"] = self.stopped
             desc["TimeLoggingStopped"] = iso_8601_datetime_without_milliseconds(
                 self.stopped
             )
