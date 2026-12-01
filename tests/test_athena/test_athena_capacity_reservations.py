@@ -101,5 +101,5 @@ def test_update_capacity_reservation(client):
         )
 
     err = ex.value.response["Error"]
-    assert err["Code"] == "InvalidArgumentException"
+    assert err["Code"] == "InvalidRequestException"
     assert err["Message"] == "Capacity Reservation does not exist"
