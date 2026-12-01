@@ -54,5 +54,6 @@
   "emr-5.30.0",
   "emr-5.29.0",
   "emr-spark-8.0.0",
-  "emr-spark-8.1.0"
+  "emr-spark-8.1.0",
+  "emr-spark-8.2.0"
 ]
