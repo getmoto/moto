@@ -42,10 +42,15 @@ class RouteTable(TaggedEC2Resource, CloudFormationModel):
         self.main_association_id = random_subnet_association_id() if main else None
         self._associations: dict[str, str] = {}
         self._routes: dict[str, Route] = {}
+        self.propagating_vgw_ids: list[str] = []
 
     @property
     def route_table_id(self) -> str:
         return self.id
+
+    @property
+    def propagating_vgws(self) -> list[dict[str, str]]:
+        return [{"GatewayId": vgw_id} for vgw_id in self.propagating_vgw_ids]
 
     @property
     def routes(self) -> list["Route"]:
@@ -371,6 +376,22 @@ class RouteBackend:
                 raise InvalidRouteTableIdError(invalid_id)
 
         return generic_filter(filters, route_tables)
+
+    def enable_vgw_route_propagation(
+        self, route_table_id: str, gateway_id: str
+    ) -> None:
+        route_table = self.get_route_table(route_table_id)
+        self.get_vpn_gateway(gateway_id)  # type: ignore[attr-defined]
+        if gateway_id not in route_table.propagating_vgw_ids:
+            route_table.propagating_vgw_ids.append(gateway_id)
+
+    def disable_vgw_route_propagation(
+        self, route_table_id: str, gateway_id: str
+    ) -> None:
+        route_table = self.get_route_table(route_table_id)
+        self.get_vpn_gateway(gateway_id)  # type: ignore[attr-defined]
+        if gateway_id in route_table.propagating_vgw_ids:
+            route_table.propagating_vgw_ids.remove(gateway_id)
 
     def delete_route_table(self, route_table_id: str) -> None:
         route_table = self.get_route_table(route_table_id)

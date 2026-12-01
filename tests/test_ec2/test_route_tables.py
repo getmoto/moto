@@ -1267,3 +1267,45 @@ def setup_vpc():
     route_table = ec2_resource.create_route_table(VpcId=vpc.id)
 
     return ec2_resource, ec2_client, route_table, vpc
+
+
+@mock_aws
+def test_enable_and_disable_vgw_route_propagation():
+    client = boto3.client("ec2", region_name="us-east-1")
+    vpc_id = client.create_vpc(CidrBlock="10.0.0.0/16")["Vpc"]["VpcId"]
+    vgw_id = client.create_vpn_gateway(Type="ipsec.1")["VpnGateway"]["VpnGatewayId"]
+    client.attach_vpn_gateway(VpcId=vpc_id, VpnGatewayId=vgw_id)
+    rtb_id = client.create_route_table(VpcId=vpc_id)["RouteTable"]["RouteTableId"]
+
+    def propagating_vgws():
+        rtb = client.describe_route_tables(RouteTableIds=[rtb_id])["RouteTables"][0]
+        return rtb["PropagatingVgws"]
+
+    assert propagating_vgws() == []
+
+    client.enable_vgw_route_propagation(GatewayId=vgw_id, RouteTableId=rtb_id)
+    client.enable_vgw_route_propagation(GatewayId=vgw_id, RouteTableId=rtb_id)
+    assert propagating_vgws() == [{"GatewayId": vgw_id}]
+
+    client.disable_vgw_route_propagation(GatewayId=vgw_id, RouteTableId=rtb_id)
+    assert propagating_vgws() == []
+
+
+@mock_aws
+def test_enable_vgw_route_propagation_unknown_resources():
+    client = boto3.client("ec2", region_name="us-east-1")
+    vpc_id = client.create_vpc(CidrBlock="10.0.0.0/16")["Vpc"]["VpcId"]
+    vgw_id = client.create_vpn_gateway(Type="ipsec.1")["VpnGateway"]["VpnGatewayId"]
+    rtb_id = client.create_route_table(VpcId=vpc_id)["RouteTable"]["RouteTableId"]
+
+    with pytest.raises(ClientError) as exc:
+        client.enable_vgw_route_propagation(
+            GatewayId=vgw_id, RouteTableId="rtb-0123abcd"
+        )
+    assert exc.value.response["Error"]["Code"] == "InvalidRouteTableID.NotFound"
+
+    with pytest.raises(ClientError) as exc:
+        client.enable_vgw_route_propagation(
+            GatewayId="vgw-0123abcd", RouteTableId=rtb_id
+        )
+    assert exc.value.response["Error"]["Code"] == "InvalidVpnGatewayID.NotFound"

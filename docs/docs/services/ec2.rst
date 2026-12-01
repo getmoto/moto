@@ -198,7 +198,7 @@ The CopyTagsFromSource-parameter is not yet implemented.
 - [X] create_vpc_peering_connection
 - [ ] create_vpn_concentrator
 - [X] create_vpn_connection
-- [ ] create_vpn_connection_route
+- [X] create_vpn_connection_route
 - [X] create_vpn_gateway
 - [ ] delete_application_status_check
 - [ ] delete_capacity_manager_data_export
@@ -304,7 +304,7 @@ and the version numbers that could not be found.
 - [X] delete_vpc_peering_connection
 - [ ] delete_vpn_concentrator
 - [X] delete_vpn_connection
-- [ ] delete_vpn_connection_route
+- [X] delete_vpn_connection_route
 - [X] delete_vpn_gateway
 - [ ] deprovision_byoip_cidr
 - [ ] deprovision_ipam_byoasn
@@ -573,7 +573,7 @@ The DryRun parameter is ignored.
 - [ ] disable_serial_console_access
 - [ ] disable_snapshot_block_public_access
 - [X] disable_transit_gateway_route_table_propagation
-- [ ] disable_vgw_route_propagation
+- [X] disable_vgw_route_propagation
 - [X] disable_vpc_classic_link
 - [X] disable_vpc_classic_link_dns_support
 - [X] disassociate_address
@@ -618,7 +618,7 @@ The DryRun parameter is ignored.
 - [ ] enable_serial_console_access
 - [ ] enable_snapshot_block_public_access
 - [X] enable_transit_gateway_route_table_propagation
-- [ ] enable_vgw_route_propagation
+- [X] enable_vgw_route_propagation
 - [ ] enable_volume_io
 - [X] enable_vpc_classic_link
 - [X] enable_vpc_classic_link_dns_support
