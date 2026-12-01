@@ -1,7 +1,4 @@
-import json
-
-from moto.core.common_types import TYPE_RESPONSE
-from moto.core.responses import BaseResponse
+from moto.core.responses import ActionResult, BaseResponse
 
 from .models import RekognitionBackend, rekognition_backends
 
@@ -11,12 +8,13 @@ class RekognitionResponse(BaseResponse):
 
     def __init__(self) -> None:
         super().__init__(service_name="rekognition")
+        self.automated_parameter_parsing = True
 
     @property
     def rekognition_backend(self) -> RekognitionBackend:
         return rekognition_backends[self.current_account][self.region]
 
-    def get_face_search(self) -> str:
+    def get_face_search(self) -> ActionResult:
         (
             job_status,
             status_message,
@@ -26,7 +24,7 @@ class RekognitionResponse(BaseResponse):
             text_model_version,
         ) = self.rekognition_backend.get_face_search()
 
-        return json.dumps(
+        return ActionResult(
             {
                 "JobStatus": job_status,
                 "StatusMessage": status_message,
@@ -37,7 +35,7 @@ class RekognitionResponse(BaseResponse):
             }
         )
 
-    def get_text_detection(self) -> str:
+    def get_text_detection(self) -> ActionResult:
         (
             job_status,
             status_message,
@@ -47,7 +45,7 @@ class RekognitionResponse(BaseResponse):
             text_model_version,
         ) = self.rekognition_backend.get_text_detection()
 
-        return json.dumps(
+        return ActionResult(
             {
                 "JobStatus": job_status,
                 "StatusMessage": status_message,
@@ -58,7 +56,7 @@ class RekognitionResponse(BaseResponse):
             }
         )
 
-    def compare_faces(self) -> str:
+    def compare_faces(self) -> ActionResult:
         (
             face_matches,
             source_image_orientation_correction,
@@ -67,7 +65,7 @@ class RekognitionResponse(BaseResponse):
             source_image_face,
         ) = self.rekognition_backend.compare_faces()
 
-        return json.dumps(
+        return ActionResult(
             {
                 "FaceMatches": face_matches,
                 "SourceImageOrientationCorrection": source_image_orientation_correction,
@@ -77,13 +75,13 @@ class RekognitionResponse(BaseResponse):
             }
         )
 
-    def detect_labels(self) -> str:
+    def detect_labels(self) -> ActionResult:
         (
             labels,
             image_properties,
             label_model_version,
         ) = self.rekognition_backend.detect_labels()
-        return json.dumps(
+        return ActionResult(
             {
                 "Labels": labels,
                 "ImageProperties": image_properties,
@@ -91,36 +89,26 @@ class RekognitionResponse(BaseResponse):
             }
         )
 
-    def detect_text(self) -> str:
+    def detect_text(self) -> ActionResult:
         (
             text_detections,
             text_model_version,
         ) = self.rekognition_backend.detect_text()
-        return json.dumps(
+        return ActionResult(
             {
                 "TextDetections": text_detections,
                 "TextModelVersion": text_model_version,
             }
         )
 
-    def detect_custom_labels(self) -> str:
+    def detect_custom_labels(self) -> ActionResult:
         (custom_labels,) = self.rekognition_backend.detect_custom_labels()
-        return json.dumps(
-            {
-                "CustomLabels": custom_labels,
-            }
-        )
+        return ActionResult({"CustomLabels": custom_labels})
 
-    def start_face_search(self) -> TYPE_RESPONSE:
-        headers = {"Content-Type": "application/x-amz-json-1.1"}
+    def start_face_search(self) -> ActionResult:
         job_id = self.rekognition_backend.start_face_search()
-        response = ('{"JobId":"' + job_id + '"}').encode()
+        return ActionResult({"JobId": job_id})
 
-        return 200, headers, response
-
-    def start_text_detection(self) -> TYPE_RESPONSE:
-        headers = {"Content-Type": "application/x-amz-json-1.1"}
+    def start_text_detection(self) -> ActionResult:
         job_id = self.rekognition_backend.start_text_detection()
-        response = ('{"JobId":"' + job_id + '"}').encode()
-
-        return 200, headers, response
+        return ActionResult({"JobId": job_id})
