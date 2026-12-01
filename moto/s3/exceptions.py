@@ -124,6 +124,24 @@ class InvalidPart(S3ClientError):
         )
 
 
+class BadDigest(S3ClientError):
+    code = "BadDigest"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "The Content-MD5 or checksum value that you specified did not match what we received."
+        )
+
+
+class InvalidDigest(S3ClientError):
+    code = "InvalidDigest"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "The Content-MD5 or checksum value that you specified is not valid."
+        )
+
+
 class EntityTooSmall(S3ClientError):
     def __init__(self) -> None:
         super().__init__(
