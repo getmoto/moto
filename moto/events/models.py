@@ -21,10 +21,8 @@ from moto.core.base_backend import BackendDict, BaseBackend
 from moto.core.common_models import BaseModel, CloudFormationModel
 from moto.core.resource_tagging import TaggableResourcesMixin, TaggedResource
 from moto.core.utils import (
-    iso_8601_datetime_without_milliseconds,
-    unix_time,
     unix_time_millis,
-    utcfromtimestamp,
+    utcnow,
 )
 from moto.events.exceptions import (
     IllegalStatusException,
@@ -49,6 +47,7 @@ from .utils import (
     PAGINATION_MODEL,
     EventMessageType,
     EventTemplateParser,
+    JSONEventSerializer,
 )
 
 if TYPE_CHECKING:
@@ -205,13 +204,13 @@ class Rule(CloudFormationModel):
     def _send_to_cw_log_group(self, name: str, event: dict[str, Any]) -> None:
         from moto.logs import logs_backends
 
-        if "time" in event:
-            event["time"] = iso_8601_datetime_without_milliseconds(
-                utcfromtimestamp(event["time"])
-            )
-
         log_stream_name = str(random.uuid4())
-        log_events = [{"timestamp": unix_time_millis(), "message": json.dumps(event)}]
+        log_events = [
+            {
+                "timestamp": unix_time_millis(),
+                "message": json.dumps(event, cls=JSONEventSerializer),
+            }
+        ]
 
         log_backend = logs_backends[self.account_id][self.region_name]
         log_backend.create_log_stream(name, log_stream_name)
@@ -237,11 +236,6 @@ class Rule(CloudFormationModel):
     ) -> None:
         from moto.sqs import sqs_backends
 
-        if "time" in event:
-            event["time"] = iso_8601_datetime_without_milliseconds(
-                utcfromtimestamp(float(event["time"]))  # type: ignore[arg-type]
-            )
-
         if group_id:
             queue_attr = sqs_backends[self.account_id][
                 self.region_name
@@ -257,7 +251,7 @@ class Rule(CloudFormationModel):
 
         sqs_backends[self.account_id][self.region_name].send_message(
             queue_name=resource_id,
-            message_body=json.dumps(event),
+            message_body=json.dumps(event, cls=JSONEventSerializer),
             group_id=group_id,
         )
 
@@ -397,7 +391,7 @@ class EventBus(CloudFormationModel):
         self.kms_key_identifier = kms_key_identifier
         self.dead_letter_config = dead_letter_config
 
-        self.creation_time = unix_time()
+        self.creation_time = utcnow()
         self.last_modified_time = self.creation_time
 
         self._statements: dict[str, EventBusPolicyStatement] = {}
@@ -612,7 +606,7 @@ class Archive(CloudFormationModel):
         self.retention = retention if retention else 0
 
         self.arn = f"arn:{get_partition(region_name)}:events:{region_name}:{account_id}:archive/{name}"
-        self.creation_time = unix_time()
+        self.creation_time = utcnow()
         self.state = "ENABLED"
         self.uuid = str(random.uuid4())
 
@@ -766,8 +760,8 @@ class Replay(BaseModel):
 
         self.arn = f"arn:{get_partition(region_name)}:events:{region_name}:{account_id}:replay/{name}"
         self.state = ReplayState.STARTING
-        self.start_time = unix_time()
-        self.end_time: float | None = None
+        self.start_time = utcnow()
+        self.end_time: datetime.datetime | None = None
 
     def describe_short(self) -> dict[str, Any]:
         return {
@@ -807,7 +801,7 @@ class Replay(BaseModel):
                 )
 
         self.state = ReplayState.COMPLETED
-        self.end_time = unix_time()
+        self.end_time = utcnow()
 
 
 class Connection(BaseModel):
@@ -826,7 +820,7 @@ class Connection(BaseModel):
         self.description = description
         self.authorization_type = authorization_type
         self.auth_parameters = auth_parameters
-        self.creation_time = unix_time()
+        self.creation_time = utcnow()
         self.state = "AUTHORIZED"
 
         connection_id = f"{self.name}/{self.uuid}"
@@ -920,7 +914,7 @@ class Destination(BaseModel):
         self.connection_arn = connection_arn
         self.invocation_endpoint = invocation_endpoint
         self.invocation_rate_limit_per_second = invocation_rate_limit_per_second
-        self.creation_time = unix_time()
+        self.creation_time = utcnow()
         self.http_method = http_method
         self.state = "ACTIVE"
         self.arn = f"arn:{get_partition(region_name)}:events:{region_name}:{account_id}:api-destination/{name}/{self.uuid}"
@@ -959,7 +953,7 @@ class EventPattern:
     def matches_event(self, event: EventMessageType) -> bool:
         if not self._pattern:
             return True
-        event = json.loads(json.dumps(event))
+        event = json.loads(json.dumps(event, cls=JSONEventSerializer))
         event_flat = self._flatten_dict(event)
         return self._does_event_match(event_flat, self._pattern)
 
@@ -1168,7 +1162,7 @@ class PartnerEventSource(BaseModel):
     def __init__(self, region: str, name: str):
         self.name = name
         self.arn = f"arn:{get_partition(region)}:events:{region}::event-source/aws.partner/{name}"
-        self.created_on = unix_time()
+        self.created_on = utcnow()
         self.accounts: list[str] = []
         self.state = "ACTIVE"
 
@@ -1502,14 +1496,11 @@ class EventsBackend(BaseBackend, TaggableResourcesMixin):
                     event_msg["detail-type"] = event["DetailType"]
                     event_msg["source"] = event["Source"]
                     event_msg["account"] = self.account_id
-                    event_time = event.get("Time")
-                    if isinstance(event_time, datetime.datetime):
-                        event_time = unix_time(event_time)
-                    event_msg["time"] = event_time or unix_time()
+                    event_msg["time"] = event.get("Time") or utcnow()
                     event_msg["region"] = self.region_name
                     event_msg["resources"] = event.get("Resources", [])
                     event_msg["detail"] = json.loads(event["Detail"])
-                    event_msg["ingestion-time"] = unix_time()
+                    event_msg["ingestion-time"] = utcnow()
                     rule.send_to_targets(event_msg)
 
         return entries
