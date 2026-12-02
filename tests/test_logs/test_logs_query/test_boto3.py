@@ -146,3 +146,33 @@ def test_describe_queries_on_log_group_without_any():
 
     client.create_log_group(logGroupName="test1")
     assert client.describe_queries(logGroupName="test1")["queries"] == []
+
+
+@mock_aws
+def test_describe_queries_pagination():
+    client = boto3.client("logs", "us-east-1")
+    client.create_log_group(logGroupName="test")
+    now = int(time.time())
+
+    query_ids = set()
+    for _ in range(2):
+        response = client.start_query(
+            logGroupName="test",
+            startTime=now - 60,
+            endTime=now,
+            queryString="fields @message",
+        )
+        query_ids.add(response["queryId"])
+
+    first = client.describe_queries(logGroupName="test", maxResults=1)
+    assert len(first["queries"]) == 1
+
+    second = client.describe_queries(
+         logGroupName="test",
+         maxResults=1,
+         nextToken=first["nextToken"]
+    )
+
+    assert len(second["queries"]) == 1
+    assert "nextToken" not in second
+    assert {first["queries"][0]["queryId"], second["queries"][0]["queryId"]} == query_ids

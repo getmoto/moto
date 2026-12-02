@@ -446,10 +446,18 @@ class LogsResponse(BaseResponse):
     def describe_queries(self) -> str:
         log_group_name = self._get_param("logGroupName")
         status = self._get_param("status")
-        queries = self.logs_backend.describe_queries(log_group_name, status)
-        return json.dumps(
-            {"queries": [query.to_json(log_group_name) for query in queries]}
+        queries, next_token = self.logs_backend.describe_queries(
+            log_group_name,
+            status,
+            max_results=self._get_param("maxResults"),
+            next_token=self._get_param("nextToken"),
         )
+        result: dict[str, Any] = {
+            "queries": [query.to_json(log_group_name) for query in queries]
+        }
+        if next_token is not None:
+            result["nextToken"] = next_token
+        return json.dumps(result)
 
     def get_query_results(self) -> str:
         query_id = self._get_param("queryId")
