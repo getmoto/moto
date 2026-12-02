@@ -2,11 +2,22 @@ from __future__ import annotations
 
 import abc
 import copy
+import datetime
 import logging
 from typing import Any, Final
 
-from botocore.model import ListShape, Shape, StringShape, StructureShape
+from botocore.exceptions import UnknownServiceError
+from botocore.model import (
+    ListShape,
+    NoShapeFoundError,
+    OperationModel,
+    Shape,
+    StringShape,
+    StructureShape,
+)
 from botocore.response import StreamingBody
+
+from moto.core.utils import get_service_model
 
 from moto.stepfunctions.parser.api import (
     HistoryEventExecutionDataDetails,
@@ -159,6 +170,11 @@ class StateTaskService(StateTask, abc.ABC):
         if isinstance(response_value, StreamingBody):
             body_str = to_str(response_value.read())
             return body_str
+        if isinstance(response_value, (datetime.datetime, datetime.date)):
+            # Service responses are JSON documents: render timestamps the way
+            # the service itself would, rather than leaking datetime objects
+            # into the state data.
+            return response_value.isoformat()
         return response_value
 
     def _from_boto_response(
