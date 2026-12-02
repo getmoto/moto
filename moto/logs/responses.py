@@ -447,8 +447,8 @@ class LogsResponse(BaseResponse):
         log_group_name = self._get_param("logGroupName")
         status = self._get_param("status")
         queries, next_token = self.logs_backend.describe_queries(
-            log_group_name,
-            status,
+            log_stream_name=log_group_name,
+            status=status,
             max_results=self._get_param("maxResults"),
             next_token=self._get_param("nextToken"),
         )

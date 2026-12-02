@@ -168,11 +168,22 @@ def test_describe_queries_pagination():
     assert len(first["queries"]) == 1
 
     second = client.describe_queries(
-         logGroupName="test",
-         maxResults=1,
-         nextToken=first["nextToken"]
+        logGroupName="test", maxResults=1, nextToken=first["nextToken"]
     )
 
     assert len(second["queries"]) == 1
     assert "nextToken" not in second
-    assert {first["queries"][0]["queryId"], second["queries"][0]["queryId"]} == query_ids
+    assert {
+        first["queries"][0]["queryId"],
+        second["queries"][0]["queryId"],
+    } == query_ids
+
+    with pytest.raises(ClientError) as exc:
+        client.describe_queries(
+            logGroupName="test",
+            status="Complete",
+            maxResults=1,
+            nextToken=first["nextToken"],
+        )
+
+    assert exc.value.response["Error"]["Code"] == "InvalidToken"
