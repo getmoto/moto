@@ -7,6 +7,7 @@ import pytest
 from botocore.exceptions import ClientError
 
 from moto import mock_aws
+from moto.core import DEFAULT_ACCOUNT_ID
 
 # See our Development Tips on writing tests for hints on how to write good tests:
 # http://docs.getmoto.org/en/latest/docs/contributing/development_tips/tests.html
@@ -404,7 +405,7 @@ def test_create_storage_virtual_machine(client, ontap_file_system_id):
     assert svm["Subtype"] == "DEFAULT"
     assert svm["RootVolumeSecurityStyle"] == "UNIX"
     assert svm["ResourceARN"] == (
-        f"arn:aws:fsx:{TEST_REGION_NAME}:123456789012:storage-virtual-machine/"
+        f"arn:aws:fsx:{TEST_REGION_NAME}:{DEFAULT_ACCOUNT_ID}:storage-virtual-machine/"
         f"{ontap_file_system_id}/{svm_id}"
     )
     assert svm["UUID"]
@@ -689,7 +690,7 @@ def test_create_ontap_volume(client, ontap_file_system_id, svm_id):
     assert volume["Lifecycle"] == "CREATING"
     assert volume["FileSystemId"] == ontap_file_system_id
     assert volume["ResourceARN"] == (
-        f"arn:aws:fsx:{TEST_REGION_NAME}:123456789012:volume/"
+        f"arn:aws:fsx:{TEST_REGION_NAME}:{DEFAULT_ACCOUNT_ID}:volume/"
         f"{ontap_file_system_id}/{volume_id}"
     )
     assert volume["CreationTime"]
@@ -1018,3 +1019,29 @@ def test_delete_file_system_final_backup_response(
     assert resp[response_key] == {"FinalBackupTags": final_backup_tags}
     other_keys = {"WindowsResponse", "LustreResponse", "OpenZFSResponse"}
     assert not (other_keys - {response_key}) & set(resp)
+
+
+def test_create_volume_backup(client, ontap_file_system_id, svm_id):
+    volume_id = client.create_volume(
+        VolumeType="ONTAP",
+        Name="vol1",
+        OntapConfiguration={"StorageVirtualMachineId": svm_id, "SizeInMegabytes": 20},
+    )["Volume"]["VolumeId"]
+
+    backup = client.create_backup(VolumeId=volume_id)["Backup"]
+    assert backup["BackupId"].startswith("backup-")
+
+    backups = client.describe_backups(
+        Filters=[{"Name": "volume-id", "Values": [volume_id]}]
+    )["Backups"]
+    assert [b["BackupId"] for b in backups] == [backup["BackupId"]]
+    backups = client.describe_backups(
+        Filters=[{"Name": "file-system-id", "Values": [ontap_file_system_id]}]
+    )["Backups"]
+    assert [b["BackupId"] for b in backups] == [backup["BackupId"]]
+
+
+def test_create_volume_backup_unknown_volume(client):
+    with pytest.raises(ClientError) as exc:
+        client.create_backup(VolumeId="fsvol-0123456789abcdef0")
+    assert exc.value.response["Error"]["Code"] == "VolumeNotFound"

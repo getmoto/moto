@@ -2,13 +2,12 @@
 
 import time
 from collections.abc import Iterator
-from random import randint
 from typing import Any
-from uuid import uuid4
 
 from moto.core.base_backend import BackendDict, BaseBackend
 from moto.core.common_models import BaseModel
 from moto.core.resource_tagging import TaggableResourcesMixin, TaggedResource
+from moto.moto_api._internal import mock_random
 from moto.utilities.paginator import paginate
 from moto.utilities.tagging_service import TaggingService
 from moto.utilities.utils import filter_resources
@@ -69,7 +68,7 @@ class FileSystem(BaseModel):
         open_zfs_configuration: dict[str, Any] | None,
         backend: "FSxBackend",
     ) -> None:
-        self.file_system_id = f"fs-{uuid4().hex[:8]}"
+        self.file_system_id = f"fs-{mock_random.uuid4().hex[:8]}"
         self.file_system_type = file_system_type
         if self.file_system_type not in FileSystemType.list_values():
             raise ValueError(f"Invalid FileSystemType: {self.file_system_type}")
@@ -121,9 +120,9 @@ class Backup(BaseModel):
         tags: list[dict[str, str]] | None,
         backend: "FSxBackend",
     ) -> None:
-        self.backup_id = f"backup-{uuid4().hex[:8]}"
+        self.backup_id = f"backup-{mock_random.uuid4().hex[:8]}"
         self.file_system_id = file_system_id
-        self.client_request_token = client_request_token or str(uuid4())
+        self.client_request_token = client_request_token or str(mock_random.uuid4())
         self.volume_id = volume_id
         self.resource_arn = (
             f"arn:aws:fsx:{region_name}:{account_id}:backup/{self.backup_id}"
@@ -160,14 +159,14 @@ class StorageVirtualMachine(BaseModel):
         tags: list[dict[str, str]] | None,
         backend: "FSxBackend",
     ) -> None:
-        self.storage_virtual_machine_id = f"svm-{uuid4().hex[:17]}"
+        self.storage_virtual_machine_id = f"svm-{mock_random.uuid4().hex[:17]}"
         self.file_system_id = file_system_id
         self.name = name
         self.resource_arn = (
             f"arn:aws:fsx:{region_name}:{account_id}:storage-virtual-machine/"
             f"{file_system_id}/{self.storage_virtual_machine_id}"
         )
-        self.uuid = str(uuid4())
+        self.uuid = str(mock_random.uuid4())
         self.lifecycle = "CREATING"
         self.subtype = "DEFAULT"
         self.creation_time = time.time()
@@ -179,7 +178,9 @@ class StorageVirtualMachine(BaseModel):
             f"{self.storage_virtual_machine_id}.{file_system_id}"
             f".fsx.{region_name}.amazonaws.com"
         )
-        ip_addresses = [f"198.19.{randint(0, 255)}.{randint(1, 254)}"]
+        ip_addresses = [
+            f"198.19.{mock_random.randint(0, 255)}.{mock_random.randint(1, 254)}"
+        ]
         self.endpoints: dict[str, dict[str, Any]] = {
             "Iscsi": {"DNSName": f"iscsi.{dns_suffix}", "IpAddresses": ip_addresses},
             "Management": {"DNSName": dns_suffix, "IpAddresses": ip_addresses},
@@ -247,7 +248,7 @@ class Volume(BaseModel):
         backend: "FSxBackend",
         is_root: bool = False,
     ) -> None:
-        self.volume_id = f"fsvol-{uuid4().hex[:17]}"
+        self.volume_id = f"fsvol-{mock_random.uuid4().hex[:17]}"
         self.file_system_id = file_system_id
         self.volume_type = volume_type
         self.name = name
@@ -467,11 +468,18 @@ class FSxBackend(BaseBackend, TaggableResourcesMixin):
 
     def create_backup(
         self,
-        file_system_id: str,
+        file_system_id: str | None,
         client_request_token: str | None,
         volume_id: str | None,
         tags: list[dict[str, str]] | None,
     ) -> Backup:
+        if volume_id and not file_system_id:
+            # Volume backups are requested with only the VolumeId
+            file_system_id = self._get_volume(volume_id).file_system_id
+        if not file_system_id or file_system_id not in self.file_systems:
+            raise ResourceNotFoundException(
+                msg=f"FSx resource, {file_system_id} does not exist"
+            )
         backup = Backup(
             account_id=self.account_id,
             region_name=self.region_name,
@@ -481,10 +489,6 @@ class FSxBackend(BaseBackend, TaggableResourcesMixin):
             tags=tags,
             backend=self,
         )
-        if file_system_id not in self.file_systems:
-            raise ResourceNotFoundException(
-                msg=f"FSx resource, {file_system_id} does not exist"
-            )
         self.backups[backup.backup_id] = backup
         if tags:
             self.tagger.tag_resource(backup.resource_arn, tags)
@@ -645,7 +649,7 @@ class FSxBackend(BaseBackend, TaggableResourcesMixin):
             "StorageVirtualMachineId": svm.storage_virtual_machine_id,
             "StorageVirtualMachineRoot": is_root,
             "TieringPolicy": {"Name": "SNAPSHOT_ONLY", "CoolingPeriod": 2},
-            "UUID": str(uuid4()),
+            "UUID": str(mock_random.uuid4()),
             "OntapVolumeType": "RW",
             "SnapshotPolicy": "default",
             "CopyTagsToBackups": False,
