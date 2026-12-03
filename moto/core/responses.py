@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import gzip
+import inspect
 import json
 import logging
 import os
@@ -38,7 +39,6 @@ from moto.core.utils import (
     get_pagination_model,
     get_service_model,
     get_value,
-    method_names_from_class,
     set_value,
     utcnow,
 )
@@ -475,9 +475,8 @@ class BaseResponse(ActionAuthenticatorMixin):
             return status, headers, body
 
         action = camelcase_to_underscores(self._get_action())
-        method_names = method_names_from_class(self.__class__)
-
-        if action in method_names:
+        # The action is None when the request matches no operation
+        if action and inspect.isfunction(getattr(self.__class__, action, None)):
             method = getattr(self, action)
             try:
                 response = method()
