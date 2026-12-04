@@ -2,38 +2,38 @@
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.1-arm64",
     "DataType": "text",
-    "LastModifiedDate": 1793394604.129,
+    "LastModifiedDate": 1795804083.916,
     "Name": "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.1-arm64",
     "Type": "String",
-    "Value": "ami-0bca9394602f7fd5d",
-    "Version": 129
+    "Value": "ami-09bcac2e4946588b6",
+    "Version": 136
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64",
     "DataType": "text",
-    "LastModifiedDate": 1793394604.985,
+    "LastModifiedDate": 1795804084.772,
     "Name": "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64",
     "Type": "String",
-    "Value": "ami-09631827cd80932e6",
-    "Version": 129
+    "Value": "ami-08c409ab5b3803311",
+    "Version": 136
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2023-ami-minimal-kernel-default-arm64",
     "DataType": "text",
-    "LastModifiedDate": 1793394606.331,
+    "LastModifiedDate": 1795804086.019,
     "Name": "/aws/service/ami-amazon-linux-latest/al2023-ami-minimal-kernel-default-arm64",
     "Type": "String",
-    "Value": "ami-0e8528a92da6f9ebd",
-    "Version": 129
+    "Value": "ami-05360daca9307e7b2",
+    "Version": 136
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2023-ami-minimal-kernel-default-x86_64",
     "DataType": "text",
-    "LastModifiedDate": 1793394606.628,
+    "LastModifiedDate": 1795804086.344,
     "Name": "/aws/service/ami-amazon-linux-latest/al2023-ami-minimal-kernel-default-x86_64",
     "Type": "String",
-    "Value": "ami-09bd70d08cfbf2865",
-    "Version": 129
+    "Value": "ami-0141dd6da4443702e",
+    "Version": 136
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2027-preview-ami-kernel-7.1-x86_64",
@@ -74,38 +74,38 @@
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-kernel-default-hvm-x86_64-gp2",
     "DataType": "text",
-    "LastModifiedDate": 1793403202.272,
+    "LastModifiedDate": 1795808015.71,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-kernel-default-hvm-x86_64-gp2",
     "Type": "String",
-    "Value": "ami-0be46ee7ff06dc71b",
-    "Version": 54
+    "Value": "ami-0f0ddd4037a2bd1ca",
+    "Version": 61
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-minimal-kernel-default-hvm-x86_64-gp2",
     "DataType": "text",
-    "LastModifiedDate": 1793403203.472,
+    "LastModifiedDate": 1795808016.899,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-minimal-kernel-default-hvm-x86_64-gp2",
     "Type": "String",
-    "Value": "ami-0040062d67fc898fa",
-    "Version": 52
+    "Value": "ami-0c5bae34698f29c19",
+    "Version": 59
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.12-x86_64",
     "DataType": "text",
-    "LastModifiedDate": 1793394604.636,
+    "LastModifiedDate": 1795804084.429,
     "Name": "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.12-x86_64",
     "Type": "String",
-    "Value": "ami-0e60153f8088865a4",
-    "Version": 139
+    "Value": "ami-0d26f006db05c4e83",
+    "Version": 146
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64",
     "DataType": "text",
-    "LastModifiedDate": 1793394605.334,
+    "LastModifiedDate": 1795804085.094,
     "Name": "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64",
     "Type": "String",
-    "Value": "ami-0da914698989dc3a6",
-    "Version": 129
+    "Value": "ami-000e39cfe4253f813",
+    "Version": 136
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2027-preview-ami-kernel-7.1-arm64",
@@ -128,92 +128,92 @@
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2027-preview-ami-kernel-default-arm64",
     "DataType": "text",
-    "LastModifiedDate": 1793218311.171,
+    "LastModifiedDate": 1795803455.905,
     "Name": "/aws/service/ami-amazon-linux-latest/al2027-preview-ami-kernel-default-arm64",
     "Type": "String",
-    "Value": "ami-0a419e2ae1ebb6a6f",
-    "Version": 7
+    "Value": "ami-06047b122942ca5ef",
+    "Version": 15
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2027-preview-ami-kernel-default-x86_64",
     "DataType": "text",
-    "LastModifiedDate": 1793218311.342,
+    "LastModifiedDate": 1795803456.078,
     "Name": "/aws/service/ami-amazon-linux-latest/al2027-preview-ami-kernel-default-x86_64",
     "Type": "String",
-    "Value": "ami-0d1d189a8dbc3d76a",
-    "Version": 7
+    "Value": "ami-0173d3796eb618c38",
+    "Version": 15
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-kernel-4.14-hvm-x86_64-ebs",
     "DataType": "text",
-    "LastModifiedDate": 1793403200.91,
+    "LastModifiedDate": 1795808014.469,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-kernel-4.14-hvm-x86_64-ebs",
     "Type": "String",
-    "Value": "ami-071f1566177f8383e",
-    "Version": 55
+    "Value": "ami-0df4e5aaec2e70a8a",
+    "Version": 62
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-kernel-5.10-hvm-arm64-gp2",
     "DataType": "text",
-    "LastModifiedDate": 1793403201.413,
+    "LastModifiedDate": 1795808014.975,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-kernel-5.10-hvm-arm64-gp2",
     "Type": "String",
-    "Value": "ami-04f56061833bd71f3",
-    "Version": 113
+    "Value": "ami-0200883b8fdb73f28",
+    "Version": 120
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-kernel-5.10-hvm-x86_64-gp2",
     "DataType": "text",
-    "LastModifiedDate": 1793403202.106,
+    "LastModifiedDate": 1795808015.547,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-kernel-5.10-hvm-x86_64-gp2",
     "Type": "String",
-    "Value": "ami-0be46ee7ff06dc71b",
-    "Version": 113
+    "Value": "ami-0f0ddd4037a2bd1ca",
+    "Version": 120
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-kernel-default-hvm-arm64-gp2",
     "DataType": "text",
-    "LastModifiedDate": 1793403201.598,
+    "LastModifiedDate": 1795808015.123,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-kernel-default-hvm-arm64-gp2",
     "Type": "String",
-    "Value": "ami-04f56061833bd71f3",
-    "Version": 54
+    "Value": "ami-0200883b8fdb73f28",
+    "Version": 61
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.18-arm64",
     "DataType": "text",
-    "LastModifiedDate": 1793394604.798,
+    "LastModifiedDate": 1795804084.598,
     "Name": "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.18-arm64",
     "Type": "String",
-    "Value": "ami-09631827cd80932e6",
-    "Version": 65
+    "Value": "ami-08c409ab5b3803311",
+    "Version": 72
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2023-ami-minimal-kernel-6.1-x86_64",
     "DataType": "text",
-    "LastModifiedDate": 1793394605.692,
+    "LastModifiedDate": 1795804085.411,
     "Name": "/aws/service/ami-amazon-linux-latest/al2023-ami-minimal-kernel-6.1-x86_64",
     "Type": "String",
-    "Value": "ami-0d0510f463558fff6",
-    "Version": 129
+    "Value": "ami-02e1779c6bbd28a33",
+    "Version": 136
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2023-ami-minimal-kernel-6.12-arm64",
     "DataType": "text",
-    "LastModifiedDate": 1793394605.871,
+    "LastModifiedDate": 1795804085.557,
     "Name": "/aws/service/ami-amazon-linux-latest/al2023-ami-minimal-kernel-6.12-arm64",
     "Type": "String",
-    "Value": "ami-03b2de0660bec4eb9",
-    "Version": 139
+    "Value": "ami-0bfccc9a94c6e63eb",
+    "Version": 146
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2023-ami-minimal-kernel-6.18-x86_64",
     "DataType": "text",
-    "LastModifiedDate": 1793394606.478,
+    "LastModifiedDate": 1795804086.177,
     "Name": "/aws/service/ami-amazon-linux-latest/al2023-ami-minimal-kernel-6.18-x86_64",
     "Type": "String",
-    "Value": "ami-09bd70d08cfbf2865",
-    "Version": 65
+    "Value": "ami-0141dd6da4443702e",
+    "Version": 72
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2027-preview-ami-minimal-kernel-7.2-x86_64",
@@ -227,173 +227,173 @@
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-hvm-arm64-gp2",
     "DataType": "text",
-    "LastModifiedDate": 1793403200.366,
+    "LastModifiedDate": 1795808013.982,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-hvm-arm64-gp2",
     "Type": "String",
-    "Value": "ami-05ded4eff61c99f63",
-    "Version": 113
+    "Value": "ami-0770c2cf1ff800eb3",
+    "Version": 120
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-hvm-x86_64-gp2",
     "DataType": "text",
-    "LastModifiedDate": 1793403201.072,
+    "LastModifiedDate": 1795808014.641,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-hvm-x86_64-gp2",
     "Type": "String",
-    "Value": "ami-06da100997d0911ce",
-    "Version": 113
+    "Value": "ami-0b94cee7538304773",
+    "Version": 120
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-kernel-default-hvm-x86_64-ebs",
     "DataType": "text",
-    "LastModifiedDate": 1793403201.952,
+    "LastModifiedDate": 1795808015.401,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-kernel-default-hvm-x86_64-ebs",
     "Type": "String",
-    "Value": "ami-0467be20694d5f458",
-    "Version": 54
+    "Value": "ami-02925820ef50276c6",
+    "Version": 61
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-minimal-hvm-arm64-ebs",
     "DataType": "text",
-    "LastModifiedDate": 1793403202.424,
+    "LastModifiedDate": 1795808015.86,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-minimal-hvm-arm64-ebs",
     "Type": "String",
-    "Value": "ami-04f4e3420235f3f0f",
-    "Version": 113
+    "Value": "ami-0c3f8895662c87968",
+    "Version": 120
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-minimal-kernel-4.14-hvm-x86_64-ebs",
     "DataType": "text",
-    "LastModifiedDate": 1793403202.885,
+    "LastModifiedDate": 1795808016.325,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-minimal-kernel-4.14-hvm-x86_64-ebs",
     "Type": "String",
-    "Value": "ami-01d08e2aa3813c046",
-    "Version": 55
+    "Value": "ami-01c3a6365b560e933",
+    "Version": 62
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.12-arm64",
     "DataType": "text",
-    "LastModifiedDate": 1793394604.482,
+    "LastModifiedDate": 1795804084.251,
     "Name": "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.12-arm64",
     "Type": "String",
-    "Value": "ami-0ed158f493d6f54ac",
-    "Version": 139
+    "Value": "ami-02ba00bc74bc70d22",
+    "Version": 146
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.18-x86_64",
     "DataType": "text",
-    "LastModifiedDate": 1793394605.179,
+    "LastModifiedDate": 1795804084.939,
     "Name": "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.18-x86_64",
     "Type": "String",
-    "Value": "ami-0da914698989dc3a6",
-    "Version": 65
+    "Value": "ami-000e39cfe4253f813",
+    "Version": 72
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-hvm-x86_64-ebs",
     "DataType": "text",
-    "LastModifiedDate": 1793403200.746,
+    "LastModifiedDate": 1795808014.311,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-hvm-x86_64-ebs",
     "Type": "String",
-    "Value": "ami-071f1566177f8383e",
-    "Version": 113
+    "Value": "ami-0df4e5aaec2e70a8a",
+    "Version": 120
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-kernel-4.14-hvm-arm64-gp2",
     "DataType": "text",
-    "LastModifiedDate": 1793403200.548,
+    "LastModifiedDate": 1795808014.15,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-kernel-4.14-hvm-arm64-gp2",
     "Type": "String",
-    "Value": "ami-05ded4eff61c99f63",
-    "Version": 55
+    "Value": "ami-0770c2cf1ff800eb3",
+    "Version": 62
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-kernel-4.14-hvm-x86_64-gp2",
     "DataType": "text",
-    "LastModifiedDate": 1793403201.248,
+    "LastModifiedDate": 1795808014.807,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-kernel-4.14-hvm-x86_64-gp2",
     "Type": "String",
-    "Value": "ami-06da100997d0911ce",
-    "Version": 55
+    "Value": "ami-0b94cee7538304773",
+    "Version": 62
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-kernel-5.10-hvm-x86_64-ebs",
     "DataType": "text",
-    "LastModifiedDate": 1793403201.778,
+    "LastModifiedDate": 1795808015.262,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-kernel-5.10-hvm-x86_64-ebs",
     "Type": "String",
-    "Value": "ami-0467be20694d5f458",
-    "Version": 113
+    "Value": "ami-02925820ef50276c6",
+    "Version": 120
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-minimal-hvm-x86_64-ebs",
     "DataType": "text",
-    "LastModifiedDate": 1793403202.734,
+    "LastModifiedDate": 1795808016.182,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-minimal-hvm-x86_64-ebs",
     "Type": "String",
-    "Value": "ami-01d08e2aa3813c046",
-    "Version": 113
+    "Value": "ami-01c3a6365b560e933",
+    "Version": 120
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-minimal-kernel-4.14-hvm-arm64-ebs",
     "DataType": "text",
-    "LastModifiedDate": 1793403202.574,
+    "LastModifiedDate": 1795808016.016,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-minimal-kernel-4.14-hvm-arm64-ebs",
     "Type": "String",
-    "Value": "ami-04f4e3420235f3f0f",
-    "Version": 55
+    "Value": "ami-0c3f8895662c87968",
+    "Version": 62
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-minimal-kernel-5.10-hvm-arm64-gp2",
     "DataType": "text",
-    "LastModifiedDate": 1793403203.031,
+    "LastModifiedDate": 1795808016.462,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-minimal-kernel-5.10-hvm-arm64-gp2",
     "Type": "String",
-    "Value": "ami-0a44a4d9170b2bfec",
-    "Version": 53
+    "Value": "ami-0c492b4ecefdabb80",
+    "Version": 60
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-minimal-kernel-5.10-hvm-x86_64-gp2",
     "DataType": "text",
-    "LastModifiedDate": 1793403203.325,
+    "LastModifiedDate": 1795808016.758,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-minimal-kernel-5.10-hvm-x86_64-gp2",
     "Type": "String",
-    "Value": "ami-0040062d67fc898fa",
-    "Version": 53
+    "Value": "ami-0c5bae34698f29c19",
+    "Version": 60
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.1-x86_64",
     "DataType": "text",
-    "LastModifiedDate": 1793394604.306,
+    "LastModifiedDate": 1795804084.072,
     "Name": "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.1-x86_64",
     "Type": "String",
-    "Value": "ami-04eb4dbf1b88442fa",
-    "Version": 129
+    "Value": "ami-09ea71e94c486b3d4",
+    "Version": 136
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2023-ami-minimal-kernel-6.1-arm64",
     "DataType": "text",
-    "LastModifiedDate": 1793394605.517,
+    "LastModifiedDate": 1795804085.241,
     "Name": "/aws/service/ami-amazon-linux-latest/al2023-ami-minimal-kernel-6.1-arm64",
     "Type": "String",
-    "Value": "ami-09ac2be3f0a7e72b9",
-    "Version": 129
+    "Value": "ami-0958bdb379ea9f298",
+    "Version": 136
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2023-ami-minimal-kernel-6.12-x86_64",
     "DataType": "text",
-    "LastModifiedDate": 1793394606.021,
+    "LastModifiedDate": 1795804085.722,
     "Name": "/aws/service/ami-amazon-linux-latest/al2023-ami-minimal-kernel-6.12-x86_64",
     "Type": "String",
-    "Value": "ami-06fc7901c3586738b",
-    "Version": 139
+    "Value": "ami-073af38a6bc95c8bb",
+    "Version": 146
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2023-ami-minimal-kernel-6.18-arm64",
     "DataType": "text",
-    "LastModifiedDate": 1793394606.166,
+    "LastModifiedDate": 1795804085.873,
     "Name": "/aws/service/ami-amazon-linux-latest/al2023-ami-minimal-kernel-6.18-arm64",
     "Type": "String",
-    "Value": "ami-0e8528a92da6f9ebd",
-    "Version": 65
+    "Value": "ami-05360daca9307e7b2",
+    "Version": 72
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2027-preview-ami-minimal-kernel-7.2-arm64",
@@ -407,28 +407,28 @@
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2027-preview-ami-minimal-kernel-default-arm64",
     "DataType": "text",
-    "LastModifiedDate": 1793218311.497,
+    "LastModifiedDate": 1795803456.258,
     "Name": "/aws/service/ami-amazon-linux-latest/al2027-preview-ami-minimal-kernel-default-arm64",
     "Type": "String",
-    "Value": "ami-060735335243c8287",
-    "Version": 7
+    "Value": "ami-042690c815bc2968c",
+    "Version": 15
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/al2027-preview-ami-minimal-kernel-default-x86_64",
     "DataType": "text",
-    "LastModifiedDate": 1793218311.659,
+    "LastModifiedDate": 1795803456.439,
     "Name": "/aws/service/ami-amazon-linux-latest/al2027-preview-ami-minimal-kernel-default-x86_64",
     "Type": "String",
-    "Value": "ami-041af7dcf99b81e8c",
-    "Version": 7
+    "Value": "ami-0ec1a8bff6918f1f0",
+    "Version": 15
   },
   {
     "ARN": "arn:aws:ssm:ca-west-1::parameter/aws/service/ami-amazon-linux-latest/amzn2-ami-minimal-kernel-default-hvm-arm64-gp2",
     "DataType": "text",
-    "LastModifiedDate": 1793403203.178,
+    "LastModifiedDate": 1795808016.616,
     "Name": "/aws/service/ami-amazon-linux-latest/amzn2-ami-minimal-kernel-default-hvm-arm64-gp2",
     "Type": "String",
-    "Value": "ami-0a44a4d9170b2bfec",
-    "Version": 51
+    "Value": "ami-0c492b4ecefdabb80",
+    "Version": 58
   }
 ]
