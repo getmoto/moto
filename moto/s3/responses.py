@@ -233,6 +233,9 @@ class S3Response(BaseResponse):
                 self.raw_body, int(request.headers["x-amz-decoded-content-length"])
             )
 
+    def _get_iam_action(self) -> str:
+        return self.data["Action"]
+
     def get_safe_path(self) -> str:
         return unquote(self.raw_path)
 

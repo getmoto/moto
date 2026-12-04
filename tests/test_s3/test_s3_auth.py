@@ -8,7 +8,7 @@ from botocore.exceptions import ClientError
 
 from moto import mock_aws, settings
 from moto.core import DEFAULT_ACCOUNT_ID as ACCOUNT_ID
-from moto.core import set_initial_no_auth_action_count
+from moto.core import enable_iam_authentication, set_initial_no_auth_action_count
 
 DEFAULT_REGION_NAME = "us-east-1"
 
@@ -218,3 +218,41 @@ def test_delete_objects_without_access_throws_custom_error():
     assert error["Key"] == "some/prefix/test_file.txt"
     assert error["Code"] == "AccessDenied"
     assert error["Message"] == "Access Denied"
+
+
+@mock_aws
+def test_regression():
+    bucket_name = str(uuid4())
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket=bucket_name)
+    iam = boto3.client("iam", region_name="us-east-1")
+    iam.create_user(UserName="user")
+    policy = {
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+                "Effect": "Allow",
+                "Action": ["s3:GetObject", "s3:PutObject", "s3:ListBucket"],
+                "Resource": [
+                    f"arn:aws:s3:::{bucket_name}",
+                    f"arn:aws:s3:::{bucket_name}/*",
+                ],
+            }
+        ],
+    }
+    iam.put_user_policy(
+        UserName="user", PolicyName="s3", PolicyDocument=json.dumps(policy)
+    )
+    key = iam.create_access_key(UserName="user")["AccessKey"]
+    s3 = boto3.client(
+        "s3",
+        region_name="us-east-1",
+        aws_access_key_id=key["AccessKeyId"],
+        aws_secret_access_key=key["SecretAccessKey"],
+    )
+    obj_key = str(uuid4())
+    with enable_iam_authentication():
+        s3.put_object(Bucket=bucket_name, Key=obj_key, Body=b"x")
+        s3.create_multipart_upload(Bucket=bucket_name, Key="multipart/upload")
+        s3.head_object(Bucket=bucket_name, Key=obj_key)
+        s3.list_objects_v2(Bucket=bucket_name)
