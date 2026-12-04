@@ -130,6 +130,163 @@ def test_delete_agent():
 
 
 @mock_aws
+def test_update_agent():
+    client = boto3.client("bedrock-agent", region_name=DEFAULT_REGION)
+    agent = client.create_agent(
+        agentName="testname",
+        agentResourceRoleArn="test-agent-arn",
+        foundationModel="anthropic.claude-v2",
+        description="original description",
+        tags={"Key": "test-tag-key"},
+    )["agent"]
+    agent_id = agent["agentId"]
+
+    resp = client.update_agent(
+        agentId=agent_id,
+        agentName="newname",
+        agentResourceRoleArn="new-agent-arn",
+        foundationModel="anthropic.claude-3-haiku-20240307-v1:0",
+        description="new description",
+        instruction="Answer questions about open orders for the support team.",
+        idleSessionTTLInSeconds=900,
+    )
+
+    assert resp["ResponseMetadata"]["HTTPStatusCode"] == 202
+    updated = resp["agent"]
+    assert updated["agentName"] == "newname"
+    assert updated["agentResourceRoleArn"] == "new-agent-arn"
+    assert updated["foundationModel"] == "anthropic.claude-3-haiku-20240307-v1:0"
+    assert updated["description"] == "new description"
+    assert (
+        updated["instruction"]
+        == "Answer questions about open orders for the support team."
+    )
+    assert updated["idleSessionTTLInSeconds"] == 900
+
+    # The identity of the agent is not affected by the update
+    assert updated["agentId"] == agent_id
+    assert updated["agentArn"] == agent["agentArn"]
+    assert updated["agentStatus"] == agent["agentStatus"]
+    assert updated["createdAt"] == agent["createdAt"]
+    assert updated["updatedAt"] > agent["updatedAt"]
+
+    assert client.get_agent(agentId=agent_id)["agent"] == updated
+    summaries = client.list_agents()["agentSummaries"]
+    assert [summary["agentName"] for summary in summaries] == ["newname"]
+    tags = client.list_tags_for_resource(resourceArn=agent["agentArn"])["tags"]
+    assert tags == {"Key": "test-tag-key"}
+
+
+@mock_aws
+def test_update_agent_clears_optional_fields_that_are_left_out():
+    client = boto3.client("bedrock-agent", region_name=DEFAULT_REGION)
+    agent = client.create_agent(
+        agentName="testname",
+        agentResourceRoleArn="test-agent-arn",
+        foundationModel="anthropic.claude-v2",
+        description="original description",
+        instruction="Answer questions about open orders for the support team.",
+        customerEncryptionKeyArn="test-key-arn",
+    )["agent"]
+    agent_id = agent["agentId"]
+
+    client.update_agent(
+        agentId=agent_id,
+        agentName="testname",
+        agentResourceRoleArn="test-agent-arn",
+        foundationModel="anthropic.claude-v2",
+    )
+
+    updated = client.get_agent(agentId=agent_id)["agent"]
+    assert updated["agentName"] == "testname"
+    assert updated["agentResourceRoleArn"] == "test-agent-arn"
+    assert updated["foundationModel"] == "anthropic.claude-v2"
+    assert "description" not in updated
+    assert "instruction" not in updated
+    assert "customerEncryptionKeyArn" not in updated
+
+
+@mock_aws
+def test_update_agent_not_found():
+    client = boto3.client("bedrock-agent", region_name=DEFAULT_REGION)
+    client.create_agent(
+        agentName="testname",
+        agentResourceRoleArn="test-agent-arn",
+    )
+    with pytest.raises(ClientError) as e:
+        client.update_agent(
+            agentId="non-existent-agent-id",
+            agentName="newname",
+            agentResourceRoleArn="new-agent-arn",
+            foundationModel="anthropic.claude-v2",
+        )
+    assert e.value.response["Error"]["Code"] == "ResourceNotFoundException"
+
+    # The existing agent is left alone
+    summaries = client.list_agents()["agentSummaries"]
+    assert [summary["agentName"] for summary in summaries] == ["testname"]
+
+
+@mock_aws
+def test_prepare_agent():
+    client = boto3.client("bedrock-agent", region_name=DEFAULT_REGION)
+    agent = client.create_agent(
+        agentName="testname",
+        agentResourceRoleArn="test-agent-arn",
+    )["agent"]
+    agent_id = agent["agentId"]
+
+    resp = client.prepare_agent(agentId=agent_id)
+
+    assert resp["ResponseMetadata"]["HTTPStatusCode"] == 202
+    assert resp["agentId"] == agent_id
+    assert resp["agentStatus"] == "PREPARED"
+    assert resp["agentVersion"] == agent["agentVersion"]
+    assert resp["preparedAt"] > agent["preparedAt"]
+
+    prepared = client.get_agent(agentId=agent_id)["agent"]
+    assert prepared["agentStatus"] == "PREPARED"
+    assert prepared["preparedAt"] == resp["preparedAt"]
+    # Preparing an agent does not count as an update of its configuration
+    assert prepared["updatedAt"] == agent["updatedAt"]
+
+
+@mock_aws
+def test_prepare_agent_after_update():
+    client = boto3.client("bedrock-agent", region_name=DEFAULT_REGION)
+    agent_id = client.create_agent(
+        agentName="testname",
+        agentResourceRoleArn="test-agent-arn",
+    )["agent"]["agentId"]
+    updated = client.update_agent(
+        agentId=agent_id,
+        agentName="newname",
+        agentResourceRoleArn="new-agent-arn",
+        foundationModel="anthropic.claude-v2",
+    )["agent"]
+
+    resp = client.prepare_agent(agentId=agent_id)
+
+    prepared = client.get_agent(agentId=agent_id)["agent"]
+    assert prepared["agentName"] == "newname"
+    assert prepared["agentStatus"] == "PREPARED"
+    assert prepared["preparedAt"] == resp["preparedAt"]
+    assert prepared["preparedAt"] > updated["updatedAt"]
+
+
+@mock_aws
+def test_prepare_agent_not_found():
+    client = boto3.client("bedrock-agent", region_name=DEFAULT_REGION)
+    client.create_agent(
+        agentName="testname",
+        agentResourceRoleArn="test-agent-arn",
+    )
+    with pytest.raises(ClientError) as e:
+        client.prepare_agent(agentId="non-existent-agent-id")
+    assert e.value.response["Error"]["Code"] == "ResourceNotFoundException"
+
+
+@mock_aws
 def test_create_knowledge_base():
     client = boto3.client("bedrock-agent", region_name=DEFAULT_REGION)
     resp = client.create_knowledge_base(
