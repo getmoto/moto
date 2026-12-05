@@ -1560,6 +1560,10 @@
   "Location": "ap-southeast-5"
  },
  {
+  "InstanceType": "p6-b300.48xlarge",
+  "Location": "ap-southeast-5"
+ },
+ {
   "InstanceType": "r6g.12xlarge",
   "Location": "ap-southeast-5"
  },
@@ -2089,6 +2093,22 @@
  },
  {
   "InstanceType": "t8i.small",
+  "Location": "ap-southeast-5"
+ },
+ {
+  "InstanceType": "t9g.medium",
+  "Location": "ap-southeast-5"
+ },
+ {
+  "InstanceType": "t9g.micro",
+  "Location": "ap-southeast-5"
+ },
+ {
+  "InstanceType": "t9g.nano",
+  "Location": "ap-southeast-5"
+ },
+ {
+  "InstanceType": "t9g.small",
   "Location": "ap-southeast-5"
  },
  {
