@@ -1,6 +1,8 @@
 include README.md LICENSE AUTHORS.md
 include requirements.txt requirements-dev.txt
+include moto/*/*/paginators*.json
 include moto/py.typed
+include moto/athena/*/*.json
 include moto/awslambda/resources/*.txt
 include moto/cloudfront/*/*.json
 include moto/config/resources/aws_managed_rules.json
