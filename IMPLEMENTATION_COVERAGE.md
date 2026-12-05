@@ -11018,6 +11018,43 @@
 - [ ] update_standards_control
 </details>
 
+## securitylake
+<details>
+<summary>100% implemented</summary>
+
+- [X] create_aws_log_source
+- [X] create_custom_log_source
+- [X] create_data_lake
+- [X] create_data_lake_exception_subscription
+- [X] create_data_lake_organization_configuration
+- [X] create_subscriber
+- [X] create_subscriber_notification
+- [X] delete_aws_log_source
+- [X] delete_custom_log_source
+- [X] delete_data_lake
+- [X] delete_data_lake_exception_subscription
+- [X] delete_data_lake_organization_configuration
+- [X] delete_subscriber
+- [X] delete_subscriber_notification
+- [X] deregister_data_lake_delegated_administrator
+- [X] get_data_lake_exception_subscription
+- [X] get_data_lake_organization_configuration
+- [X] get_data_lake_sources
+- [X] get_subscriber
+- [X] list_data_lake_exceptions
+- [X] list_data_lakes
+- [X] list_log_sources
+- [X] list_subscribers
+- [X] list_tags_for_resource
+- [X] register_data_lake_delegated_administrator
+- [X] tag_resource
+- [X] untag_resource
+- [X] update_data_lake
+- [X] update_data_lake_exception_subscription
+- [X] update_subscriber
+- [X] update_subscriber_notification
+</details>
+
 ## service-quotas
 <details>
 <summary>7% implemented</summary>

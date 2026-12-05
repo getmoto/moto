@@ -142,6 +142,7 @@ if TYPE_CHECKING:
     from moto.scheduler.models import EventBridgeSchedulerBackend
     from moto.sdb.models import SimpleDBBackend
     from moto.secretsmanager.models import SecretsManagerBackend
+    from moto.securitylake.models import SecurityLakeBackend
     from moto.servicecatalogappregistry.models import AppRegistryBackend
     from moto.servicediscovery.models import ServiceDiscoveryBackend
     from moto.servicequotas.models import ServiceQuotasBackend
@@ -340,6 +341,7 @@ SERVICE_NAMES = Union[
     "Literal['scheduler']",
     "Literal['sdb']",
     "Literal['secretsmanager']",
+    "Literal['securitylake']",
     "Literal['servicecatalogappregistry']",
     "Literal['servicediscovery']",
     "Literal['service-quotas']",
@@ -761,6 +763,10 @@ def get_backend(name: "Literal['sdb']") -> "BackendDict[SimpleDBBackend]": ...
 def get_backend(
     name: "Literal['secretsmanager']",
 ) -> "BackendDict[SecretsManagerBackend]": ...
+@overload
+def get_backend(
+    name: "Literal['securitylake']",
+) -> "BackendDict[SecurityLakeBackend]": ...
 @overload
 def get_backend(
     name: "Literal['servicecatalogappregistry']",
