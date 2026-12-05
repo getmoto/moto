@@ -499,8 +499,9 @@ def test_delete_data_catalog():
         client.delete_data_catalog(Name=name)
     assert exc.value.response["Error"]["Code"] == "InvalidRequestException"
 
-    client.create_data_catalog(Name=name, Type="GLUE")
-    assert client.list_tags_for_resource(ResourceARN=arn)["Tags"] == []
+    new_tags = [{"Key": "current", "Value": "tag"}]
+    client.create_data_catalog(Name=name, Type="GLUE", Tags=new_tags)
+    assert client.list_tags_for_resource(ResourceARN=arn)["Tags"] == new_tags
 
 
 @mock_aws
