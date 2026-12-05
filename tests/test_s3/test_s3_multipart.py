@@ -1,3 +1,5 @@
+import base64
+import hashlib
 import os
 import re
 from functools import wraps
@@ -226,6 +228,39 @@ def test_multipart_upload_checksum_has_composite_suffix():
 
     assert checksum == expected_composite
     assert checksum.endswith("-2")
+
+
+@mock_aws
+def test_multipart_list_parts_returns_part_checksum():
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    bucket_name = str(uuid4())
+    client.create_bucket(Bucket=bucket_name)
+
+    multipart = client.create_multipart_upload(
+        Bucket=bucket_name,
+        Key="the-key",
+        ChecksumAlgorithm="SHA256",
+    )
+    body = b"x" * 1024
+    checksum = base64.b64encode(hashlib.sha256(body).digest()).decode()
+
+    part = client.upload_part(
+        Bucket=bucket_name,
+        Key="the-key",
+        UploadId=multipart["UploadId"],
+        PartNumber=1,
+        Body=body,
+        ChecksumAlgorithm="SHA256",
+        ChecksumSHA256=checksum,
+    )
+    assert part["ChecksumSHA256"] == checksum
+
+    listed = client.list_parts(
+        Bucket=bucket_name,
+        Key="the-key",
+        UploadId=multipart["UploadId"],
+    )
+    assert listed["Parts"][0]["ChecksumSHA256"] == checksum
 
 
 @pytest.mark.aws_verified

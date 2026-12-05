@@ -2209,15 +2209,17 @@ class S3Response(BaseResponse):
         )
 
         key_name = self.parse_key_name()
-        parts_list = [
-            {
+        parts_list = []
+        for part in parts:
+            part_info: dict[str, Any] = {
                 "PartNumber": part.name,
                 "LastModified": part.last_modified_ISO8601,
                 "ETag": part.etag,
                 "Size": part.size,
             }
-            for part in parts
-        ]
+            if part.checksum_algorithm and part.checksum_value:
+                part_info[f"Checksum{part.checksum_algorithm}"] = part.checksum_value
+            parts_list.append(part_info)
         result = {
             "Bucket": self.bucket_name,
             "Key": key_name,
@@ -2625,12 +2627,16 @@ class S3Response(BaseResponse):
 
         if part_number > 10000:
             raise InvalidMaxPartNumberArgument(part_number)
-        key = self.backend.upload_part(
-            self.bucket_name, upload_id, part_number, self.body
-        )
-
         response_headers = self._get_cors_headers_other()
-        self._get_checksum(response_headers)
+        checksum_algorithm, checksum_value = self._get_checksum(response_headers)
+        key = self.backend.upload_part(
+            self.bucket_name,
+            upload_id,
+            part_number,
+            self.body,
+            checksum_algorithm,
+            checksum_value,
+        )
         response_headers.update(key.response_dict)
         response_headers["content-length"] = "0"
         return 200, response_headers, ""
