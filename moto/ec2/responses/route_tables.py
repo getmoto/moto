@@ -77,6 +77,20 @@ class RouteTables(EC2BaseResponse):
         self.ec2_backend.delete_route_table(route_table_id)
         return EmptyResult()
 
+    def disable_vgw_route_propagation(self) -> ActionResult:
+        self.ec2_backend.disable_vgw_route_propagation(
+            route_table_id=self._get_param("RouteTableId"),
+            gateway_id=self._get_param("GatewayId"),
+        )
+        return EmptyResult()
+
+    def enable_vgw_route_propagation(self) -> ActionResult:
+        self.ec2_backend.enable_vgw_route_propagation(
+            route_table_id=self._get_param("RouteTableId"),
+            gateway_id=self._get_param("GatewayId"),
+        )
+        return EmptyResult()
+
     def describe_route_tables(self) -> ActionResult:
         route_table_ids = self._get_param("RouteTableIds", [])
         filters = self._filters_from_querystring()
