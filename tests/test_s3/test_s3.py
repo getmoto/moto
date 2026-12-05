@@ -24,6 +24,7 @@ from moto import mock_aws, moto_proxy, settings
 from moto.moto_api import state_manager
 from moto.s3.models import s3_backends
 from moto.s3.responses import DEFAULT_REGION_NAME
+from moto.s3.utils import compute_checksum
 from tests import DEFAULT_ACCOUNT_ID, aws_verified
 
 from . import s3_aws_verified
@@ -3478,6 +3479,123 @@ def test_checksum_response(algorithm):
         )
         assert checksum_key in response
         assert response[checksum_key] == checksum_value
+
+
+@mock_aws
+@pytest.mark.parametrize("algorithm", ["CRC32", "SHA1", "SHA256"])
+def test_put_object_with_wrong_checksum(algorithm):
+    bucket_name = str(uuid.uuid4())
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    client.create_bucket(Bucket=bucket_name)
+
+    wrong_checksum = compute_checksum(b"other-data", algorithm).decode("utf-8")
+    with pytest.raises(ClientError) as exc:
+        client.put_object(
+            Bucket=bucket_name,
+            Key="test-key",
+            Body=b"data",
+            **{f"Checksum{algorithm}": wrong_checksum},
+        )
+    err = exc.value.response["Error"]
+    assert err["Code"] == "BadDigest"
+    assert (
+        err["Message"]
+        == "The Content-MD5 or checksum value that you specified did not match what we received."
+    )
+    assert exc.value.response["ResponseMetadata"]["HTTPStatusCode"] == 400
+
+    # The object must not have been stored
+    with pytest.raises(ClientError) as exc:
+        client.head_object(Bucket=bucket_name, Key="test-key")
+    assert exc.value.response["Error"]["Code"] == "404"
+
+
+@mock_aws
+@pytest.mark.parametrize(
+    "checksum_value",
+    [
+        "not-base64!!",  # not valid base64
+        "aGVsbG8=",  # valid base64, but the wrong digest length for SHA256
+    ],
+)
+def test_put_object_with_malformed_checksum(checksum_value):
+    bucket_name = str(uuid.uuid4())
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    client.create_bucket(Bucket=bucket_name)
+
+    with pytest.raises(ClientError) as exc:
+        client.put_object(
+            Bucket=bucket_name,
+            Key="test-key",
+            Body=b"data",
+            ChecksumSHA256=checksum_value,
+        )
+    err = exc.value.response["Error"]
+    assert err["Code"] == "InvalidDigest"
+    assert (
+        err["Message"]
+        == "The Content-MD5 or checksum value that you specified is not valid."
+    )
+
+    # The object must not have been stored
+    with pytest.raises(ClientError) as exc:
+        client.head_object(Bucket=bucket_name, Key="test-key")
+    assert exc.value.response["Error"]["Code"] == "404"
+
+
+@mock_aws
+@pytest.mark.parametrize("algorithm", ["CRC32", "SHA1", "SHA256"])
+def test_put_object_with_correct_checksum(algorithm):
+    bucket_name = str(uuid.uuid4())
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    client.create_bucket(Bucket=bucket_name)
+
+    checksum = compute_checksum(b"data", algorithm).decode("utf-8")
+    response = client.put_object(
+        Bucket=bucket_name,
+        Key="test-key",
+        Body=b"data",
+        **{f"Checksum{algorithm}": checksum},
+    )
+    assert response[f"Checksum{algorithm}"] == checksum
+
+    response = client.head_object(
+        Bucket=bucket_name, Key="test-key", ChecksumMode="ENABLED"
+    )
+    assert response[f"Checksum{algorithm}"] == checksum
+
+
+@mock_aws
+def test_put_object_with_wrong_checksum_trailer():
+    bucket_name = str(uuid.uuid4())
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    client.create_bucket(Bucket=bucket_name)
+
+    wrong_checksum = compute_checksum(b"other-data", "SHA256").decode("utf-8")
+    body = (
+        b"4\r\ndata\r\n0\r\nx-amz-checksum-sha256:"
+        + wrong_checksum.encode("utf-8")
+        + b"\r\n\r\n"
+    )
+    headers = {
+        "x-amz-content-sha256": "STREAMING-UNSIGNED-PAYLOAD-TRAILER",
+        "x-amz-decoded-content-length": "4",
+        "Content-Encoding": "aws-chunked",
+        "x-amz-trailer": "x-amz-checksum-sha256",
+        "x-amz-sdk-checksum-algorithm": "SHA256",
+    }
+    response = requests.put(
+        f"https://{bucket_name}.s3.amazonaws.com/test-key",
+        data=body,
+        headers=headers,
+    )
+    assert response.status_code == 400
+    assert "<Code>BadDigest</Code>" in response.text
+
+    # The object must not have been stored
+    with pytest.raises(ClientError) as exc:
+        client.head_object(Bucket=bucket_name, Key="test-key")
+    assert exc.value.response["Error"]["Code"] == "404"
 
 
 def add_proxy_details(kwargs):

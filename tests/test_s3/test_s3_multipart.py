@@ -696,6 +696,80 @@ def test_multipart_checksums(
 
 
 @mock_aws
+@pytest.mark.parametrize("algorithm", ["CRC32", "SHA256"])
+def test_upload_part_with_wrong_checksum(algorithm):
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    bucket_name = str(uuid4())
+    client.create_bucket(Bucket=bucket_name)
+    upload = client.create_multipart_upload(
+        Bucket=bucket_name, Key="the-key", ChecksumAlgorithm=algorithm
+    )
+
+    wrong_checksum = compute_checksum(b"other-data", algorithm).decode("utf-8")
+    with pytest.raises(ClientError) as exc:
+        client.upload_part(
+            Bucket=bucket_name,
+            Key="the-key",
+            UploadId=upload["UploadId"],
+            PartNumber=1,
+            Body=b"data",
+            **{f"Checksum{algorithm}": wrong_checksum},
+        )
+    err = exc.value.response["Error"]
+    assert err["Code"] == "BadDigest"
+    assert (
+        err["Message"]
+        == "The Content-MD5 or checksum value that you specified did not match what we received."
+    )
+    assert exc.value.response["ResponseMetadata"]["HTTPStatusCode"] == 400
+
+    # The part must not have been stored
+    parts = client.list_parts(
+        Bucket=bucket_name, Key="the-key", UploadId=upload["UploadId"]
+    )
+    assert parts.get("Parts", []) == []
+
+    # A part with the correct checksum is accepted and echoed back
+    checksum = compute_checksum(b"data", algorithm).decode("utf-8")
+    response = client.upload_part(
+        Bucket=bucket_name,
+        Key="the-key",
+        UploadId=upload["UploadId"],
+        PartNumber=1,
+        Body=b"data",
+        **{f"Checksum{algorithm}": checksum},
+    )
+    assert response[f"Checksum{algorithm}"] == checksum
+
+
+@mock_aws
+def test_upload_part_with_malformed_checksum():
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    bucket_name = str(uuid4())
+    client.create_bucket(Bucket=bucket_name)
+    upload = client.create_multipart_upload(
+        Bucket=bucket_name, Key="the-key", ChecksumAlgorithm="SHA256"
+    )
+
+    with pytest.raises(ClientError) as exc:
+        client.upload_part(
+            Bucket=bucket_name,
+            Key="the-key",
+            UploadId=upload["UploadId"],
+            PartNumber=1,
+            Body=b"data",
+            ChecksumSHA256="not-base64!!",
+        )
+    assert exc.value.response["Error"]["Code"] == "InvalidDigest"
+
+    # The part must not have been stored
+    parts = client.list_parts(
+        Bucket=bucket_name, Key="the-key", UploadId=upload["UploadId"]
+    )
+    assert parts.get("Parts", []) == []
+
+
+@mock_aws
 @reduced_min_part_size
 def test_multipart_duplicate_upload():
     s3_resource = boto3.resource("s3", region_name=DEFAULT_REGION_NAME)

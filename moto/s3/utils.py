@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 
 from requests.structures import CaseInsensitiveDict
 
-from moto.core.compat import HAS_CRT
+from moto.core.compat import HAS_CRC32C, HAS_CRT
 from moto.settings import S3_IGNORE_SUBDOMAIN_BUCKETNAME
 
 log = logging.getLogger(__name__)
@@ -227,6 +227,32 @@ def compute_checksum(body: bytes, algorithm: str, encode_base64: bool = True) ->
         return base64.b64encode(hashed_body)
     else:
         return hashed_body
+
+
+# Length (in bytes) of the raw digest for each supported checksum algorithm
+CHECKSUM_DIGEST_LENGTHS = {
+    "CRC32": 4,
+    "CRC32C": 4,
+    "CRC64NVME": 8,
+    "SHA1": 20,
+    "SHA256": 32,
+}
+
+
+def checksum_can_be_computed(algorithm: str) -> bool:
+    """
+    Whether compute_checksum() can produce an accurate digest for the given
+    algorithm in this environment. CRC32C and CRC64NVME fall back to CRC32
+    when their optional libraries are missing, so a client-provided checksum
+    for those algorithms can only be verified when the libraries are present.
+    """
+    if algorithm in ("CRC32", "SHA1", "SHA256"):
+        return True
+    if algorithm == "CRC32C":
+        return HAS_CRC32C
+    if algorithm == "CRC64NVME":
+        return HAS_CRT
+    return False
 
 
 def _hash(fn: Any, args: Any) -> bytes:
