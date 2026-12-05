@@ -1,3 +1,5 @@
+import base64
+import binascii
 import io
 import re
 import urllib.parse
@@ -32,6 +34,7 @@ from moto.utilities.utils import PARTITION_NAMES, get_partition
 from ..core.exceptions import SignatureDoesNotMatchError
 from .exceptions import (
     AccessForbidden,
+    BadDigest,
     BadRequest,
     BucketAccessDeniedError,
     BucketAlreadyExists,
@@ -42,6 +45,7 @@ from .exceptions import (
     IllegalLocationConstraintException,
     IncompatibleLocationConstraintException,
     InvalidContinuationToken,
+    InvalidDigest,
     InvalidLocationConstraintException,
     InvalidMaxPartArgument,
     InvalidMaxPartNumberArgument,
@@ -90,8 +94,10 @@ from .models import (
 )
 from .utils import (
     ARCHIVE_STORAGE_CLASSES,
+    CHECKSUM_DIGEST_LENGTHS,
     bucket_name_from_url,
     bucket_policy_is_public,
+    checksum_can_be_computed,
     compute_checksum,
     cors_matches_origin,
     metadata_from_headers,
@@ -2352,7 +2358,9 @@ class S3Response(BaseResponse):
         ):
             raise PreconditionFailed("If-None-Match")
 
-        checksum_algorithm, checksum_value = self._get_checksum(response_headers)
+        checksum_algorithm, checksum_value = self._get_checksum(
+            response_headers, validate=True
+        )
 
         bucket = self.backend.get_bucket(self.bucket_name)
         lock_enabled = bucket.object_lock_enabled
@@ -2394,7 +2402,9 @@ class S3Response(BaseResponse):
         response_headers.pop("x-amz-sdk-checksum-algorithm", None)
         return 200, response_headers, ""
 
-    def _get_checksum(self, response_headers: dict[str, Any]) -> tuple[str, str | None]:
+    def _get_checksum(
+        self, response_headers: dict[str, Any], validate: bool = False
+    ) -> tuple[str, str | None]:
         checksum_algorithm = self.headers.get("x-amz-sdk-checksum-algorithm", "")
         checksum_header = f"x-amz-checksum-{checksum_algorithm.lower()}"
         checksum_value = self.headers.get(checksum_header)
@@ -2402,11 +2412,26 @@ class S3Response(BaseResponse):
             # Extract the checksum-value from the body first
             search = re.search(rb"x-amz-checksum-\w+:(.+={1,2})", self.raw_body)
             checksum_value = search.group(1) if search else None
+        if isinstance(checksum_value, bytes):
+            checksum_value = checksum_value.decode("utf-8")
+
+        provided: dict[str, str] = {}
+        if validate:
+            # Collect every checksum the client supplied for this payload:
+            # explicit x-amz-checksum-<algorithm> headers, plus the value
+            # that was sent as a trailer for x-amz-sdk-checksum-algorithm
+            for algorithm in CHECKSUM_DIGEST_LENGTHS:
+                value = self.headers.get(f"x-amz-checksum-{algorithm.lower()}")
+                if value:
+                    provided[algorithm] = (
+                        value.decode("utf-8") if isinstance(value, bytes) else value
+                    )
+            if checksum_algorithm and checksum_value:
+                provided[checksum_algorithm] = checksum_value
+            for algorithm, value in provided.items():
+                self._validate_checksum(algorithm, value)
+
         if checksum_value:
-            # TODO: AWS computes the provided value and verifies it's the same
-            # Afterwards, it should be returned in every subsequent call
-            if isinstance(checksum_value, bytes):
-                checksum_value = checksum_value.decode("utf-8")
             response_headers.update({checksum_header: checksum_value})
         elif checksum_algorithm:
             # If the value is not provided, we compute it and only return it as part of this request
@@ -2416,7 +2441,30 @@ class S3Response(BaseResponse):
             if isinstance(checksum_value, bytes):
                 checksum_value = checksum_value.decode("utf-8")
             response_headers.update({checksum_header: checksum_value})
+        elif provided:
+            # The client supplied a checksum without x-amz-sdk-checksum-algorithm
+            # (e.g. PutObject with ChecksumSHA256) - store and echo it, as AWS does
+            checksum_algorithm, checksum_value = next(iter(provided.items()))
+            response_headers.update(
+                {f"x-amz-checksum-{checksum_algorithm.lower()}": checksum_value}
+            )
         return checksum_algorithm, checksum_value
+
+    def _validate_checksum(self, algorithm: str, checksum_value: str) -> None:
+        if algorithm not in CHECKSUM_DIGEST_LENGTHS:
+            return
+        try:
+            provided_digest = base64.b64decode(checksum_value.strip(), validate=True)
+        except (binascii.Error, ValueError):
+            raise InvalidDigest
+        if len(provided_digest) != CHECKSUM_DIGEST_LENGTHS[algorithm]:
+            raise InvalidDigest
+        if checksum_can_be_computed(algorithm):
+            computed_digest = compute_checksum(
+                self.body or b"", algorithm=algorithm, encode_base64=False
+            )
+            if computed_digest != provided_digest:
+                raise BadDigest
 
     def copy_object(self) -> TYPE_RESPONSE:
         # you can have a quoted ?version=abc with a version Id, so work on
@@ -2625,12 +2673,16 @@ class S3Response(BaseResponse):
 
         if part_number > 10000:
             raise InvalidMaxPartNumberArgument(part_number)
+
+        response_headers = self._get_cors_headers_other()
+        # Validate any client-provided checksum before storing the part -
+        # a rejected part must not be stored
+        self._get_checksum(response_headers, validate=True)
+
         key = self.backend.upload_part(
             self.bucket_name, upload_id, part_number, self.body
         )
 
-        response_headers = self._get_cors_headers_other()
-        self._get_checksum(response_headers)
         response_headers.update(key.response_dict)
         response_headers["content-length"] = "0"
         return 200, response_headers, ""
