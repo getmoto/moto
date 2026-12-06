@@ -50,7 +50,7 @@ import sys
 import marko
 import requests
 from marko.block import Document, Heading, Paragraph, List, ListItem
-from marko.parser.inline import Link, Literal, StrongEmphasis, RawText
+from marko.inline import Link, Literal, StrongEmphasis, RawText
 
 MANAGED_RULES_OUTPUT_FILENAME = "../moto/config/resources/aws_managed_rules.json"
 
