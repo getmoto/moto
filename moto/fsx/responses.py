@@ -92,7 +92,7 @@ class FSxResponse(BaseResponse):
                 "Lifecycle": lifecycle,
                 "WindowsResponse": windows_response,
                 "LustreResponse": lustre_response,
-                "OpenZfsResponse": open_zfs_response,
+                "OpenZFSResponse": open_zfs_response,
             }
         )
 
@@ -134,6 +134,110 @@ class FSxResponse(BaseResponse):
         )
         list_backups = [backup.to_dict() for backup in backups]
         return json.dumps({"Backups": list_backups, "NextToken": next_token})
+
+    def create_storage_virtual_machine(self) -> str:
+        params = json.loads(self.body)
+        svm = self.fsx_backend.create_storage_virtual_machine(
+            file_system_id=params.get("FileSystemId"),
+            name=params.get("Name"),
+            active_directory_configuration=params.get("ActiveDirectoryConfiguration"),
+            client_request_token=params.get("ClientRequestToken"),
+            svm_admin_password=params.get("SvmAdminPassword"),
+            root_volume_security_style=params.get("RootVolumeSecurityStyle"),
+            tags=params.get("Tags"),
+        )
+        return json.dumps({"StorageVirtualMachine": svm.to_dict()})
+
+    def describe_storage_virtual_machines(self) -> str:
+        params = json.loads(self.body)
+        svms, next_token = self.fsx_backend.describe_storage_virtual_machines(
+            storage_virtual_machine_ids=params.get("StorageVirtualMachineIds"),
+            filters=params.get("Filters"),
+            max_results=params.get("MaxResults"),
+            next_token=params.get("NextToken"),
+        )
+        return json.dumps(
+            {
+                "StorageVirtualMachines": [svm.to_dict() for svm in svms],
+                "NextToken": next_token,
+            }
+        )
+
+    def update_storage_virtual_machine(self) -> str:
+        params = json.loads(self.body)
+        svm = self.fsx_backend.update_storage_virtual_machine(
+            storage_virtual_machine_id=params.get("StorageVirtualMachineId"),
+            active_directory_configuration=params.get("ActiveDirectoryConfiguration"),
+            client_request_token=params.get("ClientRequestToken"),
+            svm_admin_password=params.get("SvmAdminPassword"),
+        )
+        return json.dumps({"StorageVirtualMachine": svm.to_dict()})
+
+    def delete_storage_virtual_machine(self) -> str:
+        params = json.loads(self.body)
+        svm = self.fsx_backend.delete_storage_virtual_machine(
+            storage_virtual_machine_id=params.get("StorageVirtualMachineId"),
+            client_request_token=params.get("ClientRequestToken"),
+        )
+        return json.dumps(
+            {
+                "StorageVirtualMachineId": svm.storage_virtual_machine_id,
+                "Lifecycle": svm.lifecycle,
+            }
+        )
+
+    def create_volume(self) -> str:
+        params = json.loads(self.body)
+        volume = self.fsx_backend.create_volume(
+            volume_type=params.get("VolumeType"),
+            name=params.get("Name"),
+            ontap_configuration=params.get("OntapConfiguration"),
+            open_zfs_configuration=params.get("OpenZFSConfiguration"),
+            client_request_token=params.get("ClientRequestToken"),
+            tags=params.get("Tags"),
+        )
+        return json.dumps({"Volume": volume.to_dict()})
+
+    def describe_volumes(self) -> str:
+        params = json.loads(self.body)
+        volumes, next_token = self.fsx_backend.describe_volumes(
+            volume_ids=params.get("VolumeIds"),
+            filters=params.get("Filters"),
+            max_results=params.get("MaxResults"),
+            next_token=params.get("NextToken"),
+        )
+        return json.dumps(
+            {
+                "Volumes": [volume.to_dict() for volume in volumes],
+                "NextToken": next_token,
+            }
+        )
+
+    def update_volume(self) -> str:
+        params = json.loads(self.body)
+        volume = self.fsx_backend.update_volume(
+            volume_id=params.get("VolumeId"),
+            name=params.get("Name"),
+            ontap_configuration=params.get("OntapConfiguration"),
+            open_zfs_configuration=params.get("OpenZFSConfiguration"),
+            client_request_token=params.get("ClientRequestToken"),
+        )
+        return json.dumps({"Volume": volume.to_dict()})
+
+    def delete_volume(self) -> str:
+        params = json.loads(self.body)
+        volume, ontap_response = self.fsx_backend.delete_volume(
+            volume_id=params.get("VolumeId"),
+            ontap_configuration=params.get("OntapConfiguration"),
+            open_zfs_configuration=params.get("OpenZFSConfiguration"),
+            client_request_token=params.get("ClientRequestToken"),
+        )
+        response = {
+            "VolumeId": volume.volume_id,
+            "Lifecycle": volume.lifecycle,
+            "OntapResponse": ontap_response,
+        }
+        return json.dumps({k: v for k, v in response.items() if v})
 
     def tag_resource(self) -> TYPE_RESPONSE:
         params = json.loads(self.body)

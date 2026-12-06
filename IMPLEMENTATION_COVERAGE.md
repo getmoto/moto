@@ -5628,7 +5628,7 @@
 
 ## fsx
 <details>
-<summary>18% implemented</summary>
+<summary>35% implemented</summary>
 
 - [ ] associate_file_system_aliases
 - [ ] cancel_data_repository_task
@@ -5642,16 +5642,16 @@
 - [X] create_file_system
 - [ ] create_file_system_from_backup
 - [ ] create_snapshot
-- [ ] create_storage_virtual_machine
-- [ ] create_volume
+- [X] create_storage_virtual_machine
+- [X] create_volume
 - [ ] create_volume_from_backup
 - [X] delete_backup
 - [ ] delete_data_repository_association
 - [ ] delete_file_cache
 - [X] delete_file_system
 - [ ] delete_snapshot
-- [ ] delete_storage_virtual_machine
-- [ ] delete_volume
+- [X] delete_storage_virtual_machine
+- [X] delete_volume
 - [X] describe_backups
 - [ ] describe_data_repository_associations
 - [ ] describe_data_repository_tasks
@@ -5661,8 +5661,8 @@
 - [ ] describe_s3_access_point_attachments
 - [ ] describe_shared_vpc_configuration
 - [ ] describe_snapshots
-- [ ] describe_storage_virtual_machines
-- [ ] describe_volumes
+- [X] describe_storage_virtual_machines
+- [X] describe_volumes
 - [ ] detach_and_delete_s3_access_point
 - [ ] disassociate_file_system_aliases
 - [X] list_tags_for_resource
@@ -5676,8 +5676,8 @@
 - [ ] update_file_system
 - [ ] update_shared_vpc_configuration
 - [ ] update_snapshot
-- [ ] update_storage_virtual_machine
-- [ ] update_volume
+- [X] update_storage_virtual_machine
+- [X] update_volume
 </details>
 
 ## glacier
