@@ -15,6 +15,7 @@ sagemaker
 |start-h3| Implemented features for this service |end-h3|
 
 - [ ] add_association
+- [ ] add_candidate
 - [ ] add_inference_gateway
 - [X] add_tags
 - [X] associate_trial_component
@@ -67,6 +68,7 @@ sagemaker
 - [ ] create_inference_router
 - [ ] create_job
 - [ ] create_labeling_job
+- [ ] create_leaderboard
 - [ ] create_mlflow_app
 - [ ] create_mlflow_tracking_server
 - [X] create_model
@@ -74,6 +76,7 @@ sagemaker
 - [X] create_model_card
 - [ ] create_model_card_export_job
 - [X] create_model_explainability_job_definition
+- [ ] create_model_monitor_config
 - [X] create_model_package
 - [X] create_model_package_group
 - [X] create_model_quality_job_definition
@@ -110,6 +113,7 @@ sagemaker
 - [ ] delete_app_image_config
 - [ ] delete_artifact
 - [ ] delete_association
+- [ ] delete_candidate
 - [X] delete_cluster
 - [ ] delete_cluster_extension
 - [ ] delete_cluster_scheduler_config
@@ -140,12 +144,14 @@ sagemaker
 - [ ] delete_inference_experiment
 - [ ] delete_inference_router
 - [ ] delete_job
+- [ ] delete_leaderboard
 - [ ] delete_mlflow_app
 - [ ] delete_mlflow_tracking_server
 - [X] delete_model
 - [X] delete_model_bias_job_definition
 - [X] delete_model_card
 - [X] delete_model_explainability_job_definition
+- [ ] delete_model_monitor_config
 - [ ] delete_model_package
 - [ ] delete_model_package_group
 - [ ] delete_model_package_group_policy
@@ -257,10 +263,14 @@ sagemaker
 - [X] disassociate_trial_component
 - [ ] enable_sagemaker_servicecatalog_portfolio
 - [ ] extend_training_plan
+- [ ] get_candidate
 - [ ] get_capacity_reservation_usage
 - [ ] get_device_fleet_report
 - [ ] get_endpoint_policy
+- [ ] get_leaderboard
 - [ ] get_lineage_group_policy
+- [ ] get_model_monitor_config
+- [ ] get_model_monitor_execution
 - [ ] get_model_package_group_policy
 - [ ] get_sagemaker_servicecatalog_portfolio_status
 - [ ] get_scaling_configuration_recommendation
@@ -277,6 +287,7 @@ sagemaker
 - [ ] list_artifacts
 - [ ] list_associations
 - [X] list_auto_ml_jobs
+- [ ] list_candidates
 - [ ] list_candidates_for_auto_ml_job
 - [ ] list_capacity_reservations
 - [ ] list_cluster_events
@@ -319,6 +330,7 @@ sagemaker
 - [ ] list_jobs
 - [ ] list_labeling_jobs
 - [ ] list_labeling_jobs_for_workteam
+- [ ] list_leaderboards
 - [ ] list_lineage_groups
 - [ ] list_mlflow_apps
 - [ ] list_mlflow_tracking_servers
@@ -328,6 +340,8 @@ sagemaker
 - [X] list_model_cards
 - [X] list_model_explainability_job_definitions
 - [ ] list_model_metadata
+- [ ] list_model_monitor_configs
+- [ ] list_model_monitor_executions
 - [X] list_model_package_groups
 - [X] list_model_packages
 - [X] list_model_quality_job_definitions
@@ -444,6 +458,7 @@ Only a few SearchExpressions are implemented. Please open a bug report if you fi
 - [ ] update_mlflow_app
 - [ ] update_mlflow_tracking_server
 - [X] update_model_card
+- [ ] update_model_monitor_config
 - [X] update_model_package
 - [ ] update_monitoring_alert
 - [ ] update_monitoring_schedule

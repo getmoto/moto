@@ -22,6 +22,7 @@ ec2
 - [ ] accept_transit_gateway_client_vpn_attachment
 - [ ] accept_transit_gateway_multicast_domain_associations
 - [X] accept_transit_gateway_peering_attachment
+- [ ] accept_transit_gateway_sse_connect_attachment
 - [ ] accept_transit_gateway_vpc_attachment
 - [ ] accept_vpc_endpoint_connections
 - [X] accept_vpc_peering_connection
@@ -152,6 +153,9 @@ ec2
 - [ ] create_route_server_peer
 - [X] create_route_table
 - [ ] create_secondary_network
+- [ ] create_secondary_network_acl
+- [ ] create_secondary_network_acl_association
+- [ ] create_secondary_network_acl_entries
 - [ ] create_secondary_subnet
 - [X] create_security_group
 - [X] create_snapshot
@@ -188,6 +192,12 @@ The CopyTagsFromSource-parameter is not yet implemented.
 - [ ] create_verified_access_group
 - [ ] create_verified_access_instance
 - [ ] create_verified_access_trust_provider
+- [ ] create_virtual_edge_network_gateway
+- [ ] create_virtual_edge_network_gateway_allowed_advertisement
+- [ ] create_virtual_edge_network_gateway_route_table
+- [ ] create_virtual_edge_network_gateway_route_table_association
+- [ ] create_virtual_edge_network_gateway_routes
+- [ ] create_virtual_edge_network_route_server_peer
 - [X] create_volume
 - [X] create_vpc
 - [ ] create_vpc_block_public_access_exclusion
@@ -263,6 +273,9 @@ and the version numbers that could not be found.
 - [ ] delete_route_server_peer
 - [X] delete_route_table
 - [ ] delete_secondary_network
+- [ ] delete_secondary_network_acl
+- [ ] delete_secondary_network_acl_association
+- [ ] delete_secondary_network_acl_entries
 - [ ] delete_secondary_subnet
 - [X] delete_security_group
 - [X] delete_snapshot
@@ -294,6 +307,12 @@ and the version numbers that could not be found.
 - [ ] delete_verified_access_group
 - [ ] delete_verified_access_instance
 - [ ] delete_verified_access_trust_provider
+- [ ] delete_virtual_edge_network_gateway
+- [ ] delete_virtual_edge_network_gateway_allowed_advertisement
+- [ ] delete_virtual_edge_network_gateway_route_table
+- [ ] delete_virtual_edge_network_gateway_route_table_association
+- [ ] delete_virtual_edge_network_gateway_routes
+- [ ] delete_virtual_edge_network_route_server_peer
 - [X] delete_volume
 - [X] delete_vpc
 - [ ] delete_vpc_block_public_access_exclusion
@@ -464,6 +483,9 @@ The Filters-parameter is not yet implemented
 - [ ] describe_scheduled_instance_availability
 - [ ] describe_scheduled_instances
 - [ ] describe_secondary_interfaces
+- [ ] describe_secondary_network_acl_associations
+- [ ] describe_secondary_network_acl_entries
+- [ ] describe_secondary_network_acls
 - [ ] describe_secondary_networks
 - [ ] describe_secondary_subnets
 - [ ] describe_security_group_references
@@ -506,6 +528,14 @@ The Filters-parameter is not yet implemented
 - [ ] describe_verified_access_instance_logging_configurations
 - [ ] describe_verified_access_instances
 - [ ] describe_verified_access_trust_providers
+- [ ] describe_virtual_edge_network_gateway_allowed_advertisements
+- [ ] describe_virtual_edge_network_gateway_route_table_associations
+- [ ] describe_virtual_edge_network_gateway_route_table_fib
+- [ ] describe_virtual_edge_network_gateway_route_table_rib
+- [ ] describe_virtual_edge_network_gateway_route_tables
+- [ ] describe_virtual_edge_network_gateway_routes
+- [ ] describe_virtual_edge_network_gateways
+- [ ] describe_virtual_edge_network_route_server_peers
 - [ ] describe_volume_attribute
 - [ ] describe_volume_status
 - [X] describe_volumes
@@ -627,6 +657,7 @@ The DryRun parameter is ignored.
 - [ ] export_image
 - [ ] export_transit_gateway_routes
 - [ ] export_verified_access_instance_client_configuration
+- [ ] failover_volumes
 - [ ] get_active_vpn_tunnel_status
 - [ ] get_allowed_images_settings
 - [ ] get_associated_enclave_certificate_iam_roles
@@ -835,6 +866,7 @@ The following parameters are not yet implemented: RemovePrivateDnsName
 - [ ] reject_transit_gateway_client_vpn_attachment
 - [ ] reject_transit_gateway_multicast_domain_associations
 - [X] reject_transit_gateway_peering_attachment
+- [ ] reject_transit_gateway_sse_connect_attachment
 - [ ] reject_transit_gateway_vpc_attachment
 - [ ] reject_vpc_endpoint_connections
 - [X] reject_vpc_peering_connection

@@ -43,6 +43,7 @@ emr
 - [ ] get_session
 - [ ] get_session_endpoint
 - [ ] get_studio_session_mapping
+- [ ] get_system_tables_configuration
 - [X] list_bootstrap_actions
 - [X] list_clusters
 - [ ] list_instance_fleets
@@ -71,6 +72,7 @@ Pagination is not yet implemented
 - [ ] put_auto_termination_policy
 - [X] put_block_public_access_configuration
 - [ ] put_managed_scaling_policy
+- [ ] put_system_tables_configuration
 - [X] remove_auto_scaling_policy
 - [ ] remove_auto_termination_policy
 - [ ] remove_managed_scaling_policy

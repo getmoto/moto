@@ -45,6 +45,7 @@ athena
 - [ ] get_notebook_metadata
 - [X] get_prepared_statement
 - [X] get_query_execution
+- [ ] get_query_result_stream
 - [X] get_query_results
   
 Queries are not executed by Moto, so this call will always return 0 rows by default.

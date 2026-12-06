@@ -24,6 +24,7 @@ backup
 - [X] create_backup_vault
 - [ ] create_framework
 - [ ] create_legal_hold
+- [ ] create_local_backup_vault
 - [ ] create_logically_air_gapped_backup_vault
 - [X] create_report_plan
   

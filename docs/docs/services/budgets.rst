@@ -31,6 +31,8 @@ budgets
 - [ ] describe_budget_actions_for_budget
 - [ ] describe_budget_notifications_for_account
 - [ ] describe_budget_performance_history
+- [ ] describe_budget_spend
+- [ ] describe_budget_spend_for_principal
 - [X] describe_budgets
   
 Pagination is not yet implemented

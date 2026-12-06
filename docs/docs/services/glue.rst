@@ -128,6 +128,7 @@ The following parameters/features are not yet implemented: Glue Schema Registry:
 - [ ] get_blueprint_run
 - [ ] get_blueprint_runs
 - [ ] get_catalog
+- [ ] get_catalog_discovery
 - [ ] get_catalog_import_status
 - [ ] get_catalogs
 - [ ] get_classifier
@@ -172,6 +173,7 @@ The following parameters/features are not yet implemented: Glue Schema Registry:
 - [X] get_job_runs
 - [ ] get_job_upgrade_analysis
 - [X] get_jobs
+- [ ] get_lineage_node
 - [ ] get_mapping
 - [ ] get_materialized_view_refresh_task_run
 - [ ] get_ml_task_run
@@ -212,6 +214,7 @@ in the requested `SegmentNumber` are returned.
 - [ ] get_statement
 - [ ] get_system_logs_for_job_run
 - [ ] get_system_logs_for_session
+- [ ] get_system_table
 - [X] get_table
 - [ ] get_table_optimizer
 - [X] get_table_version
@@ -267,9 +270,11 @@ in the requested `SegmentNumber` are returned.
 - [ ] list_usage_profiles
 - [X] list_workflows
 - [ ] modify_integration
+- [ ] post_lineage_event
 - [ ] publish_data_quality_result_v2
 - [ ] put_asset
 - [ ] put_attachment
+- [ ] put_catalog_discovery
 - [X] put_data_catalog_encryption_settings
 - [ ] put_data_catalog_export_configuration
 - [ ] put_data_quality_profile_annotation
@@ -344,6 +349,7 @@ The SchemaVersionNumber-argument is not yet implemented
 
 
 - [ ] update_source_control_from_job
+- [ ] update_system_table
 - [X] update_table
 - [ ] update_table_optimizer
 - [ ] update_trigger
