@@ -418,6 +418,9 @@ class BaseResponse(ActionAuthenticatorMixin):
         return self._get_action_from_request(self.normalized_request)
 
     def _get_iam_action(self) -> str:
+        # While most API calls match their IAM permission name directly,
+        # some do not (notably S3), so we provide an overridable method
+        # here to handle those cases.
         return self._get_action()
 
     def parse_parameters(self, request: Request) -> None:

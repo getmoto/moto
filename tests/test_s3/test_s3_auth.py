@@ -221,7 +221,7 @@ def test_delete_objects_without_access_throws_custom_error():
 
 
 @mock_aws
-def test_regression():
+def test_api_methods_whose_iam_action_name_differs():
     bucket_name = str(uuid4())
     s3 = boto3.client("s3", region_name="us-east-1")
     s3.create_bucket(Bucket=bucket_name)
@@ -252,7 +252,11 @@ def test_regression():
     )
     obj_key = str(uuid4())
     with enable_iam_authentication():
+        # IAM Action: s3:PutObject
         s3.put_object(Bucket=bucket_name, Key=obj_key, Body=b"x")
+        # IAM Action: s3:PutObject
         s3.create_multipart_upload(Bucket=bucket_name, Key="multipart/upload")
+        # IAM Action: s3:GetObject
         s3.head_object(Bucket=bucket_name, Key=obj_key)
+        # IAM Action: s3:ListBucket
         s3.list_objects_v2(Bucket=bucket_name)
