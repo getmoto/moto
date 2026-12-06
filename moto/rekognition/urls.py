@@ -7,5 +7,6 @@ url_bases = [
 ]
 
 url_paths = {
-    "{0}/$": RekognitionResponse.dispatch,
+    "{0}/$": RekognitionResponse.dispatch,  # json protocol
+    "{0}/.*": RekognitionResponse.dispatch,  # cbor protocol
 }

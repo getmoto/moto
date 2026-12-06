@@ -2,4 +2,7 @@ from .responses import SWFResponse
 
 url_bases = [r"https?://swf\.(.+)\.amazonaws\.com"]
 
-url_paths = {"{0}/$": SWFResponse.dispatch}
+url_paths = {
+    "{0}/$": SWFResponse.dispatch,  # json protocol
+    "{0}/.*": SWFResponse.dispatch,  # cbor protocol
+}
