@@ -2338,25 +2338,13 @@ class S3Response(BaseResponse):
         storage_class = self.headers.get("x-amz-storage-class", "STANDARD")
         encryption = self.headers.get("x-amz-server-side-encryption")
         kms_key_id = self.headers.get("x-amz-server-side-encryption-aws-kms-key-id")
-        if_match = self.headers.get("If-Match")
-        if_none_match = self.headers.get("If-None-Match")
         bucket_key_enabled = self.headers.get(
             "x-amz-server-side-encryption-bucket-key-enabled"
         )
         if bucket_key_enabled is not None:
             bucket_key_enabled = str(bucket_key_enabled).lower()
 
-        if if_match:
-            if not (obj := self.backend.get_object(self.bucket_name, key_name)):
-                raise MissingKey
-            # Check if the ETags are the same. S3 doesn't seem to care about quotes, so we shouldn't either
-            elif if_match.replace('"', "") != obj.etag.replace('"', ""):
-                raise PreconditionFailed("If-Match")
-        if (
-            if_none_match == "*"
-            and self.backend.get_object(self.bucket_name, key_name) is not None
-        ):
-            raise PreconditionFailed("If-None-Match")
+        self._check_destination_preconditions(key_name)
 
         checksum_algorithm, checksum_value = self._get_checksum(response_headers)
 
@@ -2399,6 +2387,21 @@ class S3Response(BaseResponse):
         # x-amz-sdk-checksum-algorithm is a request header and should not be included in the response.
         response_headers.pop("x-amz-sdk-checksum-algorithm", None)
         return 200, response_headers, ""
+
+    def _check_destination_preconditions(self, key_name: str) -> None:
+        if_match = self.headers.get("If-Match")
+        if_none_match = self.headers.get("If-None-Match")
+        if not if_match and if_none_match != "*":
+            return
+
+        target = self.backend.get_object(self.bucket_name, key_name)
+        if if_match:
+            if target is None:
+                raise MissingKey
+            if if_match.replace('"', "") != target.etag.replace('"', ""):
+                raise PreconditionFailed("If-Match")
+        if if_none_match == "*" and target is not None:
+            raise PreconditionFailed("If-None-Match")
 
     def _get_checksum(self, response_headers: dict[str, Any]) -> tuple[str, str | None]:
         checksum_algorithm = self.headers.get("x-amz-sdk-checksum-algorithm", "")
@@ -2474,6 +2477,7 @@ class S3Response(BaseResponse):
 
             mdirective = self.headers.get("x-amz-metadata-directive")
             metadata = metadata_from_headers(self.headers)
+            self._check_destination_preconditions(key_name)
             self.backend.copy_object(
                 key_to_copy,
                 self.bucket_name,
