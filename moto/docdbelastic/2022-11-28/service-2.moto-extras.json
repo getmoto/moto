@@ -1,0 +1,19 @@
+{
+  "version": 1.0,
+  "merge": {
+    "operations": {
+      "CopyClusterSnapshot": {
+        "http": {"requestUri": "/cluster-snapshot/{snapshotArn+}/copy"}
+      },
+      "RestoreClusterFromSnapshot": {
+        "http": {"requestUri": "/cluster-snapshot/{snapshotArn+}/restore"}
+      },
+      "StartCluster": {
+        "http": {"requestUri": "/cluster/{clusterArn+}/start"}
+      },
+      "StopCluster": {
+        "http": {"requestUri": "/cluster/{clusterArn+}/stop"}
+      }
+    }
+  }
+}
