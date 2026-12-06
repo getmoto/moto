@@ -2068,6 +2068,22 @@
   "Location": "ap-southeast-5a"
  },
  {
+  "InstanceType": "t9g.medium",
+  "Location": "ap-southeast-5a"
+ },
+ {
+  "InstanceType": "t9g.micro",
+  "Location": "ap-southeast-5a"
+ },
+ {
+  "InstanceType": "t9g.nano",
+  "Location": "ap-southeast-5a"
+ },
+ {
+  "InstanceType": "t9g.small",
+  "Location": "ap-southeast-5a"
+ },
+ {
   "InstanceType": "u7i-6tb.112xlarge",
   "Location": "ap-southeast-5a"
  },
@@ -4220,6 +4236,22 @@
   "Location": "ap-southeast-5b"
  },
  {
+  "InstanceType": "t9g.medium",
+  "Location": "ap-southeast-5b"
+ },
+ {
+  "InstanceType": "t9g.micro",
+  "Location": "ap-southeast-5b"
+ },
+ {
+  "InstanceType": "t9g.nano",
+  "Location": "ap-southeast-5b"
+ },
+ {
+  "InstanceType": "t9g.small",
+  "Location": "ap-southeast-5b"
+ },
+ {
   "InstanceType": "x2idn.16xlarge",
   "Location": "ap-southeast-5b"
  },
@@ -5676,6 +5708,10 @@
   "Location": "ap-southeast-5c"
  },
  {
+  "InstanceType": "p6-b300.48xlarge",
+  "Location": "ap-southeast-5c"
+ },
+ {
   "InstanceType": "r6g.12xlarge",
   "Location": "ap-southeast-5c"
  },
@@ -6205,6 +6241,22 @@
  },
  {
   "InstanceType": "t8i.small",
+  "Location": "ap-southeast-5c"
+ },
+ {
+  "InstanceType": "t9g.medium",
+  "Location": "ap-southeast-5c"
+ },
+ {
+  "InstanceType": "t9g.micro",
+  "Location": "ap-southeast-5c"
+ },
+ {
+  "InstanceType": "t9g.nano",
+  "Location": "ap-southeast-5c"
+ },
+ {
+  "InstanceType": "t9g.small",
   "Location": "ap-southeast-5c"
  },
  {
