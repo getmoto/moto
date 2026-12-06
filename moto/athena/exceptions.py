@@ -17,3 +17,7 @@ class MetadataException(AthenaException):
 
 class QueryStillRunning(InvalidRequestException):
     message = "Query has not yet finished. Current state: {current_status}"
+
+
+class QueryExecutionNotFound(InvalidRequestException):
+    message = "QueryExecution {exec_id} was not found"
