@@ -3,4 +3,7 @@
 from .responses import FirehoseResponse
 
 url_bases = [r"https?://firehose\.(.+)\.amazonaws\.com"]
-url_paths = {"{0}/$": FirehoseResponse.dispatch}
+url_paths = {
+    "{0}/$": FirehoseResponse.dispatch,  # json protocol
+    "{0}/.*": FirehoseResponse.dispatch,  # cbor protocol
+}
