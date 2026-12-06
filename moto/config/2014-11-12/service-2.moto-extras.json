@@ -1,0 +1,27 @@
+{
+  "version": 1.0,
+  "merge": {
+    "shapes": {
+      "InvalidDeliveryFrequency": {
+        "type": "structure",
+        "members": {},
+        "exception": true
+      },
+      "InvalidInput": {
+        "type": "structure",
+        "members": {},
+        "exception": true
+      },
+      "InvalidResourceType": {
+        "type": "structure",
+        "members": {},
+        "exception": true
+      },
+      "ParamValidationError": {
+        "type": "structure",
+        "members": {},
+        "exception": true
+      }
+    }
+  }
+}
