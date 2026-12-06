@@ -1,40 +1,37 @@
-from moto.core.exceptions import JsonRESTError
+"""Exceptions raised by the events service."""
+
+from moto.core.exceptions import ServiceException
 
 
-class IllegalStatusException(JsonRESTError):
-    code = 400
-
-    def __init__(self, message: str):
-        super().__init__("IllegalStatusException", message)
+class EventsException(ServiceException):
+    pass
 
 
-class InvalidEventPatternException(JsonRESTError):
-    code = 400
+class IllegalStatusException(EventsException):
+    code = "IllegalStatusException"
+
+
+class InvalidEventPatternException(EventsException):
+    code = "InvalidEventPatternException"
 
     def __init__(self, reason: str | None = None):
         msg = "Event pattern is not valid. "
         if reason:
             msg += f"Reason: {reason}"
-
-        super().__init__("InvalidEventPatternException", msg)
-
-
-class ResourceNotFoundException(JsonRESTError):
-    code = 400
-
-    def __init__(self, message: str):
-        super().__init__("ResourceNotFoundException", message)
+        super().__init__(msg)
 
 
-class ResourceAlreadyExistsException(JsonRESTError):
-    code = 400
-
-    def __init__(self, message: str):
-        super().__init__("ResourceAlreadyExistsException", message)
+class InvalidParameterValue(EventsException):
+    code = "InvalidParameterValue"
 
 
-class ValidationException(JsonRESTError):
-    code = 400
+class ResourceNotFoundException(EventsException):
+    code = "ResourceNotFoundException"
 
-    def __init__(self, message: str):
-        super().__init__("ValidationException", message)
+
+class ResourceAlreadyExistsException(EventsException):
+    code = "ResourceAlreadyExistsException"
+
+
+class ValidationException(EventsException):
+    code = "ValidationException"

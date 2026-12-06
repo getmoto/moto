@@ -4,7 +4,7 @@
 ruff==0.14.10
 click
 inflection
-lxml
+marko
 mypy
 typing-extensions
 packaging

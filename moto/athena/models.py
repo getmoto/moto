@@ -5,7 +5,7 @@ from datetime import datetime
 from typing import Any
 
 from moto.athena.exceptions import (
-    InvalidArgumentException,
+    InvalidRequestException,
     MetadataException,
     QueryStillRunning,
 )
@@ -523,7 +523,7 @@ class AthenaBackend(BaseBackend, TaggableResourcesMixin):
 
     def update_capacity_reservation(self, name: str, target_dpus: int) -> None:
         if name not in self.capacity_reservations:
-            raise InvalidArgumentException("Capacity Reservation does not exist")
+            raise InvalidRequestException("Capacity Reservation does not exist")
 
         self.capacity_reservations[name].target_dpus = target_dpus
 
