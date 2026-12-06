@@ -233,6 +233,12 @@ class S3Response(BaseResponse):
                 self.raw_body, int(request.headers["x-amz-decoded-content-length"])
             )
 
+    def _get_iam_action(self) -> str:
+        # data["Action"] is actually the IAM action required to execute a
+        # particular API method, and in S3 the two names don't always match,
+        # e.g. IAM action s3:PutObject is required for S3:CreateMultipartUpload.
+        return self.data["Action"]
+
     def get_safe_path(self) -> str:
         return unquote(self.raw_path)
 
