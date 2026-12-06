@@ -205,9 +205,9 @@ def compute_checksum(body: bytes, algorithm: str, encode_base64: bool = True) ->
         hashed_body = _hash(hashlib.sha1, (body,))
     elif algorithm == "CRC32C":
         try:
-            import crc32c
+            import crc32c_rs
 
-            hashed_body = crc32c.crc32c(body).to_bytes(4, "big")
+            hashed_body = crc32c_rs.crc32c(body).to_bytes(4, "big")
         except:  # noqa: E722 Do not use bare except
             # Optional library Can't be found - just revert to CRC32
             hashed_body = binascii.crc32(body).to_bytes(4, "big")
