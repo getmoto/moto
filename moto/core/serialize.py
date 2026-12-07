@@ -769,6 +769,8 @@ class BaseRestSerializer(ResponseSerializer):
                 resp = super()._serialized_result_to_response(
                     resp, result, shape, serialized_result.get("body", {})
                 )
+        if "status_code" in serialized_result:
+            resp["status_code"] = serialized_result["status_code"]
         if "headers" in serialized_result:
             resp["headers"].update(serialized_result["headers"])
         if resp["body"] and "Content-Type" not in resp["headers"]:
@@ -820,6 +822,10 @@ class BaseRestSerializer(ResponseSerializer):
                     header_serializer.serialize(
                         serialized["headers"], member_value, shape, key_name
                     )
+            elif shape.is_http_response_code_trait:
+                member_value = self.get_value(value, key, shape)
+                if member_value is not None:
+                    serialized["status_code"] = int(member_value)
         elif "body" in serialized:
             if not serialized["body"]:
                 serialized["body"] = self.MAP_TYPE()
