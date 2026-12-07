@@ -553,8 +553,12 @@ class FakeMultipart(BaseModel):
         return start, start + self.completed_part_sizes[part_number - 1] - 1
 
     def list_parts(self, part_number_marker: int, max_parts: int) -> Iterator[FakeKey]:
-        max_marker = part_number_marker + max_parts
-        for part_id in self.partlist[part_number_marker:max_marker]:
+        # PartNumberMarker is a part number, not an offset into self.partlist:
+        # S3 returns the parts whose number is strictly greater than the marker.
+        part_numbers = (
+            number for number in self.partlist if number > part_number_marker
+        )
+        for part_id in itertools.islice(part_numbers, max_parts):
             yield self.parts[part_id]
 
     def dispose(self) -> None:
@@ -2698,7 +2702,12 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         self, bucket_name: str, multipart_id: str, next_part_number_marker: int
     ) -> bool:
         bucket = self.get_bucket(bucket_name)
-        return len(bucket.multiparts[multipart_id].parts) > next_part_number_marker
+        # Truncated when any part sits beyond the marker we just returned - the
+        # part numbers can be sparse, so they cannot be compared by count.
+        return any(
+            part_number > next_part_number_marker
+            for part_number in bucket.multiparts[multipart_id].partlist
+        )
 
     def create_multipart_upload(
         self,

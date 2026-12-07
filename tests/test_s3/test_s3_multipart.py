@@ -1189,6 +1189,52 @@ def test_multipart_list_parts():
 
 @mock_aws
 @reduced_min_part_size
+def test_multipart_list_parts_with_sparse_part_numbers():
+    """PartNumberMarker is a part number, not an offset into the part list."""
+    s3_client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    bucket_name = str(uuid4())
+    s3_client.create_bucket(Bucket=bucket_name)
+
+    mpu_id = s3_client.create_multipart_upload(Bucket=bucket_name, Key="the-key")[
+        "UploadId"
+    ]
+    for part_number in (1, 5, 10):
+        s3_client.upload_part(
+            Bucket=bucket_name,
+            Key="the-key",
+            PartNumber=part_number,
+            UploadId=mpu_id,
+            Body=b"1" * REDUCED_PART_SIZE,
+        )
+
+    first_page = s3_client.list_parts(
+        Bucket=bucket_name, Key="the-key", UploadId=mpu_id, MaxParts=2
+    )
+    assert [part["PartNumber"] for part in first_page["Parts"]] == [1, 5]
+    assert first_page["NextPartNumberMarker"] == 5
+    assert first_page["IsTruncated"] is True
+
+    second_page = s3_client.list_parts(
+        Bucket=bucket_name,
+        Key="the-key",
+        UploadId=mpu_id,
+        PartNumberMarker=first_page["NextPartNumberMarker"],
+        MaxParts=2,
+    )
+    assert [part["PartNumber"] for part in second_page["Parts"]] == [10]
+    assert second_page["NextPartNumberMarker"] == 10
+    assert second_page["IsTruncated"] is False
+
+    # A marker that is not an uploaded part number still selects the next parts
+    after_two = s3_client.list_parts(
+        Bucket=bucket_name, Key="the-key", UploadId=mpu_id, PartNumberMarker=2
+    )
+    assert [part["PartNumber"] for part in after_two["Parts"]] == [5, 10]
+    assert after_two["IsTruncated"] is False
+
+
+@mock_aws
+@reduced_min_part_size
 def test_multipart_part_size():
     s3_client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
     bucket_name = str(uuid4())
