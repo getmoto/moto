@@ -3,7 +3,7 @@ Moto Changelog
 
 5.2.7
 -----
-Docker Digest for 5.2.7: <autopopulateddigest>
+Docker Digest for 5.2.7: _sha256:9d6a02f85c40484818cece7a5f54cb27ca4a5eabcfe395c8da1462dcd4997219_
 
     General:
         * Preliminary support for the AWS SDK for Python v4. This new SDK is still in preview, so their and our exact implementation may change.
