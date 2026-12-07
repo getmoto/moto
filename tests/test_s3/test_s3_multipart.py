@@ -8,6 +8,8 @@ from uuid import uuid4
 import boto3
 import pytest
 import requests
+from botocore.auth import S3SigV4Auth
+from botocore.awsrequest import AWSRequest
 from botocore.client import ClientError
 from botocore.config import Config
 
@@ -1819,6 +1821,52 @@ def test_list_parts_returns_the_checksum_signed_into_a_presigned_upload_part(
         "Parts"
     ]
     assert part["ChecksumSHA256"] == checksum
+
+
+@pytest.mark.aws_verified
+@s3_aws_verified
+def test_upload_part_with_the_checksum_only_in_the_trailer(bucket_name=None):
+    # The AWS CRT (used by e.g. the Java S3TransferManager) names the checksum
+    # in x-amz-trailer, without sending x-amz-sdk-checksum-algorithm
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    upload_id = client.create_multipart_upload(
+        Bucket=bucket_name, Key="the-key", ChecksumAlgorithm="CRC32"
+    )["UploadId"]
+    body = b"test-content"
+    checksum = compute_checksum(body, "CRC32").decode()
+    chunked_body = (
+        f"{len(body):x}\r\n".encode()
+        + body
+        + f"\r\n0\r\nx-amz-checksum-crc32:{checksum}\r\n\r\n".encode()
+    )
+    request = AWSRequest(
+        method="PUT",
+        url=f"{client.meta.endpoint_url}/{bucket_name}/the-key",
+        params={"partNumber": "1", "uploadId": upload_id},
+        data=chunked_body,
+        headers={
+            "Content-Encoding": "aws-chunked",
+            "X-Amz-Decoded-Content-Length": str(len(body)),
+            "X-Amz-Trailer": "x-amz-checksum-crc32",
+        },
+    )
+    request.context["checksum"] = {"request_algorithm": {"in": "trailer"}}
+    credentials = boto3.Session().get_credentials().get_frozen_credentials()
+    S3SigV4Auth(credentials, "s3", DEFAULT_REGION_NAME).add_auth(request)
+    prepared = request.prepare()
+    kwargs = {"data": prepared.body, "headers": dict(prepared.headers)}
+    if is_test_proxy_mode():
+        add_proxy_details(kwargs)
+
+    resp = requests.put(prepared.url, **kwargs)
+
+    assert resp.status_code == 200, resp.text
+    assert resp.headers["x-amz-checksum-crc32"] == checksum
+    (part,) = client.list_parts(Bucket=bucket_name, Key="the-key", UploadId=upload_id)[
+        "Parts"
+    ]
+    assert part["ChecksumCRC32"] == checksum
+    assert part["Size"] == len(body)
 
 
 @pytest.mark.aws_verified

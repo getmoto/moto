@@ -2408,6 +2408,10 @@ class S3Response(BaseResponse):
 
     def _get_checksum(self, response_headers: dict[str, Any]) -> tuple[str, str | None]:
         checksum_algorithm = self.headers.get("x-amz-sdk-checksum-algorithm", "")
+        trailer = self.headers.get("x-amz-trailer", "").strip().lower()
+        if not checksum_algorithm and trailer.startswith("x-amz-checksum-"):
+            # Some SDKs (e.g. the AWS CRT) only name the checksum in the trailer
+            checksum_algorithm = trailer.removeprefix("x-amz-checksum-").upper()
         checksum_header = f"x-amz-checksum-{checksum_algorithm.lower()}"
         checksum_value = self.headers.get(checksum_header)
         if not checksum_value and checksum_algorithm:
