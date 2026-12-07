@@ -1,6 +1,85 @@
 Moto Changelog
 ==============
 
+5.2.7
+-----
+Docker Digest for 5.2.7: <autopopulateddigest>
+
+    General:
+        * Preliminary support for the AWS SDK for Python v4. This new SDK is still in preview, so their and our exact implementation may change.
+        * Support for the CBOR protocol where the AWS service supports it (see https://docs.aws.amazon.com/sdkref/latest/guide/service-protocol-updates.html)
+
+    New Services:
+        * DocDB:
+            * add_tags_to_resource()
+            * copy_db_cluster_parameter_group()
+            * copy_db_cluster_snapshot()
+            * create_db_cluster()
+            * create_db_cluster_parameter_group()
+            * create_db_cluster_snapshot()
+            * create_db_instance()
+            * create_db_subnet_group()
+            * create_event_subscription()
+            * create_global_cluster()
+            * delete_db_cluster()
+            * delete_db_cluster_parameter_group()
+            * delete_db_cluster_snapshot()
+            * delete_db_instance()
+            * delete_db_subnet_group()
+            * delete_event_subscription()
+            * delete_global_cluster()
+            * describe_db_cluster_parameter_groups()
+            * describe_db_cluster_parameters()
+            * describe_db_cluster_snapshot_attributes()
+            * describe_db_cluster_snapshots()
+            * describe_db_clusters()
+            * describe_db_engine_versions()
+            * describe_db_instances()
+            * describe_db_subnet_groups()
+            * describe_engine_default_cluster_parameters()
+            * describe_event_subscriptions()
+            * describe_events()
+            * describe_global_clusters()
+            * describe_orderable_db_instance_options()
+            * failover_db_cluster()
+            * list_tags_for_resource()
+            * modify_db_cluster()
+            * modify_db_cluster_parameter_group()
+            * modify_db_cluster_snapshot_attribute()
+            * modify_db_instance()
+            * modify_db_subnet_group()
+            * reboot_db_instance()
+            * remove_from_global_cluster()
+            * remove_tags_from_resource()
+            * reset_db_cluster_parameter_group()
+            * restore_db_cluster_from_snapshot()
+            * restore_db_cluster_to_point_in_time()
+            * start_db_cluster()
+            * stop_db_cluster()
+
+        * FSX:
+            * create_storage_virtual_machine()
+            * create_volume()
+            * delete_storage_virtual_machine()
+            * delete_volume()
+            * describe_storage_virtual_machines()
+            * describe_volumes()
+            * update_storage_virtual_machine()
+            * update_volume()
+
+    New Methods:
+        * RDS:
+            * describe_db_engine_versions()
+            * describe_engine_default_cluster_parameters()
+            * reset_db_cluster_parameter_group()
+
+    Miscellaneous:
+        * EventBridge: Now supports EC2 Instance State-change Notification events
+        * IAM: Pagination support for get_group(), list_access_keys(), list_group_policies(), list_server_certificates()
+        * KMS: Now supports using ARNs as the KeyId-parameter for disable_key(), enabble_key(), schedule_key_deletion(), cancel_key_deletion(), replicate_key()
+        * S3: A OPTIONS request to the root URL now throws the correct error (regression in 5.2.6)
+        * S3: Notifications now include the versionId-field, if applicable
+        * S3: Improved the auth checks when enable_iam_authentication() is enabled, specifically for operations create_multipart_upload(), head_object(), list_objects_v2()
 
 5.2.6
 -----

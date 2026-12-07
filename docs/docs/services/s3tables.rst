@@ -21,6 +21,7 @@ s3tables
 - [X] create_table
 - [X] create_table_bucket
 - [X] delete_namespace
+- [ ] delete_storage_lens_configuration
 - [X] delete_table
 - [X] delete_table_bucket
 - [ ] delete_table_bucket_encryption
@@ -30,7 +31,9 @@ s3tables
 - [ ] delete_table_policy
 - [ ] delete_table_replication
 - [ ] disassociate_table_replication
+- [ ] get_channel
 - [X] get_namespace
+- [ ] get_storage_lens_configuration
 - [X] get_table
 - [X] get_table_bucket
 - [ ] get_table_bucket_encryption
@@ -52,10 +55,13 @@ s3tables
 - [ ] get_table_replication_status
 - [ ] get_table_storage_class
 - [X] list_namespaces
+- [ ] list_storage_lens_configurations
 - [X] list_table_buckets
 - [ ] list_table_migrations
 - [X] list_tables
 - [ ] list_tags_for_resource
+- [ ] put_rows
+- [ ] put_storage_lens_configuration
 - [ ] put_table_bucket_encryption
 - [ ] put_table_bucket_logging
 - [ ] put_table_bucket_maintenance_configuration

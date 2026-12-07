@@ -64,6 +64,7 @@ Only the Aurora-Postgresql and Neptune-engine is currently implemented
 
 
 - [ ] describe_pending_maintenance_actions
+- [ ] describe_serverless_v2_platform_versions
 - [X] failover_db_cluster
 - [ ] failover_global_cluster
 - [X] list_tags_for_resource

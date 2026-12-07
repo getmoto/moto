@@ -16,14 +16,18 @@ acm-pca
 
 |start-h3| Implemented features for this service |end-h3|
 
+- [ ] batch_create_certificate_authority_replica
 - [X] create_certificate_authority
   
 The following parameters are not yet implemented: IdempotencyToken, KeyStorageSecurityStandard, UsageMode
 
 
+- [ ] create_certificate_authority_association
 - [ ] create_certificate_authority_audit_report
+- [ ] create_certificate_authority_replica
 - [ ] create_permission
 - [X] delete_certificate_authority
+- [ ] delete_certificate_authority_association
 - [ ] delete_permission
 - [X] delete_policy
   
@@ -52,6 +56,8 @@ Some fields of the resulting certificate will have default values, instead of us
 Lists the private certificate authorities that you created by using the CreateCertificateAuthority action.
 
 
+- [ ] list_certificate_authority_associations
+- [ ] list_certificate_authority_replicas
 - [ ] list_permissions
 - [X] list_tags
   

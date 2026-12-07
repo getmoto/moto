@@ -15,6 +15,7 @@ lakeformation
 |start-h3| Implemented features for this service |end-h3|
 
 - [X] add_lf_tags_to_resource
+- [ ] analyze_access
 - [ ] assume_decorated_role_with_saml
 - [ ] attach_rls_policy
 - [X] batch_grant_permissions
