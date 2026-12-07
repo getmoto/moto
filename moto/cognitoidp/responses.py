@@ -5,6 +5,7 @@ from urllib.parse import urlparse
 from moto.core.responses import TYPE_RESPONSE, ActionResult, BaseResponse, EmptyResult
 from moto.utilities.utils import load_resource
 
+from ..settings import get_cognito_idp_issuer_base_url
 from .exceptions import InvalidParameterException
 from .models import (
     CognitoIdpBackend,
@@ -668,7 +669,13 @@ class CognitoIdpOpenIdConfigurationResponse(BaseResponse):
         # The issuer has to match the "iss" claim of the tokens Moto hands out.
         # The JWKS URI is relative to wherever this request was made, so that
         # it can be reached in ServerMode as well.
-        issuer = f"https://cognito-idp.{region}.amazonaws.com/{pool_id}"
+        # MOTO_COGNITO_IDP_ISSUER_BASE_URL lets moto_server users point the
+        # issuer at a URL their OIDC client can actually reach; by default it
+        # stays the AWS-style URL, which matches real Cognito.
+        base = get_cognito_idp_issuer_base_url()
+        if not base:
+            base = f"https://cognito-idp.{region}.amazonaws.com"
+        issuer = f"{base.rstrip('/')}/{pool_id}"
         document = {
             "issuer": issuer,
             "jwks_uri": f"{url.scheme}://{url.netloc}/{pool_id}/.well-known/jwks.json",
