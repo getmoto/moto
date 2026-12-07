@@ -1188,6 +1188,80 @@ def test_multipart_list_parts():
 
 
 @mock_aws
+@pytest.mark.parametrize("algorithm", ["CRC32", "SHA1", "SHA256", "SHA512"])
+def test_multipart_list_parts_returns_part_checksum(algorithm):
+    s3_client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    bucket_name = str(uuid4())
+    s3_client.create_bucket(Bucket=bucket_name)
+    mpu_id = s3_client.create_multipart_upload(
+        Bucket=bucket_name, Key="the-key", ChecksumAlgorithm=algorithm
+    )["UploadId"]
+    uploaded_checksums = []
+    for part_number, body in enumerate([b"first part", b"second part"], start=1):
+        uploaded = s3_client.upload_part(
+            Bucket=bucket_name,
+            Key="the-key",
+            PartNumber=part_number,
+            UploadId=mpu_id,
+            Body=body,
+            ChecksumAlgorithm=algorithm,
+        )
+        uploaded_checksums.append(uploaded[f"Checksum{algorithm}"])
+
+    parts = s3_client.list_parts(Bucket=bucket_name, Key="the-key", UploadId=mpu_id)[
+        "Parts"
+    ]
+
+    assert [part[f"Checksum{algorithm}"] for part in parts] == uploaded_checksums
+    assert len(set(uploaded_checksums)) == 2
+
+
+@mock_aws
+def test_multipart_list_parts_returns_checksum_of_copied_part():
+    s3_client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    bucket_name = str(uuid4())
+    s3_client.create_bucket(Bucket=bucket_name)
+    s3_client.put_object(Bucket=bucket_name, Key="source", Body=b"copied part")
+    mpu_id = s3_client.create_multipart_upload(
+        Bucket=bucket_name, Key="the-key", ChecksumAlgorithm="SHA256"
+    )["UploadId"]
+    s3_client.upload_part_copy(
+        Bucket=bucket_name,
+        Key="the-key",
+        PartNumber=1,
+        UploadId=mpu_id,
+        CopySource={"Bucket": bucket_name, "Key": "source"},
+    )
+
+    parts = s3_client.list_parts(Bucket=bucket_name, Key="the-key", UploadId=mpu_id)[
+        "Parts"
+    ]
+
+    assert parts[0]["ChecksumSHA256"] == compute_checksum(
+        b"copied part", "SHA256"
+    ).decode("utf-8")
+
+
+@mock_aws
+def test_multipart_list_parts_without_checksum_algorithm():
+    s3_client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    bucket_name = str(uuid4())
+    s3_client.create_bucket(Bucket=bucket_name)
+    mpu_id = s3_client.create_multipart_upload(Bucket=bucket_name, Key="the-key")[
+        "UploadId"
+    ]
+    s3_client.upload_part(
+        Bucket=bucket_name, Key="the-key", PartNumber=1, UploadId=mpu_id, Body=b"part"
+    )
+
+    parts = s3_client.list_parts(Bucket=bucket_name, Key="the-key", UploadId=mpu_id)[
+        "Parts"
+    ]
+
+    assert set(parts[0]) == {"PartNumber", "LastModified", "ETag", "Size"}
+
+
+@mock_aws
 @reduced_min_part_size
 def test_multipart_part_size():
     s3_client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)

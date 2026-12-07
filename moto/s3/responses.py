@@ -2215,15 +2215,28 @@ class S3Response(BaseResponse):
         )
 
         key_name = self.parse_key_name()
-        parts_list = [
-            {
+        upload = self.backend.get_bucket(self.bucket_name).multiparts[upload_id]
+        checksum_algorithm = upload.metadata.get("x-amz-checksum-algorithm")
+        parts_list = []
+        for part in parts:
+            item = {
                 "PartNumber": part.name,
                 "LastModified": part.last_modified_ISO8601,
                 "ETag": part.etag,
                 "Size": part.size,
             }
-            for part in parts
-        ]
+            # Parts created by UploadPartCopy have no stored checksum
+            if checksum_algorithm and part.checksum_algorithm in (
+                None,
+                checksum_algorithm,
+            ):
+                item[f"Checksum{checksum_algorithm}"] = (
+                    part.checksum_value
+                    or compute_checksum(
+                        part.value, algorithm=checksum_algorithm
+                    ).decode("utf-8")
+                )
+            parts_list.append(item)
         result = {
             "Bucket": self.bucket_name,
             "Key": key_name,
@@ -2636,8 +2649,11 @@ class S3Response(BaseResponse):
         )
 
         response_headers = self._get_cors_headers_other()
-        self._get_checksum(response_headers)
+        checksum_algorithm, checksum_value = self._get_checksum(response_headers)
         response_headers.update(key.response_dict)
+        if checksum_algorithm:
+            key.checksum_algorithm = checksum_algorithm
+            key.checksum_value = checksum_value
         response_headers["content-length"] = "0"
         return 200, response_headers, ""
 
