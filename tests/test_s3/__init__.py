@@ -74,6 +74,11 @@ def empty_bucket(client, bucket_name):
         client.delete_object(
             Bucket=bucket_name, Key=key["Key"], VersionId=key.get("VersionId"), **kwargs
         )
+    uploads = client.list_multipart_uploads(Bucket=bucket_name).get("Uploads", [])
+    for upload in uploads:
+        client.abort_multipart_upload(
+            Bucket=bucket_name, Key=upload["Key"], UploadId=upload["UploadId"]
+        )
     delete_markers = client.list_object_versions(Bucket=bucket_name).get(
         "DeleteMarkers", []
     )

@@ -140,6 +140,16 @@ class InvalidRequest(S3ClientError):
         )
 
 
+class ChecksumTypeMismatch(S3ClientError):
+    def __init__(self, expected: str, actual: str | None):
+        super().__init__(
+            "InvalidRequest",
+            "Checksum Type mismatch occurred, "
+            f"expected checksum Type: {expected.lower()}, "
+            f"actual checksum Type: {actual.lower() if actual else 'null'}",
+        )
+
+
 class IllegalLocationConstraintException(S3ClientError):
     def __init__(self) -> None:
         super().__init__(

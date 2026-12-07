@@ -37,6 +37,7 @@ from .exceptions import (
     BucketAlreadyExists,
     BucketAlreadyOwnedByYou,
     BucketNotEmpty,
+    ChecksumTypeMismatch,
     DuplicateTagKeys,
     HeadOnDeleteMarker,
     IllegalLocationConstraintException,
@@ -2636,10 +2637,6 @@ class S3Response(BaseResponse):
 
         if part_number > 10000:
             raise InvalidMaxPartNumberArgument(part_number)
-        key = self.backend.upload_part(
-            self.bucket_name, upload_id, part_number, self.body
-        )
-
         multipart = self.backend.get_bucket(self.bucket_name).multiparts[upload_id]
         upload_algorithm = multipart.metadata.get("x-amz-checksum-algorithm")
 
@@ -2654,12 +2651,26 @@ class S3Response(BaseResponse):
                 checksum_value = self.headers[checksum_header]
                 response_headers[checksum_header] = checksum_value
         if upload_algorithm:
-            # AWS stores a checksum for the upload's algorithm, computing it if
-            # the part did not supply one
-            if checksum_algorithm != upload_algorithm or not checksum_value:
+            upload_type = multipart.metadata.get("x-amz-checksum-type") or (
+                "FULL_OBJECT" if upload_algorithm == "CRC64NVME" else "COMPOSITE"
+            )
+            if checksum_algorithm and checksum_algorithm != upload_algorithm:
+                raise ChecksumTypeMismatch(upload_algorithm, checksum_algorithm)
+            if not checksum_algorithm:
+                if upload_type == "COMPOSITE":
+                    raise ChecksumTypeMismatch(upload_algorithm, None)
+                # A FULL_OBJECT upload computes, and returns, the part's checksum
                 checksum_value = compute_checksum(
                     self.body, algorithm=upload_algorithm
                 ).decode("utf-8")
+                response_headers[f"x-amz-checksum-{upload_algorithm.lower()}"] = (
+                    checksum_value
+                )
+
+        key = self.backend.upload_part(
+            self.bucket_name, upload_id, part_number, self.body
+        )
+        if upload_algorithm:
             key.checksum_algorithm = upload_algorithm
             key.checksum_value = checksum_value
         response_headers.update(key.response_dict)

@@ -188,6 +188,7 @@ def test_multipart_upload_checksum_has_composite_suffix():
         Bucket=bucket.name,
         Key="the-key",
         UploadId=multipart["UploadId"],
+        ChecksumAlgorithm="SHA256",
     )
     up2 = client.upload_part(
         Body=BytesIO(part2),
@@ -195,6 +196,7 @@ def test_multipart_upload_checksum_has_composite_suffix():
         Bucket=bucket.name,
         Key="the-key",
         UploadId=multipart["UploadId"],
+        ChecksumAlgorithm="SHA256",
     )
 
     client.complete_multipart_upload(
@@ -1651,16 +1653,15 @@ def test_create_multipart_upload_with_content_type(bucket_name=None):
     assert resp["UploadId"]
 
 
-@mock_aws
+@pytest.mark.aws_verified
 @pytest.mark.parametrize(
     "checksum_algorithm", ["CRC32", "CRC32C", "CRC64NVME", "SHA1", "SHA256"]
 )
-def test_list_parts_returns_part_checksums(checksum_algorithm):
+@s3_aws_verified
+def test_list_parts_returns_part_checksums(checksum_algorithm, bucket_name=None):
     if not CHECKSUM_ALGORITHM_AVAILABLE.get(checksum_algorithm, True):
         raise SkipTest(f"Checksum algorithm {checksum_algorithm} is not available")
     client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
-    bucket_name = str(uuid4())
-    client.create_bucket(Bucket=bucket_name)
 
     upload_id = client.create_multipart_upload(
         Bucket=bucket_name, Key="the-key", ChecksumAlgorithm=checksum_algorithm
@@ -1693,38 +1694,79 @@ def test_list_parts_returns_part_checksums(checksum_algorithm):
         ]
 
 
-@mock_aws
-def test_list_parts_computes_the_checksum_when_the_part_supplies_none():
-    # Without a supplied checksum, AWS still stores one for the upload's algorithm
+@pytest.mark.aws_verified
+@s3_aws_verified
+def test_list_parts_computes_a_full_object_checksum_the_part_did_not_supply(
+    bucket_name=None,
+):
+    # A FULL_OBJECT upload computes the checksum of a part that sent none
     client = boto3.client(
         "s3",
         region_name=DEFAULT_REGION_NAME,
         config=Config(request_checksum_calculation="when_required"),
     )
-    bucket_name = str(uuid4())
-    client.create_bucket(Bucket=bucket_name)
     upload_id = client.create_multipart_upload(
-        Bucket=bucket_name, Key="the-key", ChecksumAlgorithm="SHA256"
+        Bucket=bucket_name,
+        Key="the-key",
+        ChecksumAlgorithm="CRC32",
+        ChecksumType="FULL_OBJECT",
     )["UploadId"]
     body = b"0" * 1024
+    expected = compute_checksum(body, "CRC32").decode()
     upload = client.upload_part(
         Bucket=bucket_name, Key="the-key", UploadId=upload_id, PartNumber=1, Body=body
     )
-    # Only a checksum that was sent is echoed by UploadPart
-    assert "ChecksumSHA256" not in upload
+    assert upload["ChecksumCRC32"] == expected
 
     (part,) = client.list_parts(Bucket=bucket_name, Key="the-key", UploadId=upload_id)[
         "Parts"
     ]
 
-    assert part["ChecksumSHA256"] == compute_checksum(body, "SHA256").decode()
+    assert part["ChecksumCRC32"] == expected
 
 
-@mock_aws
-def test_list_parts_has_no_checksum_when_the_upload_has_no_algorithm():
+@pytest.mark.aws_verified
+@pytest.mark.parametrize(
+    "part_algorithm,actual", [(None, "null"), ("CRC32", "crc32")], ids=["none", "other"]
+)
+@s3_aws_verified
+def test_upload_part_to_a_composite_upload_needs_the_upload_checksum_algorithm(
+    part_algorithm, actual, bucket_name=None
+):
+    client = boto3.client(
+        "s3",
+        region_name=DEFAULT_REGION_NAME,
+        config=Config(request_checksum_calculation="when_required"),
+    )
+    upload_id = client.create_multipart_upload(
+        Bucket=bucket_name, Key="the-key", ChecksumAlgorithm="SHA256"
+    )["UploadId"]
+    kwargs = {"ChecksumAlgorithm": part_algorithm} if part_algorithm else {}
+
+    with pytest.raises(ClientError) as exc:
+        client.upload_part(
+            Bucket=bucket_name,
+            Key="the-key",
+            UploadId=upload_id,
+            PartNumber=1,
+            Body=b"0" * 1024,
+            **kwargs,
+        )
+
+    err = exc.value.response["Error"]
+    assert err["Code"] == "InvalidRequest"
+    assert err["Message"] == (
+        "Checksum Type mismatch occurred, expected checksum Type: sha256, "
+        f"actual checksum Type: {actual}"
+    )
+    resp = client.list_parts(Bucket=bucket_name, Key="the-key", UploadId=upload_id)
+    assert "Parts" not in resp
+
+
+@pytest.mark.aws_verified
+@s3_aws_verified
+def test_list_parts_has_no_checksum_when_the_upload_has_no_algorithm(bucket_name=None):
     client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
-    bucket_name = str(uuid4())
-    client.create_bucket(Bucket=bucket_name)
     upload_id = client.create_multipart_upload(Bucket=bucket_name, Key="the-key")[
         "UploadId"
     ]
@@ -1743,13 +1785,14 @@ def test_list_parts_has_no_checksum_when_the_upload_has_no_algorithm():
     assert not [k for k in part if k.startswith("Checksum")]
 
 
-@mock_aws
-def test_list_parts_returns_the_checksum_signed_into_a_presigned_upload_part():
+@pytest.mark.aws_verified
+@s3_aws_verified
+def test_list_parts_returns_the_checksum_signed_into_a_presigned_upload_part(
+    bucket_name=None,
+):
     # A presigned UploadPart carries the checksum as a signed x-amz-checksum-* header,
     # without x-amz-sdk-checksum-algorithm
     client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
-    bucket_name = str(uuid4())
-    client.create_bucket(Bucket=bucket_name)
     upload_id = client.create_multipart_upload(
         Bucket=bucket_name, Key="the-key", ChecksumAlgorithm="SHA256"
     )["UploadId"]
@@ -1778,16 +1821,14 @@ def test_list_parts_returns_the_checksum_signed_into_a_presigned_upload_part():
     assert part["ChecksumSHA256"] == checksum
 
 
-@mock_aws
-@reduced_min_part_size
-def test_multipart_round_trip_with_listed_part_checksums():
+@pytest.mark.aws_verified
+@s3_aws_verified
+def test_multipart_round_trip_with_listed_part_checksums(bucket_name=None):
     client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
-    bucket_name = str(uuid4())
-    client.create_bucket(Bucket=bucket_name)
     upload_id = client.create_multipart_upload(
         Bucket=bucket_name, Key="the-key", ChecksumAlgorithm="SHA256"
     )["UploadId"]
-    bodies = [b"0" * REDUCED_PART_SIZE, b"1" * REDUCED_PART_SIZE, b"2"]
+    bodies = [b"0" * S3_UPLOAD_PART_MIN_SIZE, b"1" * S3_UPLOAD_PART_MIN_SIZE, b"2"]
     for part_number, body in enumerate(bodies, start=1):
         client.upload_part(
             Bucket=bucket_name,
