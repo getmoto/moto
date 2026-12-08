@@ -100,6 +100,116 @@ def test_double_subscription():
 
 
 @mock_aws
+def test_subscribe_protocol_is_case_insensitive():
+    client = boto3.client("sns", region_name="us-east-1")
+    arn = client.create_topic(Name="some-topic")["TopicArn"]
+    endpoint = "arn:aws:sqs:us-east-1:000000000000:foo"
+
+    resp1 = client.subscribe(TopicArn=arn, Protocol="SQS", Endpoint=endpoint)
+    resp2 = client.subscribe(TopicArn=arn, Protocol="sqs", Endpoint=endpoint)
+    assert resp1["SubscriptionArn"] == resp2["SubscriptionArn"]
+
+    subscriptions = client.list_subscriptions_by_topic(TopicArn=arn)["Subscriptions"]
+    assert [s["Protocol"] for s in subscriptions] == ["sqs"]
+
+
+@mock_aws
+def test_resubscribe_with_different_attributes():
+    client = boto3.client("sns", region_name="us-east-1")
+    arn = client.create_topic(Name="some-topic")["TopicArn"]
+    endpoint = "arn:aws:sqs:us-east-1:000000000000:foo"
+    sub_arn = client.subscribe(
+        TopicArn=arn,
+        Protocol="sqs",
+        Endpoint=endpoint,
+        Attributes={
+            "RawMessageDelivery": "true",
+            "FilterPolicy": '{"event": ["created"]}',
+        },
+    )["SubscriptionArn"]
+
+    with pytest.raises(ClientError) as exc:
+        client.subscribe(
+            TopicArn=arn,
+            Protocol="sqs",
+            Endpoint=endpoint,
+            Attributes={"RawMessageDelivery": "false"},
+        )
+    err = exc.value.response["Error"]
+    assert err["Code"] == "InvalidParameter"
+    assert (
+        err["Message"]
+        == "Invalid parameter: Attributes Reason: Subscription already exists with different attributes"
+    )
+    # The refused call leaves the subscription as it was
+    attributes = client.get_subscription_attributes(SubscriptionArn=sub_arn)[
+        "Attributes"
+    ]
+    assert attributes["RawMessageDelivery"] == "true"
+
+    # The same attributes, a policy that only differs in whitespace,
+    # the default FilterPolicyScope, or no attributes at all return the existing subscription
+    for repeat in [
+        {"RawMessageDelivery": "true"},
+        {"FilterPolicy": '{"event":["created"]}'},
+        {"FilterPolicyScope": "MessageAttributes"},
+        {},
+    ]:
+        resp = client.subscribe(
+            TopicArn=arn, Protocol="sqs", Endpoint=endpoint, Attributes=repeat
+        )
+        assert resp["SubscriptionArn"] == sub_arn
+
+    assert len(client.list_subscriptions_by_topic(TopicArn=arn)["Subscriptions"]) == 1
+    # An accepted repeat does not rewrite the stored policy either
+    attributes = client.get_subscription_attributes(SubscriptionArn=sub_arn)[
+        "Attributes"
+    ]
+    assert attributes["FilterPolicy"] == '{"event": ["created"]}'
+
+
+@mock_aws
+def test_resubscribe_keeps_the_filter_policy_scope():
+    client = boto3.client("sns", region_name="us-east-1")
+    arn = client.create_topic(Name="some-topic")["TopicArn"]
+    endpoint = "arn:aws:sqs:us-east-1:000000000000:foo"
+    nested_policy = '{"detail": {"event": ["created"]}}'
+    sub_arn = client.subscribe(
+        TopicArn=arn,
+        Protocol="sqs",
+        Endpoint=endpoint,
+        Attributes={"FilterPolicyScope": "MessageBody", "FilterPolicy": nested_policy},
+    )["SubscriptionArn"]
+
+    # Without a scope, the nested policy is checked against the subscription's MessageBody scope
+    resp = client.subscribe(
+        TopicArn=arn,
+        Protocol="sqs",
+        Endpoint=endpoint,
+        Attributes={"FilterPolicy": nested_policy},
+    )
+    assert resp["SubscriptionArn"] == sub_arn
+
+
+@mock_aws
+def test_resubscribe_with_an_empty_filter_policy():
+    client = boto3.client("sns", region_name="us-east-1")
+    arn = client.create_topic(Name="some-topic")["TopicArn"]
+    endpoint = "arn:aws:sqs:us-east-1:000000000000:foo"
+    sub_arn = client.subscribe(TopicArn=arn, Protocol="sqs", Endpoint=endpoint)[
+        "SubscriptionArn"
+    ]
+
+    resp = client.subscribe(
+        TopicArn=arn,
+        Protocol="sqs",
+        Endpoint=endpoint,
+        Attributes={"FilterPolicy": ""},
+    )
+    assert resp["SubscriptionArn"] == sub_arn
+
+
+@mock_aws
 def test_subscribe_bad_sms():
     client = boto3.client("sns", region_name="us-east-1")
     client.create_topic(Name="some-topic")
