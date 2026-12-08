@@ -1871,6 +1871,89 @@ def test_upload_part_with_the_checksum_only_in_the_trailer(bucket_name=None):
 
 @pytest.mark.aws_verified
 @s3_aws_verified
+def test_list_parts_pagination(bucket_name=None):
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    upload_id = client.create_multipart_upload(Bucket=bucket_name, Key="the-key")[
+        "UploadId"
+    ]
+    for part_number in (1, 3, 5, 8, 10):
+        client.upload_part(
+            Bucket=bucket_name,
+            Key="the-key",
+            UploadId=upload_id,
+            PartNumber=part_number,
+            Body=f"part-{part_number}".encode(),
+        )
+
+    def list_parts(marker, **kwargs):
+        return client.list_parts(
+            Bucket=bucket_name,
+            Key="the-key",
+            UploadId=upload_id,
+            PartNumberMarker=marker,
+            **kwargs,
+        )
+
+    page1 = list_parts(0, MaxParts=2)
+    assert [p["PartNumber"] for p in page1["Parts"]] == [1, 3]
+    assert page1["MaxParts"] == 2
+    assert page1["IsTruncated"] is True
+    assert page1["PartNumberMarker"] == 0
+    assert page1["NextPartNumberMarker"] == 3
+
+    page2 = list_parts(page1["NextPartNumberMarker"], MaxParts=2)
+    assert [p["PartNumber"] for p in page2["Parts"]] == [5, 8]
+    assert page2["MaxParts"] == 2
+    assert page2["IsTruncated"] is True
+    assert page2["PartNumberMarker"] == 3
+    assert page2["NextPartNumberMarker"] == 8
+
+    page3 = list_parts(page2["NextPartNumberMarker"], MaxParts=2)
+    assert [p["PartNumber"] for p in page3["Parts"]] == [10]
+    assert page3["MaxParts"] == 2
+    assert page3["IsTruncated"] is False
+    assert page3["PartNumberMarker"] == 8
+    assert page3["NextPartNumberMarker"] == 10
+
+    # A marker at the last part returns an empty, untruncated page
+    past_end = list_parts(page3["NextPartNumberMarker"], MaxParts=2)
+    assert "Parts" not in past_end
+    assert past_end["MaxParts"] == 2
+    assert past_end["IsTruncated"] is False
+    assert past_end["PartNumberMarker"] == 10
+    assert past_end["NextPartNumberMarker"] == 0
+
+    # A marker between part numbers lists the parts after it
+    between = list_parts(4, MaxParts=2)
+    assert [p["PartNumber"] for p in between["Parts"]] == [5, 8]
+    assert between["IsTruncated"] is True
+    assert between["PartNumberMarker"] == 4
+    assert between["NextPartNumberMarker"] == 8
+
+    # Without MaxParts, every part after the marker is listed
+    rest = list_parts(2)
+    assert [p["PartNumber"] for p in rest["Parts"]] == [3, 5, 8, 10]
+    assert rest["MaxParts"] == 1000
+    assert rest["IsTruncated"] is False
+    assert rest["PartNumberMarker"] == 2
+    assert rest["NextPartNumberMarker"] == 10
+
+    # The boto3 paginator follows the same markers
+    pages = client.get_paginator("list_parts").paginate(
+        Bucket=bucket_name,
+        Key="the-key",
+        UploadId=upload_id,
+        PaginationConfig={"PageSize": 2},
+    )
+    assert [[p["PartNumber"] for p in page["Parts"]] for page in pages] == [
+        [1, 3],
+        [5, 8],
+        [10],
+    ]
+
+
+@pytest.mark.aws_verified
+@s3_aws_verified
 def test_multipart_round_trip_with_listed_part_checksums(bucket_name=None):
     client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
     upload_id = client.create_multipart_upload(
