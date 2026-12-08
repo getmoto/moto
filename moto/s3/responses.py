@@ -37,6 +37,7 @@ from .exceptions import (
     BucketAlreadyExists,
     BucketAlreadyOwnedByYou,
     BucketNotEmpty,
+    ChecksumTypeMismatch,
     DuplicateTagKeys,
     HeadOnDeleteMarker,
     IllegalLocationConstraintException,
@@ -2207,6 +2208,7 @@ class S3Response(BaseResponse):
             part_number_marker=part_number_marker,
             max_parts=max_parts,
         )
+        upload = self.backend.get_bucket(self.bucket_name).multiparts[upload_id]
         next_part_number_marker = parts[-1].name if parts else 0
         is_truncated = len(parts) != 0 and self.backend.is_truncated(
             self.bucket_name,
@@ -2215,15 +2217,17 @@ class S3Response(BaseResponse):
         )
 
         key_name = self.parse_key_name()
-        parts_list = [
-            {
+        parts_list = []
+        for part in parts:
+            part_dict = {
                 "PartNumber": part.name,
                 "LastModified": part.last_modified_ISO8601,
                 "ETag": part.etag,
                 "Size": part.size,
             }
-            for part in parts
-        ]
+            if part.checksum_algorithm and part.checksum_value:
+                part_dict[f"Checksum{part.checksum_algorithm}"] = part.checksum_value
+            parts_list.append(part_dict)
         result = {
             "Bucket": self.bucket_name,
             "Key": key_name,
@@ -2242,6 +2246,8 @@ class S3Response(BaseResponse):
             "MaxParts": max_parts,
             "IsTruncated": is_truncated,
             "Parts": parts_list,
+            "ChecksumAlgorithm": upload.metadata.get("x-amz-checksum-algorithm"),
+            "ChecksumType": upload.metadata.get("x-amz-checksum-type"),
         }
         self.data["Action"] = "ListParts"
         status, headers, body = self.serialized(ActionResult(result))
@@ -2402,6 +2408,10 @@ class S3Response(BaseResponse):
 
     def _get_checksum(self, response_headers: dict[str, Any]) -> tuple[str, str | None]:
         checksum_algorithm = self.headers.get("x-amz-sdk-checksum-algorithm", "")
+        trailer = self.headers.get("x-amz-trailer", "").strip().lower()
+        if not checksum_algorithm and trailer.startswith("x-amz-checksum-"):
+            # Some SDKs (e.g. the AWS CRT) only name the checksum in the trailer
+            checksum_algorithm = trailer.removeprefix("x-amz-checksum-").upper()
         checksum_header = f"x-amz-checksum-{checksum_algorithm.lower()}"
         checksum_value = self.headers.get(checksum_header)
         if not checksum_value and checksum_algorithm:
@@ -2631,13 +2641,45 @@ class S3Response(BaseResponse):
 
         if part_number > 10000:
             raise InvalidMaxPartNumberArgument(part_number)
+        multipart = self.backend.get_bucket(self.bucket_name).multiparts[upload_id]
+        upload_algorithm = multipart.metadata.get("x-amz-checksum-algorithm")
+
+        response_headers = self._get_cors_headers_other()
+        checksum_algorithm, checksum_value = self._get_checksum(response_headers)
+        if not checksum_algorithm and upload_algorithm:
+            # A presigned UploadPart sends the checksum as a signed
+            # x-amz-checksum-* header, without x-amz-sdk-checksum-algorithm
+            checksum_header = f"x-amz-checksum-{upload_algorithm.lower()}"
+            if self.headers.get(checksum_header):
+                checksum_algorithm = upload_algorithm
+                checksum_value = self.headers[checksum_header]
+                response_headers[checksum_header] = checksum_value
+        if upload_algorithm:
+            upload_type = multipart.metadata.get("x-amz-checksum-type") or (
+                "FULL_OBJECT" if upload_algorithm == "CRC64NVME" else "COMPOSITE"
+            )
+            if checksum_algorithm and checksum_algorithm != upload_algorithm:
+                raise ChecksumTypeMismatch(upload_algorithm, checksum_algorithm)
+            if not checksum_algorithm:
+                if upload_type == "COMPOSITE":
+                    raise ChecksumTypeMismatch(upload_algorithm, None)
+                # A FULL_OBJECT upload computes, and returns, the part's checksum
+                checksum_value = compute_checksum(
+                    self.body, algorithm=upload_algorithm
+                ).decode("utf-8")
+                response_headers[f"x-amz-checksum-{upload_algorithm.lower()}"] = (
+                    checksum_value
+                )
+
         key = self.backend.upload_part(
             self.bucket_name, upload_id, part_number, self.body
         )
-
-        response_headers = self._get_cors_headers_other()
-        self._get_checksum(response_headers)
+        if upload_algorithm:
+            key.checksum_algorithm = upload_algorithm
+            key.checksum_value = checksum_value
         response_headers.update(key.response_dict)
+        # x-amz-sdk-checksum-algorithm is a request header only
+        response_headers.pop("x-amz-sdk-checksum-algorithm", None)
         response_headers["content-length"] = "0"
         return 200, response_headers, ""
 
@@ -3191,6 +3233,18 @@ class S3Response(BaseResponse):
         self.data["Action"] = "DeleteObjectTagging"
         return self.serialized(ActionResult({"VersionId": version_id}))
 
+    @staticmethod
+    def _complete_multipart_checksum(key: FakeKey) -> dict[str, Any]:
+        if not (key.checksum_algorithm and key.checksum_value):
+            return {}
+        checksum = key.checksum_value
+        if key.checksum_type == "COMPOSITE":
+            checksum = f"{checksum}-{key.checksum_parts}"
+        return {
+            f"Checksum{key.checksum_algorithm}": checksum,
+            "ChecksumType": key.checksum_type,
+        }
+
     def _complete_multipart_body(self, body: bytes) -> Iterator[tuple[int, str]]:
         ps = minidom.parseString(body).getElementsByTagName("Part")
         prev = 0
@@ -3298,6 +3352,7 @@ class S3Response(BaseResponse):
                         "Bucket": bucket_name,
                         "Key": key.name,
                         "ETag": key.etag,
+                        **self._complete_multipart_checksum(key),
                     }
                 )
             )
