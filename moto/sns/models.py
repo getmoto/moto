@@ -261,7 +261,9 @@ class Subscription(BaseModel):
         if name == "FilterPolicy" and not current and not value:
             # An empty FilterPolicy means no policy
             return True
-        if name in ("FilterPolicy", "DeliveryPolicy", "RedrivePolicy"):
+        if name in ("FilterPolicy", "DeliveryPolicy", "RedrivePolicy") and isinstance(
+            current, str
+        ):
             try:
                 return json.loads(current) == json.loads(value)
             except (TypeError, ValueError):
