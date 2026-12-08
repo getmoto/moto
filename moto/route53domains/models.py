@@ -49,11 +49,12 @@ class Route53DomainsBackend(BaseBackend):
 
     def __init__(self, region_name: str, account_id: str):
         super().__init__(region_name, account_id)
-        self.__route53_backend: Route53Backend = route53_backends[account_id][
-            self.partition
-        ]
         self.__domains: dict[str, Route53Domain] = {}
         self.__operations: dict[str, Route53DomainsOperation] = {}
+
+    @property
+    def __route53_backend(self) -> Route53Backend:
+        return route53_backends[self.account_id][self.partition]
 
     def register_domain(
         self,

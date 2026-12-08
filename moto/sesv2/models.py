@@ -17,6 +17,7 @@ from ..ses.models import (
     EmailIdentity,
     Message,
     RawMessage,
+    SESBackend,
     ses_backends,
 )
 from ..ses.utils import get_arn
@@ -50,11 +51,10 @@ class SESV2Backend(BaseBackend, TaggableResourcesMixin):
 
     SERVICE_NAMESPACE = "ses"
 
-    def __init__(self, region_name: str, account_id: str):
-        super().__init__(region_name, account_id)
-
-        # Store local variables in v1 backend for interoperability
-        self.core_backend = ses_backends[self.account_id][self.region_name]
+    @property
+    def core_backend(self) -> SESBackend:
+        # Data is stored in the v1 backend, for interoperability
+        return ses_backends[self.account_id][self.region_name]
 
     def create_contact_list(self, params: dict[str, Any]) -> None:
         name = params["ContactListName"]

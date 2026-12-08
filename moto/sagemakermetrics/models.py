@@ -5,7 +5,7 @@ from typing import cast
 
 from moto.core.base_backend import BackendDict, BaseBackend
 from moto.sagemaker import sagemaker_backends
-from moto.sagemaker.models import METRIC_STEP_TYPE
+from moto.sagemaker.models import METRIC_STEP_TYPE, SageMakerModelBackend
 
 RESPONSE_TYPE = dict[str, list[dict[str, str | int]]]
 
@@ -13,9 +13,9 @@ RESPONSE_TYPE = dict[str, list[dict[str, str | int]]]
 class SageMakerMetricsBackend(BaseBackend):
     """Implementation of SageMakerMetrics APIs."""
 
-    def __init__(self, region_name: str, account_id: str) -> None:
-        super().__init__(region_name, account_id)
-        self.sagemaker_backend = sagemaker_backends[account_id][region_name]
+    @property
+    def sagemaker_backend(self) -> SageMakerModelBackend:
+        return sagemaker_backends[self.account_id][self.region_name]
 
     def batch_put_metrics(
         self,
