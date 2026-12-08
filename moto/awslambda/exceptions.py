@@ -23,6 +23,14 @@ class FunctionAlreadyExists(LambdaClientError):
         super().__init__("ResourceConflictException", message)
 
 
+class VersionReferencedByAlias(LambdaClientError):
+    code = 409
+
+    def __init__(self, aliases: list[str]) -> None:
+        message = f"Unable to delete version because the following aliases reference it: [{', '.join(aliases)}]"
+        super().__init__("ResourceConflictException", message)
+
+
 class InvalidParameterValueException(LambdaClientError):
     def __init__(self, message: str):
         super().__init__("InvalidParameterValueException", message)
