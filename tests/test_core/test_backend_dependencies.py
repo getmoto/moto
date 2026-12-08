@@ -57,15 +57,16 @@ def test_backends_do_not_retrieve_other_backends_on_init(
             in_init.pop()
 
     monkeypatch.setattr(AccountSpecificBackend, "__getitem__", tracking_getitem)
+    # Older versions of botocore do not know about every service/region,
+    # so a backend can have no known regions at all
+    monkeypatch.setenv("MOTO_ALLOW_NONEXISTENT_REGION", "true")
 
     with mock_aws():
         for _, backend_dict in _all_backend_dicts():
             account_specific_backend = backend_dict[DEFAULT_ACCOUNT_ID]
-            region = (
-                "us-east-1"
-                if "us-east-1" in account_specific_backend.regions
-                else "aws"
-            )
-            _ = account_specific_backend[region]
+            regions = account_specific_backend.regions
+            # Global services use the partition as their region
+            is_global = "aws" in regions and "us-east-1" not in regions
+            _ = account_specific_backend["aws" if is_global else "us-east-1"]
 
     assert dict(dependencies) == {}
