@@ -52,8 +52,10 @@ transcribe
 - [X] start_medical_transcription_job
 - [X] start_transcription_job
 - [ ] tag_resource
+- [ ] transcribe_audio
 - [ ] untag_resource
 - [ ] update_call_analytics_category
+- [ ] update_language_model
 - [ ] update_medical_vocabulary
 - [ ] update_vocabulary
 - [ ] update_vocabulary_filter

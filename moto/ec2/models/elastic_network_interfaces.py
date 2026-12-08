@@ -133,6 +133,7 @@ class NetworkInterface(TaggedEC2Resource, CloudFormationModel):
                     [{"Primary": False, "PrivateIpAddress": ip} for ip in ips]
                 )
 
+        self.private_dns_name: str | None = None
         if self.subnet:
             vpc = self.ec2_backend.get_vpc(self.subnet.vpc_id)
             if vpc and vpc.enable_dns_hostnames:
@@ -494,6 +495,7 @@ class NetworkInterfaceBackend:
                 eni.private_ip_addresses.append(
                     {"Primary": False, "PrivateIpAddress": ip}
                 )
+                eni_assigned_ips.append(ip)
                 secondary_ips_count -= 1
         return eni
 

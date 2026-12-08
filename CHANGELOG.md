@@ -1,6 +1,260 @@
 Moto Changelog
 ==============
 
+5.2.7
+-----
+Docker Digest for 5.2.7: _sha256:9d6a02f85c40484818cece7a5f54cb27ca4a5eabcfe395c8da1462dcd4997219_
+
+    General:
+        * Preliminary support for the AWS SDK for Python v4. This new SDK is still in preview, so their and our exact implementation may change.
+        * Support for the CBOR protocol where the AWS service supports it (see https://docs.aws.amazon.com/sdkref/latest/guide/service-protocol-updates.html)
+
+    New Services:
+        * DocDB:
+            * add_tags_to_resource()
+            * copy_db_cluster_parameter_group()
+            * copy_db_cluster_snapshot()
+            * create_db_cluster()
+            * create_db_cluster_parameter_group()
+            * create_db_cluster_snapshot()
+            * create_db_instance()
+            * create_db_subnet_group()
+            * create_event_subscription()
+            * create_global_cluster()
+            * delete_db_cluster()
+            * delete_db_cluster_parameter_group()
+            * delete_db_cluster_snapshot()
+            * delete_db_instance()
+            * delete_db_subnet_group()
+            * delete_event_subscription()
+            * delete_global_cluster()
+            * describe_db_cluster_parameter_groups()
+            * describe_db_cluster_parameters()
+            * describe_db_cluster_snapshot_attributes()
+            * describe_db_cluster_snapshots()
+            * describe_db_clusters()
+            * describe_db_engine_versions()
+            * describe_db_instances()
+            * describe_db_subnet_groups()
+            * describe_engine_default_cluster_parameters()
+            * describe_event_subscriptions()
+            * describe_events()
+            * describe_global_clusters()
+            * describe_orderable_db_instance_options()
+            * failover_db_cluster()
+            * list_tags_for_resource()
+            * modify_db_cluster()
+            * modify_db_cluster_parameter_group()
+            * modify_db_cluster_snapshot_attribute()
+            * modify_db_instance()
+            * modify_db_subnet_group()
+            * reboot_db_instance()
+            * remove_from_global_cluster()
+            * remove_tags_from_resource()
+            * reset_db_cluster_parameter_group()
+            * restore_db_cluster_from_snapshot()
+            * restore_db_cluster_to_point_in_time()
+            * start_db_cluster()
+            * stop_db_cluster()
+
+        * FSX:
+            * create_storage_virtual_machine()
+            * create_volume()
+            * delete_storage_virtual_machine()
+            * delete_volume()
+            * describe_storage_virtual_machines()
+            * describe_volumes()
+            * update_storage_virtual_machine()
+            * update_volume()
+
+    New Methods:
+        * RDS:
+            * describe_db_engine_versions()
+            * describe_engine_default_cluster_parameters()
+            * reset_db_cluster_parameter_group()
+
+    Miscellaneous:
+        * EventBridge: Now supports EC2 Instance State-change Notification events
+        * IAM: Pagination support for get_group(), list_access_keys(), list_group_policies(), list_server_certificates()
+        * KMS: Now supports using ARNs as the KeyId-parameter for disable_key(), enabble_key(), schedule_key_deletion(), cancel_key_deletion(), replicate_key()
+        * S3: A OPTIONS request to the root URL now throws the correct error (regression in 5.2.6)
+        * S3: Notifications now include the versionId-field, if applicable
+        * S3: Improved the auth checks when enable_iam_authentication() is enabled, specifically for operations create_multipart_upload(), head_object(), list_objects_v2()
+
+5.2.6
+-----
+Docker Digest for 5.2.6: _sha256:344e076f31ad1f5ff1ec4492f741e7d42911d1c7a1ef9b1590f56c340b968513_
+
+    General:
+        * Support for Python 3.15
+
+    New Methods:
+
+        * AMP:
+            * create_alert_manager_definition()
+            * delete_alert_manager_definition()
+            * describe_alert_manager_definition()
+            * put_alert_manager_definition()
+
+        * EC2:
+            * delete_launch_template_versions()
+
+        * GuardDuty:
+            * create_ip_set()
+            * delete_ip_set()
+            * get_ip_set()
+            * list_ip_sets()
+            * update_ip_set()
+
+        * Shield:
+            * create_protection_group()
+            * delete_protection_group()
+            * describe_protection_group()
+            * list_protection_groups()
+            * update_protection_group()
+
+    Miscellaneous:
+        * AppConfig: list_configuration_profiles() now supports the type-parameter
+        * CloudFormation: create_stack() now validates the supplied template if MOTO_CFN_VALIDATE_TEMPLATE_ON_CREATE=true is set
+        * CloudFormation: list_stack_sets() now supports the Status-parameter
+        * CloudFront: create_distribution() now supports the OriginAccessControlId and S3OriginConfig-parameters
+        * CodeBuild: list_builds_for_project() now supports the projectName and sortOrder-parameters
+        * CognitoIDP: Increased TOTP secret length to 80
+        * DynamoDB: Correct the item size calculation for Number-attributes
+        * DynamoDB: list_backups() now supports the BackupType, TimeRangeLowerBound and TimeRangeUpperBound parameters
+        * DynamoDBStreams: Support botocore >= 1.44.4
+        * Glue: get_partitions() now supports the ExcludeColumnSchema and Segment parameters
+        * Kinesis: list_streams() now correctly handles pagination
+        * RDS: create_database()/create_db_instance() now supports the EnablePerformanceInsights and PerformanceInsightsRetentionPeriod parameters
+        * S3: delete_objects() now validates the provided ETag-parameter
+        * S3: head_object()/get_object() now support the PartNumber-parameter
+        * StepFunctions: Tasks that invoke `arn:aws:states:::apigateway:invoke` now correctly propagates the supplied parameters
+
+
+5.2.5
+-----
+Docker Digest for 5.2.5: _sha256:59a1965d845249b04def37a0e2565f9cc6c44543cb89b68e90f28f344b3b0d1a_
+
+    New Methods:
+        * S3Vectors:
+            * list_tags_for_resource()
+            * tag_resource()
+            * untag_resource()
+
+    Miscellaneous:
+        * AutoScaling: delete_autoscaling_group() now correctly succeeds when an attached ELBv2 target group has been deleted
+        * CloudFormation: get_template_summary() no longer crashes when the optional AWSTemplateFormatVersion-key is not supplied
+        * CloudFormation: list_stack_resources() now returns the correct LastUpdatedTimestamp-attribute
+        * CognitoIDP now serves the OpenID Connect discovery document
+        * Connect: Resources can now be discovered by the ResourceGroupsTagging API
+        * ECS: list_container_instances() now supports the status-parameter
+        * Logs: describe_queries() now returns a correctly formatted createTime, enabling support for the Go SDK
+        * S3: now supports underscores in object metadata keys
+        * S3: get_object_attributes() now returns the LastModified-attribute in the correct format
+        * S3: upload_part() now no longer hangs when using ThreadedMotoServer in conjunction with `@mock_aws` (regression from 5.2.4)
+        * S3Vectors: create_index() and create_vector_bucket() now support the tag-parameter
+        * StepFunctions: create_state_machine() now supports the type-parameter
+        * SQS: send_message_batch() now returns a correctly-formatted 'Failed'-attribute (if appropriate)
+        * SWF: describe_workflow_execution() and get_workflow_execution_history() now have basic parameter validation
+
+5.2.4
+-----
+Docker Digest for 5.2.4: _sha256:120b1589c6df7e35d2092935f6ff724486bb2c4189d0e36ce795baba1400ffd2_
+
+    General:
+        * The `aws-xray-sdk` dependency now has a lower limit of 2.10.0, allowing us to drop the `setuptools` dependency
+
+    New Services:
+
+        * Bedrock AgentCore:
+            * create_event()
+            * delete_event()
+            * get_event()
+            * list_events()
+
+    New Methods:
+        * CloudFront:
+            * create_function()
+            * delete_function()
+            * describe_function()
+            * get_function()
+            * list_functions()
+            * create_key_value_store()
+            * delete_key_value_store()
+            * describe_key_value_store()
+            * list_key_value_stores()
+            * update_key_value_store()
+
+        * CodePipeline:
+            * get_pipeline_execution()
+            * list_pipeline_executions()
+            * start_pipeline_execution()
+
+        * DMS:
+            * modify_replication_instance()
+
+        * EC2:
+            * create_traffic_mirror_session()
+            * delete_traffic_mirror_session()
+            * describe_traffic_mirror_sessions()
+            * disable_image()
+            * enable_image()
+            * modify_traffic_mirror_session()
+
+        * ElastiCache:
+            * modify_replication_group()
+
+        * ECR:
+            * batch_check_layer_availability()
+            * complete_layer_upload()
+            * initiate_layer_upload()
+            * upload_layer_part()
+
+        * IdentityStore:
+            * describe_group_membership()
+            * get_group_membership_id()
+            * is_member_in_groups()
+
+        * MQ:
+            * delete_configuration()
+            * list_configuration_revisions()
+
+        * Pipes:
+            * update_pipe()
+
+        * S3:
+            * get_bucket_policy_status()
+
+        * ServiceDiscovery:
+            * delete_service_attributes()
+            * get_service_attributes()
+            * update_service_attributes()
+
+    Miscellaneous:
+        * CloudFormation: create_stack() now raises a ValidationError when template has no Resources key
+        * CloudFront: list_distributions() now supports pagination
+        * CloudFront: list_key_groups() now supports pagination
+        * CloudFront: list_invalidations() now supports pagination
+        * CloudFront: list_origin_access_controls() now supports pagination
+        * CloudFront: list_public_keys() now supports pagination
+        * CodeDeploy: list_deployments() now correctly handles the includeOnlyStatuses-parameter
+        * CodeDeploy: list_deployments() now supports the createTimeRange-parameter
+        * Dynamodb: BETWEEN expressions no longer exclude attribute values of 0
+        * EC2: create_launch_template() now supports the LaunchTemplateSpecificationUserData-parameter
+        * ECR: list_images() now supports the tagStatus-filter
+        * FSX: delete_file_system() now correctly throws a FileSystemNotFound for an unknown FileSystemId
+        * Glue: get_connection() now supports the HidePassword-parameter
+        * Glue: get_connections() now supports the Filter-parameter
+        * Kafka: list_clusters_v2() now supports the parameters ClusterTypeFilter and ClusterNameFilter
+        * Kinesis: put_record/put_records now push IncomingBytes and IncomingRecords metrics to CloudWatch
+        * Lambda: create_function() now supports the KMSKeyArn-parameter
+        * OSIS: list_pipelines() now correctly supports pagination
+        * ResourceGroups: list_tag_sync_tasks now supports the Filters-parameter
+        * S3Control: create_access_point() now supports the Tags-parameter
+        * S3Control: list_access_points() now validates the NextToken-parameter
+        * SSM: get_parameters() now supports ARN's for the Name-parameter
+        * SQS: purge_queue() now raises PurgeQueueInProgress on repeated purge within 60 seconds
+
 5.2.3
 -----
 Docker Digest for 5.2.3: _sha256:91fd602a21f49cf9eb82fdf474015a3c131d40104c8297ea6a2ca920708ae32c_

@@ -23,6 +23,7 @@ efs
 https://docs.aws.amazon.com/efs/latest/ug/API_CreateFileSystem.html
 
 
+- [ ] create_mount_session
 - [X] create_mount_target
   Create a new EFS Mount Target for a given File System to a given subnet.
 

@@ -817,6 +817,21 @@ def test_bad_list_stack_resources():
 
 
 @mock_aws
+def test_list_stack_resources_returns_last_updated_timestamp():
+    cf = boto3.client("cloudformation", region_name=REGION_NAME)
+    cf.create_stack(StackName=TEST_STACK_NAME, TemplateBody=dummy_template_json)
+    stack = cf.describe_stacks(StackName=TEST_STACK_NAME)["Stacks"][0]
+
+    summaries = cf.list_stack_resources(StackName=TEST_STACK_NAME)[
+        "StackResourceSummaries"
+    ]
+    assert len(summaries) == 1
+    timestamp = summaries[0]["LastUpdatedTimestamp"]
+    assert isinstance(timestamp, datetime)
+    assert timestamp >= stack["CreationTime"]
+
+
+@mock_aws
 def test_delete_stack_set_by_name():
     cf = boto3.client("cloudformation", region_name=REGION_NAME)
     cf.create_stack_set(StackSetName="teststackset", TemplateBody=dummy_template_json)
@@ -832,6 +847,22 @@ def test_delete_stack_set_by_name():
     err = exc.value.response["Error"]
     assert err["Code"] == "StackSetNotFoundException"
     assert err["Message"] == "StackSet teststackset not found"
+
+
+@mock_aws
+def test_list_stack_sets_filter_by_status():
+    cf = boto3.client("cloudformation", region_name=REGION_NAME)
+    cf.create_stack_set(StackSetName="kept", TemplateBody=dummy_template_json)
+    cf.create_stack_set(StackSetName="removed", TemplateBody=dummy_template_json)
+    cf.delete_stack_set(StackSetName="removed")
+
+    def names(**kwargs):
+        summaries = cf.list_stack_sets(**kwargs)["Summaries"]
+        return sorted(s["StackSetName"] for s in summaries)
+
+    assert names() == ["kept", "removed"]
+    assert names(Status="ACTIVE") == ["kept"]
+    assert names(Status="DELETED") == ["removed"]
 
 
 @mock_aws
@@ -1153,6 +1184,27 @@ def test_get_template_summary():
     assert result["ResourceTypes"] == ["AWS::EC2::Instance"]
     assert result["Version"] == "2010-09-09"
     assert result["Description"] == "Stack1 with yaml template"
+
+
+@mock_aws
+def test_get_template_summary_without_template_format_version():
+    conn = boto3.client("cloudformation", region_name=REGION_NAME)
+    template = {"Resources": {"Queue": {"Type": "AWS::SQS::Queue"}}}
+
+    result = conn.get_template_summary(TemplateBody=json.dumps(template))
+    assert result["ResourceTypes"] == ["AWS::SQS::Queue"]
+    assert "Version" not in result
+
+    result = conn.get_template_summary(
+        TemplateBody="Resources:\n  Queue:\n    Type: AWS::SQS::Queue\n"
+    )
+    assert result["ResourceTypes"] == ["AWS::SQS::Queue"]
+    assert "Version" not in result
+
+    conn.create_stack(StackName=TEST_STACK_NAME, TemplateBody=json.dumps(template))
+    result = conn.get_template_summary(StackName=TEST_STACK_NAME)
+    assert result["ResourceTypes"] == ["AWS::SQS::Queue"]
+    assert "Version" not in result
 
 
 @mock_aws
@@ -1972,6 +2024,112 @@ def test_create_change_set_twice__no_changes():
         execution["StatusReason"]
         == "The submitted information didn't contain changes. Submit different information to create a change set."
     )
+
+
+@mock_aws
+def test_create_change_set_defaults_to_update():
+    cf = boto3.client("cloudformation", region_name=REGION_NAME)
+
+    def template(*queues: str) -> str:
+        resources = {q: {"Type": "AWS::SQS::Queue"} for q in queues}
+        return json.dumps({"Resources": resources})
+
+    stack_id = cf.create_stack(StackName="my-stack", TemplateBody=template("Queue1"))[
+        "StackId"
+    ]
+
+    # No ChangeSetType, so this updates the existing stack
+    change_set = cf.create_change_set(
+        StackName="my-stack",
+        ChangeSetName="add-queue",
+        TemplateBody=template("Queue1", "Queue2"),
+    )
+    assert change_set["StackId"] == stack_id
+
+    change_set = cf.describe_change_set(StackName="my-stack", ChangeSetName="add-queue")
+    assert change_set["ChangeSetName"] == "add-queue"
+    assert [
+        (c["ResourceChange"]["Action"], c["ResourceChange"]["LogicalResourceId"])
+        for c in change_set["Changes"]
+    ] == [("Add", "Queue2")]
+    assert [s["StackId"] for s in cf.describe_stacks()["Stacks"]] == [stack_id]
+
+
+@mock_aws
+def test_create_change_set_without_type_for_missing_stack():
+    cf = boto3.client("cloudformation", region_name=REGION_NAME)
+
+    with pytest.raises(ClientError) as exc:
+        cf.create_change_set(
+            StackName="missing-stack",
+            ChangeSetName="my-change-set",
+            TemplateBody=json.dumps({"Resources": {"Q": {"Type": "AWS::SQS::Queue"}}}),
+        )
+    assert exc.value.response["Error"]["Code"] == "ValidationError"
+
+
+@aws_verified
+@pytest.mark.aws_verified
+def test_create_change_set_type_must_match_stack_existence():
+    cf = boto3.client("cloudformation", region_name=REGION_NAME)
+    template = json.dumps({"Resources": {"Queue": {"Type": "AWS::SQS::Queue"}}})
+    existing_stack = f"stack-{uuid4()}"
+    review_stack = f"stack-{uuid4()}"
+    stacks_created = []
+    try:
+        # UPDATE can't be used for a new stack
+        with pytest.raises(ClientError) as exc:
+            cf.create_change_set(
+                StackName=f"stack-{uuid4()}",
+                ChangeSetName="update-missing",
+                TemplateBody=template,
+                ChangeSetType="UPDATE",
+            )
+        assert exc.value.response["Error"]["Code"] == "ValidationError"
+
+        # CREATE can't be used for an existing stack
+        cf.create_stack(StackName=existing_stack, TemplateBody=template)
+        stacks_created.append(existing_stack)
+        cf.get_waiter("stack_create_complete").wait(StackName=existing_stack)
+        with pytest.raises(ClientError) as exc:
+            cf.create_change_set(
+                StackName=existing_stack,
+                ChangeSetName="create-existing",
+                TemplateBody=template,
+                ChangeSetType="CREATE",
+            )
+        err = exc.value.response["Error"]
+        assert err["Code"] == "ValidationError"
+        assert err["Message"] == (
+            f"Stack [{existing_stack}] already exists and cannot be created again "
+            "with the changeSet [create-existing]."
+        )
+        assert [
+            s["StackName"]
+            for s in cf.describe_stacks(StackName=existing_stack)["Stacks"]
+        ] == [existing_stack]
+
+        # ...but it can for a stack that only exists to review CREATE change sets
+        first = cf.create_change_set(
+            StackName=review_stack,
+            ChangeSetName="create-1",
+            TemplateBody=template,
+            ChangeSetType="CREATE",
+        )
+        stacks_created.append(review_stack)
+        cf.get_waiter("change_set_create_complete").wait(ChangeSetName=first["Id"])
+        second = cf.create_change_set(
+            StackName=review_stack,
+            ChangeSetName="create-2",
+            TemplateBody=template,
+            ChangeSetType="CREATE",
+        )
+        assert second["StackId"] == first["StackId"]
+    finally:
+        for stack_name in stacks_created:
+            cf.delete_stack(StackName=stack_name)
+        for stack_name in stacks_created:
+            cf.get_waiter("stack_delete_complete").wait(StackName=stack_name)
 
 
 @mock_aws
@@ -2984,3 +3142,42 @@ def test_update_missing_stack_instance_raises_exception():
     assert error["Code"] == "StackInstanceNotFoundException"
     metadata = exc.value.response["ResponseMetadata"]
     assert metadata["HTTPStatusCode"] == 404
+
+
+# https://github.com/getmoto/moto/issues/10173
+@mock_aws
+def test_update_stack_instances_updates_existing_targets_regardless_of_order():
+    cf = boto3.client("cloudformation", region_name="eu-west-1")
+    missing_account = "333333333333"
+    cf.create_stack_set(
+        StackSetName="demo",
+        TemplateBody='{"Resources": {}}',
+        PermissionModel="SELF_MANAGED",
+        Parameters=[{"ParameterKey": "Foo", "ParameterValue": "original"}],
+    )
+    # Only ACCOUNT_ID has an instance; missing_account does not.
+    cf.create_stack_instances(
+        StackSetName="demo", Accounts=[ACCOUNT_ID], Regions=["eu-west-1"]
+    )
+
+    # missing_account is ordered before ACCOUNT_ID in the request.
+    with pytest.raises(ClientError) as exc:
+        cf.update_stack_instances(
+            StackSetName="demo",
+            Accounts=[missing_account, ACCOUNT_ID],
+            Regions=["eu-west-1"],
+            ParameterOverrides=[{"ParameterKey": "Foo", "ParameterValue": "updated"}],
+        )
+    assert exc.value.response["Error"]["Code"] == "StackInstanceNotFoundException"
+
+    # ACCOUNT_ID's existing instance should still have been updated, despite
+    # being ordered after the missing target and despite the overall
+    # operation raising.
+    instance = cf.describe_stack_instance(
+        StackSetName="demo",
+        StackInstanceAccount=ACCOUNT_ID,
+        StackInstanceRegion="eu-west-1",
+    )["StackInstance"]
+    assert instance["ParameterOverrides"] == [
+        {"ParameterKey": "Foo", "ParameterValue": "updated"}
+    ]

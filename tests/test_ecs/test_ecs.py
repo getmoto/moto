@@ -755,6 +755,36 @@ def test_create_service():
 
 
 @mock_aws
+def test_create_service_without_security_groups():
+    client = boto3.client("ecs", region_name=ECS_REGION)
+    ec2 = boto3.resource("ec2", region_name=ECS_REGION)
+    subnet, _ = setup_ecs(client, ec2)
+
+    svc = client.create_service(
+        cluster="test_ecs_cluster",
+        serviceName="test_ecs_service",
+        taskDefinition="test_ecs_task",
+        desiredCount=1,
+        networkConfiguration={"awsvpcConfiguration": {"subnets": [subnet.id]}},
+    )["service"]
+
+    # AWS doesn't fill in the default security group, it returns an empty list
+    expected = {
+        "awsvpcConfiguration": {
+            "subnets": [subnet.id],
+            "securityGroups": [],
+            "assignPublicIp": "DISABLED",
+        }
+    }
+    assert svc["networkConfiguration"] == expected
+    assert svc["deployments"][0]["networkConfiguration"] == expected
+    svc = client.describe_services(
+        cluster="test_ecs_cluster", services=["test_ecs_service"]
+    )["services"][0]
+    assert svc["networkConfiguration"] == expected
+
+
+@mock_aws
 def test_create_running_service():
     if settings.TEST_SERVER_MODE:
         raise SkipTest(
@@ -1891,6 +1921,49 @@ def test_describe_container_instances_exceptions():
 
 
 @mock_aws
+def test_list_container_instances_filter_by_status():
+    ecs_client = boto3.client("ecs", region_name=ECS_REGION)
+    ec2 = boto3.resource("ec2", region_name=ECS_REGION)
+    cluster = "test_ecs_cluster"
+    ecs_client.create_cluster(clusterName=cluster)
+
+    arns = []
+    for _ in range(2):
+        instance = ec2.create_instances(ImageId=EXAMPLE_AMI_ID, MinCount=1, MaxCount=1)[
+            0
+        ]
+        document = json.dumps(ec2_utils.generate_instance_identity_document(instance))
+        resp = ecs_client.register_container_instance(
+            cluster=cluster, instanceIdentityDocument=document
+        )
+        arns.append(resp["containerInstance"]["containerInstanceArn"])
+    active, drained = sorted(arns)
+    ecs_client.update_container_instances_state(
+        cluster=cluster, containerInstances=[drained], status="DRAINING"
+    )
+
+    def listed(**kwargs):
+        resp = ecs_client.list_container_instances(cluster=cluster, **kwargs)
+        return resp["containerInstanceArns"]
+
+    clusters_all = listed()
+    assert active in clusters_all
+    assert drained in clusters_all
+
+    clusters_active = listed(status="ACTIVE")
+    assert active in clusters_active
+    assert drained not in clusters_active
+
+    clusters_draining = listed(status="DRAINING")
+    assert active not in clusters_draining
+    assert drained in clusters_draining
+
+    clusters_registering = listed(status="REGISTERING")
+    assert active not in clusters_registering
+    assert drained not in clusters_registering
+
+
+@mock_aws
 def test_update_container_instances_state():
     ecs_client = boto3.client("ecs", region_name=ECS_REGION)
     ec2 = boto3.resource("ec2", region_name=ECS_REGION)
@@ -2469,6 +2542,38 @@ def test_run_task_awsvpc_network__unknown_sec_group():
 
 
 @mock_aws
+def test_run_task_awsvpc_network_without_security_groups():
+    client = boto3.client("ecs", region_name=ECS_REGION)
+    ec2_client = boto3.client("ec2", region_name=ECS_REGION)
+    ec2 = boto3.resource("ec2", region_name=ECS_REGION)
+    subnet, _ = setup_ecs(client, ec2)
+
+    task = client.run_task(
+        cluster="test_ecs_cluster",
+        taskDefinition="test_ecs_task",
+        launchType="FARGATE",
+        networkConfiguration={"awsvpcConfiguration": {"subnets": [subnet.id]}},
+    )["tasks"][0]
+    eni_id = next(
+        t["value"]
+        for t in task["attachments"][0]["details"]
+        if t["name"] == "networkInterfaceId"
+    )
+
+    # The task's network interface gets the VPC's default security group
+    default_sg = ec2_client.describe_security_groups(
+        Filters=[
+            {"Name": "vpc-id", "Values": [subnet.vpc_id]},
+            {"Name": "group-name", "Values": ["default"]},
+        ]
+    )["SecurityGroups"][0]
+    eni = ec2_client.describe_network_interfaces(NetworkInterfaceIds=[eni_id])[
+        "NetworkInterfaces"
+    ][0]
+    assert eni["Groups"] == [{"GroupId": default_sg["GroupId"], "GroupName": "default"}]
+
+
+@mock_aws
 def test_run_task_awsvpc_network_error():
     # Setup
     client = boto3.client("ecs", region_name=ECS_REGION)
@@ -2840,6 +2945,33 @@ def test_describe_tasks():
     )
     assert len(response["tasks"]) == 1
     assert response["tasks"][0]["group"] == "test_group"
+
+
+@mock_aws
+def test_describe_tasks_reports_container_cpu_and_memory():
+    client = boto3.client("ecs", region_name=ECS_REGION)
+    setup_ecs_cluster_with_ec2_instance(client, "test_ecs_cluster")
+    client.register_task_definition(
+        family="no_cpu_task",
+        containerDefinitions=[
+            {"name": "no_cpu", "image": "docker/hello-world:latest", "memory": 128}
+        ],
+    )
+    task_arns = [
+        client.run_task(cluster="test_ecs_cluster", taskDefinition=family)["tasks"][0][
+            "taskArn"
+        ]
+        for family in ("test_ecs_task", "no_cpu_task")
+    ]
+    tasks = client.describe_tasks(cluster="test_ecs_cluster", tasks=task_arns)["tasks"]
+    containers = {
+        t["taskDefinitionArn"].split("/")[-1]: t["containers"][0] for t in tasks
+    }
+    assert containers["test_ecs_task:1"]["cpu"] == "1024"
+    assert containers["test_ecs_task:1"]["memory"] == "400"
+    # "The value is 0 if no value was specified in the container definition"
+    assert containers["no_cpu_task:1"]["cpu"] == "0"
+    assert containers["no_cpu_task:1"]["memory"] == "128"
 
 
 @mock_aws

@@ -1,7 +1,6 @@
 """Handles incoming amp requests, invokes methods, returns responses."""
 
 import json
-from typing import Any
 from urllib.parse import unquote
 
 from moto.core.responses import BaseResponse
@@ -11,15 +10,6 @@ from .models import PrometheusServiceBackend, amp_backends
 
 class PrometheusServiceResponse(BaseResponse):
     """Handler for PrometheusService requests and responses."""
-
-    def tags(self, request: Any, full_url: str, headers: Any) -> str:  # type: ignore[return]
-        self.setup_class(request, full_url, headers)
-        if request.method == "GET":
-            return self.list_tags_for_resource()
-        if request.method == "POST":
-            return self.tag_resource()
-        if request.method == "DELETE":
-            return self.untag_resource()
 
     def __init__(self) -> None:
         super().__init__(service_name="amp")
@@ -142,6 +132,34 @@ class PrometheusServiceResponse(BaseResponse):
                 "ruleGroupsNamespaces": [ns.to_dict() for ns in namespaces],
             }
         )
+
+    def create_alert_manager_definition(self) -> tuple[str, dict[str, int]]:
+        workspace_id = unquote(self.path).split("/")[-3]
+        data = self._get_param("data")
+        definition = self.amp_backend.create_alert_manager_definition(
+            workspace_id=workspace_id, data=data
+        )
+        return json.dumps({"status": definition.status}), {"status": 202}
+
+    def describe_alert_manager_definition(self) -> str:
+        workspace_id = unquote(self.path).split("/")[-3]
+        definition = self.amp_backend.describe_alert_manager_definition(
+            workspace_id=workspace_id
+        )
+        return json.dumps({"alertManagerDefinition": definition.to_dict()})
+
+    def put_alert_manager_definition(self) -> tuple[str, dict[str, int]]:
+        workspace_id = unquote(self.path).split("/")[-3]
+        data = self._get_param("data")
+        definition = self.amp_backend.put_alert_manager_definition(
+            workspace_id=workspace_id, data=data
+        )
+        return json.dumps({"status": definition.status}), {"status": 202}
+
+    def delete_alert_manager_definition(self) -> tuple[str, dict[str, int]]:
+        workspace_id = unquote(self.path).split("/")[-3]
+        self.amp_backend.delete_alert_manager_definition(workspace_id=workspace_id)
+        return "", {"status": 202}
 
     def create_logging_configuration(self) -> str:
         workspace_id = unquote(self.path).split("/")[-2]

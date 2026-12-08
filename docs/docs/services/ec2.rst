@@ -22,6 +22,7 @@ ec2
 - [ ] accept_transit_gateway_client_vpn_attachment
 - [ ] accept_transit_gateway_multicast_domain_associations
 - [X] accept_transit_gateway_peering_attachment
+- [ ] accept_transit_gateway_sse_connect_attachment
 - [ ] accept_transit_gateway_vpc_attachment
 - [ ] accept_vpc_endpoint_connections
 - [X] accept_vpc_peering_connection
@@ -43,7 +44,9 @@ ec2
 - [ ] associate_instance_event_window
 - [ ] associate_ipam_byoasn
 - [ ] associate_ipam_resource_discovery
+- [ ] associate_kms_key_id
 - [ ] associate_nat_gateway_address
+- [ ] associate_networking_flex_cost_allocation_policy
 - [ ] associate_route_server
 - [X] associate_route_table
 - [ ] associate_security_group_vpc
@@ -86,6 +89,7 @@ ec2
 - [ ] create_capacity_reservation
 - [ ] create_capacity_reservation_by_splitting
 - [ ] create_capacity_reservation_cancellation_quote
+- [ ] create_capacity_reservation_date_change_quote
 - [ ] create_capacity_reservation_fleet
 - [X] create_carrier_gateway
 - [ ] create_client_vpn_endpoint
@@ -129,6 +133,7 @@ ec2
 - [ ] create_local_gateway_virtual_interface_group
 - [ ] create_mac_system_integrity_protection_modification_task
 - [X] create_managed_prefix_list
+- [ ] create_metric_category
 - [X] create_nat_gateway
 - [X] create_network_acl
 - [X] create_network_acl_entry
@@ -136,6 +141,7 @@ ec2
 - [ ] create_network_insights_path
 - [X] create_network_interface
 - [ ] create_network_interface_permission
+- [ ] create_networking_flex_cost_allocation_policy
 - [ ] create_placement_group
 - [ ] create_public_ipv4_pool
 - [ ] create_replace_root_volume_task
@@ -147,6 +153,9 @@ ec2
 - [ ] create_route_server_peer
 - [X] create_route_table
 - [ ] create_secondary_network
+- [ ] create_secondary_network_acl
+- [ ] create_secondary_network_acl_association
+- [ ] create_secondary_network_acl_entries
 - [ ] create_secondary_subnet
 - [X] create_security_group
 - [X] create_snapshot
@@ -170,6 +179,7 @@ The CopyTagsFromSource-parameter is not yet implemented.
 - [ ] create_transit_gateway_metering_policy
 - [ ] create_transit_gateway_metering_policy_entry
 - [ ] create_transit_gateway_multicast_domain
+- [ ] create_transit_gateway_network_function_attachment
 - [X] create_transit_gateway_peering_attachment
 - [ ] create_transit_gateway_policy_table
 - [ ] create_transit_gateway_policy_table_entry
@@ -182,6 +192,12 @@ The CopyTagsFromSource-parameter is not yet implemented.
 - [ ] create_verified_access_group
 - [ ] create_verified_access_instance
 - [ ] create_verified_access_trust_provider
+- [ ] create_virtual_edge_network_gateway
+- [ ] create_virtual_edge_network_gateway_allowed_advertisement
+- [ ] create_virtual_edge_network_gateway_route_table
+- [ ] create_virtual_edge_network_gateway_route_table_association
+- [ ] create_virtual_edge_network_gateway_routes
+- [ ] create_virtual_edge_network_route_server_peer
 - [X] create_volume
 - [X] create_vpc
 - [ ] create_vpc_block_public_access_exclusion
@@ -198,6 +214,7 @@ The CopyTagsFromSource-parameter is not yet implemented.
 - [ ] delete_capacity_manager_data_export
 - [X] delete_carrier_gateway
 - [ ] delete_client_vpn_endpoint
+- [ ] delete_client_vpn_endpoint_authorization_policy
 - [ ] delete_client_vpn_route
 - [ ] delete_coip_cidr
 - [ ] delete_coip_pool
@@ -223,7 +240,12 @@ The CopyTagsFromSource-parameter is not yet implemented.
 - [ ] delete_ipam_scope
 - [X] delete_key_pair
 - [X] delete_launch_template
-- [ ] delete_launch_template_versions
+- [X] delete_launch_template_versions
+  
+Returns the template, the deleted version numbers,
+and the version numbers that could not be found.
+
+
 - [ ] delete_local_gateway_route
 - [ ] delete_local_gateway_route_table
 - [ ] delete_local_gateway_route_table_virtual_interface_group_association
@@ -231,6 +253,7 @@ The CopyTagsFromSource-parameter is not yet implemented.
 - [ ] delete_local_gateway_virtual_interface
 - [ ] delete_local_gateway_virtual_interface_group
 - [X] delete_managed_prefix_list
+- [ ] delete_metric_category
 - [X] delete_nat_gateway
 - [X] delete_network_acl
 - [X] delete_network_acl_entry
@@ -240,6 +263,7 @@ The CopyTagsFromSource-parameter is not yet implemented.
 - [ ] delete_network_insights_path
 - [X] delete_network_interface
 - [ ] delete_network_interface_permission
+- [ ] delete_networking_flex_cost_allocation_policies
 - [ ] delete_placement_group
 - [ ] delete_public_ipv4_pool
 - [ ] delete_queued_reserved_instances
@@ -249,6 +273,9 @@ The CopyTagsFromSource-parameter is not yet implemented.
 - [ ] delete_route_server_peer
 - [X] delete_route_table
 - [ ] delete_secondary_network
+- [ ] delete_secondary_network_acl
+- [ ] delete_secondary_network_acl_association
+- [ ] delete_secondary_network_acl_entries
 - [ ] delete_secondary_subnet
 - [X] delete_security_group
 - [X] delete_snapshot
@@ -267,6 +294,7 @@ The CopyTagsFromSource-parameter is not yet implemented.
 - [ ] delete_transit_gateway_metering_policy
 - [ ] delete_transit_gateway_metering_policy_entry
 - [ ] delete_transit_gateway_multicast_domain
+- [ ] delete_transit_gateway_network_function_attachment
 - [X] delete_transit_gateway_peering_attachment
 - [ ] delete_transit_gateway_policy_table
 - [ ] delete_transit_gateway_policy_table_entry
@@ -279,6 +307,12 @@ The CopyTagsFromSource-parameter is not yet implemented.
 - [ ] delete_verified_access_group
 - [ ] delete_verified_access_instance
 - [ ] delete_verified_access_trust_provider
+- [ ] delete_virtual_edge_network_gateway
+- [ ] delete_virtual_edge_network_gateway_allowed_advertisement
+- [ ] delete_virtual_edge_network_gateway_route_table
+- [ ] delete_virtual_edge_network_gateway_route_table_association
+- [ ] delete_virtual_edge_network_gateway_routes
+- [ ] delete_virtual_edge_network_route_server_peer
 - [X] delete_volume
 - [X] delete_vpc
 - [ ] delete_vpc_block_public_access_exclusion
@@ -325,6 +359,7 @@ The following filters are supported: zone-id, zone-type, zone-name, region-name,
 - [ ] describe_capacity_manager_data_exports
 - [ ] describe_capacity_reservation_billing_requests
 - [ ] describe_capacity_reservation_cancellation_quotes
+- [ ] describe_capacity_reservation_date_change_quotes
 - [ ] describe_capacity_reservation_fleets
 - [ ] describe_capacity_reservation_topology
 - [ ] describe_capacity_reservations
@@ -417,6 +452,7 @@ The Filters-parameter is not yet implemented
 - [ ] describe_mac_hosts
 - [ ] describe_mac_modification_tasks
 - [X] describe_managed_prefix_lists
+- [ ] describe_metric_categories
 - [ ] describe_moving_addresses
 - [X] describe_nat_gateways
 - [X] describe_network_acls
@@ -427,6 +463,8 @@ The Filters-parameter is not yet implemented
 - [ ] describe_network_interface_attribute
 - [ ] describe_network_interface_permissions
 - [X] describe_network_interfaces
+- [ ] describe_networking_flex_cost_allocation_policies
+- [ ] describe_networking_flex_cost_allocation_policy_associations
 - [ ] describe_outpost_lags
 - [ ] describe_placement_groups
 - [ ] describe_prefix_lists
@@ -445,6 +483,9 @@ The Filters-parameter is not yet implemented
 - [ ] describe_scheduled_instance_availability
 - [ ] describe_scheduled_instances
 - [ ] describe_secondary_interfaces
+- [ ] describe_secondary_network_acl_associations
+- [ ] describe_secondary_network_acl_entries
+- [ ] describe_secondary_network_acls
 - [ ] describe_secondary_networks
 - [ ] describe_secondary_subnets
 - [ ] describe_security_group_references
@@ -474,6 +515,7 @@ The Filters-parameter is not yet implemented
 - [ ] describe_transit_gateway_connects
 - [ ] describe_transit_gateway_metering_policies
 - [ ] describe_transit_gateway_multicast_domains
+- [ ] describe_transit_gateway_network_function_attachments
 - [X] describe_transit_gateway_peering_attachments
 - [ ] describe_transit_gateway_policy_tables
 - [ ] describe_transit_gateway_route_table_announcements
@@ -486,6 +528,14 @@ The Filters-parameter is not yet implemented
 - [ ] describe_verified_access_instance_logging_configurations
 - [ ] describe_verified_access_instances
 - [ ] describe_verified_access_trust_providers
+- [ ] describe_virtual_edge_network_gateway_allowed_advertisements
+- [ ] describe_virtual_edge_network_gateway_route_table_associations
+- [ ] describe_virtual_edge_network_gateway_route_table_fib
+- [ ] describe_virtual_edge_network_gateway_route_table_rib
+- [ ] describe_virtual_edge_network_gateway_route_tables
+- [ ] describe_virtual_edge_network_gateway_routes
+- [ ] describe_virtual_edge_network_gateways
+- [ ] describe_virtual_edge_network_route_server_peers
 - [ ] describe_volume_attribute
 - [ ] describe_volume_status
 - [X] describe_volumes
@@ -542,7 +592,7 @@ The DryRun parameter is ignored.
 - [X] disable_ebs_encryption_by_default
 - [ ] disable_fast_launch
 - [ ] disable_fast_snapshot_restores
-- [ ] disable_image
+- [X] disable_image
 - [ ] disable_image_block_public_access
 - [ ] disable_image_deprecation
 - [ ] disable_image_deregistration_protection
@@ -565,7 +615,9 @@ The DryRun parameter is ignored.
 - [ ] disassociate_instance_event_window
 - [ ] disassociate_ipam_byoasn
 - [ ] disassociate_ipam_resource_discovery
+- [ ] disassociate_kms_key_id
 - [ ] disassociate_nat_gateway_address
+- [ ] disassociate_networking_flex_cost_allocation_policy
 - [ ] disassociate_route_server
 - [X] disassociate_route_table
 - [ ] disassociate_security_group_vpc
@@ -583,7 +635,7 @@ The DryRun parameter is ignored.
 - [X] enable_ebs_encryption_by_default
 - [ ] enable_fast_launch
 - [ ] enable_fast_snapshot_restores
-- [ ] enable_image
+- [X] enable_image
 - [ ] enable_image_block_public_access
 - [ ] enable_image_deprecation
 - [ ] enable_image_deregistration_protection
@@ -605,6 +657,7 @@ The DryRun parameter is ignored.
 - [ ] export_image
 - [ ] export_transit_gateway_routes
 - [ ] export_verified_access_instance_client_configuration
+- [ ] failover_volumes
 - [ ] get_active_vpn_tunnel_status
 - [ ] get_allowed_images_settings
 - [ ] get_associated_enclave_certificate_iam_roles
@@ -614,7 +667,9 @@ The DryRun parameter is ignored.
 - [ ] get_capacity_manager_metric_data
 - [ ] get_capacity_manager_metric_dimensions
 - [ ] get_capacity_manager_monitored_tag_keys
+- [ ] get_capacity_manager_supportability_scores
 - [ ] get_capacity_reservation_usage
+- [ ] get_client_vpn_endpoint_authorization_policy
 - [ ] get_coip_pool_usage
 - [ ] get_console_output
 - [ ] get_console_screenshot
@@ -628,6 +683,7 @@ The DryRun parameter is ignored.
 - [ ] get_host_reservation_purchase_preview
 - [ ] get_image_ancestry
 - [ ] get_image_block_public_access_state
+- [ ] get_image_findings
 - [ ] get_instance_metadata_defaults
 - [ ] get_instance_tpm_ek_pub
 - [ ] get_instance_types_from_instance_requirements
@@ -657,6 +713,7 @@ The DryRun parameter is ignored.
 - [ ] get_managed_resource_visibility
 - [ ] get_network_insights_access_scope_analysis_findings
 - [ ] get_network_insights_access_scope_content
+- [ ] get_networking_flex_cost_allocation_policy_versions
 - [X] get_password_data
 - [ ] get_reserved_instances_exchange_quote
 - [ ] get_route_server_associations
@@ -667,6 +724,7 @@ The DryRun parameter is ignored.
 - [ ] get_snapshot_block_public_access_state
 - [ ] get_spot_placement_scores
 - [X] get_subnet_cidr_reservations
+- [ ] get_transit_gateway_attachment_nat_configuration
 - [ ] get_transit_gateway_attachment_propagations
 - [ ] get_transit_gateway_metering_policy_entries
 - [ ] get_transit_gateway_multicast_domain_associations
@@ -699,6 +757,7 @@ The DryRun parameter is ignored.
 - [ ] modify_capacity_reservation
 - [ ] modify_capacity_reservation_fleet
 - [ ] modify_client_vpn_endpoint
+- [ ] modify_client_vpn_endpoint_authorization_policy
 - [ ] modify_default_credit_specification
 - [X] modify_ebs_default_kms_key_id
 - [ ] modify_fleet
@@ -733,7 +792,9 @@ The DryRun parameter is ignored.
 - [ ] modify_local_gateway_route
 - [X] modify_managed_prefix_list
 - [ ] modify_managed_resource_visibility
+- [ ] modify_metric_category
 - [X] modify_network_interface_attribute
+- [ ] modify_networking_flex_cost_allocation_policy
 - [ ] modify_private_dns_name_options
 - [ ] modify_public_ip_dns_name_options
 - [ ] modify_reserved_instances
@@ -747,7 +808,10 @@ The DryRun parameter is ignored.
 - [ ] modify_traffic_mirror_filter_rule
 - [X] modify_traffic_mirror_session
 - [X] modify_transit_gateway
+- [ ] modify_transit_gateway_attachment_nat_configuration
 - [ ] modify_transit_gateway_metering_policy
+- [ ] modify_transit_gateway_network_function_attachment
+- [ ] modify_transit_gateway_peering_attachment
 - [ ] modify_transit_gateway_policy_table_entry
 - [ ] modify_transit_gateway_prefix_list_reference
 - [X] modify_transit_gateway_vpc_attachment
@@ -802,6 +866,7 @@ The following parameters are not yet implemented: RemovePrivateDnsName
 - [ ] reject_transit_gateway_client_vpn_attachment
 - [ ] reject_transit_gateway_multicast_domain_associations
 - [X] reject_transit_gateway_peering_attachment
+- [ ] reject_transit_gateway_sse_connect_attachment
 - [ ] reject_transit_gateway_vpc_attachment
 - [ ] reject_vpc_endpoint_connections
 - [X] reject_vpc_peering_connection
@@ -810,6 +875,7 @@ The following parameters are not yet implemented: RemovePrivateDnsName
 - [ ] release_ipam_pool_allocation
 - [X] replace_iam_instance_profile_association
 - [ ] replace_image_criteria_in_allowed_images_settings
+- [ ] replace_image_instance_type_specification
 - [X] replace_network_acl_association
 - [X] replace_network_acl_entry
 - [X] replace_route
@@ -876,5 +942,6 @@ The following filters are currently supported: type, state, route-search.exact-m
 - [ ] update_interruptible_capacity_reservation_allocation
 - [X] update_security_group_rule_descriptions_egress
 - [X] update_security_group_rule_descriptions_ingress
+- [ ] validate_security_group_quotas_for_interface
 - [ ] withdraw_byoip_cidr
 

@@ -24,6 +24,7 @@ glue
 - [X] batch_get_crawlers
 - [ ] batch_get_custom_entity_types
 - [ ] batch_get_data_quality_result
+- [ ] batch_get_data_quality_result_v2
 - [ ] batch_get_data_quality_ruleset_evaluation_run
 - [ ] batch_get_dev_endpoints
 - [ ] batch_get_iterable_forms
@@ -47,6 +48,7 @@ glue
 - [X] create_connection
 - [X] create_crawler
 - [ ] create_custom_entity_type
+- [ ] create_data_quality_evaluation_config
 - [ ] create_data_quality_ruleset
 - [X] create_database
 - [X] create_dev_endpoint
@@ -76,7 +78,6 @@ The following parameters/features are not yet implemented: Glue Schema Registry:
 - [ ] create_user_defined_function
 - [X] create_workflow
 - [ ] delete_asset
-- [ ] delete_asset_type
 - [ ] delete_attachment
 - [ ] delete_blueprint
 - [ ] delete_catalog
@@ -88,6 +89,7 @@ The following parameters/features are not yet implemented: Glue Schema Registry:
 - [ ] delete_connection_type
 - [X] delete_crawler
 - [ ] delete_custom_entity_type
+- [ ] delete_data_quality_evaluation_config
 - [ ] delete_data_quality_ruleset
 - [X] delete_database
 - [X] delete_dev_endpoint
@@ -126,6 +128,7 @@ The following parameters/features are not yet implemented: Glue Schema Registry:
 - [ ] get_blueprint_run
 - [ ] get_blueprint_runs
 - [ ] get_catalog
+- [ ] get_catalog_discovery
 - [ ] get_catalog_import_status
 - [ ] get_catalogs
 - [ ] get_classifier
@@ -144,9 +147,11 @@ The following parameters/features are not yet implemented: Glue Schema Registry:
 - [ ] get_dashboard_url
 - [X] get_data_catalog_encryption_settings
 - [ ] get_data_catalog_export_configuration
+- [ ] get_data_quality_evaluation_config
 - [ ] get_data_quality_model
 - [ ] get_data_quality_model_result
 - [ ] get_data_quality_result
+- [ ] get_data_quality_result_v2
 - [ ] get_data_quality_rule_recommendation_run
 - [ ] get_data_quality_ruleset
 - [ ] get_data_quality_ruleset_evaluation_run
@@ -166,7 +171,9 @@ The following parameters/features are not yet implemented: Glue Schema Registry:
 - [ ] get_job_bookmark
 - [X] get_job_run
 - [X] get_job_runs
+- [ ] get_job_upgrade_analysis
 - [X] get_jobs
+- [ ] get_lineage_node
 - [ ] get_mapping
 - [ ] get_materialized_view_refresh_task_run
 - [ ] get_ml_task_run
@@ -187,6 +194,10 @@ Expression caveats:
 - LIKE expressions are converted to Python regexes, escaping special characters.
   Only % and _ wildcards are supported, and SQL escaping using [] does not work.
 
+When a Segment is provided, the (filtered) partitions are then divided into
+`TotalSegments` number of non-overlapping segments, and only the partitions
+in the requested `SegmentNumber` are returned.
+
 
 - [ ] get_plan
 - [X] get_registry
@@ -198,11 +209,12 @@ Expression caveats:
 - [ ] get_schema_versions_diff
 - [X] get_security_configuration
 - [X] get_security_configurations
-  Pagination is not yet implemented
-
 - [X] get_session
 - [ ] get_session_endpoint
 - [ ] get_statement
+- [ ] get_system_logs_for_job_run
+- [ ] get_system_logs_for_session
+- [ ] get_system_table
 - [X] get_table
 - [ ] get_table_optimizer
 - [X] get_table_version
@@ -229,7 +241,9 @@ Expression caveats:
 - [X] list_crawlers
 - [X] list_crawls
 - [ ] list_custom_entity_types
+- [ ] list_data_quality_evaluation_configs
 - [ ] list_data_quality_results
+- [ ] list_data_quality_results_v2
 - [ ] list_data_quality_rule_recommendation_runs
 - [ ] list_data_quality_ruleset_evaluation_runs
 - [ ] list_data_quality_rulesets
@@ -241,6 +255,7 @@ Expression caveats:
 - [ ] list_glossaries
 - [ ] list_glossary_terms
 - [ ] list_integration_resource_properties
+- [ ] list_integration_table_properties
 - [ ] list_iterable_forms
 - [X] list_jobs
 - [ ] list_materialized_view_refresh_task_runs
@@ -255,9 +270,11 @@ Expression caveats:
 - [ ] list_usage_profiles
 - [X] list_workflows
 - [ ] modify_integration
+- [ ] post_lineage_event
+- [ ] publish_data_quality_result_v2
 - [ ] put_asset
-- [ ] put_asset_type
 - [ ] put_attachment
+- [ ] put_catalog_discovery
 - [X] put_data_catalog_encryption_settings
 - [ ] put_data_catalog_export_configuration
 - [ ] put_data_quality_profile_annotation
@@ -284,6 +301,7 @@ Expression caveats:
 - [ ] start_export_labels_task_run
 - [ ] start_import_labels_task_run
 - [X] start_job_run
+- [ ] start_job_upgrade_analysis
 - [ ] start_materialized_view_refresh_task_run
 - [ ] start_ml_evaluation_task_run
 - [ ] start_ml_labeling_set_generation_task_run
@@ -293,6 +311,7 @@ Expression caveats:
 - [ ] stop_column_statistics_task_run_schedule
 - [X] stop_crawler
 - [ ] stop_crawler_schedule
+- [ ] stop_job_upgrade_analysis
 - [ ] stop_materialized_view_refresh_task_run
 - [X] stop_session
 - [X] stop_trigger
@@ -310,6 +329,7 @@ Expression caveats:
 - [ ] update_connection
 - [ ] update_crawler
 - [ ] update_crawler_schedule
+- [ ] update_data_quality_evaluation_config
 - [ ] update_data_quality_ruleset
 - [X] update_database
 - [ ] update_dev_endpoint
@@ -329,6 +349,7 @@ The SchemaVersionNumber-argument is not yet implemented
 
 
 - [ ] update_source_control_from_job
+- [ ] update_system_table
 - [X] update_table
 - [ ] update_table_optimizer
 - [ ] update_trigger

@@ -388,6 +388,46 @@
   "Location": "ilc1-az1"
  },
  {
+  "InstanceType": "c8gn.12xlarge",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "c8gn.16xlarge",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "c8gn.24xlarge",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "c8gn.2xlarge",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "c8gn.48xlarge",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "c8gn.4xlarge",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "c8gn.8xlarge",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "c8gn.large",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "c8gn.medium",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "c8gn.xlarge",
+  "Location": "ilc1-az1"
+ },
+ {
   "InstanceType": "d3.2xlarge",
   "Location": "ilc1-az1"
  },
@@ -869,6 +909,54 @@
  },
  {
   "InstanceType": "m7i.xlarge",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "m8g.12xlarge",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "m8g.16xlarge",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "m8g.24xlarge",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "m8g.2xlarge",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "m8g.48xlarge",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "m8g.4xlarge",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "m8g.8xlarge",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "m8g.large",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "m8g.medium",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "m8g.metal-24xl",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "m8g.metal-48xl",
+  "Location": "ilc1-az1"
+ },
+ {
+  "InstanceType": "m8g.xlarge",
   "Location": "ilc1-az1"
  },
  {
@@ -1629,6 +1717,46 @@
  },
  {
   "InstanceType": "c8g.xlarge",
+  "Location": "ilc1-az2"
+ },
+ {
+  "InstanceType": "c8gn.12xlarge",
+  "Location": "ilc1-az2"
+ },
+ {
+  "InstanceType": "c8gn.16xlarge",
+  "Location": "ilc1-az2"
+ },
+ {
+  "InstanceType": "c8gn.24xlarge",
+  "Location": "ilc1-az2"
+ },
+ {
+  "InstanceType": "c8gn.2xlarge",
+  "Location": "ilc1-az2"
+ },
+ {
+  "InstanceType": "c8gn.48xlarge",
+  "Location": "ilc1-az2"
+ },
+ {
+  "InstanceType": "c8gn.4xlarge",
+  "Location": "ilc1-az2"
+ },
+ {
+  "InstanceType": "c8gn.8xlarge",
+  "Location": "ilc1-az2"
+ },
+ {
+  "InstanceType": "c8gn.large",
+  "Location": "ilc1-az2"
+ },
+ {
+  "InstanceType": "c8gn.medium",
+  "Location": "ilc1-az2"
+ },
+ {
+  "InstanceType": "c8gn.xlarge",
   "Location": "ilc1-az2"
  },
  {
@@ -2868,6 +2996,46 @@
   "Location": "ilc1-az3"
  },
  {
+  "InstanceType": "c8gn.12xlarge",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "c8gn.16xlarge",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "c8gn.24xlarge",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "c8gn.2xlarge",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "c8gn.48xlarge",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "c8gn.4xlarge",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "c8gn.8xlarge",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "c8gn.large",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "c8gn.medium",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "c8gn.xlarge",
+  "Location": "ilc1-az3"
+ },
+ {
   "InstanceType": "d3.2xlarge",
   "Location": "ilc1-az3"
  },
@@ -3349,6 +3517,54 @@
  },
  {
   "InstanceType": "m7i.xlarge",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "m8g.12xlarge",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "m8g.16xlarge",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "m8g.24xlarge",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "m8g.2xlarge",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "m8g.48xlarge",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "m8g.4xlarge",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "m8g.8xlarge",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "m8g.large",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "m8g.medium",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "m8g.metal-24xl",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "m8g.metal-48xl",
+  "Location": "ilc1-az3"
+ },
+ {
+  "InstanceType": "m8g.xlarge",
   "Location": "ilc1-az3"
  },
  {

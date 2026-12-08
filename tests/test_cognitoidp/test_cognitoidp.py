@@ -7,9 +7,7 @@ import random
 import re
 import time
 import uuid
-from functools import partial
 from unittest import SkipTest, mock
-from unittest.mock import patch
 from uuid import UUID
 
 import boto3
@@ -22,7 +20,7 @@ from joserfc import jwk, jws, jwt
 
 import moto.cognitoidp.models
 from moto import mock_aws, settings
-from moto.cognitoidp.utils import create_id, verify_totp
+from moto.cognitoidp.utils import create_id
 from moto.core import DEFAULT_ACCOUNT_ID as ACCOUNT_ID
 from moto.core import set_initial_no_auth_action_count
 from moto.utilities.utils import load_resource
@@ -3152,10 +3150,16 @@ def test_authentication_flow_invalid_user_flow():
     assert err["Message"] == "Initiate Auth method not supported"
 
 
-# Patch TOTP verify to check +/- 30-second time window in case of clock drift in server mode.
-@patch.object(
-    moto.cognitoidp.models, "verify_totp", new=partial(verify_totp, valid_window=1)
-)
+def totp_code_not_near_step_boundary(totp, margin=3):
+    """Return the current TOTP code, waiting for the next time step first if the
+    current one is about to expire, so the code is still valid when the
+    backend (possibly in a separate server process) verifies it."""
+    remaining = totp.interval - (time.time() % totp.interval)
+    if remaining < margin:
+        time.sleep(remaining + 0.1)
+    return totp.now()
+
+
 def user_authentication_flow(
     conn, user_pool=None, user_pool_client=None, with_mfa=True, use_email=False
 ):
@@ -3225,7 +3229,7 @@ def user_authentication_flow(
         )
         secret_code = resp["SecretCode"]
         totp = pyotp.TOTP(secret_code)
-        user_code = totp.now()
+        user_code = totp_code_not_near_step_boundary(totp)
 
         resp = conn.verify_software_token(
             AccessToken=result["AuthenticationResult"]["AccessToken"],
@@ -3272,10 +3276,10 @@ def user_authentication_flow(
 
         # AWS needs a new user code, otherwise they will throw an exception
         #    ExpiredCodeException: Your software token has already been used once.
-        new_user_code = totp.now()
+        new_user_code = totp_code_not_near_step_boundary(totp)
         if allow_aws_request():
             while user_code == new_user_code:
-                new_user_code = totp.now()
+                new_user_code = totp_code_not_near_step_boundary(totp)
                 time.sleep(1)
         result = conn.respond_to_auth_challenge(
             ClientId=client_id,
@@ -3359,7 +3363,7 @@ def test_user_authentication_flow_mfa_on(user_pool=None, user_pool_client=None):
     resp = conn.associate_software_token(Session=result["Session"])
     secret_code = resp["SecretCode"]
     totp = pyotp.TOTP(secret_code)
-    user_code = totp.now()
+    user_code = totp_code_not_near_step_boundary(totp)
 
     resp = conn.verify_software_token(Session=resp["Session"], UserCode=user_code)
     assert resp["Status"] == "SUCCESS"
@@ -3387,10 +3391,10 @@ def test_user_authentication_flow_mfa_on(user_pool=None, user_pool_client=None):
 
     # AWS needs a new user code, otherwise they will throw an exception
     #    ExpiredCodeException: Your software token has already been used once.
-    new_user_code = totp.now()
+    new_user_code = totp_code_not_near_step_boundary(totp)
     if allow_aws_request():
         while user_code == new_user_code:
-            new_user_code = totp.now()
+            new_user_code = totp_code_not_near_step_boundary(totp)
             time.sleep(1)
     result = conn.respond_to_auth_challenge(
         ClientId=client_id,
@@ -3464,7 +3468,7 @@ def test_user_authentication_flow_mfa_optional(user_pool=None, user_pool_client=
     )
     secret_code = resp["SecretCode"]
     totp = pyotp.TOTP(secret_code)
-    user_code = totp.now()
+    user_code = totp_code_not_near_step_boundary(totp)
 
     resp = conn.verify_software_token(
         AccessToken=result["AuthenticationResult"]["AccessToken"],
@@ -3500,10 +3504,10 @@ def test_user_authentication_flow_mfa_optional(user_pool=None, user_pool_client=
 
     # AWS needs a new user code, otherwise they will throw an exception
     #    ExpiredCodeException: Your software token has already been used once.
-    new_user_code = totp.now()
+    new_user_code = totp_code_not_near_step_boundary(totp)
     if allow_aws_request():
         while user_code == new_user_code:
-            new_user_code = totp.now()
+            new_user_code = totp_code_not_near_step_boundary(totp)
             time.sleep(1)
     result = conn.respond_to_auth_challenge(
         ClientId=client_id,
@@ -3552,6 +3556,31 @@ def test_token_legitimacy():
         assert access_claims["client_id"] == client_id
         assert access_claims["token_use"] == "access"
         assert access_claims["username"] == username
+
+
+@mock_aws
+def test_openid_configuration():
+    if not settings.TEST_DECORATOR_MODE:
+        raise SkipTest("Server mode is covered in test_server.py")
+    conn = boto3.client("cognito-idp", "us-west-2")
+    pool_id = conn.create_user_pool(PoolName=str(uuid.uuid4()))["UserPool"]["Id"]
+
+    base_url = f"https://cognito-idp.us-west-2.amazonaws.com/{pool_id}"
+    response = requests.get(f"{base_url}/.well-known/openid-configuration")
+    assert response.status_code == 200
+    assert response.headers["Content-Type"] == "application/json"
+    config = response.json()
+
+    # The issuer has to match the 'iss' claim of the tokens that Moto creates
+    assert config["issuer"] == base_url
+    assert config["jwks_uri"] == f"{base_url}/.well-known/jwks.json"
+    assert config["id_token_signing_alg_values_supported"] == ["RS256"]
+    assert "code" in config["response_types_supported"]
+    assert "openid" in config["scopes_supported"]
+
+    # OIDC clients go on to fetch the keys from the advertised location
+    keys = requests.get(config["jwks_uri"]).json()["keys"]
+    assert len(keys) >= 1
 
 
 @mock_aws
@@ -4899,7 +4928,7 @@ def test_initiate_auth_USER_PASSWORD_AUTH_when_software_token_mfa_enabled():
     assert result["Session"] is not None
 
     totp = pyotp.TOTP(secret_code)
-    user_code = totp.now()
+    user_code = totp_code_not_near_step_boundary(totp)
 
     result = conn.respond_to_auth_challenge(
         ClientId=client_id,
@@ -5120,17 +5149,17 @@ def test_initiate_mfa_auth_USER_PASSWORD_AUTH_with_FORCE_CHANGE_PASSWORD_status(
 
     secret_code = assoc_response["SecretCode"]
     totp = pyotp.TOTP(secret_code)
-    user_code = totp.now()
+    user_code = totp_code_not_near_step_boundary(totp)
 
     verify_response = client.verify_software_token(
         Session=assoc_response["Session"], UserCode=user_code
     )
     assert verify_response["Status"] == "SUCCESS"
 
-    new_user_code = totp.now()
+    new_user_code = totp_code_not_near_step_boundary(totp)
     if allow_aws_request():
         while user_code == new_user_code:
-            new_user_code = totp.now()
+            new_user_code = totp_code_not_near_step_boundary(totp)
             time.sleep(1)
     result = client.respond_to_auth_challenge(
         ClientId=client_id,
@@ -5152,10 +5181,10 @@ def test_initiate_mfa_auth_USER_PASSWORD_AUTH_with_FORCE_CHANGE_PASSWORD_status(
         AuthParameters={"USERNAME": username, "PASSWORD": new_password},
     )
     assert result["ChallengeName"] == "SOFTWARE_TOKEN_MFA"
-    third_user_code = totp.now()
+    third_user_code = totp_code_not_near_step_boundary(totp)
     if allow_aws_request():
         while third_user_code == new_user_code:
-            third_user_code = totp.now()
+            third_user_code = totp_code_not_near_step_boundary(totp)
             time.sleep(1)
     result = client.respond_to_auth_challenge(
         ClientId=client_id,
@@ -5300,7 +5329,7 @@ def test_setting_mfa():
         resp = conn.associate_software_token(AccessToken=result["access_token"])
         secret_code = resp["SecretCode"]
         totp = pyotp.TOTP(secret_code)
-        user_code = totp.now()
+        user_code = totp_code_not_near_step_boundary(totp)
 
         conn.verify_software_token(
             AccessToken=result["access_token"], UserCode=user_code
@@ -5389,7 +5418,7 @@ def test_admin_setting_mfa_totp_and_sms():
     resp = conn.associate_software_token(AccessToken=access_token)
     secret_code = resp["SecretCode"]
     totp = pyotp.TOTP(secret_code)
-    user_code = totp.now()
+    user_code = totp_code_not_near_step_boundary(totp)
 
     conn.verify_software_token(AccessToken=access_token, UserCode=user_code)
 
@@ -5430,7 +5459,7 @@ def test_admin_initiate_auth_when_token_totp_enabled():
     resp = conn.associate_software_token(AccessToken=access_token)
     secret_code = resp["SecretCode"]
     totp = pyotp.TOTP(secret_code)
-    user_code = totp.now()
+    user_code = totp_code_not_near_step_boundary(totp)
     conn.verify_software_token(AccessToken=access_token, UserCode=user_code)
 
     # Set MFA TOTP and SMS methods
@@ -5465,7 +5494,7 @@ def test_admin_initiate_auth_when_token_totp_enabled():
         ChallengeName="SOFTWARE_TOKEN_MFA",
         Session=result["Session"],
         ChallengeResponses={
-            "SOFTWARE_TOKEN_MFA_CODE": totp.now(),
+            "SOFTWARE_TOKEN_MFA_CODE": totp_code_not_near_step_boundary(totp),
             "USERNAME": username,
         },
     )
@@ -5492,7 +5521,7 @@ def test_admin_initiate_auth_when_token_totp_disabled():
     resp = conn.associate_software_token(AccessToken=access_token)
     secret_code = resp["SecretCode"]
     totp = pyotp.TOTP(secret_code)
-    user_code = totp.now()
+    user_code = totp_code_not_near_step_boundary(totp)
     conn.verify_software_token(AccessToken=access_token, UserCode=user_code)
 
     # Set MFA TOTP and SMS methods
@@ -5552,7 +5581,7 @@ def test_admin_initiate_auth_when_token_totp_enabled_invalid():
     resp = conn.associate_software_token(AccessToken=access_token)
     secret_code = resp["SecretCode"]
     totp = pyotp.TOTP(secret_code)
-    user_code = totp.now()
+    user_code = totp_code_not_near_step_boundary(totp)
     conn.verify_software_token(AccessToken=access_token, UserCode=user_code)
 
     # Set MFA TOTP and SMS methods

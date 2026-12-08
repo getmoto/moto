@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-import functools
+import gzip
 import json
 import logging
 import os
 import re
-from collections import OrderedDict, defaultdict
+from collections import ChainMap, OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import (
@@ -13,9 +13,8 @@ from typing import (
     TypeVar,
     cast,
 )
-from urllib.parse import parse_qs, parse_qsl, unquote, urlparse
+from urllib.parse import parse_qs, parse_qsl, urlparse
 
-import boto3
 from botocore.model import OperationNotFoundError
 from werkzeug.exceptions import HTTPException
 from werkzeug.http import http_date
@@ -23,10 +22,11 @@ from werkzeug.http import http_date
 from moto import settings
 from moto.core.authorization import ActionAuthenticatorMixin
 from moto.core.common_types import TYPE_IF_NONE, TYPE_RESPONSE
-from moto.core.exceptions import ServiceException
+from moto.core.exceptions import InvalidToken, ServiceException
 from moto.core.model import OperationModel, ServiceModel
 from moto.core.parse import PROTOCOL_PARSERS, XFormedDict
-from moto.core.request import determine_request_protocol, normalize_request
+from moto.core.request import Request, determine_request_protocol
+from moto.core.routing import NotFound, get_service_router
 from moto.core.serialize import (
     ResponseSerializer,
     XFormedAttributePicker,
@@ -38,12 +38,12 @@ from moto.core.utils import (
     get_pagination_model,
     get_service_model,
     get_value,
-    gzip_decompress,
     method_names_from_class,
     set_value,
     utcnow,
 )
 from moto.utilities.aws_headers import gen_amzn_requestid_long
+from moto.utilities.constants import APPLICATION_CBOR
 from moto.utilities.paginator import paginate
 from moto.utilities.utils import get_partition
 
@@ -53,66 +53,6 @@ log = logging.getLogger(__name__)
 ResponseShape = TypeVar("ResponseShape", bound="BaseResponse")
 
 boto3_service_name = {"awslambda": "lambda"}
-
-
-def _decode_dict(d: dict[Any, Any]) -> dict[str, Any]:
-    decoded: dict[str, Any] = OrderedDict()
-    for key, value in d.items():
-        if isinstance(key, bytes):
-            newkey = key.decode("utf-8")
-        else:
-            newkey = key
-
-        if isinstance(value, bytes):
-            decoded[newkey] = value.decode("utf-8")
-        elif isinstance(value, (list, tuple)):
-            newvalue = []
-            for v in value:
-                if isinstance(v, bytes):
-                    newvalue.append(v.decode("utf-8"))
-                else:
-                    newvalue.append(v)
-            decoded[newkey] = newvalue
-        else:
-            decoded[newkey] = value
-
-    return decoded
-
-
-@functools.cache
-def _get_method_urls(service_name: str, region: str) -> dict[str, dict[str, str]]:
-    method_urls: dict[str, dict[str, str]] = defaultdict(dict)
-    service_name = boto3_service_name.get(service_name) or service_name  # type: ignore
-    conn = boto3.client(service_name, region_name=region)
-    op_names = conn._service_model.operation_names
-    for op_name in op_names:
-        op_model = conn._service_model.operation_model(op_name)
-        _method = op_model.http["method"]
-        request_uri = op_model.http["requestUri"]
-        if service_name == "route53" and request_uri.endswith("/rrset/"):
-            # Terraform 5.50 made a request to /rrset/
-            # Terraform 5.51+ makes a request to /rrset - so we have to intercept both variants
-            request_uri += "?"
-        if service_name == "lambda":
-            # Several operations have inconsistent trailing slashes across Botocore versions.
-            affected_operations = [
-                "CreateEventSourceMapping",
-                "CreateFunction",
-                "InvokeAsync",
-                "ListEventSourceMappings",
-                "ListFunctions",
-            ]
-            if op_name in affected_operations:
-                request_uri += "?" if request_uri.endswith("/") else "/?"
-        if service_name == "opensearch" and request_uri.endswith("/tags/"):
-            # AWS GO SDK behaves differently from other SDK's, does not send a trailing slash
-            request_uri += "?"
-        if service_name == "backup" and request_uri.endswith("/"):
-            request_uri += "?"
-        uri_regexp = BaseResponse.uri_to_regexp(request_uri)
-        method_urls[_method][uri_regexp] = op_model.name
-
-    return method_urls
 
 
 @dataclass
@@ -155,26 +95,90 @@ class ActionResult:
         return serialized["status_code"], serialized["headers"], serialized["body"]  # type: ignore[return-value]
 
 
+# A botocore output_token is a JMESPath expression.  These are the forms the
+# server needs to handle (see PaginatedResult._parse_output_token).
+_PLAIN_TOKEN_PATH = re.compile(r"^[A-Za-z0-9_.]+$")
+_LAST_ITEM_TOKEN_PATH = re.compile(r"^[A-Za-z0-9_.]+\[-1\]\.(?P<attr>[A-Za-z0-9_]+)$")
+
+
 class PaginatedResult(ActionResult):
+    @staticmethod
+    def _parse_output_token(expression: Any) -> tuple[str | None, str | None]:
+        """Split a botocore output_token into (write_path, marker_attribute).
+
+        - ``NextToken``: the server writes the token to this field.
+        - ``Shards[-1].ShardId``: the client reads the token from the last
+          item of the page, so the server writes nothing and the token is a
+          marker taken from the item's ``ShardId`` attribute.
+        - ``NextMarker || Contents[-1].Key``: both of the above.
+        """
+        if not isinstance(expression, str):
+            raise NotImplementedError(
+                f"Multiple output tokens are not supported: {expression}"
+            )
+        write_path = None
+        marker_attribute = None
+        for part in (p.strip() for p in expression.split("||")):
+            last_item = _LAST_ITEM_TOKEN_PATH.match(part)
+            if last_item:
+                marker_attribute = last_item.group("attr")
+            elif _PLAIN_TOKEN_PATH.match(part) and write_path is None:
+                write_path = part
+            else:
+                raise NotImplementedError(
+                    f"Unsupported output_token expression: {expression}"
+                )
+        return write_path, marker_attribute
+
     def execute_result(self, context: ActionContext) -> TYPE_RESPONSE:
         service_name = str(context.service_model.service_name)
         operation_name = str(context.operation_model.name)
-        pagination_model = get_pagination_model(service_name)
-        paging_config = pagination_model[operation_name]
+        # Copy so the derived defaults below don't modify the cached model
+        paging_config = dict(get_pagination_model(service_name)[operation_name])
         paging_config.setdefault("limit_default", 100)
+        invalid_token_error = paging_config.pop("invalid_token_error", None)
+        token_write_path, marker_attribute = self._parse_output_token(
+            paging_config["output_token"]
+        )
+        if marker_attribute:
+            paging_config.setdefault("token_strategy", "marker")
+            paging_config.setdefault("unique_attribute", marker_attribute)
+        pagination_model = {operation_name: paging_config}
 
         kwargs = context.response.params
         if isinstance(kwargs, XFormedDict):
             kwargs = kwargs.original_dict()
 
-        def get_result_to_paginate(**_: Any) -> Any:
-            return get_value(self._result, paging_config["result_key"])
+        # A paginator may declare multiple result keys for parallel lists
+        # (e.g. Glue ListSessions returns both `Ids` and `Sessions`).
+        # Each list is paginated independently using the same config, so the lists
+        # must match item-for-item with `unique_attribute` returning the same value
+        # for corresponding items.
+        result_keys = paging_config["result_key"]
+        if isinstance(result_keys, str):
+            result_keys = [result_keys]
+        next_token = None
+        for result_key in result_keys:
 
-        get_result_to_paginate.__name__ = operation_name
-        paginator = paginate(pagination_model)(get_result_to_paginate)
-        paginated_results, next_token = paginator(**kwargs)
-        set_value(self._result, paging_config["result_key"], paginated_results)
-        set_value(self._result, paging_config["output_token"], next_token)
+            def get_result_to_paginate(_key: str = result_key, **_: Any) -> Any:
+                return get_value(self._result, _key)
+
+            get_result_to_paginate.__name__ = operation_name
+            paginator = paginate(pagination_model)(get_result_to_paginate)
+            try:
+                paginated_results, next_token = paginator(**kwargs)
+            except InvalidToken as exc:
+                if invalid_token_error is None:
+                    raise
+                raise ServiceException(invalid_token_error, exc.message) from exc
+            set_value(self._result, result_key, paginated_results)
+        if token_write_path:
+            set_value(self._result, token_write_path, next_token)
+        # Some paginators declare a boolean flag indicating whether more
+        # results are available (e.g. Kinesis ListStreams `HasMoreStreams`).
+        more_results = paging_config.get("more_results")
+        if more_results:
+            set_value(self._result, more_results, next_token is not None)
         return super().execute_result(context)
 
 
@@ -200,6 +204,9 @@ class BaseResponse(ActionAuthenticatorMixin):
         r"AWS.*(?P<access_key>(?<![A-Z0-9])[A-Z0-9]{20}(?![A-Z0-9]))[:/]"
     )
 
+    #: Keep the incoming body as bytes, instead of decoding it to a string
+    use_raw_body = False
+
     def __init__(self, service_name: str | None = None):
         super().__init__()
         self.service_name = service_name
@@ -216,34 +223,50 @@ class BaseResponse(ActionAuthenticatorMixin):
     def dispatch(cls, *args: Any, **kwargs: Any) -> Any:  # type: ignore[misc]
         return cls()._dispatch(*args, **kwargs)
 
+    def decompress_request_body(self, request: Request) -> None:
+        # https://github.com/getmoto/moto/issues/6692
+        # Content coming from SDK's can be GZipped for performance reasons
+        if request.content_encoding == "gzip" and self.allow_request_decompression:
+            request.stream = gzip.GzipFile(fileobj=request.stream)  # type: ignore[assignment]
+            request.get_data(parse_form_data=True)
+
     def setup_class(
-        self, request: Any, full_url: str, headers: Any, use_raw_body: bool = False
+        self,
+        request: Request,
+        full_url: str | None = None,
+        headers: Any = None,
+        use_raw_body: bool | None = None,
     ) -> None:
         """
-        use_raw_body: Use incoming bytes if True, encode to string otherwise
+        full_url and headers are carried by the request itself.  They remain
+        parameters for the callers that pass them through explicitly.
+
+        use_raw_body overrides the class-level default for a single call.
         """
-        self.is_werkzeug_request = "werkzeug" in str(type(request))
+        use_raw_body = self.use_raw_body if use_raw_body is None else use_raw_body
+        if request.mimetype == APPLICATION_CBOR:
+            # Binary body, which must not be decoded or parsed as a querystring
+            use_raw_body = True
+        # Only a real WSGI server supplies its own Date header - in every other
+        # mode moto is the entire stack and has to supply it itself.  This used
+        # to be inferred from the type name, which stopped working once every
+        # mode started handing us the same normalized Request.
+        self.is_werkzeug_request = request.from_wsgi_server
+        full_url = request.raw_url if full_url is None else full_url
+        headers = request.headers if headers is None else headers
+        self.decompress_request_body(request)
+        self.normalized_request = request
         self.parsed_url = urlparse(full_url)
         querystring: dict[str, Any] = OrderedDict()
-        if hasattr(request, "body"):
-            # Boto
-            self.body = request.body
-        else:
-            # Flask server
+        self.body: Any = request.data
 
-            # FIXME: At least in Flask==0.10.1, request.data is an empty string
-            # and the information we want is in request.form. Keeping self.body
-            # definition for back-compatibility
-            self.body = request.data
+        # TODO: self.form_data is only used by s3 and can be replaced with self.normalized_request.values
+        self.form_data = request.form
+        for key, value in request.form.items():
+            querystring[key] = [value]
 
-        if hasattr(request, "form"):
-            self.form_data = request.form
-            for key, value in request.form.items():
-                querystring[key] = [value]
-        else:
-            self.form_data = {}
-
-        if hasattr(request, "form") and "key" in request.form:
+        # TODO: This is all s3 only and can be removed and fixed in s3.
+        if "key" in request.form:
             if "file" in request.form:
                 self.body = request.form["file"]
             else:
@@ -252,12 +275,12 @@ class BaseResponse(ActionAuthenticatorMixin):
                 form = request.form
                 for k, _ in form.items():
                     self.body = k
-        if hasattr(request, "files") and request.files:
-            for _, value in request.files.items():
-                self.body = value.stream.read()
-                value.stream.close()
+        if request.files:
+            for _, uploaded in request.files.items():
+                self.body = uploaded.stream.read()
+                uploaded.stream.close()
             if querystring.get("key"):
-                filename = os.path.basename(request.files["file"].filename)
+                filename = os.path.basename(request.files["file"].filename or "")
                 querystring["key"] = [
                     querystring["key"][0].replace("${filename}", filename)
                 ]
@@ -265,14 +288,6 @@ class BaseResponse(ActionAuthenticatorMixin):
         if hasattr(self.body, "read"):
             self.body = self.body.read()
         self.raw_body = self.body
-
-        # https://github.com/getmoto/moto/issues/6692
-        # Content coming from SDK's can be GZipped for performance reasons
-        if (
-            headers.get("Content-Encoding", "") == "gzip"
-            and self.allow_request_decompression
-        ):
-            self.body = gzip_decompress(self.body)
 
         if isinstance(self.body, bytes) and not use_raw_body:
             self.body = self.body.decode("utf-8")
@@ -295,31 +310,26 @@ class BaseResponse(ActionAuthenticatorMixin):
         if not querystring:
             querystring.update(headers)
 
-        try:
-            querystring = _decode_dict(querystring)
-        except UnicodeDecodeError:
-            pass  # ignore decoding errors, as the body may not contain a legitimate querystring
-
         self.uri = full_url
 
         self.path = self.parsed_url.path
-        if self.is_werkzeug_request and "RAW_URI" in request.environ:
-            self.raw_path = urlparse(request.environ.get("RAW_URI")).path
-            if self.raw_path and not self.raw_path.startswith("/"):
-                self.raw_path = f"/{self.raw_path}"
-        else:
-            self.raw_path = self.path
+        self.raw_path = request.raw_path
 
         self.querystring = querystring
         self.data = querystring
         self.method = request.method
         self.region = self.get_region_from_url(request, full_url)
         self.partition = get_partition(self.region)
-        self.uri_match: re.Match[str] | None = None
+        self.uri_match: dict[str, Any] = {}
 
-        self.headers = request.headers
-        if "host" not in self.headers:
-            self.headers["host"] = self.parsed_url.netloc
+        if "host" not in request.headers:
+            # request.headers is an immutable view over the WSGI environ, so the
+            # fallback has to be written to the environ itself.
+            request.environ["HTTP_HOST"] = self.parsed_url.netloc
+
+        # Typed loosely on purpose: services reach into this for arbitrary x-amz-* values
+        # TODO: normalize headers type.
+        self.headers: Any = request.headers
         self.response_headers = {
             "server": "amazon.com",
         }
@@ -388,111 +398,51 @@ class BaseResponse(ActionAuthenticatorMixin):
 
         return get_account_id_from(self.get_access_key())
 
-    def _dispatch(self, request: Any, full_url: str, headers: Any) -> TYPE_RESPONSE:
+    def _dispatch(
+        self, request: Request, full_url: str | None = None, headers: Any = None
+    ) -> TYPE_RESPONSE:
         self.setup_class(request, full_url, headers)
         return self.call_action()
 
-    @staticmethod
-    def uri_to_regexp(uri: str) -> str:
-        """converts uri w/ placeholder to regexp
-          '/accounts/{AwsAccountId}/namespaces/{Namespace}/groups'
-        -> '^/accounts/(?P<AwsAccountId>[^/]+)/namespaces/(?P<Namespace>[^/]+)/groups$'
-
-          '/trustStores/{trustStoreArn+}'
-        -> '^/trustStores/(?P<trustStoreArn>.+)$'
-
-        """
-
-        def _convert(elem: str) -> str:
-            if not re.match("^{.*}$", elem):
-                # URL-parts sometimes contain a $
-                # Like Greengrass: /../deployments/$reset
-                # We don't want to our regex to think this marks an end-of-line, so let's escape it
-                return elem.replace("$", r"\$")
-
-            # In the Smithy specification, a plus sign indicates a greedy label, which
-            # allows the label to match multiple path segments, including forward slashes.
-            # If a label is the last segment of a uri, we default it to greedy as well.
-            greedy = elem.endswith("+}") or uri.endswith(elem)
-            name = (
-                elem.replace("{", "")
-                .replace("}", "")
-                .replace("+", "")
-                .replace("-", "_")
-            )
-            if greedy:
-                return f"(?P<{name}>.+)"
-            return f"(?P<{name}>[^/]+)"
-
-        elems = uri.split("/")
-        regexp = "/".join([_convert(elem) for elem in elems])
-        return f"^{regexp}$"
-
-    def _get_action_from_method_and_request_uri(
-        self, method: str, request_uri: str
-    ) -> str:
-        """Used for AWS restJson1 and restXml API protocols"""
-        methods_url = _get_method_urls(self.service_name, self.region)
-        regexp_and_names = methods_url[method]
-        # Sort patterns by length (descending) so more specific patterns match before more general ones.
-        #
-        # This fixes problems with service definitions that contain uris like:
-        # - /mrap/instances/{name+} (GetMultiRegionAccessPoint)
-        # - /mrap/instances/{name+}/policy (GetMultiRegionAccessPointPolicy)
-        #
-        # Both urls match the regex for the first url, but we want to ensure we match the more specific pattern.
-        sorted_patterns = sorted(
-            regexp_and_names.items(), key=lambda x: len(x[0]), reverse=True
-        )
-        for regexp, name in sorted_patterns:
-            match = re.match(regexp, request_uri)
-            self.uri_match = match
-            if match:
-                return name
+    def _get_action_from_request(self, request: Request) -> str:
+        try:
+            service_router = get_service_router(self.boto3_service_name)
+            operation, uri_params = service_router.match(request)
+            self.uri_match = uri_params
+            return operation.name
+        except (NotFound, NotImplementedError):
+            pass
         return None  # type: ignore[return-value]
 
     def _get_action(self) -> str:
-        action = self.querystring.get("Action")
-        if action and isinstance(action, list):
-            action = action[0]
-        if action:
-            return action
-        # Some services use a header for the action
-        # Headers are case-insensitive. Probably a better way to do this.
-        match = self.headers.get("x-amz-target") or self.headers.get("X-Amz-Target")
-        if match:
-            return match.split(".")[-1]
-        # get action from method and uri
-        return self._get_action_from_method_and_request_uri(self.method, self.raw_path)
+        return self._get_action_from_request(self.normalized_request)
 
-    def parse_parameters(self, request: Any) -> None:
-        from botocore.awsrequest import AWSPreparedRequest
-        from werkzeug import Request
+    def _get_iam_action(self) -> str:
+        # While most API calls match their IAM permission name directly,
+        # some do not (notably S3), so we provide an overridable method
+        # here to handle those cases.
+        return self._get_action()
 
-        assert isinstance(request, (AWSPreparedRequest, Request)), str(request)
-        normalized_request = normalize_request(request)
+    def parse_parameters(self, request: Request) -> None:
         service_model = get_service_model(self.boto3_service_name)
         operation_model = service_model.operation_model(self._get_action())
-        protocol = determine_request_protocol(
-            service_model, normalized_request.content_type
-        )
+        protocol = determine_request_protocol(service_model, request)
         parser_cls = PROTOCOL_PARSERS[protocol]
         parser = parser_cls(operation_model, map_type=self.PROTOCOL_PARSER_MAP_TYPE)
         parsed = parser.parse(
             {
-                "method": normalized_request.method,
-                "values": normalized_request.values,
-                "headers": normalized_request.headers,
-                "body": normalized_request.data,
-                "url_path": normalized_request.path,
-                "url_params": self.uri_match.groupdict() if self.uri_match else {},
+                "method": request.method,
+                "values": request.values,
+                "headers": request.headers,
+                "body": request.data,
+                "url_path": request.path,
+                "url_params": self.uri_match,
             }
         )
         self.params = cast(Any, parsed)
 
     def determine_response_protocol(self, service_model: ServiceModel) -> str:
-        content_type = self.headers.get("Content-Type", "")
-        protocol = determine_request_protocol(service_model, content_type)
+        protocol = determine_request_protocol(service_model, self.normalized_request)
         if protocol == "query" and self.request_json:
             protocol = "query-json"
         return protocol
@@ -534,6 +484,10 @@ class BaseResponse(ActionAuthenticatorMixin):
             method = getattr(self, action)
             try:
                 response = method()
+                if isinstance(response, ActionResult):
+                    ar_status, ar_headers, ar_body = self.serialized(response)
+                    ar_headers["status"] = ar_status
+                    response = ar_body, ar_headers  # type: ignore[assignment]
             except ServiceException as e:
                 se_status, se_headers, se_body = self.serialized(ActionResult(e))
                 se_headers["status"] = se_status
@@ -545,9 +499,7 @@ class BaseResponse(ActionAuthenticatorMixin):
                 response_headers["status"] = http_error.code  # type: ignore[assignment]
                 response = http_error.description, response_headers  # type: ignore[assignment]
 
-            if isinstance(response, ActionResult):
-                status, headers, body = self.serialized(response)
-            elif isinstance(response, str):
+            if isinstance(response, str):
                 status = 200
                 body = response
             else:
@@ -593,7 +545,8 @@ class BaseResponse(ActionAuthenticatorMixin):
 
     def _get_param(self, param_name: str, if_none: Any = None) -> Any:
         if self.automated_parameter_parsing:
-            return get_value(self.params, param_name, default=if_none)
+            params = ChainMap(self.params, self.uri_match)
+            return get_value(params, param_name, default=if_none)
 
         val = self.querystring.get(param_name)
         if val is not None:
@@ -603,14 +556,14 @@ class BaseResponse(ActionAuthenticatorMixin):
         if self.body is not None:
             try:
                 return json.loads(self.body)[param_name]
-            except (ValueError, KeyError):
+            except (ValueError, KeyError, TypeError):
                 pass
         # try to get path parameter
         if self.uri_match:
             try:
-                val = self.uri_match.group(param_name)
-                return unquote(val)
-            except IndexError:
+                val = self.uri_match[param_name]
+                return val
+            except KeyError:
                 # do nothing if param is not found
                 pass
         return if_none
@@ -650,81 +603,7 @@ class BaseResponse(ActionAuthenticatorMixin):
         return if_none
 
     def _get_params(self) -> dict[str, Any]:
-        """
-        Given a querystring of
-        {
-            'Action': ['CreatRule'],
-            'Conditions.member.1.Field': ['http-header'],
-            'Conditions.member.1.HttpHeaderConfig.HttpHeaderName': ['User-Agent'],
-            'Conditions.member.1.HttpHeaderConfig.Values.member.1': ['curl'],
-            'Actions.member.1.FixedResponseConfig.StatusCode': ['200'],
-            'Actions.member.1.FixedResponseConfig.ContentType': ['text/plain'],
-            'Actions.member.1.Type': ['fixed-response']
-        }
-
-        returns
-        {
-            'Action': 'CreatRule',
-            'Conditions': [
-                {
-                    'Field': 'http-header',
-                    'HttpHeaderConfig': {
-                        'HttpHeaderName': 'User-Agent',
-                        'Values': ['curl']
-                    }
-                }
-            ],
-            'Actions': [
-                {
-                    'Type': 'fixed-response',
-                    'FixedResponseConfig': {
-                        'StatusCode': '200',
-                        'ContentType': 'text/plain'
-                    }
-                }
-            ]
-        }
-        """
-        if self.automated_parameter_parsing:
-            return self.params
-        params: dict[str, Any] = {}
-        for k, v in sorted(self.querystring.items()):
-            self._parse_param(k, v[0], params)
-        return params
-
-    def _parse_param(self, key: str, value: str, params: Any) -> None:
-        keylist = key.split(".")
-        obj = params
-        for i, key in enumerate(keylist[:-1]):
-            if key in obj:
-                # step into
-                parent = obj
-                obj = obj[key]
-            else:
-                if key == "member":
-                    if not isinstance(obj, list):
-                        # initialize list
-                        # reset parent
-                        obj = []
-                        parent[keylist[i - 1]] = obj
-                elif isinstance(obj, dict):
-                    # initialize dict
-                    obj[key] = {}
-                    # step into
-                    parent = obj
-                    obj = obj[key]
-                elif key.isdigit():
-                    index = int(key) - 1
-                    if len(obj) <= index:
-                        # initialize list element
-                        obj.insert(index, {})
-                    # step into
-                    parent = obj
-                    obj = obj[index]
-        if isinstance(obj, list):
-            obj.append(value)
-        else:
-            obj[keylist[-1]] = value
+        return self.params
 
     @property
     def request_json(self) -> bool:

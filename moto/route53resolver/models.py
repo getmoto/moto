@@ -10,6 +10,7 @@ from moto.core.base_backend import BackendDict, BaseBackend
 from moto.core.common_models import BaseModel
 from moto.ec2 import ec2_backends
 from moto.ec2.exceptions import InvalidSecurityGroupNotFoundError, InvalidSubnetIdError
+from moto.ec2.models import EC2Backend
 from moto.moto_api._internal import mock_random
 from moto.route53resolver.exceptions import (
     InvalidParameterException,
@@ -501,7 +502,9 @@ class Route53ResolverBackend(BaseBackend):
         ] = {}  # Key is resource_id
         self.tagger = TaggingService()
 
-        self.ec2_backend = ec2_backends[self.account_id][self.region_name]
+    @property
+    def ec2_backend(self) -> EC2Backend:
+        return ec2_backends[self.account_id][self.region_name]
 
     @staticmethod
     def default_vpc_endpoint_service(

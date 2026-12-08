@@ -12,6 +12,7 @@ import xmltodict
 from moto import settings
 from moto.core.common_types import TYPE_RESPONSE
 from moto.core.mime_types import APP_XML
+from moto.core.request import Request
 from moto.core.responses import ActionResult, BaseResponse, EmptyResult
 from moto.core.utils import (
     ALT_DOMAIN_SUFFIXES,
@@ -31,10 +32,12 @@ from moto.utilities.utils import PARTITION_NAMES, get_partition
 from ..core.exceptions import SignatureDoesNotMatchError
 from .exceptions import (
     AccessForbidden,
+    BadRequest,
     BucketAccessDeniedError,
     BucketAlreadyExists,
     BucketAlreadyOwnedByYou,
     BucketNotEmpty,
+    ChecksumTypeMismatch,
     DuplicateTagKeys,
     HeadOnDeleteMarker,
     IllegalLocationConstraintException,
@@ -192,6 +195,8 @@ def parse_key_name(pth: str) -> str:
 
 
 class S3Response(BaseResponse):
+    use_raw_body = True
+
     def __init__(self) -> None:
         super().__init__(service_name="s3")
         # Whatever format requests come in, we should never touch them
@@ -200,8 +205,11 @@ class S3Response(BaseResponse):
         # Taking the naive approach to never decompress anything from S3 for now
         self.allow_request_decompression = False
 
-    def setup_class(self, request: Any, full_url: str, headers: Any) -> None:  # type: ignore[override]
-        super().setup_class(request, full_url, headers, use_raw_body=True)
+    def setup_class(  # type: ignore[override]
+        self, request: Request, full_url: str | None = None, headers: Any = None
+    ) -> None:
+        super().setup_class(request, full_url, headers)
+        full_url = request.raw_url if full_url is None else full_url
         self.region = parse_region_from_url(full_url, use_default_region=False)
         if self.region is None:
             self.region = (
@@ -225,6 +233,12 @@ class S3Response(BaseResponse):
             self.body = self._handle_v4_chunk_signatures(
                 self.raw_body, int(request.headers["x-amz-decoded-content-length"])
             )
+
+    def _get_iam_action(self) -> str:
+        # data["Action"] is actually the IAM action required to execute a
+        # particular API method, and in S3 the two names don't always match,
+        # e.g. IAM action s3:PutObject is required for S3:CreateMultipartUpload.
+        return self.data["Action"]
 
     def get_safe_path(self) -> str:
         return unquote(self.raw_path)
@@ -274,7 +288,8 @@ class S3Response(BaseResponse):
             )
         )
 
-    def subdomain_based_buckets(self, request: Any) -> bool:
+    @staticmethod
+    def subdomain_based_buckets(request: Any) -> bool:
         if settings.S3_IGNORE_SUBDOMAIN_BUCKETNAME:
             return False
         host = request.headers.get("host", request.headers.get("Host"))
@@ -391,7 +406,7 @@ class S3Response(BaseResponse):
     def bucket_response(
         self, request: Any, full_url: str, headers: Any
     ) -> TYPE_RESPONSE:
-        self.setup_class(request, full_url, headers)
+        self.setup_class(request)
         bucket_name = self.parse_bucket_name_from_url(request, full_url)
         self.backend.log_incoming_request(request, bucket_name)
         try:
@@ -425,6 +440,16 @@ class S3Response(BaseResponse):
         method = request.method
         bucket_name = self.parse_bucket_name_from_url(request, full_url)
         if not bucket_name:
+            if method == "OPTIONS":
+                if "Origin" not in request.headers:
+                    raise BadRequest(
+                        "Insufficient information. Origin request header needed."
+                    )
+                raise AccessForbidden(
+                    "CORSResponse: Bucket not found",
+                    method="OPTIONS",
+                    resource_type="BUCKET",
+                )
             # If no bucket specified, list all buckets
             return self.all_buckets()
 
@@ -1736,7 +1761,16 @@ class S3Response(BaseResponse):
                 if perm == PermissionResult.DENIED:
                     errors.append((obj["Key"], "AccessDenied", "Access Denied"))
                 else:
-                    objects_to_delete.append(obj)
+                    try:
+                        self._verify_etag_match_for_deletion(
+                            obj["Key"],
+                            obj.get("ETag", None),
+                            version_id=obj.get("VersionId", None),
+                            failed_condition="ETag",
+                        )
+                        objects_to_delete.append(obj)
+                    except (PreconditionFailed, MissingKey) as e:
+                        errors.append((obj["Key"], e.code, e.message))
             deleted, errored = self.backend.delete_objects(
                 bucket_name, objects_to_delete, bypass_retention
             )
@@ -1870,7 +1904,7 @@ class S3Response(BaseResponse):
         self, request: Any, full_url: str, headers: dict[str, Any]
     ) -> TYPE_RESPONSE:
         # Key and Control are lumped in because splitting out the regex is too much of a pain :/
-        self.setup_class(request, full_url, headers)
+        self.setup_class(request)
         bucket_name = self.parse_bucket_name_from_url(request, full_url)
         self.backend.log_incoming_request(request, bucket_name)
 
@@ -1989,6 +2023,38 @@ class S3Response(BaseResponse):
 
         return self.get_object()
 
+    @staticmethod
+    def _set_multipart_part_headers(
+        key: FakeKey,
+        part_number: int,
+        response_headers: dict[str, Any],
+        checksum_mode: bool,
+    ) -> bytes:
+        """
+        Set the headers for a GetObject/HeadObject request for a single part of a multipart object.
+        Returns the value of the requested part.
+        """
+        start, end = key.multipart.get_part_range(part_number)  # type: ignore[union-attr]
+        part_value = key.value[start : end + 1]
+        response_headers["content-range"] = f"bytes {start}-{end}/{key.size}"
+        response_headers["content-length"] = str(end - start + 1)
+        response_headers["x-amz-mp-parts-count"] = str(key.multipart.parts_count)  # type: ignore[union-attr]
+        # The full-object checksum does not apply to a single part.
+        # AWS returns the part checksum for COMPOSITE checksums, and nothing for FULL_OBJECT checksums
+        for header in [h for h in response_headers if h.startswith("x-amz-checksum-")]:
+            del response_headers[header]
+        if (
+            checksum_mode
+            and key.checksum_algorithm
+            and key.checksum_type == "COMPOSITE"
+        ):
+            algorithm = key.checksum_algorithm
+            response_headers[f"x-amz-checksum-{algorithm.lower()}"] = compute_checksum(
+                part_value, algorithm
+            ).decode()
+            response_headers["x-amz-checksum-type"] = key.checksum_type
+        return part_value
+
     def get_object(self) -> TYPE_RESPONSE:
         key, not_modified = self._get_key()
         response_headers = self._get_cors_headers_other()
@@ -2034,8 +2100,13 @@ class S3Response(BaseResponse):
         part_number = self._get_int_param("partNumber")
         if part_number:
             if key.multipart:
-                # TODO
-                pass
+                part_value = self._set_multipart_part_headers(
+                    key,
+                    part_number,
+                    response_headers,
+                    checksum_mode=self.headers.get("x-amz-checksum-mode") == "ENABLED",
+                )
+                return 206, response_headers, part_value
             else:
                 if part_number > 1:
                     raise RangeNotSatisfiable
@@ -2055,10 +2126,10 @@ class S3Response(BaseResponse):
 
         attributes_to_get = self.headers.get("x-amz-object-attributes", "").split(",")
         response_keys = self.backend.get_object_attributes(key, attributes_to_get)
-        response_headers["Last-Modified"] = key.last_modified_ISO8601
 
         checksum = response_keys["checksum"]
         result: dict[str, Any] = {
+            "LastModified": key.last_modified,
             "ETag": response_keys["etag"],
             "Checksum": {f"Checksum{algo}": value for algo, value in checksum.items()}
             if checksum
@@ -2137,6 +2208,7 @@ class S3Response(BaseResponse):
             part_number_marker=part_number_marker,
             max_parts=max_parts,
         )
+        upload = self.backend.get_bucket(self.bucket_name).multiparts[upload_id]
         next_part_number_marker = parts[-1].name if parts else 0
         is_truncated = len(parts) != 0 and self.backend.is_truncated(
             self.bucket_name,
@@ -2145,15 +2217,17 @@ class S3Response(BaseResponse):
         )
 
         key_name = self.parse_key_name()
-        parts_list = [
-            {
+        parts_list = []
+        for part in parts:
+            part_dict = {
                 "PartNumber": part.name,
                 "LastModified": part.last_modified_ISO8601,
                 "ETag": part.etag,
                 "Size": part.size,
             }
-            for part in parts
-        ]
+            if part.checksum_algorithm and part.checksum_value:
+                part_dict[f"Checksum{part.checksum_algorithm}"] = part.checksum_value
+            parts_list.append(part_dict)
         result = {
             "Bucket": self.bucket_name,
             "Key": key_name,
@@ -2172,6 +2246,8 @@ class S3Response(BaseResponse):
             "MaxParts": max_parts,
             "IsTruncated": is_truncated,
             "Parts": parts_list,
+            "ChecksumAlgorithm": upload.metadata.get("x-amz-checksum-algorithm"),
+            "ChecksumType": upload.metadata.get("x-amz-checksum-type"),
         }
         self.data["Action"] = "ListParts"
         status, headers, body = self.serialized(ActionResult(result))
@@ -2326,10 +2402,16 @@ class S3Response(BaseResponse):
         response_headers.update(new_key.response_dict)
         # Remove content-length - the response body is empty for this request
         response_headers.pop("content-length", None)
+        # x-amz-sdk-checksum-algorithm is a request header and should not be included in the response.
+        response_headers.pop("x-amz-sdk-checksum-algorithm", None)
         return 200, response_headers, ""
 
     def _get_checksum(self, response_headers: dict[str, Any]) -> tuple[str, str | None]:
         checksum_algorithm = self.headers.get("x-amz-sdk-checksum-algorithm", "")
+        trailer = self.headers.get("x-amz-trailer", "").strip().lower()
+        if not checksum_algorithm and trailer.startswith("x-amz-checksum-"):
+            # Some SDKs (e.g. the AWS CRT) only name the checksum in the trailer
+            checksum_algorithm = trailer.removeprefix("x-amz-checksum-").upper()
         checksum_header = f"x-amz-checksum-{checksum_algorithm.lower()}"
         checksum_value = self.headers.get(checksum_header)
         if not checksum_value and checksum_algorithm:
@@ -2559,13 +2641,45 @@ class S3Response(BaseResponse):
 
         if part_number > 10000:
             raise InvalidMaxPartNumberArgument(part_number)
+        multipart = self.backend.get_bucket(self.bucket_name).multiparts[upload_id]
+        upload_algorithm = multipart.metadata.get("x-amz-checksum-algorithm")
+
+        response_headers = self._get_cors_headers_other()
+        checksum_algorithm, checksum_value = self._get_checksum(response_headers)
+        if not checksum_algorithm and upload_algorithm:
+            # A presigned UploadPart sends the checksum as a signed
+            # x-amz-checksum-* header, without x-amz-sdk-checksum-algorithm
+            checksum_header = f"x-amz-checksum-{upload_algorithm.lower()}"
+            if self.headers.get(checksum_header):
+                checksum_algorithm = upload_algorithm
+                checksum_value = self.headers[checksum_header]
+                response_headers[checksum_header] = checksum_value
+        if upload_algorithm:
+            upload_type = multipart.metadata.get("x-amz-checksum-type") or (
+                "FULL_OBJECT" if upload_algorithm == "CRC64NVME" else "COMPOSITE"
+            )
+            if checksum_algorithm and checksum_algorithm != upload_algorithm:
+                raise ChecksumTypeMismatch(upload_algorithm, checksum_algorithm)
+            if not checksum_algorithm:
+                if upload_type == "COMPOSITE":
+                    raise ChecksumTypeMismatch(upload_algorithm, None)
+                # A FULL_OBJECT upload computes, and returns, the part's checksum
+                checksum_value = compute_checksum(
+                    self.body, algorithm=upload_algorithm
+                ).decode("utf-8")
+                response_headers[f"x-amz-checksum-{upload_algorithm.lower()}"] = (
+                    checksum_value
+                )
+
         key = self.backend.upload_part(
             self.bucket_name, upload_id, part_number, self.body
         )
-
-        response_headers = self._get_cors_headers_other()
-        self._get_checksum(response_headers)
+        if upload_algorithm:
+            key.checksum_algorithm = upload_algorithm
+            key.checksum_value = checksum_value
         response_headers.update(key.response_dict)
+        # x-amz-sdk-checksum-algorithm is a request header only
+        response_headers.pop("x-amz-sdk-checksum-algorithm", None)
         response_headers["content-length"] = "0"
         return 200, response_headers, ""
 
@@ -2645,9 +2759,7 @@ class S3Response(BaseResponse):
         if_unmodified_since = headers.get("If-Unmodified-Since", None)
 
         try:
-            key = self.backend.head_object(
-                bucket_name, key_name, version_id=version_id, part_number=part_number
-            )
+            key = self.backend.head_object(bucket_name, key_name, version_id=version_id)
         except HeadOnDeleteMarker as exc:
             headers = {
                 "x-amz-delete-marker": "true",
@@ -2685,17 +2797,17 @@ class S3Response(BaseResponse):
                 )
 
             if part_number:
-                full_key = self.backend.head_object(bucket_name, key_name, version_id)
-                if full_key.multipart:  # type: ignore
-                    mp_part_count = str(len(full_key.multipart.partlist))  # type: ignore
-                    response_headers["x-amz-mp-parts-count"] = mp_part_count
+                if key.multipart:
+                    self._set_multipart_part_headers(
+                        key, part_number, response_headers, checksum_mode
+                    )
                 else:
                     if part_number > 1:
                         raise RangeNotSatisfiable
                     response_headers["content-range"] = (
-                        f"bytes 0-{full_key.size - 1}/{full_key.size}"  # type: ignore
+                        f"bytes 0-{key.size - 1}/{key.size}"
                     )
-                    return 206, response_headers, ""
+                return 206, response_headers, ""
 
             return 200, response_headers, ""
         else:
@@ -3069,18 +3181,40 @@ class S3Response(BaseResponse):
             return self.delete_object_tagging()
         return self.delete_object()
 
+    def _verify_etag_match_for_deletion(
+        self,
+        key_name: str,
+        etag: str | None,
+        version_id: str | None = None,
+        failed_condition: str = "If-Match",
+    ) -> None:
+        if etag is None or etag == "*":
+            return
+        if not (
+            obj := self.backend.get_object(
+                self.bucket_name, key_name, version_id=version_id
+            )
+        ):
+            # When attempting to delete an object, S3 should throw a NoSuchKey error
+            # if the object is deleted and ETag matching is specified; this is unlike
+            # deletion where ETag is unspecified, that should be idempotent.
+            raise MissingKey
+        # Check if the ETags are the same. S3 doesn't seem to care about quotes, so we shouldn't either
+        if etag.replace('"', "") != obj.etag.replace('"', ""):
+            raise PreconditionFailed(failed_condition)
+
     def delete_object(self) -> TYPE_RESPONSE:
         bypass = self.headers.get("X-Amz-Bypass-Governance-Retention")
         key_name = self.parse_key_name()
         version_id = self._get_param("versionId")
         if_match = self.headers.get("If-Match")
 
-        if if_match:
-            if not (obj := self.backend.get_object(self.bucket_name, key_name)):
-                raise MissingKey
-            # Check if the ETags are the same. S3 doesn't seem to care about quotes, so we shouldn't either
-            elif if_match.replace('"', "") != obj.etag.replace('"', ""):
-                raise PreconditionFailed("If-Match")
+        self._verify_etag_match_for_deletion(
+            key_name,
+            if_match,
+            version_id=version_id,
+            failed_condition="If-Match",
+        )
 
         _, response_meta = self.backend.delete_object(
             self.bucket_name, key_name, version_id=version_id, bypass=bypass
@@ -3098,6 +3232,18 @@ class S3Response(BaseResponse):
         )
         self.data["Action"] = "DeleteObjectTagging"
         return self.serialized(ActionResult({"VersionId": version_id}))
+
+    @staticmethod
+    def _complete_multipart_checksum(key: FakeKey) -> dict[str, Any]:
+        if not (key.checksum_algorithm and key.checksum_value):
+            return {}
+        checksum = key.checksum_value
+        if key.checksum_type == "COMPOSITE":
+            checksum = f"{checksum}-{key.checksum_parts}"
+        return {
+            f"Checksum{key.checksum_algorithm}": checksum,
+            "ChecksumType": key.checksum_type,
+        }
 
     def _complete_multipart_body(self, body: bytes) -> Iterator[tuple[int, str]]:
         ps = minidom.parseString(body).getElementsByTagName("Part")
@@ -3206,6 +3352,7 @@ class S3Response(BaseResponse):
                         "Bucket": bucket_name,
                         "Key": key.name,
                         "ETag": key.etag,
+                        **self._complete_multipart_checksum(key),
                     }
                 )
             )

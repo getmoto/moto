@@ -14,7 +14,7 @@ ecr
 
 |start-h3| Implemented features for this service |end-h3|
 
-- [ ] batch_check_layer_availability
+- [X] batch_check_layer_availability
 - [X] batch_delete_image
 - [X] batch_get_image
   
@@ -22,7 +22,7 @@ The parameter AcceptedMediaTypes has not yet been implemented
 
 
 - [X] batch_get_repository_scanning_configuration
-- [ ] complete_layer_upload
+- [X] complete_layer_upload
 - [ ] create_pull_through_cache_rule
 - [X] create_repository
 - [ ] create_repository_creation_template
@@ -91,6 +91,7 @@ Note that the repository-name and imageTag/imageDigest should be an exact match.
 - [X] describe_images
 - [ ] describe_pull_through_cache_rules
 - [X] describe_registry
+- [ ] describe_replication_backfill_results
 - [X] describe_repositories
   
 maxResults and nextToken not implemented
@@ -106,7 +107,7 @@ maxResults and nextToken not implemented
 - [X] get_registry_scanning_configuration
 - [X] get_repository_policy
 - [ ] get_signing_configuration
-- [ ] initiate_layer_upload
+- [X] initiate_layer_upload
 - [ ] list_image_referrers
 - [X] list_images
   
@@ -115,6 +116,7 @@ imageStatus filter are not implemented.
 
 
 - [ ] list_pull_time_update_exclusions
+- [ ] list_replication_backfills
 - [X] list_tags_for_resource
 - [ ] put_account_setting
 - [X] put_image
@@ -129,11 +131,13 @@ imageStatus filter are not implemented.
 - [X] set_repository_policy
 - [X] start_image_scan
 - [ ] start_lifecycle_policy_preview
+- [ ] start_replication_backfill
+- [ ] stop_replication_backfill
 - [X] tag_resource
 - [X] untag_resource
 - [ ] update_image_storage_class
 - [ ] update_pull_through_cache_rule
 - [ ] update_repository_creation_template
-- [ ] upload_layer_part
+- [X] upload_layer_part
 - [ ] validate_pull_through_cache_rule
 

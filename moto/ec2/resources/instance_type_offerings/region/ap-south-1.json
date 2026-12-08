@@ -1,29 +1,5 @@
 [
  {
-  "InstanceType": "a1.2xlarge",
-  "Location": "ap-south-1"
- },
- {
-  "InstanceType": "a1.4xlarge",
-  "Location": "ap-south-1"
- },
- {
-  "InstanceType": "a1.large",
-  "Location": "ap-south-1"
- },
- {
-  "InstanceType": "a1.medium",
-  "Location": "ap-south-1"
- },
- {
-  "InstanceType": "a1.metal",
-  "Location": "ap-south-1"
- },
- {
-  "InstanceType": "a1.xlarge",
-  "Location": "ap-south-1"
- },
- {
   "InstanceType": "c4.2xlarge",
   "Location": "ap-south-1"
  },
@@ -596,6 +572,54 @@
   "Location": "ap-south-1"
  },
  {
+  "InstanceType": "c8gd.12xlarge",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "c8gd.16xlarge",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "c8gd.24xlarge",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "c8gd.2xlarge",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "c8gd.48xlarge",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "c8gd.4xlarge",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "c8gd.8xlarge",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "c8gd.large",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "c8gd.medium",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "c8gd.metal-24xl",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "c8gd.metal-48xl",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "c8gd.xlarge",
+  "Location": "ap-south-1"
+ },
+ {
   "InstanceType": "c8gn.12xlarge",
   "Location": "ap-south-1"
  },
@@ -937,6 +961,30 @@
  },
  {
   "InstanceType": "g6f.xlarge",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "g7.12xlarge",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "g7.24xlarge",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "g7.2xlarge",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "g7.48xlarge",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "g7.4xlarge",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "g7.8xlarge",
   "Location": "ap-south-1"
  },
  {
@@ -3092,7 +3140,27 @@
   "Location": "ap-south-1"
  },
  {
+  "InstanceType": "t8i.medium",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "t8i.micro",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "t8i.nano",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "t8i.small",
+  "Location": "ap-south-1"
+ },
+ {
   "InstanceType": "trn1.32xlarge",
+  "Location": "ap-south-1"
+ },
+ {
+  "InstanceType": "trn2.48xlarge",
   "Location": "ap-south-1"
  },
  {

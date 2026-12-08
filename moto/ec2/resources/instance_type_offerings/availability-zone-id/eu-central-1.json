@@ -740,6 +740,46 @@
   "Location": "euc1-az1"
  },
  {
+  "InstanceType": "c8gb.12xlarge",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "c8gb.16xlarge",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "c8gb.24xlarge",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "c8gb.2xlarge",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "c8gb.48xlarge",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "c8gb.4xlarge",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "c8gb.8xlarge",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "c8gb.large",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "c8gb.medium",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "c8gb.xlarge",
+  "Location": "euc1-az1"
+ },
+ {
   "InstanceType": "c8gd.12xlarge",
   "Location": "euc1-az1"
  },
@@ -1336,6 +1376,30 @@
   "Location": "euc1-az1"
  },
  {
+  "InstanceType": "g7.12xlarge",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "g7.24xlarge",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "g7.2xlarge",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "g7.48xlarge",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "g7.4xlarge",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "g7.8xlarge",
+  "Location": "euc1-az1"
+ },
+ {
   "InstanceType": "i3.16xlarge",
   "Location": "euc1-az1"
  },
@@ -2752,6 +2816,14 @@
   "Location": "euc1-az1"
  },
  {
+  "InstanceType": "p5.48xlarge",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "p5.4xlarge",
+  "Location": "euc1-az1"
+ },
+ {
   "InstanceType": "r4.16xlarge",
   "Location": "euc1-az1"
  },
@@ -4152,6 +4224,38 @@
   "Location": "euc1-az1"
  },
  {
+  "InstanceType": "t8i.medium",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "t8i.micro",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "t8i.nano",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "t8i.small",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "t9g.medium",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "t9g.micro",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "t9g.nano",
+  "Location": "euc1-az1"
+ },
+ {
+  "InstanceType": "t9g.small",
+  "Location": "euc1-az1"
+ },
+ {
   "InstanceType": "u-3tb1.56xlarge",
   "Location": "euc1-az1"
  },
@@ -4394,30 +4498,6 @@
  {
   "InstanceType": "z1d.xlarge",
   "Location": "euc1-az1"
- },
- {
-  "InstanceType": "a1.2xlarge",
-  "Location": "euc1-az2"
- },
- {
-  "InstanceType": "a1.4xlarge",
-  "Location": "euc1-az2"
- },
- {
-  "InstanceType": "a1.large",
-  "Location": "euc1-az2"
- },
- {
-  "InstanceType": "a1.medium",
-  "Location": "euc1-az2"
- },
- {
-  "InstanceType": "a1.metal",
-  "Location": "euc1-az2"
- },
- {
-  "InstanceType": "a1.xlarge",
-  "Location": "euc1-az2"
  },
  {
   "InstanceType": "c3.2xlarge",
@@ -5180,6 +5260,46 @@
   "Location": "euc1-az2"
  },
  {
+  "InstanceType": "c8gb.12xlarge",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "c8gb.16xlarge",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "c8gb.24xlarge",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "c8gb.2xlarge",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "c8gb.48xlarge",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "c8gb.4xlarge",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "c8gb.8xlarge",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "c8gb.large",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "c8gb.medium",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "c8gb.xlarge",
+  "Location": "euc1-az2"
+ },
+ {
   "InstanceType": "c8gd.12xlarge",
   "Location": "euc1-az2"
  },
@@ -5612,26 +5732,6 @@
   "Location": "euc1-az2"
  },
  {
-  "InstanceType": "g4ad.16xlarge",
-  "Location": "euc1-az2"
- },
- {
-  "InstanceType": "g4ad.2xlarge",
-  "Location": "euc1-az2"
- },
- {
-  "InstanceType": "g4ad.4xlarge",
-  "Location": "euc1-az2"
- },
- {
-  "InstanceType": "g4ad.8xlarge",
-  "Location": "euc1-az2"
- },
- {
-  "InstanceType": "g4ad.xlarge",
-  "Location": "euc1-az2"
- },
- {
   "InstanceType": "g4dn.12xlarge",
   "Location": "euc1-az2"
  },
@@ -5769,6 +5869,30 @@
  },
  {
   "InstanceType": "g6f.xlarge",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "g7.12xlarge",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "g7.24xlarge",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "g7.2xlarge",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "g7.48xlarge",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "g7.4xlarge",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "g7.8xlarge",
   "Location": "euc1-az2"
  },
  {
@@ -8756,6 +8880,38 @@
   "Location": "euc1-az2"
  },
  {
+  "InstanceType": "t8i.medium",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "t8i.micro",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "t8i.nano",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "t8i.small",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "t9g.medium",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "t9g.micro",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "t9g.nano",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "t9g.small",
+  "Location": "euc1-az2"
+ },
+ {
   "InstanceType": "u-3tb1.56xlarge",
   "Location": "euc1-az2"
  },
@@ -8781,6 +8937,10 @@
  },
  {
   "InstanceType": "u7in-16tb.224xlarge",
+  "Location": "euc1-az2"
+ },
+ {
+  "InstanceType": "u7in-24tb.224xlarge",
   "Location": "euc1-az2"
  },
  {
@@ -8994,30 +9154,6 @@
  {
   "InstanceType": "z1d.xlarge",
   "Location": "euc1-az2"
- },
- {
-  "InstanceType": "a1.2xlarge",
-  "Location": "euc1-az3"
- },
- {
-  "InstanceType": "a1.4xlarge",
-  "Location": "euc1-az3"
- },
- {
-  "InstanceType": "a1.large",
-  "Location": "euc1-az3"
- },
- {
-  "InstanceType": "a1.medium",
-  "Location": "euc1-az3"
- },
- {
-  "InstanceType": "a1.metal",
-  "Location": "euc1-az3"
- },
- {
-  "InstanceType": "a1.xlarge",
-  "Location": "euc1-az3"
  },
  {
   "InstanceType": "c3.2xlarge",
@@ -9777,6 +9913,46 @@
  },
  {
   "InstanceType": "c8g.xlarge",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "c8gb.12xlarge",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "c8gb.16xlarge",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "c8gb.24xlarge",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "c8gb.2xlarge",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "c8gb.48xlarge",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "c8gb.4xlarge",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "c8gb.8xlarge",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "c8gb.large",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "c8gb.medium",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "c8gb.xlarge",
   "Location": "euc1-az3"
  },
  {
@@ -10224,26 +10400,6 @@
   "Location": "euc1-az3"
  },
  {
-  "InstanceType": "g4ad.16xlarge",
-  "Location": "euc1-az3"
- },
- {
-  "InstanceType": "g4ad.2xlarge",
-  "Location": "euc1-az3"
- },
- {
-  "InstanceType": "g4ad.4xlarge",
-  "Location": "euc1-az3"
- },
- {
-  "InstanceType": "g4ad.8xlarge",
-  "Location": "euc1-az3"
- },
- {
-  "InstanceType": "g4ad.xlarge",
-  "Location": "euc1-az3"
- },
- {
   "InstanceType": "g4dn.12xlarge",
   "Location": "euc1-az3"
  },
@@ -10381,6 +10537,30 @@
  },
  {
   "InstanceType": "g6f.xlarge",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "g7.12xlarge",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "g7.24xlarge",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "g7.2xlarge",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "g7.48xlarge",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "g7.4xlarge",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "g7.8xlarge",
   "Location": "euc1-az3"
  },
  {
@@ -11932,6 +12112,14 @@
   "Location": "euc1-az3"
  },
  {
+  "InstanceType": "p5.48xlarge",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "p5.4xlarge",
+  "Location": "euc1-az3"
+ },
+ {
   "InstanceType": "r3.2xlarge",
   "Location": "euc1-az3"
  },
@@ -13349,6 +13537,38 @@
  },
  {
   "InstanceType": "t4g.xlarge",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "t8i.medium",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "t8i.micro",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "t8i.nano",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "t8i.small",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "t9g.medium",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "t9g.micro",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "t9g.nano",
+  "Location": "euc1-az3"
+ },
+ {
+  "InstanceType": "t9g.small",
   "Location": "euc1-az3"
  },
  {

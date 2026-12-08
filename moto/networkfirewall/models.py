@@ -4,9 +4,10 @@ from typing import Any
 
 from moto.core.base_backend import BackendDict, BaseBackend
 from moto.core.common_models import BaseModel
-from moto.es.exceptions import ResourceNotFound
 from moto.utilities.paginator import paginate
 from moto.utilities.tagging_service import TaggingService
+
+from .exceptions import ResourceNotFoundException
 
 PAGINATION_MODEL = {
     "list_firewalls": {
@@ -26,10 +27,10 @@ class NetworkFirewallModel(BaseModel):
         firewall_name: str,
         firewall_policy_arn: str,
         vpc_id: str,
-        subnet_mappings: list[str],
-        delete_protection: bool,
-        subnet_change_protection: bool,
-        firewall_policy_change_protection: bool,
+        subnet_mappings: list[dict[str, str]],
+        delete_protection: bool | None,
+        subnet_change_protection: bool | None,
+        firewall_policy_change_protection: bool | None,
         description: str,
         tags: list[dict[str, str]],
         encryption_configuration: dict[str, str],
@@ -64,22 +65,6 @@ class NetworkFirewallModel(BaseModel):
         }
         self.logging_configs: dict[str, list[dict[str, Any]]] = {}
 
-    def to_dict(self) -> dict[str, Any]:
-        return {
-            "FirewallName": self.firewall_name,
-            "FirewallArn": self.arn,
-            "FirewallPolicyArn": self.firewall_policy_arn,
-            "VpcId": self.vpc_id,
-            "SubnetMappings": self.subnet_mappings,
-            "DeleteProtection": self.delete_protection,
-            "SubnetChangeProtection": self.subnet_change_protection,
-            "FirewallPolicyChangeProtection": self.firewall_policy_change_protection,
-            "Description": self.description,
-            "Tags": self.tags,
-            "EncryptionConfiguration": self.encryption_configuration,
-            "EnabledAnalysisTypes": self.enabled_analysis_types,
-        }
-
 
 class NetworkFirewallBackend(BaseBackend):
     """Implementation of NetworkFirewall APIs."""
@@ -94,10 +79,10 @@ class NetworkFirewallBackend(BaseBackend):
         firewall_name: str,
         firewall_policy_arn: str,
         vpc_id: str,
-        subnet_mappings: list[str],
-        delete_protection: bool,
-        subnet_change_protection: bool,
-        firewall_policy_change_protection: bool,
+        subnet_mappings: list[dict[str, str]],
+        delete_protection: bool | None,
+        subnet_change_protection: bool | None,
+        firewall_policy_change_protection: bool | None,
         description: str,
         tags: list[dict[str, str]],
         encryption_configuration: dict[str, str],
@@ -134,7 +119,7 @@ class NetworkFirewallBackend(BaseBackend):
         for firewall in self.firewalls.values():
             if firewall.firewall_name == firewall_name:
                 return firewall
-        raise ResourceNotFound("NetworkFirewall", str(firewall_arn or firewall_name))
+        raise ResourceNotFoundException(str(firewall_arn or firewall_name))
 
     def describe_logging_configuration(
         self, firewall_arn: str, firewall_name: str

@@ -23,9 +23,13 @@ if TYPE_CHECKING:
 # https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/CommonErrors.html
 # TODO: Augment the service definitions with shape models for these errors.
 COMMON_ERROR_CODES = [
+    "AccessDeniedException",
     "InvalidParameterCombination",
     "InvalidParameterException",
     "InvalidParameterValue",
+    # Raised by Moto's @paginate decorator for any service.
+    "InvalidToken",
+    "MissingParameter",
     "ValidationError",
     "ValidationException",
 ]
@@ -102,6 +106,9 @@ def get_exception_service_model(exception: Exception) -> ServiceModel | None:
     if not exception_module.startswith("moto"):
         return None
     package = exception_module.split(".")[1]
+    if package == "core":
+        # Core exceptions (e.g. InvalidToken) are shared by all services.
+        return None
     service_name = utils.service_name_from_moto_package_name(package)
     service_model = get_service_model(service_name)
     return service_model

@@ -47,7 +47,7 @@ class ActionAuthenticatorMixin:
             ):
                 return
             parsed_url = urlparse(self.uri)  # type: ignore[attr-defined]
-            path = parsed_url.path
+            path = self.raw_path  # type: ignore[attr-defined]
             if parsed_url.query:
                 path += "?" + parsed_url.query
             iam_request = iam_request_cls(
@@ -57,7 +57,7 @@ class ActionAuthenticatorMixin:
                 data=self.data,  # type: ignore[attr-defined]
                 body=self.raw_body,  # type: ignore[attr-defined]
                 headers=self.headers,  # type: ignore[attr-defined]
-                action=self._get_action(),  # type: ignore[attr-defined]
+                action=self._get_iam_action(),  # type: ignore[attr-defined]
             )
             iam_request.check_signature()
             iam_request.check_action_permitted(resource)

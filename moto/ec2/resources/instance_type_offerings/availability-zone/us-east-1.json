@@ -1,29 +1,5 @@
 [
  {
-  "InstanceType": "a1.2xlarge",
-  "Location": "us-east-1a"
- },
- {
-  "InstanceType": "a1.4xlarge",
-  "Location": "us-east-1a"
- },
- {
-  "InstanceType": "a1.large",
-  "Location": "us-east-1a"
- },
- {
-  "InstanceType": "a1.medium",
-  "Location": "us-east-1a"
- },
- {
-  "InstanceType": "a1.metal",
-  "Location": "us-east-1a"
- },
- {
-  "InstanceType": "a1.xlarge",
-  "Location": "us-east-1a"
- },
- {
   "InstanceType": "c1.medium",
   "Location": "us-east-1a"
  },
@@ -1388,26 +1364,6 @@
   "Location": "us-east-1a"
  },
  {
-  "InstanceType": "g4ad.16xlarge",
-  "Location": "us-east-1a"
- },
- {
-  "InstanceType": "g4ad.2xlarge",
-  "Location": "us-east-1a"
- },
- {
-  "InstanceType": "g4ad.4xlarge",
-  "Location": "us-east-1a"
- },
- {
-  "InstanceType": "g4ad.8xlarge",
-  "Location": "us-east-1a"
- },
- {
-  "InstanceType": "g4ad.xlarge",
-  "Location": "us-east-1a"
- },
- {
   "InstanceType": "g4dn.12xlarge",
   "Location": "us-east-1a"
  },
@@ -1593,6 +1549,10 @@
  },
  {
   "InstanceType": "g7.8xlarge",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "g7.metal",
   "Location": "us-east-1a"
  },
  {
@@ -5128,6 +5088,38 @@
   "Location": "us-east-1a"
  },
  {
+  "InstanceType": "t8i.medium",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "t8i.micro",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "t8i.nano",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "t8i.small",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "t9g.medium",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "t9g.micro",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "t9g.nano",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "t9g.small",
+  "Location": "us-east-1a"
+ },
+ {
   "InstanceType": "u-3tb1.56xlarge",
   "Location": "us-east-1a"
  },
@@ -5416,6 +5408,78 @@
   "Location": "us-east-1a"
  },
  {
+  "InstanceType": "x9g.12xlarge",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "x9g.24xlarge",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "x9g.2xlarge",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "x9g.48xlarge",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "x9g.4xlarge",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "x9g.large",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "x9g.medium",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "x9g.metal-48xl",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "x9g.xlarge",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "x9gd.12xlarge",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "x9gd.24xlarge",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "x9gd.2xlarge",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "x9gd.48xlarge",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "x9gd.4xlarge",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "x9gd.large",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "x9gd.medium",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "x9gd.metal-48xl",
+  "Location": "us-east-1a"
+ },
+ {
+  "InstanceType": "x9gd.xlarge",
+  "Location": "us-east-1a"
+ },
+ {
   "InstanceType": "z1d.12xlarge",
   "Location": "us-east-1a"
  },
@@ -5442,30 +5506,6 @@
  {
   "InstanceType": "z1d.xlarge",
   "Location": "us-east-1a"
- },
- {
-  "InstanceType": "a1.2xlarge",
-  "Location": "us-east-1b"
- },
- {
-  "InstanceType": "a1.4xlarge",
-  "Location": "us-east-1b"
- },
- {
-  "InstanceType": "a1.large",
-  "Location": "us-east-1b"
- },
- {
-  "InstanceType": "a1.medium",
-  "Location": "us-east-1b"
- },
- {
-  "InstanceType": "a1.metal",
-  "Location": "us-east-1b"
- },
- {
-  "InstanceType": "a1.xlarge",
-  "Location": "us-east-1b"
  },
  {
   "InstanceType": "c1.medium",
@@ -6832,26 +6872,6 @@
   "Location": "us-east-1b"
  },
  {
-  "InstanceType": "g4ad.16xlarge",
-  "Location": "us-east-1b"
- },
- {
-  "InstanceType": "g4ad.2xlarge",
-  "Location": "us-east-1b"
- },
- {
-  "InstanceType": "g4ad.4xlarge",
-  "Location": "us-east-1b"
- },
- {
-  "InstanceType": "g4ad.8xlarge",
-  "Location": "us-east-1b"
- },
- {
-  "InstanceType": "g4ad.xlarge",
-  "Location": "us-east-1b"
- },
- {
   "InstanceType": "g4dn.12xlarge",
   "Location": "us-east-1b"
  },
@@ -7037,6 +7057,34 @@
  },
  {
   "InstanceType": "g7.8xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "g7.metal",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "g7e.12xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "g7e.24xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "g7e.2xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "g7e.48xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "g7e.4xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "g7e.8xlarge",
   "Location": "us-east-1b"
  },
  {
@@ -7377,6 +7425,86 @@
  },
  {
   "InstanceType": "i8ge.xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9g.12xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9g.16xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9g.24xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9g.2xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9g.48xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9g.4xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9g.8xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9g.large",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9g.metal-48xl",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9g.xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9ge.12xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9ge.18xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9ge.24xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9ge.2xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9ge.3xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9ge.48xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9ge.6xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9ge.large",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9ge.metal-48xl",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "i9ge.xlarge",
   "Location": "us-east-1b"
  },
  {
@@ -10564,6 +10692,38 @@
   "Location": "us-east-1b"
  },
  {
+  "InstanceType": "t8i.medium",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "t8i.micro",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "t8i.nano",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "t8i.small",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "t9g.medium",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "t9g.micro",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "t9g.nano",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "t9g.small",
+  "Location": "us-east-1b"
+ },
+ {
   "InstanceType": "trn1.32xlarge",
   "Location": "us-east-1b"
  },
@@ -10848,6 +11008,78 @@
   "Location": "us-east-1b"
  },
  {
+  "InstanceType": "x9g.12xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "x9g.24xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "x9g.2xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "x9g.48xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "x9g.4xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "x9g.large",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "x9g.medium",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "x9g.metal-48xl",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "x9g.xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "x9gd.12xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "x9gd.24xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "x9gd.2xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "x9gd.48xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "x9gd.4xlarge",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "x9gd.large",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "x9gd.medium",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "x9gd.metal-48xl",
+  "Location": "us-east-1b"
+ },
+ {
+  "InstanceType": "x9gd.xlarge",
+  "Location": "us-east-1b"
+ },
+ {
   "InstanceType": "z1d.12xlarge",
   "Location": "us-east-1b"
  },
@@ -10874,30 +11106,6 @@
  {
   "InstanceType": "z1d.xlarge",
   "Location": "us-east-1b"
- },
- {
-  "InstanceType": "a1.2xlarge",
-  "Location": "us-east-1c"
- },
- {
-  "InstanceType": "a1.4xlarge",
-  "Location": "us-east-1c"
- },
- {
-  "InstanceType": "a1.large",
-  "Location": "us-east-1c"
- },
- {
-  "InstanceType": "a1.medium",
-  "Location": "us-east-1c"
- },
- {
-  "InstanceType": "a1.metal",
-  "Location": "us-east-1c"
- },
- {
-  "InstanceType": "a1.xlarge",
-  "Location": "us-east-1c"
  },
  {
   "InstanceType": "c1.medium",
@@ -12264,26 +12472,6 @@
   "Location": "us-east-1c"
  },
  {
-  "InstanceType": "g4ad.16xlarge",
-  "Location": "us-east-1c"
- },
- {
-  "InstanceType": "g4ad.2xlarge",
-  "Location": "us-east-1c"
- },
- {
-  "InstanceType": "g4ad.4xlarge",
-  "Location": "us-east-1c"
- },
- {
-  "InstanceType": "g4ad.8xlarge",
-  "Location": "us-east-1c"
- },
- {
-  "InstanceType": "g4ad.xlarge",
-  "Location": "us-east-1c"
- },
- {
   "InstanceType": "g4dn.12xlarge",
   "Location": "us-east-1c"
  },
@@ -12469,6 +12657,10 @@
  },
  {
   "InstanceType": "g7.8xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "g7.metal",
   "Location": "us-east-1c"
  },
  {
@@ -12845,6 +13037,86 @@
  },
  {
   "InstanceType": "i8ge.xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9g.12xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9g.16xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9g.24xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9g.2xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9g.48xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9g.4xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9g.8xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9g.large",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9g.metal-48xl",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9g.xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9ge.12xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9ge.18xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9ge.24xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9ge.2xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9ge.3xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9ge.48xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9ge.6xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9ge.large",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9ge.metal-48xl",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "i9ge.xlarge",
   "Location": "us-east-1c"
  },
  {
@@ -16048,6 +16320,22 @@
   "Location": "us-east-1c"
  },
  {
+  "InstanceType": "t8i.medium",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "t8i.micro",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "t8i.nano",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "t8i.small",
+  "Location": "us-east-1c"
+ },
+ {
   "InstanceType": "trn1.2xlarge",
   "Location": "us-east-1c"
  },
@@ -16329,6 +16617,78 @@
  },
  {
   "InstanceType": "x8i.xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "x9g.12xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "x9g.24xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "x9g.2xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "x9g.48xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "x9g.4xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "x9g.large",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "x9g.medium",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "x9g.metal-48xl",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "x9g.xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "x9gd.12xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "x9gd.24xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "x9gd.2xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "x9gd.48xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "x9gd.4xlarge",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "x9gd.large",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "x9gd.medium",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "x9gd.metal-48xl",
+  "Location": "us-east-1c"
+ },
+ {
+  "InstanceType": "x9gd.xlarge",
   "Location": "us-east-1c"
  },
  {
@@ -17656,26 +18016,6 @@
   "Location": "us-east-1d"
  },
  {
-  "InstanceType": "g4ad.16xlarge",
-  "Location": "us-east-1d"
- },
- {
-  "InstanceType": "g4ad.2xlarge",
-  "Location": "us-east-1d"
- },
- {
-  "InstanceType": "g4ad.4xlarge",
-  "Location": "us-east-1d"
- },
- {
-  "InstanceType": "g4ad.8xlarge",
-  "Location": "us-east-1d"
- },
- {
-  "InstanceType": "g4ad.xlarge",
-  "Location": "us-east-1d"
- },
- {
   "InstanceType": "g4dn.12xlarge",
   "Location": "us-east-1d"
  },
@@ -17861,6 +18201,10 @@
  },
  {
   "InstanceType": "g7.8xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "g7.metal",
   "Location": "us-east-1d"
  },
  {
@@ -18141,6 +18485,86 @@
  },
  {
   "InstanceType": "i8g.xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9g.12xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9g.16xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9g.24xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9g.2xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9g.48xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9g.4xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9g.8xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9g.large",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9g.metal-48xl",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9g.xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9ge.12xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9ge.18xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9ge.24xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9ge.2xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9ge.3xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9ge.48xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9ge.6xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9ge.large",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9ge.metal-48xl",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "i9ge.xlarge",
   "Location": "us-east-1d"
  },
  {
@@ -21252,6 +21676,38 @@
   "Location": "us-east-1d"
  },
  {
+  "InstanceType": "t8i.medium",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "t8i.micro",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "t8i.nano",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "t8i.small",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "t9g.medium",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "t9g.micro",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "t9g.nano",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "t9g.small",
+  "Location": "us-east-1d"
+ },
+ {
   "InstanceType": "u-3tb1.56xlarge",
   "Location": "us-east-1d"
  },
@@ -21520,6 +21976,78 @@
   "Location": "us-east-1d"
  },
  {
+  "InstanceType": "x9g.12xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "x9g.24xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "x9g.2xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "x9g.48xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "x9g.4xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "x9g.large",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "x9g.medium",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "x9g.metal-48xl",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "x9g.xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "x9gd.12xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "x9gd.24xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "x9gd.2xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "x9gd.48xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "x9gd.4xlarge",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "x9gd.large",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "x9gd.medium",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "x9gd.metal-48xl",
+  "Location": "us-east-1d"
+ },
+ {
+  "InstanceType": "x9gd.xlarge",
+  "Location": "us-east-1d"
+ },
+ {
   "InstanceType": "z1d.12xlarge",
   "Location": "us-east-1d"
  },
@@ -21649,6 +22177,46 @@
  },
  {
   "InstanceType": "i3.xlarge",
+  "Location": "us-east-1e"
+ },
+ {
+  "InstanceType": "i4i.12xlarge",
+  "Location": "us-east-1e"
+ },
+ {
+  "InstanceType": "i4i.16xlarge",
+  "Location": "us-east-1e"
+ },
+ {
+  "InstanceType": "i4i.24xlarge",
+  "Location": "us-east-1e"
+ },
+ {
+  "InstanceType": "i4i.2xlarge",
+  "Location": "us-east-1e"
+ },
+ {
+  "InstanceType": "i4i.32xlarge",
+  "Location": "us-east-1e"
+ },
+ {
+  "InstanceType": "i4i.4xlarge",
+  "Location": "us-east-1e"
+ },
+ {
+  "InstanceType": "i4i.8xlarge",
+  "Location": "us-east-1e"
+ },
+ {
+  "InstanceType": "i4i.large",
+  "Location": "us-east-1e"
+ },
+ {
+  "InstanceType": "i4i.metal",
+  "Location": "us-east-1e"
+ },
+ {
+  "InstanceType": "i4i.xlarge",
   "Location": "us-east-1e"
  },
  {

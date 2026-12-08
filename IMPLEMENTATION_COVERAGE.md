@@ -1,7 +1,7 @@
 
 ## account
 <details>
-<summary>18% implemented</summary>
+<summary>16% implemented</summary>
 
 - [ ] accept_primary_email_update
 - [X] delete_alternate_contact
@@ -18,12 +18,14 @@
 - [ ] put_account_name
 - [X] put_alternate_contact
 - [ ] put_contact_information
+- [ ] send_phone_number_verification
 - [ ] start_primary_email_update
+- [ ] verify_phone_number
 </details>
 
 ## acm
 <details>
-<summary>32% implemented</summary>
+<summary>23% implemented</summary>
 
 - [X] add_tags_to_certificate
 - [ ] create_acme_domain_validation
@@ -33,6 +35,8 @@
 - [ ] delete_acme_endpoint
 - [ ] delete_acme_external_account_binding
 - [X] delete_certificate
+- [ ] delete_member_certificate
+- [ ] delete_member_certificate_authority
 - [ ] describe_acme_account
 - [ ] describe_acme_domain_validation
 - [ ] describe_acme_endpoint
@@ -42,6 +46,8 @@
 - [X] get_account_configuration
 - [ ] get_acme_external_account_binding_credentials
 - [X] get_certificate
+- [ ] get_inventory_configuration
+- [ ] get_inventory_insights
 - [X] import_certificate
 - [ ] list_acme_accounts
 - [ ] list_acme_domain_validations
@@ -49,32 +55,47 @@
 - [ ] list_acme_external_account_bindings
 - [ ] list_certificate_domain_validations
 - [X] list_certificates
+- [ ] list_inventory_findings
+- [ ] list_inventory_related_resources
+- [ ] list_inventory_usages
 - [ ] list_tags_for_certificate
 - [ ] list_tags_for_resource
 - [X] put_account_configuration
+- [ ] put_inventory_configuration
 - [X] remove_tags_from_certificate
 - [ ] renew_certificate
+- [ ] renew_member_certificate
 - [X] request_certificate
 - [ ] resend_validation_email
+- [ ] restore_member_certificate_authority
 - [ ] revoke_acme_account
 - [ ] revoke_acme_external_account_binding
 - [ ] revoke_certificate
+- [ ] revoke_member_certificate
+- [ ] revoke_member_issued_certificate
 - [ ] search_certificates
+- [ ] search_inventory
 - [X] tag_resource
 - [X] untag_resource
 - [ ] update_acme_domain_validation
 - [ ] update_acme_endpoint
 - [ ] update_certificate_options
+- [ ] update_member_certificate_authority
+- [ ] update_member_certificate_options
 </details>
 
 ## acm-pca
 <details>
-<summary>73% implemented</summary>
+<summary>58% implemented</summary>
 
+- [ ] batch_create_certificate_authority_replica
 - [X] create_certificate_authority
+- [ ] create_certificate_authority_association
 - [ ] create_certificate_authority_audit_report
+- [ ] create_certificate_authority_replica
 - [ ] create_permission
 - [X] delete_certificate_authority
+- [ ] delete_certificate_authority_association
 - [ ] delete_permission
 - [X] delete_policy
 - [X] describe_certificate_authority
@@ -86,6 +107,8 @@
 - [X] import_certificate_authority_certificate
 - [X] issue_certificate
 - [X] list_certificate_authorities
+- [ ] list_certificate_authority_associations
+- [ ] list_certificate_authority_replicas
 - [ ] list_permissions
 - [X] list_tags
 - [X] put_policy
@@ -98,16 +121,16 @@
 
 ## amp
 <details>
-<summary>38% implemented</summary>
+<summary>47% implemented</summary>
 
-- [ ] create_alert_manager_definition
+- [X] create_alert_manager_definition
 - [ ] create_anomaly_detector
 - [X] create_logging_configuration
 - [ ] create_query_logging_configuration
 - [X] create_rule_groups_namespace
 - [ ] create_scraper
 - [X] create_workspace
-- [ ] delete_alert_manager_definition
+- [X] delete_alert_manager_definition
 - [ ] delete_anomaly_detector
 - [X] delete_logging_configuration
 - [ ] delete_query_logging_configuration
@@ -116,7 +139,7 @@
 - [ ] delete_scraper
 - [ ] delete_scraper_logging_configuration
 - [X] delete_workspace
-- [ ] describe_alert_manager_definition
+- [X] describe_alert_manager_definition
 - [ ] describe_anomaly_detector
 - [X] describe_logging_configuration
 - [ ] describe_query_logging_configuration
@@ -132,7 +155,7 @@
 - [ ] list_scrapers
 - [X] list_tags_for_resource
 - [X] list_workspaces
-- [ ] put_alert_manager_definition
+- [X] put_alert_manager_definition
 - [ ] put_anomaly_detector
 - [ ] put_resource_policy
 - [X] put_rule_groups_namespace
@@ -602,7 +625,7 @@
 
 ## athena
 <details>
-<summary>38% implemented</summary>
+<summary>35% implemented</summary>
 
 - [ ] batch_get_named_query
 - [ ] batch_get_prepared_statement
@@ -614,12 +637,14 @@
 - [ ] create_notebook
 - [X] create_prepared_statement
 - [ ] create_presigned_notebook_url
+- [ ] create_system_table_configuration
 - [X] create_work_group
 - [ ] delete_capacity_reservation
 - [ ] delete_data_catalog
 - [ ] delete_named_query
 - [ ] delete_notebook
 - [ ] delete_prepared_statement
+- [ ] delete_system_table_configuration
 - [X] delete_work_group
 - [ ] export_notebook
 - [ ] get_calculation_execution
@@ -633,12 +658,14 @@
 - [ ] get_notebook_metadata
 - [X] get_prepared_statement
 - [X] get_query_execution
+- [ ] get_query_result_stream
 - [X] get_query_results
 - [X] get_query_runtime_statistics
 - [ ] get_resource_dashboard
 - [ ] get_session
 - [ ] get_session_endpoint
 - [ ] get_session_status
+- [ ] get_system_table_configuration
 - [ ] get_table_metadata
 - [X] get_work_group
 - [ ] import_notebook
@@ -655,6 +682,7 @@
 - [ ] list_prepared_statements
 - [X] list_query_executions
 - [ ] list_sessions
+- [ ] list_system_table_statuses
 - [ ] list_table_metadata
 - [X] list_tags_for_resource
 - [X] list_work_groups
@@ -673,12 +701,13 @@
 - [ ] update_notebook
 - [ ] update_notebook_metadata
 - [ ] update_prepared_statement
+- [ ] update_system_table_configuration
 - [ ] update_work_group
 </details>
 
 ## autoscaling
 <details>
-<summary>59% implemented</summary>
+<summary>57% implemented</summary>
 
 - [X] attach_instances
 - [X] attach_load_balancer_target_groups
@@ -700,6 +729,7 @@
 - [X] delete_tags
 - [X] delete_warm_pool
 - [ ] describe_account_limits
+- [ ] describe_account_settings
 - [ ] describe_adjustment_types
 - [X] describe_auto_scaling_groups
 - [X] describe_auto_scaling_instances
@@ -731,6 +761,7 @@
 - [ ] exit_standby
 - [ ] get_predictive_scaling_forecast
 - [ ] launch_instances
+- [ ] put_account_setting
 - [ ] put_lifecycle_hook
 - [ ] put_notification_configuration
 - [X] put_scaling_policy
@@ -760,6 +791,7 @@
 - [X] create_backup_vault
 - [ ] create_framework
 - [ ] create_legal_hold
+- [ ] create_local_backup_vault
 - [ ] create_logically_air_gapped_backup_vault
 - [X] create_report_plan
 - [ ] create_restore_access_backup_vault
@@ -871,9 +903,10 @@
 
 ## batch
 <details>
-<summary>53% implemented</summary>
+<summary>50% implemented</summary>
 
 - [X] cancel_job
+- [ ] cancel_jobs
 - [X] create_compute_environment
 - [ ] create_consumable_resource
 - [X] create_job_queue
@@ -909,7 +942,9 @@
 - [ ] submit_service_job
 - [X] tag_resource
 - [X] terminate_job
+- [ ] terminate_jobs
 - [ ] terminate_service_job
+- [ ] terminate_service_jobs
 - [X] untag_resource
 - [X] update_compute_environment
 - [ ] update_consumable_resource
@@ -922,8 +957,9 @@
 
 ## bedrock
 <details>
-<summary>12% implemented</summary>
+<summary>9% implemented</summary>
 
+- [ ] archive_project
 - [ ] batch_delete_advanced_prompt_optimization_job
 - [ ] batch_delete_evaluation_job
 - [ ] cancel_automated_reasoning_policy_build_workflow
@@ -943,8 +979,10 @@
 - [X] create_model_customization_job
 - [ ] create_model_import_job
 - [ ] create_model_invocation_job
+- [ ] create_project
 - [ ] create_prompt_router
 - [ ] create_provisioned_model_throughput
+- [ ] delete_account_data_retention_storage
 - [ ] delete_automated_reasoning_policy
 - [ ] delete_automated_reasoning_policy_build_workflow
 - [ ] delete_automated_reasoning_policy_test_case
@@ -957,12 +995,15 @@
 - [ ] delete_inference_profile
 - [ ] delete_marketplace_model_endpoint
 - [X] delete_model_invocation_logging_configuration
+- [ ] delete_organization_data_retention_storage
+- [ ] delete_project_data_retention_storage
 - [ ] delete_prompt_router
 - [ ] delete_provisioned_model_throughput
 - [ ] delete_resource_policy
 - [ ] deregister_marketplace_model_endpoint
 - [ ] export_automated_reasoning_policy_version
 - [ ] get_account_data_retention
+- [ ] get_account_data_retention_storage
 - [ ] get_advanced_prompt_optimization_job
 - [ ] get_automated_reasoning_policy
 - [ ] get_automated_reasoning_policy_annotations
@@ -985,9 +1026,16 @@
 - [ ] get_model_import_job
 - [ ] get_model_invocation_job
 - [X] get_model_invocation_logging_configuration
+- [ ] get_organization_data_retention_storage
+- [ ] get_project
+- [ ] get_project_data_retention_storage
 - [ ] get_prompt_router
 - [ ] get_provisioned_model_throughput
 - [ ] get_resource_policy
+- [ ] get_trusted_access_program
+- [ ] get_trusted_access_program_account_enrollment
+- [ ] get_trusted_access_program_organization_enrollment
+- [ ] get_trusted_access_program_project_enrollment
 - [ ] get_use_case_for_model_access
 - [ ] list_advanced_prompt_optimization_jobs
 - [ ] list_automated_reasoning_policies
@@ -1008,17 +1056,28 @@
 - [X] list_model_customization_jobs
 - [ ] list_model_import_jobs
 - [ ] list_model_invocation_jobs
+- [ ] list_projects
 - [ ] list_prompt_routers
 - [ ] list_provisioned_model_throughputs
 - [X] list_tags_for_resource
+- [ ] list_trusted_access_programs
 - [ ] put_account_data_retention
+- [ ] put_account_data_retention_storage
 - [ ] put_enforced_guardrail_configuration
 - [X] put_model_invocation_logging_configuration
+- [ ] put_organization_data_retention_storage
+- [ ] put_project_data_retention_storage
 - [ ] put_resource_policy
+- [ ] put_trusted_access_program_account_enrollment
+- [ ] put_trusted_access_program_organization_enrollment
+- [ ] put_trusted_access_program_project_enrollment
 - [ ] put_use_case_for_model_access
 - [ ] register_marketplace_model_endpoint
 - [ ] start_automated_reasoning_policy_build_workflow
 - [ ] start_automated_reasoning_policy_test_workflow
+- [ ] start_trusted_access_program_account_application
+- [ ] start_trusted_access_program_organization_application
+- [ ] start_trusted_access_program_project_application
 - [ ] stop_advanced_prompt_optimization_job
 - [ ] stop_evaluation_job
 - [X] stop_model_customization_job
@@ -1031,12 +1090,13 @@
 - [ ] update_custom_model_deployment
 - [ ] update_guardrail
 - [ ] update_marketplace_model_endpoint
+- [ ] update_project
 - [ ] update_provisioned_model_throughput
 </details>
 
 ## bedrock-agent
 <details>
-<summary>14% implemented</summary>
+<summary>12% implemented</summary>
 
 - [ ] associate_agent_collaborator
 - [ ] associate_agent_knowledge_base
@@ -1050,6 +1110,9 @@
 - [X] create_knowledge_base
 - [ ] create_prompt
 - [ ] create_prompt_version
+- [ ] create_retrieval_instruction
+- [ ] create_retrieval_instruction_version
+- [ ] create_vpc_configuration
 - [X] delete_agent
 - [ ] delete_agent_action_group
 - [ ] delete_agent_alias
@@ -1062,6 +1125,8 @@
 - [ ] delete_knowledge_base_documents
 - [ ] delete_prompt
 - [ ] delete_resource_policy
+- [ ] delete_retrieval_instruction
+- [ ] delete_vpc_configuration
 - [ ] disassociate_agent_collaborator
 - [ ] disassociate_agent_knowledge_base
 - [X] get_agent
@@ -1079,6 +1144,8 @@
 - [ ] get_knowledge_base_documents
 - [ ] get_prompt
 - [ ] get_resource_policy
+- [ ] get_retrieval_instruction
+- [ ] get_vpc_configuration
 - [ ] ingest_knowledge_base_documents
 - [ ] list_agent_action_groups
 - [ ] list_agent_aliases
@@ -1094,7 +1161,10 @@
 - [ ] list_knowledge_base_documents
 - [X] list_knowledge_bases
 - [ ] list_prompts
+- [ ] list_retrieval_instruction_versions
+- [ ] list_retrieval_instructions
 - [X] list_tags_for_resource
+- [ ] list_vpc_configurations
 - [ ] prepare_agent
 - [ ] prepare_flow
 - [ ] put_resource_policy
@@ -1112,24 +1182,31 @@
 - [ ] update_flow_alias
 - [ ] update_knowledge_base
 - [ ] update_prompt
+- [ ] update_retrieval_instruction
 - [ ] validate_flow_definition
 </details>
 
 ## bedrock-agentcore
 <details>
-<summary>5% implemented</summary>
+<summary>4% implemented</summary>
 
+- [ ] authorize_payment_intent
 - [ ] batch_create_memory_records
 - [ ] batch_delete_memory_records
 - [ ] batch_update_memory_records
+- [ ] cancel_payment_intent
+- [ ] capture_payment_intent
 - [ ] complete_resource_token_auth
 - [ ] create_ab_test
+- [ ] create_buyer_approval_url
 - [X] create_event
 - [ ] create_payment_instrument
+- [ ] create_payment_intent
 - [ ] create_payment_session
 - [ ] delete_ab_test
 - [ ] delete_batch_evaluation
 - [ ] delete_capacity_provider_session
+- [ ] delete_dataset_generation
 - [X] delete_event
 - [ ] delete_memory_record
 - [ ] delete_payment_instrument
@@ -1138,13 +1215,16 @@
 - [ ] evaluate
 - [ ] get_ab_test
 - [ ] get_agent_card
+- [ ] get_agent_insight
 - [ ] get_batch_evaluation
 - [ ] get_browser_session
 - [ ] get_code_interpreter_session
+- [ ] get_dataset_generation
 - [X] get_event
 - [ ] get_memory_record
 - [ ] get_payment_instrument
 - [ ] get_payment_instrument_balance
+- [ ] get_payment_intent
 - [ ] get_payment_session
 - [ ] get_recommendation
 - [ ] get_resource_api_key
@@ -1154,16 +1234,20 @@
 - [ ] get_workload_access_token_for_jwt
 - [ ] get_workload_access_token_for_user_id
 - [ ] ingest_data
+- [ ] initiate_payment_intent
 - [ ] invoke_agent_runtime
 - [ ] invoke_agent_runtime_command
 - [ ] invoke_browser
 - [ ] invoke_code_interpreter
 - [ ] invoke_harness
+- [ ] invoke_web_search
 - [ ] list_ab_tests
 - [ ] list_actors
+- [ ] list_agent_insights
 - [ ] list_batch_evaluations
 - [ ] list_browser_sessions
 - [ ] list_code_interpreter_sessions
+- [ ] list_dataset_generations
 - [X] list_events
 - [ ] list_memory_extraction_jobs
 - [ ] list_memory_records
@@ -1178,6 +1262,7 @@
 - [ ] start_batch_evaluation
 - [ ] start_browser_session
 - [ ] start_code_interpreter_session
+- [ ] start_dataset_generation
 - [ ] start_memory_extraction_job
 - [ ] start_recommendation
 - [ ] stop_batch_evaluation
@@ -1185,12 +1270,13 @@
 - [ ] stop_code_interpreter_session
 - [ ] stop_runtime_session
 - [ ] update_ab_test
+- [ ] update_agent_insight
 - [ ] update_browser_stream
 </details>
 
 ## bedrock-agentcore-control
 <details>
-<summary>17% implemented</summary>
+<summary>16% implemented</summary>
 
 - [ ] add_dataset_examples
 - [ ] batch_put_gateway_rate_limits
@@ -1202,6 +1288,7 @@
 - [ ] create_capacity_provider
 - [ ] create_code_interpreter
 - [ ] create_configuration_bundle
+- [ ] create_consent_portal
 - [ ] create_dataset
 - [ ] create_dataset_version
 - [ ] create_evaluator
@@ -1230,6 +1317,7 @@
 - [ ] delete_capacity_provider
 - [ ] delete_code_interpreter
 - [ ] delete_configuration_bundle
+- [ ] delete_consent_portal
 - [ ] delete_dataset
 - [ ] delete_dataset_examples
 - [ ] delete_evaluator
@@ -1251,6 +1339,7 @@
 - [ ] delete_registry_record
 - [ ] delete_resource_policy
 - [ ] delete_workload_identity
+- [ ] get_agent_insight_store
 - [X] get_agent_runtime
 - [X] get_agent_runtime_endpoint
 - [ ] get_api_key_credential_provider
@@ -1260,6 +1349,7 @@
 - [ ] get_code_interpreter
 - [ ] get_configuration_bundle
 - [ ] get_configuration_bundle_version
+- [ ] get_consent_portal
 - [ ] get_dataset
 - [ ] get_evaluator
 - [X] get_gateway
@@ -1285,6 +1375,7 @@
 - [ ] get_resource_policy
 - [ ] get_token_vault
 - [ ] get_workload_identity
+- [ ] list_agent_insight_stores
 - [X] list_agent_runtime_endpoints
 - [X] list_agent_runtime_versions
 - [ ] list_agent_runtime_versions_by_capacity_provider
@@ -1296,6 +1387,7 @@
 - [ ] list_code_interpreters
 - [ ] list_configuration_bundle_versions
 - [ ] list_configuration_bundles
+- [ ] list_consent_portals
 - [ ] list_dataset_examples
 - [ ] list_dataset_versions
 - [ ] list_datasets
@@ -1325,17 +1417,21 @@
 - [X] list_tags_for_resource
 - [ ] list_workload_identities
 - [ ] put_resource_policy
+- [ ] reset_token_vault_key_material
+- [ ] rotate_payment_connector_credentials
 - [ ] set_token_vault_cmk
 - [ ] start_policy_generation
 - [ ] submit_registry_record_for_approval
 - [ ] synchronize_gateway_targets
 - [X] tag_resource
 - [X] untag_resource
+- [ ] update_agent_insight_store
 - [X] update_agent_runtime
 - [X] update_agent_runtime_endpoint
 - [ ] update_api_key_credential_provider
 - [ ] update_capacity_provider
 - [ ] update_configuration_bundle
+- [ ] update_consent_portal
 - [ ] update_dataset
 - [ ] update_dataset_examples
 - [ ] update_evaluator
@@ -1378,7 +1474,7 @@
 
 ## budgets
 <details>
-<summary>26% implemented</summary>
+<summary>25% implemented</summary>
 
 - [X] create_budget
 - [ ] create_budget_action
@@ -1395,6 +1491,8 @@
 - [ ] describe_budget_actions_for_budget
 - [ ] describe_budget_notifications_for_account
 - [ ] describe_budget_performance_history
+- [ ] describe_budget_spend
+- [ ] describe_budget_spend_for_principal
 - [X] describe_budgets
 - [X] describe_notifications_for_budget
 - [ ] describe_subscribers_for_notification
@@ -1644,7 +1742,7 @@
 
 ## cloudformation
 <details>
-<summary>36% implemented</summary>
+<summary>35% implemented</summary>
 
 - [ ] activate_organizations_access
 - [ ] activate_type
@@ -1722,7 +1820,9 @@
 - [ ] record_handler_progress
 - [ ] register_publisher
 - [ ] register_type
+- [ ] remove_alias
 - [ ] rollback_stack
+- [ ] set_alias
 - [X] set_stack_policy
 - [ ] set_type_configuration
 - [ ] set_type_default_version
@@ -2003,15 +2103,18 @@
 
 ## cloudwatch
 <details>
-<summary>44% implemented</summary>
+<summary>37% implemented</summary>
 
 - [ ] associate_dataset_kms_key
+- [ ] create_resource_metrics_configuration
 - [ ] delete_alarm_mute_rule
 - [X] delete_alarms
 - [ ] delete_anomaly_detector
 - [X] delete_dashboards
 - [X] delete_insight_rules
+- [ ] delete_metric_data_query_definition
 - [ ] delete_metric_stream
+- [ ] delete_resource_metrics_configuration
 - [ ] describe_alarm_contributors
 - [ ] describe_alarm_history
 - [X] describe_alarms
@@ -2028,13 +2131,16 @@
 - [ ] get_dataset
 - [ ] get_insight_rule_report
 - [X] get_metric_data
+- [ ] get_metric_data_query_definition
 - [X] get_metric_statistics
 - [ ] get_metric_stream
 - [ ] get_metric_widget_image
 - [ ] get_otel_enrichment
+- [ ] get_resource_metrics_configuration
 - [ ] list_alarm_mute_rules
 - [X] list_dashboards
 - [ ] list_managed_insight_rules
+- [ ] list_metric_data_query_definitions
 - [ ] list_metric_streams
 - [X] list_metrics
 - [X] list_tags_for_resource
@@ -2047,6 +2153,7 @@
 - [ ] put_managed_insight_rules
 - [X] put_metric_alarm
 - [X] put_metric_data
+- [ ] put_metric_data_query_definition
 - [ ] put_metric_stream
 - [X] set_alarm_state
 - [ ] start_metric_streams
@@ -2055,6 +2162,8 @@
 - [ ] stop_otel_enrichment
 - [X] tag_resource
 - [X] untag_resource
+- [ ] update_otel_enrichment
+- [ ] update_resource_metrics_configuration
 </details>
 
 ## codebuild
@@ -2263,7 +2372,7 @@
 
 ## codepipeline
 <details>
-<summary>18% implemented</summary>
+<summary>25% implemented</summary>
 
 - [ ] acknowledge_job
 - [ ] acknowledge_third_party_job
@@ -2278,13 +2387,13 @@
 - [ ] get_action_type
 - [ ] get_job_details
 - [X] get_pipeline
-- [ ] get_pipeline_execution
+- [X] get_pipeline_execution
 - [ ] get_pipeline_state
 - [ ] get_third_party_job_details
 - [ ] list_action_executions
 - [ ] list_action_types
 - [ ] list_deploy_action_execution_targets
-- [ ] list_pipeline_executions
+- [X] list_pipeline_executions
 - [X] list_pipelines
 - [ ] list_rule_executions
 - [ ] list_rule_types
@@ -2303,7 +2412,7 @@
 - [ ] register_webhook_with_third_party
 - [ ] retry_stage_execution
 - [ ] rollback_stage
-- [ ] start_pipeline_execution
+- [X] start_pipeline_execution
 - [ ] stop_pipeline_execution
 - [X] tag_resource
 - [X] untag_resource
@@ -2342,13 +2451,14 @@
 
 ## cognito-idp
 <details>
-<summary>48% implemented</summary>
+<summary>40% implemented</summary>
 
 - [X] add_custom_attributes
 - [ ] add_user_pool_client_secret
 - [X] admin_add_user_to_group
 - [X] admin_confirm_sign_up
 - [X] admin_create_user
+- [ ] admin_delete_software_token
 - [X] admin_delete_user
 - [X] admin_delete_user_attributes
 - [ ] admin_disable_provider_for_user
@@ -2363,9 +2473,11 @@
 - [ ] admin_list_devices
 - [X] admin_list_groups_for_user
 - [ ] admin_list_user_auth_events
+- [ ] admin_list_user_sessions
 - [X] admin_remove_user_from_group
 - [X] admin_reset_user_password
 - [X] admin_respond_to_auth_challenge
+- [ ] admin_revoke_user_session
 - [X] admin_set_user_mfa_preference
 - [X] admin_set_user_password
 - [ ] admin_set_user_settings
@@ -2374,11 +2486,13 @@
 - [X] admin_update_user_attributes
 - [X] admin_user_global_sign_out
 - [X] associate_software_token
+- [ ] cancel_point_in_time_recovery
 - [X] change_password
 - [ ] complete_web_authn_registration
 - [ ] confirm_device
 - [X] confirm_forgot_password
 - [X] confirm_sign_up
+- [ ] create_cimd_policy
 - [X] create_group
 - [X] create_identity_provider
 - [ ] create_managed_login_branding
@@ -2389,6 +2503,7 @@
 - [X] create_user_pool_client
 - [X] create_user_pool_domain
 - [ ] create_user_pool_replica
+- [ ] delete_cimd_policy
 - [X] delete_group
 - [X] delete_identity_provider
 - [ ] delete_managed_login_branding
@@ -2402,19 +2517,24 @@
 - [X] delete_user_pool_domain
 - [ ] delete_user_pool_replica
 - [ ] delete_web_authn_credential
+- [ ] describe_cimd_policy
 - [X] describe_identity_provider
 - [ ] describe_managed_login_branding
 - [ ] describe_managed_login_branding_by_client
+- [ ] describe_point_in_time_recovery
 - [X] describe_resource_server
 - [ ] describe_risk_configuration
 - [ ] describe_terms
+- [ ] describe_terms_by_client
 - [ ] describe_user_import_job
 - [X] describe_user_pool
 - [X] describe_user_pool_client
 - [X] describe_user_pool_domain
 - [ ] forget_device
 - [X] forgot_password
+- [ ] get_client_token
 - [ ] get_csv_header
+- [ ] get_derived_token
 - [ ] get_device
 - [X] get_group
 - [ ] get_identity_provider_by_identifier
@@ -2426,12 +2546,18 @@
 - [X] get_user
 - [ ] get_user_attribute_verification_code
 - [ ] get_user_auth_factors
+- [ ] get_user_pool_client_session_configuration
 - [X] get_user_pool_mfa_config
+- [ ] get_user_pool_session_configuration
 - [X] global_sign_out
 - [X] initiate_auth
+- [ ] initiate_point_in_time_recovery
+- [ ] list_cimd_policies
+- [ ] list_client_metadata_urls
 - [ ] list_devices
 - [X] list_groups
 - [X] list_identity_providers
+- [ ] list_point_in_time_recoveries
 - [X] list_resource_servers
 - [ ] list_tags_for_resource
 - [ ] list_terms
@@ -2440,25 +2566,32 @@
 - [X] list_user_pool_clients
 - [ ] list_user_pool_replicas
 - [X] list_user_pools
+- [ ] list_user_sessions
 - [X] list_users
 - [X] list_users_in_group
 - [ ] list_web_authn_credentials
 - [ ] resend_confirmation_code
 - [X] respond_to_auth_challenge
 - [ ] revoke_token
+- [ ] revoke_user_session
 - [ ] set_log_delivery_configuration
 - [ ] set_risk_configuration
 - [ ] set_ui_customization
 - [X] set_user_mfa_preference
+- [ ] set_user_pool_client_session_configuration
 - [X] set_user_pool_mfa_config
+- [ ] set_user_pool_session_configuration
 - [ ] set_user_settings
 - [X] sign_up
+- [ ] start_point_in_time_recovery
 - [ ] start_user_import_job
 - [ ] start_web_authn_registration
 - [ ] stop_user_import_job
 - [ ] tag_resource
 - [ ] untag_resource
 - [ ] update_auth_event_feedback
+- [ ] update_cimd_policy
+- [ ] update_client_metadata_url_state
 - [ ] update_device_status
 - [X] update_group
 - [X] update_identity_provider
@@ -2715,6 +2848,7 @@
 - [ ] create_auth_code
 - [ ] create_contact
 - [ ] create_contact_flow
+- [ ] create_contact_flow_alias
 - [ ] create_contact_flow_module
 - [ ] create_contact_flow_module_alias
 - [ ] create_contact_flow_module_version
@@ -2752,10 +2886,12 @@
 - [ ] create_workspace
 - [ ] create_workspace_page
 - [ ] deactivate_evaluation_form
+- [ ] delete_all_entity_sessions
 - [ ] delete_attached_file
 - [ ] delete_contact_data
 - [ ] delete_contact_evaluation
 - [ ] delete_contact_flow
+- [ ] delete_contact_flow_alias
 - [ ] delete_contact_flow_module
 - [ ] delete_contact_flow_module_alias
 - [ ] delete_contact_flow_module_version
@@ -2798,6 +2934,7 @@
 - [ ] describe_contact
 - [ ] describe_contact_evaluation
 - [ ] describe_contact_flow
+- [ ] describe_contact_flow_alias
 - [ ] describe_contact_flow_module
 - [ ] describe_contact_flow_module_alias
 - [ ] describe_data_table
@@ -2851,6 +2988,7 @@
 - [ ] get_attached_file
 - [ ] get_contact_attributes
 - [ ] get_contact_metrics
+- [ ] get_cross_region_routing
 - [ ] get_current_metric_data
 - [ ] get_current_user_data
 - [ ] get_effective_hours_of_operations
@@ -2875,6 +3013,7 @@
 - [ ] list_bots
 - [ ] list_child_hours_of_operations
 - [ ] list_contact_evaluations
+- [ ] list_contact_flow_aliases
 - [ ] list_contact_flow_module_aliases
 - [ ] list_contact_flow_module_versions
 - [ ] list_contact_flow_modules
@@ -2887,6 +3026,7 @@
 - [ ] list_data_tables
 - [ ] list_default_vocabularies
 - [ ] list_entity_security_profiles
+- [ ] list_evaluation_form_ai_versions
 - [ ] list_evaluation_form_versions
 - [ ] list_evaluation_forms
 - [ ] list_extraction_definitions
@@ -2910,11 +3050,13 @@
 - [ ] list_queues
 - [ ] list_quick_connects
 - [ ] list_realtime_contact_analysis_segments_v2
+- [ ] list_replication_findings
 - [ ] list_routing_profile_manual_assignment_queues
 - [ ] list_routing_profile_queues
 - [ ] list_routing_profiles
 - [ ] list_rules
 - [ ] list_security_keys
+- [ ] list_security_profile_ai_agents
 - [ ] list_security_profile_applications
 - [ ] list_security_profile_flow_modules
 - [ ] list_security_profile_permissions
@@ -3009,6 +3151,7 @@
 - [ ] update_contact
 - [ ] update_contact_attributes
 - [ ] update_contact_evaluation
+- [ ] update_contact_flow_alias
 - [ ] update_contact_flow_content
 - [ ] update_contact_flow_metadata
 - [ ] update_contact_flow_module_alias
@@ -3018,6 +3161,7 @@
 - [ ] update_contact_routing_data
 - [ ] update_contact_schedule
 - [ ] update_contact_task_template
+- [ ] update_cross_region_routing
 - [ ] update_data_table_attribute
 - [ ] update_data_table_metadata
 - [ ] update_data_table_primary_values
@@ -3031,6 +3175,7 @@
 - [ ] update_metric_content
 - [ ] update_metric_metadata
 - [ ] update_notification_content
+- [ ] update_outbound_email_contact_message
 - [ ] update_participant_authentication
 - [ ] update_participant_role_config
 - [ ] update_phone_number
@@ -3291,6 +3436,7 @@
 - [ ] get_asset_file
 - [ ] get_association
 - [ ] get_backlog_task
+- [ ] get_chat
 - [ ] get_operator_app
 - [ ] get_recommendation
 - [ ] get_service
@@ -3318,10 +3464,12 @@
 - [X] tag_resource
 - [X] untag_resource
 - [X] update_agent_space
+- [ ] update_approval_action
 - [ ] update_asset
 - [ ] update_asset_file
 - [ ] update_association
 - [ ] update_backlog_task
+- [ ] update_chat
 - [ ] update_goal
 - [ ] update_operator_app_idp_config
 - [ ] update_private_connection_certificate
@@ -3332,7 +3480,7 @@
 
 ## directconnect
 <details>
-<summary>15% implemented</summary>
+<summary>13% implemented</summary>
 
 - [ ] accept_direct_connect_gateway_association_proposal
 - [ ] allocate_connection_on_interconnect
@@ -3341,6 +3489,7 @@
 - [ ] allocate_public_virtual_interface
 - [ ] allocate_transit_virtual_interface
 - [ ] associate_connection_with_lag
+- [ ] associate_connections_to_resiliency_group
 - [ ] associate_hosted_connection
 - [X] associate_mac_sec_key
 - [ ] associate_virtual_interface
@@ -3358,6 +3507,7 @@
 - [X] create_lag
 - [ ] create_private_virtual_interface
 - [ ] create_public_virtual_interface
+- [ ] create_resiliency_group
 - [ ] create_transit_virtual_interface
 - [ ] delete_bgp_peer
 - [X] delete_connection
@@ -3366,6 +3516,7 @@
 - [ ] delete_direct_connect_gateway_association_proposal
 - [ ] delete_interconnect
 - [ ] delete_lag
+- [ ] delete_resiliency_group
 - [ ] delete_virtual_interface
 - [ ] describe_connection_loa
 - [X] describe_connections
@@ -3386,7 +3537,11 @@
 - [ ] describe_virtual_gateways
 - [ ] describe_virtual_interfaces
 - [ ] disassociate_connection_from_lag
+- [ ] disassociate_connections_from_resiliency_group
 - [X] disassociate_mac_sec_key
+- [ ] get_resiliency_group
+- [ ] list_resiliency_group_associations
+- [ ] list_resiliency_groups
 - [ ] list_virtual_interface_routes
 - [ ] list_virtual_interface_test_history
 - [ ] start_bgp_failover_test
@@ -3394,15 +3549,17 @@
 - [X] tag_resource
 - [X] untag_resource
 - [X] update_connection
+- [ ] update_connections_billing_mode
 - [ ] update_direct_connect_gateway
 - [ ] update_direct_connect_gateway_association
 - [ ] update_lag
+- [ ] update_resiliency_group
 - [ ] update_virtual_interface_attributes
 </details>
 
 ## dms
 <details>
-<summary>14% implemented</summary>
+<summary>15% implemented</summary>
 
 - [ ] add_tags_to_resource
 - [ ] apply_pending_maintenance_action
@@ -3495,7 +3652,7 @@
 - [ ] modify_instance_profile
 - [ ] modify_migration_project
 - [ ] modify_replication_config
-- [ ] modify_replication_instance
+- [X] modify_replication_instance
 - [ ] modify_replication_subnet_group
 - [ ] modify_replication_task
 - [ ] move_replication_task
@@ -3523,6 +3680,68 @@
 - [X] stop_replication_task
 - [X] test_connection
 - [ ] update_subscriptions_to_event_bridge
+</details>
+
+## docdb
+<details>
+<summary>80% implemented</summary>
+
+- [ ] add_source_identifier_to_subscription
+- [X] add_tags_to_resource
+- [ ] apply_pending_maintenance_action
+- [X] copy_db_cluster_parameter_group
+- [X] copy_db_cluster_snapshot
+- [X] create_db_cluster
+- [X] create_db_cluster_parameter_group
+- [X] create_db_cluster_snapshot
+- [X] create_db_instance
+- [X] create_db_subnet_group
+- [X] create_event_subscription
+- [X] create_global_cluster
+- [X] delete_db_cluster
+- [X] delete_db_cluster_parameter_group
+- [X] delete_db_cluster_snapshot
+- [X] delete_db_instance
+- [X] delete_db_subnet_group
+- [X] delete_event_subscription
+- [X] delete_global_cluster
+- [ ] describe_certificates
+- [X] describe_db_cluster_parameter_groups
+- [X] describe_db_cluster_parameters
+- [X] describe_db_cluster_snapshot_attributes
+- [X] describe_db_cluster_snapshots
+- [X] describe_db_clusters
+- [X] describe_db_engine_versions
+- [X] describe_db_instances
+- [X] describe_db_subnet_groups
+- [X] describe_engine_default_cluster_parameters
+- [ ] describe_event_categories
+- [X] describe_event_subscriptions
+- [X] describe_events
+- [X] describe_global_clusters
+- [X] describe_orderable_db_instance_options
+- [ ] describe_pending_maintenance_actions
+- [ ] describe_serverless_v2_platform_versions
+- [X] failover_db_cluster
+- [ ] failover_global_cluster
+- [X] list_tags_for_resource
+- [X] modify_db_cluster
+- [X] modify_db_cluster_parameter_group
+- [X] modify_db_cluster_snapshot_attribute
+- [X] modify_db_instance
+- [X] modify_db_subnet_group
+- [ ] modify_event_subscription
+- [ ] modify_global_cluster
+- [X] reboot_db_instance
+- [X] remove_from_global_cluster
+- [ ] remove_source_identifier_from_subscription
+- [X] remove_tags_from_resource
+- [X] reset_db_cluster_parameter_group
+- [X] restore_db_cluster_from_snapshot
+- [X] restore_db_cluster_to_point_in_time
+- [X] start_db_cluster
+- [X] stop_db_cluster
+- [ ] switchover_global_cluster
 </details>
 
 ## ds
@@ -3635,11 +3854,12 @@
 
 ## dynamodb
 <details>
-<summary>67% implemented</summary>
+<summary>62% implemented</summary>
 
 - [X] batch_execute_statement
 - [X] batch_get_item
 - [X] batch_write_item
+- [ ] cancel_bulk_operation
 - [X] create_backup
 - [ ] create_global_table
 - [X] create_table
@@ -3648,6 +3868,7 @@
 - [X] delete_resource_policy
 - [X] delete_table
 - [X] describe_backup
+- [ ] describe_bulk_operation
 - [X] describe_continuous_backups
 - [ ] describe_contributor_insights
 - [X] describe_endpoints
@@ -3669,6 +3890,7 @@
 - [X] get_resource_policy
 - [X] import_table
 - [X] list_backups
+- [ ] list_bulk_operations
 - [ ] list_contributor_insights
 - [X] list_exports
 - [ ] list_global_tables
@@ -3682,6 +3904,7 @@
 - [X] restore_table_to_point_in_time
 - [X] scan
 - [ ] search_vectors
+- [ ] start_bulk_put_items
 - [X] tag_resource
 - [X] transact_get_items
 - [X] transact_write_items
@@ -3721,7 +3944,7 @@
 
 ## ec2
 <details>
-<summary>28% implemented</summary>
+<summary>27% implemented</summary>
 
 - [ ] accept_address_transfer
 - [ ] accept_capacity_reservation_billing_ownership
@@ -3729,6 +3952,7 @@
 - [ ] accept_transit_gateway_client_vpn_attachment
 - [ ] accept_transit_gateway_multicast_domain_associations
 - [X] accept_transit_gateway_peering_attachment
+- [ ] accept_transit_gateway_sse_connect_attachment
 - [ ] accept_transit_gateway_vpc_attachment
 - [ ] accept_vpc_endpoint_connections
 - [X] accept_vpc_peering_connection
@@ -3750,7 +3974,9 @@
 - [ ] associate_instance_event_window
 - [ ] associate_ipam_byoasn
 - [ ] associate_ipam_resource_discovery
+- [ ] associate_kms_key_id
 - [ ] associate_nat_gateway_address
+- [ ] associate_networking_flex_cost_allocation_policy
 - [ ] associate_route_server
 - [X] associate_route_table
 - [ ] associate_security_group_vpc
@@ -3793,6 +4019,7 @@
 - [ ] create_capacity_reservation
 - [ ] create_capacity_reservation_by_splitting
 - [ ] create_capacity_reservation_cancellation_quote
+- [ ] create_capacity_reservation_date_change_quote
 - [ ] create_capacity_reservation_fleet
 - [X] create_carrier_gateway
 - [ ] create_client_vpn_endpoint
@@ -3836,6 +4063,7 @@
 - [ ] create_local_gateway_virtual_interface_group
 - [ ] create_mac_system_integrity_protection_modification_task
 - [X] create_managed_prefix_list
+- [ ] create_metric_category
 - [X] create_nat_gateway
 - [X] create_network_acl
 - [X] create_network_acl_entry
@@ -3843,6 +4071,7 @@
 - [ ] create_network_insights_path
 - [X] create_network_interface
 - [ ] create_network_interface_permission
+- [ ] create_networking_flex_cost_allocation_policy
 - [ ] create_placement_group
 - [ ] create_public_ipv4_pool
 - [ ] create_replace_root_volume_task
@@ -3854,6 +4083,9 @@
 - [ ] create_route_server_peer
 - [X] create_route_table
 - [ ] create_secondary_network
+- [ ] create_secondary_network_acl
+- [ ] create_secondary_network_acl_association
+- [ ] create_secondary_network_acl_entries
 - [ ] create_secondary_subnet
 - [X] create_security_group
 - [X] create_snapshot
@@ -3873,6 +4105,7 @@
 - [ ] create_transit_gateway_metering_policy
 - [ ] create_transit_gateway_metering_policy_entry
 - [ ] create_transit_gateway_multicast_domain
+- [ ] create_transit_gateway_network_function_attachment
 - [X] create_transit_gateway_peering_attachment
 - [ ] create_transit_gateway_policy_table
 - [ ] create_transit_gateway_policy_table_entry
@@ -3885,6 +4118,12 @@
 - [ ] create_verified_access_group
 - [ ] create_verified_access_instance
 - [ ] create_verified_access_trust_provider
+- [ ] create_virtual_edge_network_gateway
+- [ ] create_virtual_edge_network_gateway_allowed_advertisement
+- [ ] create_virtual_edge_network_gateway_route_table
+- [ ] create_virtual_edge_network_gateway_route_table_association
+- [ ] create_virtual_edge_network_gateway_routes
+- [ ] create_virtual_edge_network_route_server_peer
 - [X] create_volume
 - [X] create_vpc
 - [ ] create_vpc_block_public_access_exclusion
@@ -3901,6 +4140,7 @@
 - [ ] delete_capacity_manager_data_export
 - [X] delete_carrier_gateway
 - [ ] delete_client_vpn_endpoint
+- [ ] delete_client_vpn_endpoint_authorization_policy
 - [ ] delete_client_vpn_route
 - [ ] delete_coip_cidr
 - [ ] delete_coip_pool
@@ -3926,7 +4166,7 @@
 - [ ] delete_ipam_scope
 - [X] delete_key_pair
 - [X] delete_launch_template
-- [ ] delete_launch_template_versions
+- [X] delete_launch_template_versions
 - [ ] delete_local_gateway_route
 - [ ] delete_local_gateway_route_table
 - [ ] delete_local_gateway_route_table_virtual_interface_group_association
@@ -3934,6 +4174,7 @@
 - [ ] delete_local_gateway_virtual_interface
 - [ ] delete_local_gateway_virtual_interface_group
 - [X] delete_managed_prefix_list
+- [ ] delete_metric_category
 - [X] delete_nat_gateway
 - [X] delete_network_acl
 - [X] delete_network_acl_entry
@@ -3943,6 +4184,7 @@
 - [ ] delete_network_insights_path
 - [X] delete_network_interface
 - [ ] delete_network_interface_permission
+- [ ] delete_networking_flex_cost_allocation_policies
 - [ ] delete_placement_group
 - [ ] delete_public_ipv4_pool
 - [ ] delete_queued_reserved_instances
@@ -3952,6 +4194,9 @@
 - [ ] delete_route_server_peer
 - [X] delete_route_table
 - [ ] delete_secondary_network
+- [ ] delete_secondary_network_acl
+- [ ] delete_secondary_network_acl_association
+- [ ] delete_secondary_network_acl_entries
 - [ ] delete_secondary_subnet
 - [X] delete_security_group
 - [X] delete_snapshot
@@ -3970,6 +4215,7 @@
 - [ ] delete_transit_gateway_metering_policy
 - [ ] delete_transit_gateway_metering_policy_entry
 - [ ] delete_transit_gateway_multicast_domain
+- [ ] delete_transit_gateway_network_function_attachment
 - [X] delete_transit_gateway_peering_attachment
 - [ ] delete_transit_gateway_policy_table
 - [ ] delete_transit_gateway_policy_table_entry
@@ -3982,6 +4228,12 @@
 - [ ] delete_verified_access_group
 - [ ] delete_verified_access_instance
 - [ ] delete_verified_access_trust_provider
+- [ ] delete_virtual_edge_network_gateway
+- [ ] delete_virtual_edge_network_gateway_allowed_advertisement
+- [ ] delete_virtual_edge_network_gateway_route_table
+- [ ] delete_virtual_edge_network_gateway_route_table_association
+- [ ] delete_virtual_edge_network_gateway_routes
+- [ ] delete_virtual_edge_network_route_server_peer
 - [X] delete_volume
 - [X] delete_vpc
 - [ ] delete_vpc_block_public_access_exclusion
@@ -4023,6 +4275,7 @@
 - [ ] describe_capacity_manager_data_exports
 - [ ] describe_capacity_reservation_billing_requests
 - [ ] describe_capacity_reservation_cancellation_quotes
+- [ ] describe_capacity_reservation_date_change_quotes
 - [ ] describe_capacity_reservation_fleets
 - [ ] describe_capacity_reservation_topology
 - [ ] describe_capacity_reservations
@@ -4103,6 +4356,7 @@
 - [ ] describe_mac_hosts
 - [ ] describe_mac_modification_tasks
 - [X] describe_managed_prefix_lists
+- [ ] describe_metric_categories
 - [ ] describe_moving_addresses
 - [X] describe_nat_gateways
 - [X] describe_network_acls
@@ -4113,6 +4367,8 @@
 - [ ] describe_network_interface_attribute
 - [ ] describe_network_interface_permissions
 - [X] describe_network_interfaces
+- [ ] describe_networking_flex_cost_allocation_policies
+- [ ] describe_networking_flex_cost_allocation_policy_associations
 - [ ] describe_outpost_lags
 - [ ] describe_placement_groups
 - [ ] describe_prefix_lists
@@ -4131,6 +4387,9 @@
 - [ ] describe_scheduled_instance_availability
 - [ ] describe_scheduled_instances
 - [ ] describe_secondary_interfaces
+- [ ] describe_secondary_network_acl_associations
+- [ ] describe_secondary_network_acl_entries
+- [ ] describe_secondary_network_acls
 - [ ] describe_secondary_networks
 - [ ] describe_secondary_subnets
 - [ ] describe_security_group_references
@@ -4160,6 +4419,7 @@
 - [ ] describe_transit_gateway_connects
 - [ ] describe_transit_gateway_metering_policies
 - [ ] describe_transit_gateway_multicast_domains
+- [ ] describe_transit_gateway_network_function_attachments
 - [X] describe_transit_gateway_peering_attachments
 - [ ] describe_transit_gateway_policy_tables
 - [ ] describe_transit_gateway_route_table_announcements
@@ -4172,6 +4432,14 @@
 - [ ] describe_verified_access_instance_logging_configurations
 - [ ] describe_verified_access_instances
 - [ ] describe_verified_access_trust_providers
+- [ ] describe_virtual_edge_network_gateway_allowed_advertisements
+- [ ] describe_virtual_edge_network_gateway_route_table_associations
+- [ ] describe_virtual_edge_network_gateway_route_table_fib
+- [ ] describe_virtual_edge_network_gateway_route_table_rib
+- [ ] describe_virtual_edge_network_gateway_route_tables
+- [ ] describe_virtual_edge_network_gateway_routes
+- [ ] describe_virtual_edge_network_gateways
+- [ ] describe_virtual_edge_network_route_server_peers
 - [ ] describe_volume_attribute
 - [ ] describe_volume_status
 - [X] describe_volumes
@@ -4209,7 +4477,7 @@
 - [X] disable_ebs_encryption_by_default
 - [ ] disable_fast_launch
 - [ ] disable_fast_snapshot_restores
-- [ ] disable_image
+- [X] disable_image
 - [ ] disable_image_block_public_access
 - [ ] disable_image_deprecation
 - [ ] disable_image_deregistration_protection
@@ -4232,7 +4500,9 @@
 - [ ] disassociate_instance_event_window
 - [ ] disassociate_ipam_byoasn
 - [ ] disassociate_ipam_resource_discovery
+- [ ] disassociate_kms_key_id
 - [ ] disassociate_nat_gateway_address
+- [ ] disassociate_networking_flex_cost_allocation_policy
 - [ ] disassociate_route_server
 - [X] disassociate_route_table
 - [ ] disassociate_security_group_vpc
@@ -4250,7 +4520,7 @@
 - [X] enable_ebs_encryption_by_default
 - [ ] enable_fast_launch
 - [ ] enable_fast_snapshot_restores
-- [ ] enable_image
+- [X] enable_image
 - [ ] enable_image_block_public_access
 - [ ] enable_image_deprecation
 - [ ] enable_image_deregistration_protection
@@ -4272,6 +4542,7 @@
 - [ ] export_image
 - [ ] export_transit_gateway_routes
 - [ ] export_verified_access_instance_client_configuration
+- [ ] failover_volumes
 - [ ] get_active_vpn_tunnel_status
 - [ ] get_allowed_images_settings
 - [ ] get_associated_enclave_certificate_iam_roles
@@ -4281,7 +4552,9 @@
 - [ ] get_capacity_manager_metric_data
 - [ ] get_capacity_manager_metric_dimensions
 - [ ] get_capacity_manager_monitored_tag_keys
+- [ ] get_capacity_manager_supportability_scores
 - [ ] get_capacity_reservation_usage
+- [ ] get_client_vpn_endpoint_authorization_policy
 - [ ] get_coip_pool_usage
 - [ ] get_console_output
 - [ ] get_console_screenshot
@@ -4295,6 +4568,7 @@
 - [ ] get_host_reservation_purchase_preview
 - [ ] get_image_ancestry
 - [ ] get_image_block_public_access_state
+- [ ] get_image_findings
 - [ ] get_instance_metadata_defaults
 - [ ] get_instance_tpm_ek_pub
 - [ ] get_instance_types_from_instance_requirements
@@ -4324,6 +4598,7 @@
 - [ ] get_managed_resource_visibility
 - [ ] get_network_insights_access_scope_analysis_findings
 - [ ] get_network_insights_access_scope_content
+- [ ] get_networking_flex_cost_allocation_policy_versions
 - [X] get_password_data
 - [ ] get_reserved_instances_exchange_quote
 - [ ] get_route_server_associations
@@ -4334,6 +4609,7 @@
 - [ ] get_snapshot_block_public_access_state
 - [ ] get_spot_placement_scores
 - [X] get_subnet_cidr_reservations
+- [ ] get_transit_gateway_attachment_nat_configuration
 - [ ] get_transit_gateway_attachment_propagations
 - [ ] get_transit_gateway_metering_policy_entries
 - [ ] get_transit_gateway_multicast_domain_associations
@@ -4366,6 +4642,7 @@
 - [ ] modify_capacity_reservation
 - [ ] modify_capacity_reservation_fleet
 - [ ] modify_client_vpn_endpoint
+- [ ] modify_client_vpn_endpoint_authorization_policy
 - [ ] modify_default_credit_specification
 - [X] modify_ebs_default_kms_key_id
 - [ ] modify_fleet
@@ -4400,7 +4677,9 @@
 - [ ] modify_local_gateway_route
 - [X] modify_managed_prefix_list
 - [ ] modify_managed_resource_visibility
+- [ ] modify_metric_category
 - [X] modify_network_interface_attribute
+- [ ] modify_networking_flex_cost_allocation_policy
 - [ ] modify_private_dns_name_options
 - [ ] modify_public_ip_dns_name_options
 - [ ] modify_reserved_instances
@@ -4414,7 +4693,10 @@
 - [ ] modify_traffic_mirror_filter_rule
 - [X] modify_traffic_mirror_session
 - [X] modify_transit_gateway
+- [ ] modify_transit_gateway_attachment_nat_configuration
 - [ ] modify_transit_gateway_metering_policy
+- [ ] modify_transit_gateway_network_function_attachment
+- [ ] modify_transit_gateway_peering_attachment
 - [ ] modify_transit_gateway_policy_table_entry
 - [ ] modify_transit_gateway_prefix_list_reference
 - [X] modify_transit_gateway_vpc_attachment
@@ -4465,6 +4747,7 @@
 - [ ] reject_transit_gateway_client_vpn_attachment
 - [ ] reject_transit_gateway_multicast_domain_associations
 - [X] reject_transit_gateway_peering_attachment
+- [ ] reject_transit_gateway_sse_connect_attachment
 - [ ] reject_transit_gateway_vpc_attachment
 - [ ] reject_vpc_endpoint_connections
 - [X] reject_vpc_peering_connection
@@ -4473,6 +4756,7 @@
 - [ ] release_ipam_pool_allocation
 - [X] replace_iam_instance_profile_association
 - [ ] replace_image_criteria_in_allowed_images_settings
+- [ ] replace_image_instance_type_specification
 - [X] replace_network_acl_association
 - [X] replace_network_acl_entry
 - [X] replace_route
@@ -4522,6 +4806,7 @@
 - [ ] update_interruptible_capacity_reservation_allocation
 - [X] update_security_group_rule_descriptions_egress
 - [X] update_security_group_rule_descriptions_ingress
+- [ ] validate_security_group_quotas_for_interface
 - [ ] withdraw_byoip_cidr
 </details>
 
@@ -4535,13 +4820,13 @@
 
 ## ecr
 <details>
-<summary>50% implemented</summary>
+<summary>53% implemented</summary>
 
-- [ ] batch_check_layer_availability
+- [X] batch_check_layer_availability
 - [X] batch_delete_image
 - [X] batch_get_image
 - [X] batch_get_repository_scanning_configuration
-- [ ] complete_layer_upload
+- [X] complete_layer_upload
 - [ ] create_pull_through_cache_rule
 - [X] create_repository
 - [ ] create_repository_creation_template
@@ -4559,6 +4844,7 @@
 - [X] describe_images
 - [ ] describe_pull_through_cache_rules
 - [X] describe_registry
+- [ ] describe_replication_backfill_results
 - [X] describe_repositories
 - [ ] describe_repository_creation_templates
 - [ ] get_account_setting
@@ -4570,10 +4856,11 @@
 - [X] get_registry_scanning_configuration
 - [X] get_repository_policy
 - [ ] get_signing_configuration
-- [ ] initiate_layer_upload
+- [X] initiate_layer_upload
 - [ ] list_image_referrers
 - [X] list_images
 - [ ] list_pull_time_update_exclusions
+- [ ] list_replication_backfills
 - [X] list_tags_for_resource
 - [ ] put_account_setting
 - [X] put_image
@@ -4588,24 +4875,28 @@
 - [X] set_repository_policy
 - [X] start_image_scan
 - [ ] start_lifecycle_policy_preview
+- [ ] start_replication_backfill
+- [ ] stop_replication_backfill
 - [X] tag_resource
 - [X] untag_resource
 - [ ] update_image_storage_class
 - [ ] update_pull_through_cache_rule
 - [ ] update_repository_creation_template
-- [ ] upload_layer_part
+- [X] upload_layer_part
 - [ ] validate_pull_through_cache_rule
 </details>
 
 ## ecs
 <details>
-<summary>58% implemented</summary>
+<summary>51% implemented</summary>
 
+- [ ] associate_gateway_with_cluster
 - [ ] continue_service_deployment
 - [X] create_capacity_provider
 - [X] create_cluster
 - [ ] create_daemon
 - [ ] create_express_gateway_service
+- [ ] create_gateway
 - [X] create_service
 - [X] create_task_set
 - [X] delete_account_setting
@@ -4615,6 +4906,7 @@
 - [ ] delete_daemon
 - [ ] delete_daemon_task_definition
 - [ ] delete_express_gateway_service
+- [ ] delete_gateway
 - [X] delete_service
 - [X] delete_task_definitions
 - [X] delete_task_set
@@ -4628,12 +4920,16 @@
 - [ ] describe_daemon_revisions
 - [ ] describe_daemon_task_definition
 - [ ] describe_express_gateway_service
+- [ ] describe_gateway
+- [ ] describe_gateway_resources
+- [ ] describe_gateway_route
 - [ ] describe_service_deployments
 - [ ] describe_service_revisions
 - [X] describe_services
 - [X] describe_task_definition
 - [X] describe_task_sets
 - [X] describe_tasks
+- [ ] disassociate_gateway_from_cluster
 - [ ] discover_poll_endpoint
 - [ ] execute_command
 - [ ] get_task_protection
@@ -4644,6 +4940,9 @@
 - [ ] list_daemon_deployments
 - [ ] list_daemon_task_definitions
 - [ ] list_daemons
+- [ ] list_gateway_cluster_associations
+- [ ] list_gateway_routes
+- [ ] list_gateways
 - [ ] list_service_deployments
 - [X] list_services
 - [ ] list_services_by_namespace
@@ -4674,6 +4973,7 @@
 - [X] update_container_instances_state
 - [ ] update_daemon
 - [ ] update_express_gateway_service
+- [ ] update_gateway
 - [X] update_service
 - [X] update_service_primary_task_set
 - [ ] update_task_protection
@@ -4682,10 +4982,11 @@
 
 ## efs
 <details>
-<summary>61% implemented</summary>
+<summary>59% implemented</summary>
 
 - [X] create_access_point
 - [X] create_file_system
+- [ ] create_mount_session
 - [X] create_mount_target
 - [ ] create_replication_configuration
 - [ ] create_tags
@@ -4795,7 +5096,7 @@
 
 ## elasticache
 <details>
-<summary>22% implemented</summary>
+<summary>23% implemented</summary>
 
 - [X] add_tags_to_resource
 - [ ] authorize_cache_security_group_ingress
@@ -4858,11 +5159,12 @@
 - [ ] modify_cache_parameter_group
 - [ ] modify_cache_subnet_group
 - [ ] modify_global_replication_group
-- [ ] modify_replication_group
+- [X] modify_replication_group
 - [ ] modify_replication_group_shard_configuration
 - [ ] modify_serverless_cache
 - [ ] modify_user
 - [ ] modify_user_group
+- [ ] prepare_migration
 - [ ] purchase_reserved_cache_nodes_offering
 - [ ] rebalance_slots_in_global_replication_group
 - [ ] reboot_cache_cluster
@@ -4870,6 +5172,7 @@
 - [ ] reset_cache_parameter_group
 - [ ] revoke_cache_security_group_ingress
 - [ ] start_migration
+- [ ] stop_migration
 - [ ] test_failover
 - [ ] test_migration
 </details>
@@ -5021,7 +5324,7 @@
 
 ## emr
 <details>
-<summary>40% implemented</summary>
+<summary>38% implemented</summary>
 
 - [ ] add_instance_fleet
 - [X] add_instance_groups
@@ -5052,6 +5355,7 @@
 - [ ] get_session
 - [ ] get_session_endpoint
 - [ ] get_studio_session_mapping
+- [ ] get_system_tables_configuration
 - [X] list_bootstrap_actions
 - [X] list_clusters
 - [ ] list_instance_fleets
@@ -5072,6 +5376,7 @@
 - [ ] put_auto_termination_policy
 - [X] put_block_public_access_configuration
 - [ ] put_managed_scaling_policy
+- [ ] put_system_tables_configuration
 - [X] remove_auto_scaling_policy
 - [ ] remove_auto_termination_policy
 - [ ] remove_managed_scaling_policy
@@ -5200,6 +5505,7 @@
 - [X] remove_tags
 - [ ] revoke_vpc_endpoint_access
 - [ ] start_elasticsearch_service_software_update
+- [ ] update_clone
 - [ ] update_elasticsearch_domain_config
 - [ ] update_package
 - [ ] update_vpc_endpoint
@@ -5390,7 +5696,7 @@
 
 ## fsx
 <details>
-<summary>18% implemented</summary>
+<summary>25% implemented</summary>
 
 - [ ] associate_file_system_aliases
 - [ ] cancel_data_repository_task
@@ -5398,23 +5704,34 @@
 - [ ] copy_snapshot_and_update_volume
 - [ ] create_and_attach_s3_access_point
 - [X] create_backup
+- [ ] create_cluster_peer
 - [ ] create_data_repository_association
 - [ ] create_data_repository_task
 - [ ] create_file_cache
 - [X] create_file_system
 - [ ] create_file_system_from_backup
+- [ ] create_snapmirror_policy
+- [ ] create_snapmirror_relationship
 - [ ] create_snapshot
-- [ ] create_storage_virtual_machine
-- [ ] create_volume
+- [ ] create_snapshot_policy
+- [X] create_storage_virtual_machine
+- [ ] create_storage_virtual_machine_peer
+- [X] create_volume
 - [ ] create_volume_from_backup
 - [X] delete_backup
+- [ ] delete_cluster_peer
 - [ ] delete_data_repository_association
 - [ ] delete_file_cache
 - [X] delete_file_system
+- [ ] delete_snapmirror_policy
+- [ ] delete_snapmirror_relationship
 - [ ] delete_snapshot
-- [ ] delete_storage_virtual_machine
-- [ ] delete_volume
+- [ ] delete_snapshot_policy
+- [X] delete_storage_virtual_machine
+- [ ] delete_storage_virtual_machine_peer
+- [X] delete_volume
 - [X] describe_backups
+- [ ] describe_cluster_peers
 - [ ] describe_data_repository_associations
 - [ ] describe_data_repository_tasks
 - [ ] describe_file_caches
@@ -5422,9 +5739,13 @@
 - [X] describe_file_systems
 - [ ] describe_s3_access_point_attachments
 - [ ] describe_shared_vpc_configuration
+- [ ] describe_snapmirror_policies
+- [ ] describe_snapmirror_relationships
+- [ ] describe_snapshot_policies
 - [ ] describe_snapshots
-- [ ] describe_storage_virtual_machines
-- [ ] describe_volumes
+- [ ] describe_storage_virtual_machine_peers
+- [X] describe_storage_virtual_machines
+- [X] describe_volumes
 - [ ] detach_and_delete_s3_access_point
 - [ ] disassociate_file_system_aliases
 - [X] list_tags_for_resource
@@ -5433,13 +5754,18 @@
 - [ ] start_misconfigured_state_recovery
 - [X] tag_resource
 - [X] untag_resource
+- [ ] update_cluster_peer
 - [ ] update_data_repository_association
 - [ ] update_file_cache
 - [ ] update_file_system
 - [ ] update_shared_vpc_configuration
+- [ ] update_snapmirror_policy
+- [ ] update_snapmirror_relationship
 - [ ] update_snapshot
-- [ ] update_storage_virtual_machine
-- [ ] update_volume
+- [ ] update_snapshot_policy
+- [X] update_storage_virtual_machine
+- [ ] update_storage_virtual_machine_peer
+- [X] update_volume
 </details>
 
 ## glacier
@@ -5483,7 +5809,7 @@
 
 ## glue
 <details>
-<summary>33% implemented</summary>
+<summary>31% implemented</summary>
 
 - [ ] associate_glossary_terms
 - [X] batch_create_partition
@@ -5495,6 +5821,7 @@
 - [X] batch_get_crawlers
 - [ ] batch_get_custom_entity_types
 - [ ] batch_get_data_quality_result
+- [ ] batch_get_data_quality_result_v2
 - [ ] batch_get_data_quality_ruleset_evaluation_run
 - [ ] batch_get_dev_endpoints
 - [ ] batch_get_iterable_forms
@@ -5518,6 +5845,7 @@
 - [X] create_connection
 - [X] create_crawler
 - [ ] create_custom_entity_type
+- [ ] create_data_quality_evaluation_config
 - [ ] create_data_quality_ruleset
 - [X] create_database
 - [X] create_dev_endpoint
@@ -5543,7 +5871,6 @@
 - [ ] create_user_defined_function
 - [X] create_workflow
 - [ ] delete_asset
-- [ ] delete_asset_type
 - [ ] delete_attachment
 - [ ] delete_blueprint
 - [ ] delete_catalog
@@ -5555,6 +5882,7 @@
 - [ ] delete_connection_type
 - [X] delete_crawler
 - [ ] delete_custom_entity_type
+- [ ] delete_data_quality_evaluation_config
 - [ ] delete_data_quality_ruleset
 - [X] delete_database
 - [X] delete_dev_endpoint
@@ -5593,6 +5921,7 @@
 - [ ] get_blueprint_run
 - [ ] get_blueprint_runs
 - [ ] get_catalog
+- [ ] get_catalog_discovery
 - [ ] get_catalog_import_status
 - [ ] get_catalogs
 - [ ] get_classifier
@@ -5611,9 +5940,11 @@
 - [ ] get_dashboard_url
 - [X] get_data_catalog_encryption_settings
 - [ ] get_data_catalog_export_configuration
+- [ ] get_data_quality_evaluation_config
 - [ ] get_data_quality_model
 - [ ] get_data_quality_model_result
 - [ ] get_data_quality_result
+- [ ] get_data_quality_result_v2
 - [ ] get_data_quality_rule_recommendation_run
 - [ ] get_data_quality_ruleset
 - [ ] get_data_quality_ruleset_evaluation_run
@@ -5633,7 +5964,9 @@
 - [ ] get_job_bookmark
 - [X] get_job_run
 - [X] get_job_runs
+- [ ] get_job_upgrade_analysis
 - [X] get_jobs
+- [ ] get_lineage_node
 - [ ] get_mapping
 - [ ] get_materialized_view_refresh_task_run
 - [ ] get_ml_task_run
@@ -5656,6 +5989,9 @@
 - [X] get_session
 - [ ] get_session_endpoint
 - [ ] get_statement
+- [ ] get_system_logs_for_job_run
+- [ ] get_system_logs_for_session
+- [ ] get_system_table
 - [X] get_table
 - [ ] get_table_optimizer
 - [X] get_table_version
@@ -5682,7 +6018,9 @@
 - [X] list_crawlers
 - [X] list_crawls
 - [ ] list_custom_entity_types
+- [ ] list_data_quality_evaluation_configs
 - [ ] list_data_quality_results
+- [ ] list_data_quality_results_v2
 - [ ] list_data_quality_rule_recommendation_runs
 - [ ] list_data_quality_ruleset_evaluation_runs
 - [ ] list_data_quality_rulesets
@@ -5694,6 +6032,7 @@
 - [ ] list_glossaries
 - [ ] list_glossary_terms
 - [ ] list_integration_resource_properties
+- [ ] list_integration_table_properties
 - [ ] list_iterable_forms
 - [X] list_jobs
 - [ ] list_materialized_view_refresh_task_runs
@@ -5708,9 +6047,11 @@
 - [ ] list_usage_profiles
 - [X] list_workflows
 - [ ] modify_integration
+- [ ] post_lineage_event
+- [ ] publish_data_quality_result_v2
 - [ ] put_asset
-- [ ] put_asset_type
 - [ ] put_attachment
+- [ ] put_catalog_discovery
 - [X] put_data_catalog_encryption_settings
 - [ ] put_data_catalog_export_configuration
 - [ ] put_data_quality_profile_annotation
@@ -5737,6 +6078,7 @@
 - [ ] start_export_labels_task_run
 - [ ] start_import_labels_task_run
 - [X] start_job_run
+- [ ] start_job_upgrade_analysis
 - [ ] start_materialized_view_refresh_task_run
 - [ ] start_ml_evaluation_task_run
 - [ ] start_ml_labeling_set_generation_task_run
@@ -5746,6 +6088,7 @@
 - [ ] stop_column_statistics_task_run_schedule
 - [X] stop_crawler
 - [ ] stop_crawler_schedule
+- [ ] stop_job_upgrade_analysis
 - [ ] stop_materialized_view_refresh_task_run
 - [X] stop_session
 - [X] stop_trigger
@@ -5763,6 +6106,7 @@
 - [ ] update_connection
 - [ ] update_crawler
 - [ ] update_crawler_schedule
+- [ ] update_data_quality_evaluation_config
 - [ ] update_data_quality_ruleset
 - [X] update_database
 - [ ] update_dev_endpoint
@@ -5778,6 +6122,7 @@
 - [ ] update_registry
 - [X] update_schema
 - [ ] update_source_control_from_job
+- [ ] update_system_table
 - [X] update_table
 - [ ] update_table_optimizer
 - [ ] update_trigger
@@ -5886,15 +6231,17 @@
 
 ## guardduty
 <details>
-<summary>13% implemented</summary>
+<summary>16% implemented</summary>
 
 - [ ] accept_administrator_invitation
 - [ ] accept_invitation
 - [ ] archive_findings
+- [ ] create_custom_detection_rule_association
+- [ ] create_custom_detection_rule_org_configuration
 - [X] create_detector
 - [X] create_filter
 - [ ] create_investigation
-- [ ] create_ip_set
+- [X] create_ip_set
 - [ ] create_malware_protection_plan
 - [ ] create_members
 - [ ] create_publishing_destination
@@ -5903,10 +6250,12 @@
 - [ ] create_threat_intel_set
 - [ ] create_trusted_entity_set
 - [ ] decline_invitations
+- [ ] delete_custom_detection_rule_association
+- [ ] delete_custom_detection_rule_org_configuration
 - [X] delete_detector
 - [X] delete_filter
 - [ ] delete_invitations
-- [ ] delete_ip_set
+- [X] delete_ip_set
 - [ ] delete_malware_protection_plan
 - [ ] delete_members
 - [ ] delete_publishing_destination
@@ -5923,13 +6272,16 @@
 - [X] enable_organization_admin_account
 - [X] get_administrator_account
 - [ ] get_coverage_statistics
+- [ ] get_custom_detection_rule
+- [ ] get_custom_detection_rule_association
+- [ ] get_custom_detection_rule_org_configuration
 - [X] get_detector
 - [X] get_filter
 - [ ] get_findings
 - [ ] get_findings_statistics
 - [ ] get_investigation
 - [ ] get_invitations_count
-- [ ] get_ip_set
+- [X] get_ip_set
 - [ ] get_malware_protection_plan
 - [ ] get_malware_scan
 - [ ] get_malware_scan_settings
@@ -5944,12 +6296,16 @@
 - [ ] get_usage_statistics
 - [ ] invite_members
 - [ ] list_coverage
+- [ ] list_custom_detection_rule_associations
+- [ ] list_custom_detection_rule_org_configurations
+- [ ] list_custom_detection_rules
 - [X] list_detectors
 - [ ] list_filters
 - [ ] list_findings
+- [ ] list_investigation_records
 - [ ] list_investigations
 - [ ] list_invitations
-- [ ] list_ip_sets
+- [X] list_ip_sets
 - [ ] list_malware_protection_plans
 - [ ] list_malware_scans
 - [ ] list_members
@@ -5966,10 +6322,12 @@
 - [ ] tag_resource
 - [ ] unarchive_findings
 - [ ] untag_resource
+- [ ] update_custom_detection_rule_association
+- [ ] update_custom_detection_rule_org_configuration
 - [X] update_detector
 - [X] update_filter
 - [ ] update_findings_feedback
-- [ ] update_ip_set
+- [X] update_ip_set
 - [ ] update_malware_protection_plan
 - [ ] update_malware_scan_settings
 - [ ] update_member_detectors
@@ -5982,7 +6340,7 @@
 
 ## iam
 <details>
-<summary>66% implemented</summary>
+<summary>56% implemented</summary>
 
 - [ ] accept_delegation_request
 - [ ] acquire_role
@@ -6009,6 +6367,9 @@
 - [ ] create_service_specific_credential
 - [X] create_user
 - [X] create_virtual_mfa_device
+- [ ] create_workload_identity_provider
+- [ ] create_workload_identity_provider_outbound_signer
+- [ ] create_workload_identity_template
 - [X] deactivate_mfa_device
 - [X] delete_access_key
 - [X] delete_account_alias
@@ -6033,16 +6394,25 @@
 - [ ] delete_user_permissions_boundary
 - [X] delete_user_policy
 - [X] delete_virtual_mfa_device
+- [ ] delete_workload_identity_provider
+- [ ] delete_workload_identity_provider_outbound_signer
+- [ ] delete_workload_identity_provider_resource_policy
+- [ ] delete_workload_identity_template
+- [ ] delete_workload_identity_template_attestation_policy
 - [X] detach_group_policy
 - [X] detach_role_policy
 - [X] detach_user_policy
+- [ ] disable_organization_level_resources
 - [ ] disable_organizations_root_credentials_management
 - [ ] disable_organizations_root_sessions
 - [ ] disable_outbound_web_identity_federation
+- [ ] disable_workload_identity_provider_outbound_signer
 - [X] enable_mfa_device
+- [ ] enable_organization_level_resources
 - [ ] enable_organizations_root_credentials_management
 - [ ] enable_organizations_root_sessions
 - [ ] enable_outbound_web_identity_federation
+- [ ] enable_workload_identity_provider_outbound_signer
 - [ ] generate_credential_report
 - [ ] generate_organizations_access_report
 - [ ] generate_service_last_accessed_details
@@ -6077,6 +6447,11 @@
 - [X] get_ssh_public_key
 - [X] get_user
 - [X] get_user_policy
+- [ ] get_workload_identity_provider
+- [ ] get_workload_identity_provider_deletion_status
+- [ ] get_workload_identity_provider_resource_policy
+- [ ] get_workload_identity_template
+- [ ] get_workload_identity_template_attestation_policy
 - [X] list_access_keys
 - [X] list_account_aliases
 - [X] list_attached_group_policies
@@ -6113,12 +6488,19 @@
 - [X] list_user_tags
 - [X] list_users
 - [X] list_virtual_mfa_devices
+- [ ] list_workload_identity_provider_outbound_signers
+- [ ] list_workload_identity_provider_tags
+- [ ] list_workload_identity_providers
+- [ ] list_workload_identity_template_tags
+- [ ] list_workload_identity_templates
 - [ ] put_account_properties
 - [X] put_group_policy
 - [X] put_role_permissions_boundary
 - [X] put_role_policy
 - [ ] put_user_permissions_boundary
 - [X] put_user_policy
+- [ ] put_workload_identity_provider_resource_policy
+- [ ] put_workload_identity_template_attestation_policy
 - [ ] reject_delegation_request
 - [ ] remove_client_id_from_open_id_connect_provider
 - [X] remove_role_from_instance_profile
@@ -6138,6 +6520,8 @@
 - [ ] tag_saml_provider
 - [ ] tag_server_certificate
 - [X] tag_user
+- [ ] tag_workload_identity_provider
+- [ ] tag_workload_identity_template
 - [X] untag_instance_profile
 - [ ] untag_mfa_device
 - [X] untag_open_id_connect_provider
@@ -6146,12 +6530,15 @@
 - [ ] untag_saml_provider
 - [ ] untag_server_certificate
 - [X] untag_user
+- [ ] untag_workload_identity_provider
+- [ ] untag_workload_identity_template
 - [X] update_access_key
 - [X] update_account_password_policy
 - [X] update_assume_role_policy
 - [ ] update_delegation_request
 - [X] update_group
 - [X] update_login_profile
+- [ ] update_open_id_connect_provider
 - [X] update_open_id_connect_provider_thumbprint
 - [X] update_role
 - [X] update_role_description
@@ -6161,6 +6548,7 @@
 - [X] update_signing_certificate
 - [X] update_ssh_public_key
 - [X] update_user
+- [ ] update_workload_identity_provider_outbound_signer
 - [X] upload_server_certificate
 - [X] upload_signing_certificate
 - [X] upload_ssh_public_key
@@ -6168,7 +6556,7 @@
 
 ## identitystore
 <details>
-<summary>89% implemented</summary>
+<summary>77% implemented</summary>
 
 - [X] create_group
 - [X] create_group_membership
@@ -6178,6 +6566,7 @@
 - [X] delete_user
 - [X] describe_group
 - [X] describe_group_membership
+- [ ] describe_identity_store
 - [X] describe_user
 - [X] get_group_id
 - [X] get_group_membership_id
@@ -6186,14 +6575,16 @@
 - [X] list_group_memberships
 - [X] list_group_memberships_for_member
 - [X] list_groups
+- [ ] list_identity_stores
 - [X] list_users
 - [ ] update_group
+- [ ] update_identity_store
 - [ ] update_user
 </details>
 
 ## inspector2
 <details>
-<summary>23% implemented</summary>
+<summary>22% implemented</summary>
 
 - [X] associate_member
 - [ ] batch_associate_code_security_scan_configuration
@@ -6236,6 +6627,7 @@
 - [ ] get_encryption_key
 - [ ] get_findings_report_status
 - [X] get_member
+- [ ] get_on_demand_scan_status
 - [ ] get_sbom_export
 - [ ] list_account_permissions
 - [ ] list_cis_scan_configurations
@@ -6254,6 +6646,7 @@
 - [ ] list_finding_aggregations
 - [X] list_findings
 - [X] list_members
+- [ ] list_on_demand_scans
 - [X] list_tags_for_resource
 - [ ] list_usage_totals
 - [ ] reset_encryption_key
@@ -6262,6 +6655,7 @@
 - [ ] send_cis_session_telemetry
 - [ ] start_cis_session
 - [ ] start_code_security_scan
+- [ ] start_on_demand_scan
 - [ ] stop_cis_session
 - [X] tag_resource
 - [X] untag_resource
@@ -6575,24 +6969,27 @@
 
 ## ivs
 <details>
-<summary>14% implemented</summary>
+<summary>13% implemented</summary>
 
 - [X] batch_get_channel
 - [ ] batch_get_stream_key
 - [ ] batch_start_viewer_session_revocation
 - [ ] create_ad_configuration
 - [X] create_channel
+- [ ] create_failover_slate_configuration
 - [ ] create_playback_restriction_policy
 - [ ] create_recording_configuration
 - [ ] create_stream_key
 - [ ] delete_ad_configuration
 - [X] delete_channel
+- [ ] delete_failover_slate_configuration
 - [ ] delete_playback_key_pair
 - [ ] delete_playback_restriction_policy
 - [ ] delete_recording_configuration
 - [ ] delete_stream_key
 - [ ] get_ad_configuration
 - [X] get_channel
+- [ ] get_failover_slate_configuration
 - [ ] get_playback_key_pair
 - [ ] get_playback_restriction_policy
 - [ ] get_recording_configuration
@@ -6603,6 +7000,7 @@
 - [ ] insert_ad_break
 - [ ] list_ad_configurations
 - [X] list_channels
+- [ ] list_failover_slate_configurations
 - [ ] list_playback_key_pairs
 - [ ] list_playback_restriction_policies
 - [ ] list_recording_configurations
@@ -6617,15 +7015,17 @@
 - [ ] untag_resource
 - [ ] update_ad_configuration
 - [X] update_channel
+- [ ] update_failover_slate_configuration
 - [ ] update_playback_restriction_policy
 </details>
 
 ## kafka
 <details>
-<summary>20% implemented</summary>
+<summary>17% implemented</summary>
 
 - [ ] batch_associate_scram_secret
 - [ ] batch_disassociate_scram_secret
+- [ ] create_assessment
 - [ ] create_channel
 - [X] create_cluster
 - [X] create_cluster_v2
@@ -6633,6 +7033,7 @@
 - [ ] create_replicator
 - [ ] create_topic
 - [ ] create_vpc_connection
+- [ ] delete_assessment
 - [ ] delete_channel
 - [X] delete_cluster
 - [X] delete_cluster_policy
@@ -6640,6 +7041,7 @@
 - [ ] delete_replicator
 - [ ] delete_topic
 - [ ] delete_vpc_connection
+- [ ] describe_assessment
 - [ ] describe_channel
 - [X] describe_cluster
 - [ ] describe_cluster_operation
@@ -6650,10 +7052,13 @@
 - [ ] describe_replicator
 - [ ] describe_topic
 - [ ] describe_topic_partitions
+- [ ] describe_topic_reassignment
 - [ ] describe_vpc_connection
 - [ ] get_bootstrap_brokers
 - [X] get_cluster_policy
 - [ ] get_compatible_kafka_versions
+- [ ] list_assessment_findings
+- [ ] list_assessments
 - [ ] list_channels
 - [ ] list_client_vpc_connections
 - [ ] list_cluster_operations
@@ -6667,11 +7072,14 @@
 - [ ] list_replicators
 - [ ] list_scram_secrets
 - [X] list_tags_for_resource
+- [ ] list_topic_reassignments
 - [ ] list_topics
 - [ ] list_vpc_connections
 - [X] put_cluster_policy
 - [ ] reboot_broker
 - [ ] reject_client_vpc_connection
+- [ ] start_topic_reassignment
+- [ ] stop_topic_reassignment
 - [X] tag_resource
 - [X] untag_resource
 - [ ] update_broker_count
@@ -6692,16 +7100,24 @@
 
 ## kinesis
 <details>
-<summary>79% implemented</summary>
+<summary>54% implemented</summary>
 
+- [ ] acknowledge_dead_letter_queue_records
+- [ ] acknowledge_queue_records
 - [X] add_tags_to_stream
+- [ ] create_channel
+- [ ] create_queue
 - [X] create_stream
 - [X] decrease_stream_retention_period
+- [ ] delete_channel
+- [ ] delete_queue
 - [X] delete_resource_policy
 - [X] delete_stream
 - [X] deregister_stream_consumer
 - [ ] describe_account_settings
+- [ ] describe_channel
 - [X] describe_limits
+- [ ] describe_queue
 - [X] describe_stream
 - [X] describe_stream_consumer
 - [X] describe_stream_summary
@@ -6711,6 +7127,8 @@
 - [X] get_resource_policy
 - [X] get_shard_iterator
 - [X] increase_stream_retention_period
+- [ ] list_channels
+- [ ] list_queues
 - [X] list_shards
 - [X] list_stream_consumers
 - [X] list_streams
@@ -6720,8 +7138,11 @@
 - [X] put_record
 - [X] put_records
 - [X] put_resource_policy
+- [ ] receive_dead_letter_queue_records
+- [ ] receive_queue_records
 - [X] register_stream_consumer
 - [X] remove_tags_from_stream
+- [ ] restore_dead_letter_queue_records
 - [X] split_shard
 - [X] start_stream_encryption
 - [X] stop_stream_encryption
@@ -6729,9 +7150,14 @@
 - [ ] tag_resource
 - [ ] untag_resource
 - [ ] update_account_settings
+- [ ] update_channel
+- [ ] update_dead_letter_queue_records_visibility
 - [ ] update_max_record_size
+- [ ] update_queue
+- [ ] update_queue_records_visibility
 - [X] update_shard_count
 - [X] update_stream_mode
+- [ ] update_stream_record_distribution_strategy
 - [ ] update_stream_warm_throughput
 </details>
 
@@ -6749,7 +7175,7 @@
 
 ## kinesisanalyticsv2
 <details>
-<summary>18% implemented</summary>
+<summary>14% implemented</summary>
 
 - [ ] add_application_cloud_watch_logging_option
 - [ ] add_application_input
@@ -6760,6 +7186,7 @@
 - [X] create_application
 - [ ] create_application_presigned_url
 - [ ] create_application_snapshot
+- [ ] create_snapshot
 - [ ] delete_application
 - [ ] delete_application_cloud_watch_logging_option
 - [ ] delete_application_input_processing_configuration
@@ -6767,15 +7194,22 @@
 - [ ] delete_application_reference_data_source
 - [ ] delete_application_snapshot
 - [ ] delete_application_vpc_configuration
+- [ ] delete_snapshot
 - [X] describe_application
 - [ ] describe_application_operation
 - [ ] describe_application_snapshot
 - [ ] describe_application_version
+- [ ] describe_snapshot
+- [ ] describe_snapshot_operation
 - [ ] discover_input_schema
+- [ ] export_snapshot
+- [ ] import_snapshot
 - [ ] list_application_operations
 - [ ] list_application_snapshots
 - [ ] list_application_versions
 - [X] list_applications
+- [ ] list_snapshot_operations
+- [ ] list_snapshots
 - [X] list_tags_for_resource
 - [ ] rollback_application
 - [ ] start_application
@@ -6826,7 +7260,7 @@
 
 ## kms
 <details>
-<summary>74% implemented</summary>
+<summary>71% implemented</summary>
 
 - [X] cancel_key_deletion
 - [ ] connect_custom_key_store
@@ -6834,6 +7268,7 @@
 - [ ] create_custom_key_store
 - [X] create_grant
 - [X] create_key
+- [ ] decapsulate
 - [X] decrypt
 - [X] delete_alias
 - [ ] delete_custom_key_store
@@ -6846,6 +7281,7 @@
 - [ ] disconnect_custom_key_store
 - [X] enable_key
 - [X] enable_key_rotation
+- [ ] encapsulate
 - [X] encrypt
 - [X] generate_data_key
 - [ ] generate_data_key_pair
@@ -6886,10 +7322,12 @@
 
 ## lakeformation
 <details>
-<summary>32% implemented</summary>
+<summary>27% implemented</summary>
 
 - [X] add_lf_tags_to_resource
+- [ ] analyze_access
 - [ ] assume_decorated_role_with_saml
+- [ ] attach_rls_policy
 - [X] batch_grant_permissions
 - [X] batch_revoke_permissions
 - [ ] cancel_transaction
@@ -6899,28 +7337,34 @@
 - [ ] create_lake_formation_opt_in
 - [X] create_lf_tag
 - [ ] create_lf_tag_expression
+- [ ] create_rls_policy
 - [ ] delete_data_cells_filter
 - [ ] delete_lake_formation_identity_center_configuration
 - [ ] delete_lake_formation_opt_in
 - [X] delete_lf_tag
 - [ ] delete_lf_tag_expression
 - [ ] delete_objects_on_cancel
+- [ ] delete_rls_policy
 - [X] deregister_resource
 - [ ] describe_lake_formation_identity_center_configuration
 - [X] describe_resource
 - [ ] describe_transaction
+- [ ] detach_rls_policy
 - [ ] extend_transaction
 - [ ] get_data_cells_filter
 - [ ] get_data_lake_principal
 - [X] get_data_lake_settings
 - [ ] get_effective_permissions_for_path
+- [ ] get_glue_function_session_context
 - [X] get_lf_tag
 - [ ] get_lf_tag_expression
 - [ ] get_query_state
 - [ ] get_query_statistics
 - [X] get_resource_lf_tags
+- [ ] get_rls_policy
 - [ ] get_table_objects
 - [ ] get_temporary_data_location_credentials
+- [ ] get_temporary_glue_function_credentials
 - [ ] get_temporary_glue_partition_credentials
 - [ ] get_temporary_glue_table_credentials
 - [ ] get_work_unit_results
@@ -6932,6 +7376,8 @@
 - [X] list_lf_tags
 - [X] list_permissions
 - [X] list_resources
+- [ ] list_rls_policies
+- [ ] list_rls_policy_attachments
 - [ ] list_table_storage_optimizers
 - [ ] list_transactions
 - [X] put_data_lake_settings
@@ -6947,13 +7393,14 @@
 - [X] update_lf_tag
 - [ ] update_lf_tag_expression
 - [ ] update_resource
+- [ ] update_rls_policy
 - [ ] update_table_objects
 - [ ] update_table_storage_optimizer
 </details>
 
 ## lambda
 <details>
-<summary>52% implemented</summary>
+<summary>50% implemented</summary>
 
 - [X] add_layer_version_permission
 - [X] add_permission
@@ -6967,6 +7414,7 @@
 - [X] delete_alias
 - [ ] delete_capacity_provider
 - [ ] delete_code_signing_config
+- [ ] delete_durable_execution
 - [X] delete_event_source_mapping
 - [X] delete_function
 - [ ] delete_function_code_signing_config
@@ -7017,6 +7465,7 @@
 - [ ] list_provisioned_concurrency_configs
 - [X] list_tags
 - [X] list_versions_by_function
+- [ ] pause_durable_execution
 - [X] publish_layer_version
 - [X] publish_version
 - [ ] put_function_code_signing_config
@@ -7029,6 +7478,7 @@
 - [ ] put_runtime_management_config
 - [X] remove_layer_version_permission
 - [X] remove_permission
+- [ ] resume_durable_execution
 - [ ] send_durable_execution_callback_failure
 - [ ] send_durable_execution_callback_heartbeat
 - [ ] send_durable_execution_callback_success
@@ -7404,7 +7854,7 @@
 
 ## mediaconnect
 <details>
-<summary>21% implemented</summary>
+<summary>18% implemented</summary>
 
 - [ ] add_bridge_outputs
 - [ ] add_bridge_sources
@@ -7412,9 +7862,12 @@
 - [X] add_flow_outputs
 - [X] add_flow_sources
 - [X] add_flow_vpc_interfaces
+- [ ] batch_get_destination_endpoint
 - [ ] batch_get_router_input
 - [ ] batch_get_router_network_interface
 - [ ] batch_get_router_output
+- [ ] batch_get_source_endpoint
+- [ ] connect_endpoints
 - [ ] create_bridge
 - [X] create_flow
 - [ ] create_gateway
@@ -7427,7 +7880,9 @@
 - [ ] delete_router_input
 - [ ] delete_router_network_interface
 - [ ] delete_router_output
+- [ ] deregister_destination_endpoint
 - [ ] deregister_gateway_instance
+- [ ] deregister_source_endpoint
 - [ ] describe_bridge
 - [X] describe_flow
 - [ ] describe_flow_source_metadata
@@ -7436,13 +7891,17 @@
 - [ ] describe_gateway_instance
 - [ ] describe_offering
 - [ ] describe_reservation
+- [ ] disconnect_endpoints
+- [ ] get_destination_endpoint
 - [ ] get_router_input
 - [ ] get_router_input_source_metadata
 - [ ] get_router_input_thumbnail
 - [ ] get_router_network_interface
 - [ ] get_router_output
+- [ ] get_source_endpoint
 - [X] grant_flow_entitlements
 - [ ] list_bridges
+- [ ] list_destination_endpoints
 - [ ] list_entitlements
 - [X] list_flows
 - [ ] list_gateway_instances
@@ -7452,9 +7911,12 @@
 - [ ] list_router_inputs
 - [ ] list_router_network_interfaces
 - [ ] list_router_outputs
+- [ ] list_source_endpoints
 - [ ] list_tags_for_global_resource
 - [X] list_tags_for_resource
 - [ ] purchase_offering
+- [ ] register_destination_endpoint
+- [ ] register_source_endpoint
 - [ ] remove_bridge_output
 - [ ] remove_bridge_source
 - [ ] remove_flow_media_stream
@@ -7479,6 +7941,7 @@
 - [ ] update_bridge_output
 - [ ] update_bridge_source
 - [ ] update_bridge_state
+- [ ] update_destination_endpoint
 - [ ] update_flow
 - [X] update_flow_entitlement
 - [ ] update_flow_media_stream
@@ -7488,6 +7951,7 @@
 - [ ] update_router_input
 - [ ] update_router_network_interface
 - [ ] update_router_output
+- [ ] update_source_endpoint
 </details>
 
 ## medialive
@@ -7781,14 +8245,14 @@
 
 ## mq
 <details>
-<summary>76% implemented</summary>
+<summary>84% implemented</summary>
 
 - [X] create_broker
 - [X] create_configuration
 - [X] create_tags
 - [X] create_user
 - [X] delete_broker
-- [ ] delete_configuration
+- [X] delete_configuration
 - [X] delete_tags
 - [X] delete_user
 - [X] describe_broker
@@ -7799,7 +8263,7 @@
 - [ ] describe_shared_resources
 - [X] describe_user
 - [X] list_brokers
-- [ ] list_configuration_revisions
+- [X] list_configuration_revisions
 - [X] list_configurations
 - [X] list_tags
 - [X] list_users
@@ -7812,7 +8276,7 @@
 
 ## neptune
 <details>
-<summary>67% implemented</summary>
+<summary>73% implemented</summary>
 
 - [X] add_role_to_db_cluster
 - [ ] add_source_identifier_to_subscription
@@ -7827,7 +8291,7 @@
 - [X] create_db_cluster_snapshot
 - [X] create_db_instance
 - [X] create_db_parameter_group
-- [ ] create_db_subnet_group
+- [X] create_db_subnet_group
 - [X] create_event_subscription
 - [X] create_global_cluster
 - [X] delete_db_cluster
@@ -7836,7 +8300,7 @@
 - [X] delete_db_cluster_snapshot
 - [X] delete_db_instance
 - [X] delete_db_parameter_group
-- [ ] delete_db_subnet_group
+- [X] delete_db_subnet_group
 - [X] delete_event_subscription
 - [X] delete_global_cluster
 - [ ] describe_db_cluster_endpoints
@@ -7845,12 +8309,12 @@
 - [X] describe_db_cluster_snapshot_attributes
 - [X] describe_db_cluster_snapshots
 - [X] describe_db_clusters
-- [ ] describe_db_engine_versions
+- [X] describe_db_engine_versions
 - [X] describe_db_instances
 - [X] describe_db_parameter_groups
 - [ ] describe_db_parameters
 - [X] describe_db_subnet_groups
-- [ ] describe_engine_default_cluster_parameters
+- [X] describe_engine_default_cluster_parameters
 - [ ] describe_engine_default_parameters
 - [ ] describe_event_categories
 - [X] describe_event_subscriptions
@@ -7858,6 +8322,7 @@
 - [X] describe_global_clusters
 - [X] describe_orderable_db_instance_options
 - [ ] describe_pending_maintenance_actions
+- [ ] describe_serverless_v2_platform_versions
 - [ ] describe_valid_db_instance_modifications
 - [X] failover_db_cluster
 - [ ] failover_global_cluster
@@ -7877,7 +8342,7 @@
 - [ ] remove_role_from_db_cluster
 - [ ] remove_source_identifier_from_subscription
 - [X] remove_tags_from_resource
-- [ ] reset_db_cluster_parameter_group
+- [X] reset_db_cluster_parameter_group
 - [ ] reset_db_parameter_group
 - [X] restore_db_cluster_from_snapshot
 - [X] restore_db_cluster_to_point_in_time
@@ -7888,31 +8353,25 @@
 
 ## network-firewall
 <details>
-<summary>5% implemented</summary>
+<summary>6% implemented</summary>
 
 - [ ] accept_network_firewall_transit_gateway_attachment
 - [ ] associate_availability_zones
 - [ ] associate_firewall_policy
 - [ ] associate_subnets
-- [ ] attach_rule_groups_to_proxy_configuration
 - [ ] create_container_association
 - [X] create_firewall
 - [ ] create_firewall_policy
-- [ ] create_proxy
-- [ ] create_proxy_configuration
-- [ ] create_proxy_rule_group
-- [ ] create_proxy_rules
+- [ ] create_firewall_policy_v2
 - [ ] create_rule_group
 - [ ] create_tls_inspection_configuration
 - [ ] create_vpc_endpoint_association
 - [ ] delete_container_association
 - [ ] delete_firewall
 - [ ] delete_firewall_policy
+- [ ] delete_firewall_policy_v2
 - [ ] delete_network_firewall_transit_gateway_attachment
 - [ ] delete_proxy
-- [ ] delete_proxy_configuration
-- [ ] delete_proxy_rule_group
-- [ ] delete_proxy_rules
 - [ ] delete_resource_policy
 - [ ] delete_rule_group
 - [ ] delete_tls_inspection_configuration
@@ -7921,31 +8380,28 @@
 - [X] describe_firewall
 - [ ] describe_firewall_metadata
 - [ ] describe_firewall_policy
+- [ ] describe_firewall_policy_v2
 - [ ] describe_flow_operation
 - [X] describe_logging_configuration
 - [ ] describe_proxy
-- [ ] describe_proxy_configuration
-- [ ] describe_proxy_rule
-- [ ] describe_proxy_rule_group
 - [ ] describe_resource_policy
 - [ ] describe_rule_group
 - [ ] describe_rule_group_metadata
 - [ ] describe_rule_group_summary
 - [ ] describe_tls_inspection_configuration
 - [ ] describe_vpc_endpoint_association
-- [ ] detach_rule_groups_from_proxy_configuration
 - [ ] disassociate_availability_zones
 - [ ] disassociate_subnets
 - [ ] get_analysis_report_results
 - [ ] list_analysis_reports
 - [ ] list_container_associations
+- [ ] list_context_stores
 - [ ] list_firewall_policies
+- [ ] list_firewall_policies_v2
 - [X] list_firewalls
 - [ ] list_flow_operation_results
 - [ ] list_flow_operations
-- [ ] list_proxies
-- [ ] list_proxy_configurations
-- [ ] list_proxy_rule_groups
+- [ ] list_resources_in_context_store
 - [ ] list_rule_groups
 - [ ] list_tags_for_resource
 - [ ] list_tls_inspection_configurations
@@ -7965,12 +8421,8 @@
 - [ ] update_firewall_encryption_configuration
 - [ ] update_firewall_policy
 - [ ] update_firewall_policy_change_protection
+- [ ] update_firewall_policy_v2
 - [X] update_logging_configuration
-- [ ] update_proxy
-- [ ] update_proxy_configuration
-- [ ] update_proxy_rule
-- [ ] update_proxy_rule_group_priorities
-- [ ] update_proxy_rule_priorities
 - [ ] update_proxy_settings
 - [ ] update_rule_group
 - [ ] update_subnet_change_protection
@@ -7979,50 +8431,66 @@
 
 ## networkmanager
 <details>
-<summary>18% implemented</summary>
+<summary>13% implemented</summary>
 
 - [ ] accept_attachment
 - [ ] associate_connect_peer
+- [ ] associate_context_store
 - [ ] associate_customer_gateway
 - [ ] associate_link
+- [ ] associate_network_scope_principal
 - [ ] associate_transit_gateway_connect_peer
 - [ ] create_connect_attachment
 - [ ] create_connect_peer
 - [ ] create_connection
+- [ ] create_context_store
 - [X] create_core_network
 - [ ] create_core_network_prefix_list_association
 - [X] create_device
 - [ ] create_direct_connect_gateway_attachment
 - [X] create_global_network
 - [X] create_link
+- [ ] create_network_scope
 - [X] create_site
 - [ ] create_site_to_site_vpn_attachment
+- [ ] create_sse_connect
+- [ ] create_sse_connect_attachment
+- [ ] create_sse_connect_transit_gateway_attachment
 - [ ] create_transit_gateway_peering
 - [ ] create_transit_gateway_route_table_attachment
 - [ ] create_vpc_attachment
 - [ ] delete_attachment
 - [ ] delete_connect_peer
 - [ ] delete_connection
+- [ ] delete_context_store
 - [X] delete_core_network
 - [ ] delete_core_network_policy_version
 - [ ] delete_core_network_prefix_list_association
 - [X] delete_device
 - [ ] delete_global_network
 - [X] delete_link
+- [ ] delete_network_scope
 - [ ] delete_peering
 - [ ] delete_resource_policy
 - [X] delete_site
+- [ ] delete_sse_connect
+- [ ] delete_sse_connect_transit_gateway_attachment
 - [ ] deregister_transit_gateway
 - [X] describe_global_networks
 - [ ] disassociate_connect_peer
+- [ ] disassociate_context_store
 - [ ] disassociate_customer_gateway
 - [ ] disassociate_link
+- [ ] disassociate_network_scope_principal
 - [ ] disassociate_transit_gateway_connect_peer
 - [ ] execute_core_network_change_set
 - [ ] get_connect_attachment
 - [ ] get_connect_peer
 - [ ] get_connect_peer_associations
 - [ ] get_connections
+- [ ] get_context_store
+- [ ] get_context_store_association
+- [ ] get_context_version
 - [X] get_core_network
 - [ ] get_core_network_change_events
 - [ ] get_core_network_change_set
@@ -8036,25 +8504,41 @@
 - [ ] get_network_resource_relationships
 - [ ] get_network_resources
 - [ ] get_network_routes
+- [ ] get_network_scope
 - [ ] get_network_telemetry
 - [ ] get_resource_policy
 - [ ] get_route_analysis
 - [ ] get_site_to_site_vpn_attachment
 - [X] get_sites
+- [ ] get_sse_connect
+- [ ] get_sse_connect_attachment
+- [ ] get_sse_connect_routes
+- [ ] get_sse_connect_transit_gateway_attachment
 - [ ] get_transit_gateway_connect_peer_associations
 - [ ] get_transit_gateway_peering
 - [ ] get_transit_gateway_registrations
 - [ ] get_transit_gateway_route_table_attachment
 - [ ] get_vpc_attachment
+- [ ] list_attachment_nat_configurations
 - [ ] list_attachment_routing_policy_associations
 - [ ] list_attachments
 - [ ] list_connect_peers
+- [ ] list_context_changes
+- [ ] list_context_store_associations
+- [ ] list_context_stores
+- [ ] list_contexts
+- [ ] list_core_network_dry_run_routes
 - [ ] list_core_network_policy_versions
 - [ ] list_core_network_prefix_list_associations
 - [ ] list_core_network_routing_information
 - [X] list_core_networks
+- [ ] list_network_scope_principals
+- [ ] list_network_scopes
 - [ ] list_organization_service_access_status
 - [ ] list_peerings
+- [ ] list_sse_connect_transit_gateway_attachments
+- [ ] list_sse_connects
+- [ ] list_sse_regions
 - [X] list_tags_for_resource
 - [ ] put_attachment_routing_policy_label
 - [ ] put_core_network_policy
@@ -8063,28 +8547,34 @@
 - [ ] reject_attachment
 - [ ] remove_attachment_routing_policy_label
 - [ ] restore_core_network_policy_version
+- [ ] start_core_network_policy_dry_run
 - [ ] start_organization_service_access_update
 - [ ] start_route_analysis
 - [X] tag_resource
 - [X] untag_resource
+- [ ] update_attachment_nat_configuration
 - [ ] update_connection
+- [ ] update_context_store
 - [ ] update_core_network
 - [ ] update_device
 - [ ] update_direct_connect_gateway_attachment
 - [ ] update_global_network
 - [ ] update_link
 - [ ] update_network_resource_metadata
+- [ ] update_network_scope
 - [ ] update_site
+- [ ] update_sse_connect
 - [ ] update_vpc_attachment
 </details>
 
 ## opensearch
 <details>
-<summary>11% implemented</summary>
+<summary>10% implemented</summary>
 
 - [ ] accept_inbound_connection
 - [ ] add_data_source
 - [ ] add_direct_query_data_source
+- [ ] add_replication_peer
 - [X] add_tags
 - [ ] associate_package
 - [ ] associate_packages
@@ -8092,6 +8582,7 @@
 - [ ] authorize_vpc_endpoint_access
 - [ ] cancel_domain_config_change
 - [ ] cancel_service_software_update
+- [ ] compare_domain_configuration
 - [ ] create_application
 - [X] create_domain
 - [ ] create_index
@@ -8115,6 +8606,7 @@
 - [X] describe_domain_config
 - [ ] describe_domain_health
 - [ ] describe_domain_nodes
+- [ ] describe_domain_replication
 - [X] describe_domains
 - [ ] describe_dry_run_progress
 - [ ] describe_inbound_connections
@@ -8128,6 +8620,7 @@
 - [ ] detach_data_source
 - [ ] dissociate_package
 - [ ] dissociate_packages
+- [ ] failover_replication
 - [ ] get_application
 - [ ] get_capability
 - [X] get_compatible_versions
@@ -8162,13 +8655,16 @@
 - [ ] put_default_application_setting
 - [ ] register_capability
 - [ ] reject_inbound_connection
+- [ ] remove_replication_peer
 - [X] remove_tags
 - [ ] revoke_vpc_endpoint_access
 - [ ] rollback_service_software_update
 - [ ] start_domain_maintenance
 - [ ] start_migration
 - [ ] start_service_software_update
+- [ ] switchover_replication
 - [ ] update_application
+- [ ] update_clone
 - [ ] update_data_source
 - [ ] update_direct_query_data_source
 - [X] update_domain_config
@@ -8182,17 +8678,20 @@
 
 ## opensearchserverless
 <details>
-<summary>26% implemented</summary>
+<summary>22% implemented</summary>
 
 - [X] batch_get_collection
 - [ ] batch_get_collection_group
 - [ ] batch_get_effective_lifecycle_policy
 - [ ] batch_get_lifecycle_policy
 - [ ] batch_get_vpc_endpoint
+- [ ] cancel_ingestion_job
 - [ ] create_access_policy
 - [X] create_collection
 - [ ] create_collection_group
 - [ ] create_index
+- [ ] create_ingestion_job
+- [ ] create_ingestion_stream
 - [ ] create_lifecycle_policy
 - [ ] create_security_config
 - [X] create_security_policy
@@ -8201,6 +8700,7 @@
 - [X] delete_collection
 - [ ] delete_collection_group
 - [ ] delete_index
+- [ ] delete_ingestion_stream
 - [ ] delete_lifecycle_policy
 - [ ] delete_security_config
 - [ ] delete_security_policy
@@ -8208,12 +8708,16 @@
 - [ ] get_access_policy
 - [ ] get_account_settings
 - [ ] get_index
+- [ ] get_ingestion_job
+- [ ] get_ingestion_stream
 - [ ] get_policies_stats
 - [ ] get_security_config
 - [X] get_security_policy
 - [ ] list_access_policies
 - [ ] list_collection_groups
 - [X] list_collections
+- [ ] list_ingestion_jobs
+- [ ] list_ingestion_streams
 - [ ] list_lifecycle_policies
 - [ ] list_security_configs
 - [X] list_security_policies
@@ -8590,29 +9094,39 @@
 
 ## polly
 <details>
-<summary>50% implemented</summary>
+<summary>31% implemented</summary>
 
+- [ ] create_voice
 - [X] delete_lexicon
+- [ ] delete_voice
 - [X] describe_voices
 - [X] get_lexicon
 - [ ] get_speech_synthesis_task
+- [ ] get_voice
 - [X] list_lexicons
 - [ ] list_speech_synthesis_tasks
+- [ ] list_tags_for_resource
 - [X] put_lexicon
 - [ ] start_speech_synthesis_stream
 - [ ] start_speech_synthesis_task
 - [ ] synthesize_speech
+- [ ] tag_resource
+- [ ] untag_resource
 </details>
 
 ## quicksight
 <details>
-<summary>10% implemented</summary>
+<summary>9% implemented</summary>
 
 - [ ] batch_create_topic_reviewed_answer
 - [ ] batch_delete_knowledge_base
+- [ ] batch_delete_policy_assignment_by_policy
 - [ ] batch_delete_topic_reviewed_answer
 - [ ] batch_describe_user_limits
+- [ ] batch_put_policy_assignment_by_policy
 - [ ] cancel_ingestion
+- [ ] create_access_control_application
+- [ ] create_access_control_application_secret
 - [ ] create_account_customization
 - [ ] create_account_subscription
 - [ ] create_action_connector
@@ -8631,8 +9145,10 @@
 - [X] create_group
 - [X] create_group_membership
 - [ ] create_iam_policy_assignment
+- [ ] create_inbound_connector
 - [X] create_ingestion
 - [ ] create_knowledge_base
+- [ ] create_knowledge_base_refresh_schedule
 - [ ] create_limits_profile
 - [ ] create_namespace
 - [ ] create_o_auth_client_application
@@ -8647,12 +9163,15 @@
 - [ ] create_topic_refresh_schedule
 - [ ] create_topic_v2
 - [ ] create_vpc_connection
+- [ ] delete_access_control_application
+- [ ] delete_access_control_application_secret
 - [ ] delete_account_custom_permission
 - [ ] delete_account_customization
 - [ ] delete_account_subscription
 - [ ] delete_action_connector
 - [ ] delete_agent
 - [ ] delete_analysis
+- [ ] delete_app
 - [ ] delete_approval_policy
 - [ ] delete_brand
 - [ ] delete_brand_assignment
@@ -8670,10 +9189,13 @@
 - [ ] delete_group_membership
 - [ ] delete_iam_policy_assignment
 - [ ] delete_identity_propagation_config
+- [ ] delete_inbound_connector
 - [ ] delete_knowledge_base
+- [ ] delete_knowledge_base_refresh_schedule
 - [ ] delete_limits_profile
 - [ ] delete_namespace
 - [ ] delete_o_auth_client_application
+- [ ] delete_policy_assignment
 - [ ] delete_refresh_schedule
 - [ ] delete_role_custom_permission
 - [ ] delete_role_membership
@@ -8689,6 +9211,7 @@
 - [ ] delete_user_by_principal_id
 - [ ] delete_user_custom_permission
 - [ ] delete_vpc_connection
+- [ ] describe_access_control_application
 - [ ] describe_account_custom_permission
 - [ ] describe_account_customization
 - [X] describe_account_settings
@@ -8700,6 +9223,8 @@
 - [ ] describe_analysis
 - [ ] describe_analysis_definition
 - [ ] describe_analysis_permissions
+- [ ] describe_app
+- [ ] describe_app_permissions
 - [ ] describe_approval_policy
 - [ ] describe_asset_bundle_export_job
 - [ ] describe_asset_bundle_import_job
@@ -8728,17 +9253,20 @@
 - [X] describe_group
 - [X] describe_group_membership
 - [ ] describe_iam_policy_assignment
+- [ ] describe_inbound_connector
 - [ ] describe_ingestion
 - [ ] describe_ip_restriction
 - [ ] describe_key_registration
 - [ ] describe_knowledge_base
 - [ ] describe_knowledge_base_permissions
+- [ ] describe_knowledge_base_refresh_schedule
 - [ ] describe_limits_profile
 - [ ] describe_namespace
 - [ ] describe_o_auth_client_application
 - [ ] describe_q_personalization_configuration
 - [ ] describe_quick_sight_q_search_configuration
 - [ ] describe_refresh_schedule
+- [ ] describe_resource_permissions
 - [ ] describe_role_custom_permission
 - [ ] describe_self_upgrade_configuration
 - [ ] describe_space
@@ -8765,11 +9293,14 @@
 - [ ] get_flow_metadata
 - [ ] get_flow_permissions
 - [ ] get_identity_context
+- [ ] get_policy_assignment
 - [ ] get_session_embed_url
+- [ ] list_access_control_applications
 - [ ] list_action_connectors
 - [ ] list_agents
 - [ ] list_analyses
 - [ ] list_approval_policies
+- [ ] list_apps
 - [ ] list_asset_bundle_export_jobs
 - [ ] list_asset_bundle_import_jobs
 - [ ] list_brands
@@ -8788,11 +9319,15 @@
 - [ ] list_iam_policy_assignments
 - [ ] list_iam_policy_assignments_for_user
 - [ ] list_identity_propagation_configs
+- [ ] list_inbound_connector_application_associations
+- [ ] list_inbound_connectors
 - [ ] list_ingestions
+- [ ] list_knowledge_base_refresh_schedules
 - [ ] list_knowledge_bases
 - [ ] list_limits_profiles
 - [ ] list_namespaces
 - [ ] list_o_auth_client_applications
+- [ ] list_principals_for_policy
 - [ ] list_refresh_schedules
 - [ ] list_role_memberships
 - [ ] list_self_upgrades
@@ -8815,11 +9350,13 @@
 - [ ] list_vpc_connections
 - [ ] predict_qa_results
 - [ ] put_data_set_refresh_properties
+- [ ] put_policy_assignment
 - [X] register_user
 - [ ] restore_analysis
 - [ ] search_action_connectors
 - [ ] search_agents
 - [ ] search_analyses
+- [ ] search_apps
 - [ ] search_dashboards
 - [ ] search_data_sets
 - [ ] search_data_sources
@@ -8837,6 +9374,8 @@
 - [ ] start_dashboard_snapshot_job_schedule
 - [X] tag_resource
 - [X] untag_resource
+- [ ] update_access_control_application
+- [ ] update_access_control_application_secret
 - [ ] update_account_custom_permission
 - [ ] update_account_customization
 - [X] update_account_settings
@@ -8846,6 +9385,7 @@
 - [ ] update_agent_permissions
 - [ ] update_analysis
 - [ ] update_analysis_permissions
+- [ ] update_app_permissions
 - [ ] update_application_with_token_exchange_grant
 - [ ] update_approval_policy
 - [ ] update_brand
@@ -8870,16 +9410,20 @@
 - [X] update_group
 - [ ] update_iam_policy_assignment
 - [ ] update_identity_propagation_config
+- [ ] update_inbound_connector
+- [ ] update_inbound_connector_application_associations
 - [ ] update_ip_restriction
 - [ ] update_key_registration
 - [ ] update_knowledge_base
 - [ ] update_knowledge_base_permissions
+- [ ] update_knowledge_base_refresh_schedule
 - [ ] update_limits_profile
 - [ ] update_o_auth_client_application
 - [X] update_public_sharing_settings
 - [ ] update_q_personalization_configuration
 - [ ] update_quick_sight_q_search_configuration
 - [ ] update_refresh_schedule
+- [ ] update_resource_permissions
 - [ ] update_role_custom_permission
 - [ ] update_self_upgrade
 - [ ] update_self_upgrade_configuration
@@ -8941,13 +9485,15 @@
 - [ ] set_default_permission_version
 - [ ] tag_resource
 - [ ] untag_resource
+- [ ] update_permission
 - [X] update_resource_share
 </details>
 
 ## rds
 <details>
-<summary>51% implemented</summary>
+<summary>46% implemented</summary>
 
+- [ ] add_db_cluster_to_db_cluster_group
 - [X] add_role_to_db_cluster
 - [X] add_role_to_db_instance
 - [ ] add_source_identifier_to_subscription
@@ -8955,6 +9501,7 @@
 - [ ] apply_pending_maintenance_action
 - [ ] authorize_db_security_group_ingress
 - [ ] backtrack_db_cluster
+- [ ] cancel_db_capacity_reservation
 - [X] cancel_export_task
 - [X] copy_db_cluster_parameter_group
 - [X] copy_db_cluster_snapshot
@@ -8962,9 +9509,14 @@
 - [X] copy_db_snapshot
 - [ ] copy_option_group
 - [X] create_blue_green_deployment
+- [ ] create_branch
 - [ ] create_custom_db_engine_version
+- [ ] create_data_group
+- [ ] create_db_capacity_reservation
 - [X] create_db_cluster
 - [ ] create_db_cluster_endpoint
+- [ ] create_db_cluster_group
+- [ ] create_db_cluster_group_snapshot
 - [X] create_db_cluster_parameter_group
 - [X] create_db_cluster_snapshot
 - [X] create_db_instance
@@ -8975,17 +9527,22 @@
 - [X] create_db_security_group
 - [X] create_db_shard_group
 - [X] create_db_snapshot
-- [ ] create_db_subnet_group
+- [X] create_db_subnet_group
 - [X] create_event_subscription
 - [X] create_global_cluster
 - [ ] create_integration
 - [X] create_option_group
 - [ ] create_tenant_database
 - [X] delete_blue_green_deployment
+- [ ] delete_branch
 - [ ] delete_custom_db_engine_version
+- [ ] delete_data_group
 - [X] delete_db_cluster
 - [ ] delete_db_cluster_automated_backup
 - [ ] delete_db_cluster_endpoint
+- [ ] delete_db_cluster_group
+- [ ] delete_db_cluster_group_automated_backup
+- [ ] delete_db_cluster_group_snapshot
 - [X] delete_db_cluster_parameter_group
 - [X] delete_db_cluster_snapshot
 - [X] delete_db_instance
@@ -8996,7 +9553,7 @@
 - [ ] delete_db_security_group
 - [ ] delete_db_shard_group
 - [X] delete_db_snapshot
-- [ ] delete_db_subnet_group
+- [X] delete_db_subnet_group
 - [X] delete_event_subscription
 - [X] delete_global_cluster
 - [ ] delete_integration
@@ -9005,16 +9562,25 @@
 - [X] deregister_db_proxy_targets
 - [ ] describe_account_attributes
 - [X] describe_blue_green_deployments
+- [ ] describe_branches
 - [ ] describe_certificates
+- [ ] describe_data_group_restore_windows
+- [ ] describe_data_groups
+- [ ] describe_db_capacity_reservations
 - [ ] describe_db_cluster_automated_backups
 - [ ] describe_db_cluster_backtracks
 - [ ] describe_db_cluster_endpoints
+- [ ] describe_db_cluster_group_automated_backup_members
+- [ ] describe_db_cluster_group_automated_backups
+- [ ] describe_db_cluster_group_snapshots
+- [ ] describe_db_cluster_groups
 - [X] describe_db_cluster_parameter_groups
 - [X] describe_db_cluster_parameters
 - [X] describe_db_cluster_snapshot_attributes
+- [ ] describe_db_cluster_snapshot_data_groups
 - [X] describe_db_cluster_snapshots
 - [X] describe_db_clusters
-- [ ] describe_db_engine_versions
+- [X] describe_db_engine_versions
 - [X] describe_db_instance_automated_backups
 - [X] describe_db_instances
 - [X] describe_db_log_files
@@ -9032,7 +9598,7 @@
 - [ ] describe_db_snapshot_tenant_databases
 - [X] describe_db_snapshots
 - [X] describe_db_subnet_groups
-- [ ] describe_engine_default_cluster_parameters
+- [X] describe_engine_default_cluster_parameters
 - [ ] describe_engine_default_parameters
 - [ ] describe_event_categories
 - [X] describe_event_subscriptions
@@ -9060,8 +9626,11 @@
 - [ ] modify_certificates
 - [ ] modify_current_db_cluster_capacity
 - [ ] modify_custom_db_engine_version
+- [ ] modify_data_group
+- [ ] modify_db_capacity_reservation
 - [X] modify_db_cluster
 - [ ] modify_db_cluster_endpoint
+- [ ] modify_db_cluster_group
 - [X] modify_db_cluster_parameter_group
 - [X] modify_db_cluster_snapshot_attribute
 - [X] modify_db_instance
@@ -9079,6 +9648,7 @@
 - [ ] modify_integration
 - [X] modify_option_group
 - [ ] modify_tenant_database
+- [ ] move_data_group
 - [X] promote_read_replica
 - [X] promote_read_replica_db_cluster
 - [ ] purchase_reserved_db_instances_offering
@@ -9086,19 +9656,23 @@
 - [X] reboot_db_instance
 - [ ] reboot_db_shard_group
 - [X] register_db_proxy_targets
+- [ ] remove_db_cluster_from_db_cluster_group
 - [X] remove_from_global_cluster
 - [ ] remove_role_from_db_cluster
 - [ ] remove_role_from_db_instance
 - [ ] remove_source_identifier_from_subscription
 - [X] remove_tags_from_resource
-- [ ] reset_db_cluster_parameter_group
+- [X] reset_db_cluster_parameter_group
 - [ ] reset_db_parameter_group
 - [ ] restore_db_cluster_from_s3
 - [X] restore_db_cluster_from_snapshot
+- [ ] restore_db_cluster_group_from_snapshot
+- [ ] restore_db_cluster_group_to_point_in_time
 - [X] restore_db_cluster_to_point_in_time
 - [X] restore_db_instance_from_db_snapshot
 - [ ] restore_db_instance_from_s3
 - [X] restore_db_instance_to_point_in_time
+- [ ] resync_integration
 - [ ] revoke_db_security_group_ingress
 - [ ] start_activity_stream
 - [X] start_db_cluster
@@ -9128,7 +9702,7 @@
 
 ## redshift
 <details>
-<summary>24% implemented</summary>
+<summary>23% implemented</summary>
 
 - [ ] accept_reserved_node_exchange
 - [ ] add_partner
@@ -9238,6 +9812,7 @@
 - [ ] get_reserved_node_exchange_offerings
 - [ ] get_resource_policy
 - [ ] list_recommendations
+- [ ] modify_account_attributes
 - [ ] modify_aqua_configuration
 - [ ] modify_authentication_profile
 - [X] modify_cluster
@@ -9491,7 +10066,7 @@
 
 ## route53
 <details>
-<summary>42% implemented</summary>
+<summary>36% implemented</summary>
 
 - [ ] activate_key_signing_key
 - [X] associate_vpc_with_hosted_zone
@@ -9500,9 +10075,11 @@
 - [X] change_tags_for_resource
 - [ ] create_cidr_collection
 - [X] create_health_check
+- [ ] create_health_check_source
 - [X] create_hosted_zone
 - [ ] create_key_signing_key
 - [X] create_query_logging_config
+- [ ] create_resource_record_set_protections
 - [X] create_reusable_delegation_set
 - [ ] create_traffic_policy
 - [ ] create_traffic_policy_instance
@@ -9511,9 +10088,11 @@
 - [ ] deactivate_key_signing_key
 - [ ] delete_cidr_collection
 - [X] delete_health_check
+- [ ] delete_health_check_source
 - [X] delete_hosted_zone
 - [ ] delete_key_signing_key
 - [X] delete_query_logging_config
+- [ ] delete_resource_record_set_protections
 - [X] delete_reusable_delegation_set
 - [ ] delete_traffic_policy
 - [ ] delete_traffic_policy_instance
@@ -9529,8 +10108,10 @@
 - [X] get_health_check
 - [ ] get_health_check_count
 - [ ] get_health_check_last_failure_reason
+- [ ] get_health_check_source
 - [X] get_health_check_status
 - [X] get_hosted_zone
+- [ ] get_hosted_zone_change_batch
 - [X] get_hosted_zone_count
 - [ ] get_hosted_zone_limit
 - [X] get_query_logging_config
@@ -9543,11 +10124,16 @@
 - [ ] list_cidr_collections
 - [ ] list_cidr_locations
 - [ ] list_geo_locations
+- [ ] list_health_check_sources
 - [X] list_health_checks
+- [ ] list_health_checks_by_source
+- [ ] list_hosted_zone_change_batches
 - [X] list_hosted_zones
 - [X] list_hosted_zones_by_name
 - [X] list_hosted_zones_by_vpc
 - [X] list_query_logging_configs
+- [ ] list_resource_record_set_changes
+- [ ] list_resource_record_set_protections
 - [X] list_resource_record_sets
 - [X] list_reusable_delegation_sets
 - [X] list_tags_for_resource
@@ -9562,13 +10148,14 @@
 - [X] update_health_check
 - [X] update_hosted_zone_comment
 - [ ] update_hosted_zone_features
+- [ ] update_hosted_zone_tier
 - [ ] update_traffic_policy_comment
 - [ ] update_traffic_policy_instance
 </details>
 
 ## route53domains
 <details>
-<summary>14% implemented</summary>
+<summary>13% implemented</summary>
 
 - [ ] accept_domain_transfer_from_another_aws_account
 - [ ] associate_delegation_signer_to_domain
@@ -9584,6 +10171,7 @@
 - [ ] enable_domain_transfer_lock
 - [ ] get_contact_reachability_status
 - [ ] get_domain_detail
+- [ ] get_domain_prices
 - [ ] get_domain_suggestions
 - [ ] get_operation_detail
 - [X] list_domains
@@ -9596,6 +10184,7 @@
 - [ ] renew_domain
 - [ ] resend_contact_reachability_email
 - [ ] resend_operation_authorization
+- [ ] restore_domain
 - [ ] retrieve_domain_auth_code
 - [ ] transfer_domain
 - [ ] transfer_domain_to_another_aws_account
@@ -9654,6 +10243,7 @@
 - [ ] list_firewall_configs
 - [ ] list_firewall_domain_lists
 - [ ] list_firewall_domains
+- [ ] list_firewall_rule_domains
 - [ ] list_firewall_rule_group_associations
 - [ ] list_firewall_rule_groups
 - [ ] list_firewall_rule_types
@@ -9686,7 +10276,7 @@
 
 ## s3
 <details>
-<summary>65% implemented</summary>
+<summary>63% implemented</summary>
 
 - [X] abort_multipart_upload
 - [X] complete_multipart_upload
@@ -9721,6 +10311,7 @@
 - [X] get_bucket_acl
 - [ ] get_bucket_analytics_configuration
 - [X] get_bucket_cors
+- [ ] get_bucket_default_storage_class
 - [X] get_bucket_encryption
 - [ ] get_bucket_intelligent_tiering_configuration
 - [X] get_bucket_inventory_configuration
@@ -9750,6 +10341,7 @@
 - [ ] get_object_retention
 - [X] get_object_tagging
 - [ ] get_object_torrent
+- [ ] get_part
 - [X] get_public_access_block
 - [X] head_bucket
 - [X] head_object
@@ -9770,6 +10362,7 @@
 - [X] put_bucket_acl
 - [ ] put_bucket_analytics_configuration
 - [X] put_bucket_cors
+- [ ] put_bucket_default_storage_class
 - [X] put_bucket_encryption
 - [ ] put_bucket_intelligent_tiering_configuration
 - [X] put_bucket_inventory_configuration
@@ -9913,12 +10506,14 @@
 
 ## s3tables
 <details>
-<summary>28% implemented</summary>
+<summary>21% implemented</summary>
 
+- [ ] complete_table_migration
 - [X] create_namespace
 - [X] create_table
 - [X] create_table_bucket
 - [X] delete_namespace
+- [ ] delete_storage_lens_configuration
 - [X] delete_table
 - [X] delete_table_bucket
 - [ ] delete_table_bucket_encryption
@@ -9927,10 +10522,14 @@
 - [ ] delete_table_bucket_replication
 - [ ] delete_table_policy
 - [ ] delete_table_replication
+- [ ] disassociate_table_replication
+- [ ] get_channel
 - [X] get_namespace
+- [ ] get_storage_lens_configuration
 - [X] get_table
 - [X] get_table_bucket
 - [ ] get_table_bucket_encryption
+- [ ] get_table_bucket_logging
 - [ ] get_table_bucket_maintenance_configuration
 - [ ] get_table_bucket_metrics_configuration
 - [ ] get_table_bucket_policy
@@ -9940,6 +10539,7 @@
 - [ ] get_table_maintenance_configuration
 - [ ] get_table_maintenance_job_status
 - [ ] get_table_metadata_location
+- [ ] get_table_migration
 - [ ] get_table_policy
 - [ ] get_table_record_expiration_configuration
 - [ ] get_table_record_expiration_job_status
@@ -9947,10 +10547,15 @@
 - [ ] get_table_replication_status
 - [ ] get_table_storage_class
 - [X] list_namespaces
+- [ ] list_storage_lens_configurations
 - [X] list_table_buckets
+- [ ] list_table_migrations
 - [X] list_tables
 - [ ] list_tags_for_resource
+- [ ] put_rows
+- [ ] put_storage_lens_configuration
 - [ ] put_table_bucket_encryption
+- [ ] put_table_bucket_logging
 - [ ] put_table_bucket_maintenance_configuration
 - [ ] put_table_bucket_metrics_configuration
 - [ ] put_table_bucket_policy
@@ -9961,14 +10566,17 @@
 - [ ] put_table_record_expiration_configuration
 - [ ] put_table_replication
 - [X] rename_table
+- [ ] start_table_migration
+- [ ] sync_table_migration
 - [ ] tag_resource
 - [ ] untag_resource
 - [X] update_table_metadata_location
+- [ ] update_table_migration
 </details>
 
 ## s3vectors
 <details>
-<summary>78% implemented</summary>
+<summary>81% implemented</summary>
 
 - [X] create_index
 - [X] create_vector_bucket
@@ -9981,23 +10589,29 @@
 - [X] get_vector_bucket_policy
 - [X] get_vectors
 - [X] list_indexes
-- [ ] list_tags_for_resource
+- [X] list_tags_for_resource
 - [X] list_vector_buckets
 - [X] list_vectors
+- [ ] put_vector_bucket_default_index_mode
 - [X] put_vector_bucket_policy
 - [X] put_vectors
 - [ ] query_vectors
-- [ ] tag_resource
-- [ ] untag_resource
+- [X] tag_resource
+- [X] untag_resource
+- [ ] update_index_mode
+- [ ] update_metadata_configuration
 </details>
 
 ## sagemaker
 <details>
-<summary>28% implemented</summary>
+<summary>24% implemented</summary>
 
 - [ ] add_association
+- [ ] add_candidate
+- [ ] add_inference_gateway
 - [X] add_tags
 - [X] associate_trial_component
+- [ ] attach_cluster_node_network_interface
 - [ ] attach_cluster_node_volume
 - [ ] batch_add_cluster_nodes
 - [ ] batch_delete_cluster_nodes
@@ -10015,6 +10629,7 @@
 - [ ] create_auto_ml_job
 - [X] create_auto_ml_job_v2
 - [X] create_cluster
+- [ ] create_cluster_extension
 - [ ] create_cluster_scheduler_config
 - [ ] create_code_repository
 - [X] create_compilation_job
@@ -10031,6 +10646,7 @@
 - [X] create_experiment
 - [X] create_feature_group
 - [ ] create_flow_definition
+- [ ] create_global_inference_gateway
 - [ ] create_hub
 - [ ] create_hub_content_presigned_urls
 - [ ] create_hub_content_reference
@@ -10041,8 +10657,10 @@
 - [ ] create_inference_component
 - [ ] create_inference_experiment
 - [ ] create_inference_recommendations_job
+- [ ] create_inference_router
 - [ ] create_job
 - [ ] create_labeling_job
+- [ ] create_leaderboard
 - [ ] create_mlflow_app
 - [ ] create_mlflow_tracking_server
 - [X] create_model
@@ -10050,6 +10668,7 @@
 - [X] create_model_card
 - [ ] create_model_card_export_job
 - [X] create_model_explainability_job_definition
+- [ ] create_model_monitor_config
 - [X] create_model_package
 - [X] create_model_package_group
 - [X] create_model_quality_job_definition
@@ -10070,6 +10689,7 @@
 - [ ] create_studio_lifecycle_config
 - [X] create_training_job
 - [ ] create_training_plan
+- [ ] create_training_session
 - [X] create_transform_job
 - [X] create_trial
 - [X] create_trial_component
@@ -10085,7 +10705,9 @@
 - [ ] delete_app_image_config
 - [ ] delete_artifact
 - [ ] delete_association
+- [ ] delete_candidate
 - [X] delete_cluster
+- [ ] delete_cluster_extension
 - [ ] delete_cluster_scheduler_config
 - [ ] delete_code_repository
 - [X] delete_compilation_job
@@ -10098,9 +10720,11 @@
 - [ ] delete_edge_deployment_stage
 - [X] delete_endpoint
 - [X] delete_endpoint_config
+- [ ] delete_endpoint_policy
 - [X] delete_experiment
 - [ ] delete_feature_group
 - [ ] delete_flow_definition
+- [ ] delete_global_inference_gateway
 - [ ] delete_hub
 - [ ] delete_hub_content
 - [ ] delete_hub_content_reference
@@ -10110,13 +10734,16 @@
 - [ ] delete_image_version
 - [ ] delete_inference_component
 - [ ] delete_inference_experiment
+- [ ] delete_inference_router
 - [ ] delete_job
+- [ ] delete_leaderboard
 - [ ] delete_mlflow_app
 - [ ] delete_mlflow_tracking_server
 - [X] delete_model
 - [X] delete_model_bias_job_definition
 - [X] delete_model_card
 - [X] delete_model_explainability_job_definition
+- [ ] delete_model_monitor_config
 - [ ] delete_model_package
 - [ ] delete_model_package_group
 - [ ] delete_model_package_group_policy
@@ -10133,6 +10760,7 @@
 - [ ] delete_studio_lifecycle_config
 - [X] delete_tags
 - [ ] delete_training_job
+- [ ] delete_training_session
 - [X] delete_trial
 - [X] delete_trial_component
 - [ ] delete_user_profile
@@ -10149,9 +10777,12 @@
 - [ ] describe_artifact
 - [ ] describe_auto_ml_job
 - [X] describe_auto_ml_job_v2
+- [ ] describe_capacity_reservation
 - [X] describe_cluster
 - [ ] describe_cluster_event
+- [ ] describe_cluster_extension
 - [X] describe_cluster_node
+- [ ] describe_cluster_operation
 - [ ] describe_cluster_scheduler_config
 - [ ] describe_code_repository
 - [X] describe_compilation_job
@@ -10169,6 +10800,7 @@
 - [X] describe_feature_group
 - [ ] describe_feature_metadata
 - [ ] describe_flow_definition
+- [ ] describe_global_inference_gateway
 - [ ] describe_hub
 - [ ] describe_hub_content
 - [ ] describe_human_task_ui
@@ -10178,6 +10810,7 @@
 - [ ] describe_inference_component
 - [ ] describe_inference_experiment
 - [ ] describe_inference_recommendations_job
+- [ ] describe_inference_router
 - [ ] describe_job
 - [ ] describe_job_schema_version
 - [ ] describe_labeling_job
@@ -10203,12 +10836,14 @@
 - [X] describe_processing_job
 - [ ] describe_project
 - [ ] describe_reserved_capacity
+- [ ] describe_resource_associations
 - [ ] describe_space
 - [ ] describe_studio_lifecycle_config
 - [ ] describe_subscribed_workteam
 - [X] describe_training_job
 - [ ] describe_training_plan
 - [ ] describe_training_plan_extension_history
+- [ ] describe_training_session
 - [X] describe_transform_job
 - [X] describe_trial
 - [X] describe_trial_component
@@ -10220,8 +10855,14 @@
 - [X] disassociate_trial_component
 - [ ] enable_sagemaker_servicecatalog_portfolio
 - [ ] extend_training_plan
+- [ ] get_candidate
+- [ ] get_capacity_reservation_usage
 - [ ] get_device_fleet_report
+- [ ] get_endpoint_policy
+- [ ] get_leaderboard
 - [ ] get_lineage_group_policy
+- [ ] get_model_monitor_config
+- [ ] get_model_monitor_execution
 - [ ] get_model_package_group_policy
 - [ ] get_sagemaker_servicecatalog_portfolio_status
 - [ ] get_scaling_configuration_recommendation
@@ -10238,9 +10879,14 @@
 - [ ] list_artifacts
 - [ ] list_associations
 - [X] list_auto_ml_jobs
+- [ ] list_candidates
 - [ ] list_candidates_for_auto_ml_job
+- [ ] list_capacity_reservations
 - [ ] list_cluster_events
+- [ ] list_cluster_extension_versions
+- [ ] list_cluster_extensions
 - [X] list_cluster_nodes
+- [ ] list_cluster_operations
 - [ ] list_cluster_scheduler_configs
 - [X] list_clusters
 - [ ] list_code_repositories
@@ -10258,6 +10904,7 @@
 - [X] list_experiments
 - [ ] list_feature_groups
 - [ ] list_flow_definitions
+- [ ] list_global_inference_gateways
 - [ ] list_hub_content_versions
 - [ ] list_hub_contents
 - [ ] list_hubs
@@ -10267,12 +10914,15 @@
 - [ ] list_images
 - [ ] list_inference_components
 - [ ] list_inference_experiments
+- [ ] list_inference_gateways
 - [ ] list_inference_recommendations_job_steps
 - [ ] list_inference_recommendations_jobs
+- [ ] list_inference_routers
 - [ ] list_job_schema_versions
 - [ ] list_jobs
 - [ ] list_labeling_jobs
 - [ ] list_labeling_jobs_for_workteam
+- [ ] list_leaderboards
 - [ ] list_lineage_groups
 - [ ] list_mlflow_apps
 - [ ] list_mlflow_tracking_servers
@@ -10282,6 +10932,8 @@
 - [X] list_model_cards
 - [X] list_model_explainability_job_definitions
 - [ ] list_model_metadata
+- [ ] list_model_monitor_configs
+- [ ] list_model_monitor_executions
 - [X] list_model_package_groups
 - [X] list_model_packages
 - [X] list_model_quality_job_definitions
@@ -10310,6 +10962,7 @@
 - [X] list_training_jobs
 - [ ] list_training_jobs_for_hyper_parameter_tuning_job
 - [ ] list_training_plans
+- [ ] list_training_sessions
 - [X] list_transform_jobs
 - [X] list_trial_components
 - [X] list_trials
@@ -10317,9 +10970,12 @@
 - [ ] list_user_profiles
 - [ ] list_workforces
 - [ ] list_workteams
+- [ ] move_cluster_nodes
+- [ ] put_endpoint_policy
 - [ ] put_model_package_group_policy
 - [ ] query_lineage
 - [ ] register_devices
+- [ ] remove_inference_gateway
 - [ ] render_ui_template
 - [ ] retry_pipeline_execution
 - [X] search
@@ -10352,11 +11008,13 @@
 - [ ] stop_pipeline_execution
 - [X] stop_processing_job
 - [ ] stop_training_job
+- [ ] stop_training_session
 - [ ] stop_transform_job
 - [ ] update_action
 - [ ] update_app_image_config
 - [ ] update_artifact
 - [ ] update_cluster
+- [ ] update_cluster_extension
 - [ ] update_cluster_scheduler_config
 - [ ] update_cluster_software
 - [ ] update_code_repository
@@ -10370,6 +11028,7 @@
 - [ ] update_experiment
 - [ ] update_feature_group
 - [ ] update_feature_metadata
+- [ ] update_global_inference_gateway
 - [ ] update_hub
 - [ ] update_hub_content
 - [ ] update_hub_content_reference
@@ -10378,9 +11037,11 @@
 - [ ] update_inference_component
 - [ ] update_inference_component_runtime_config
 - [ ] update_inference_experiment
+- [ ] update_inference_router
 - [ ] update_mlflow_app
 - [ ] update_mlflow_tracking_server
 - [X] update_model_card
+- [ ] update_model_monitor_config
 - [X] update_model_package
 - [ ] update_monitoring_alert
 - [ ] update_monitoring_schedule
@@ -10453,17 +11114,20 @@
 
 ## secretsmanager
 <details>
-<summary>91% implemented</summary>
+<summary>80% implemented</summary>
 
+- [ ] associate_cross_account_replica
 - [X] batch_get_secret_value
 - [X] cancel_rotate_secret
 - [X] create_secret
 - [X] delete_resource_policy
 - [X] delete_secret
 - [X] describe_secret
+- [ ] disassociate_cross_account_replica
 - [X] get_random_password
 - [X] get_resource_policy
 - [X] get_secret_value
+- [ ] list_resource_policies
 - [X] list_secret_version_ids
 - [X] list_secrets
 - [X] put_resource_policy
@@ -10482,7 +11146,7 @@
 
 ## securityhub
 <details>
-<summary>11% implemented</summary>
+<summary>10% implemented</summary>
 
 - [ ] accept_administrator_invitation
 - [ ] accept_invitation
@@ -10498,6 +11162,7 @@
 - [ ] batch_update_findings
 - [ ] batch_update_findings_v2
 - [ ] batch_update_standards_control_associations
+- [ ] cancel_export_job_v2
 - [ ] create_action_target
 - [ ] create_aggregator_v2
 - [ ] create_automation_rule
@@ -10550,6 +11215,7 @@
 - [ ] get_connector
 - [ ] get_connector_v2
 - [ ] get_enabled_standards
+- [ ] get_export_job_v2
 - [ ] get_finding_aggregator
 - [ ] get_finding_history
 - [ ] get_finding_statistics_v2
@@ -10562,10 +11228,14 @@
 - [X] get_master_account
 - [X] get_members
 - [ ] get_recommended_policy_v2
+- [ ] get_remediations_v2
 - [ ] get_resources_statistics_v2
 - [ ] get_resources_trends_v2
 - [ ] get_resources_v2
 - [ ] get_security_control_definition
+- [ ] get_software_resources_v2
+- [ ] get_software_statistics_v2
+- [ ] get_software_v2
 - [ ] invite_members
 - [ ] list_aggregators_v2
 - [ ] list_automation_rules
@@ -10575,6 +11245,8 @@
 - [ ] list_connectors
 - [ ] list_connectors_v2
 - [ ] list_enabled_products_for_import
+- [ ] list_export_jobs_v2
+- [ ] list_exposures_by_remediation_v2
 - [ ] list_finding_aggregators
 - [ ] list_free_trial_statuses_v2
 - [ ] list_invitations
@@ -10586,6 +11258,7 @@
 - [ ] register_connector_v2
 - [ ] start_configuration_policy_association
 - [ ] start_configuration_policy_disassociation
+- [ ] start_export_job_v2
 - [ ] tag_resource
 - [ ] untag_resource
 - [ ] update_action_target
@@ -10876,8 +11549,9 @@
 
 ## sesv2
 <details>
-<summary>26% implemented</summary>
+<summary>25% implemented</summary>
 
+- [ ] associate_email_identity_certificate
 - [ ] batch_get_metric_data
 - [ ] cancel_export_job
 - [X] create_configuration_set
@@ -10908,6 +11582,7 @@
 - [ ] delete_suppressed_destination
 - [ ] delete_tenant
 - [ ] delete_tenant_resource_association
+- [ ] disassociate_email_identity_certificate
 - [ ] get_account
 - [ ] get_blacklist_reports
 - [X] get_configuration_set
@@ -10941,6 +11616,7 @@
 - [ ] list_deliverability_test_reports
 - [ ] list_domain_deliverability_campaigns
 - [X] list_email_identities
+- [ ] list_email_identity_certificates
 - [ ] list_email_templates
 - [ ] list_export_jobs
 - [ ] list_import_jobs
@@ -10953,6 +11629,7 @@
 - [ ] list_tenant_resources
 - [ ] list_tenants
 - [ ] put_account_dedicated_ip_warmup_attributes
+- [ ] put_account_delivery_attributes
 - [ ] put_account_details
 - [ ] put_account_pricing_attributes
 - [ ] put_account_sending_attributes
@@ -10982,6 +11659,7 @@
 - [X] tag_resource
 - [ ] test_render_email_template
 - [X] untag_resource
+- [ ] update_configuration_set
 - [ ] update_configuration_set_event_destination
 - [X] update_contact
 - [X] update_contact_list
@@ -10994,24 +11672,24 @@
 
 ## shield
 <details>
-<summary>25% implemented</summary>
+<summary>38% implemented</summary>
 
 - [ ] associate_drt_log_bucket
 - [ ] associate_drt_role
 - [ ] associate_health_check
 - [ ] associate_proactive_engagement_details
 - [X] create_protection
-- [ ] create_protection_group
+- [X] create_protection_group
 - [X] create_subscription
 - [X] delete_protection
-- [ ] delete_protection_group
+- [X] delete_protection_group
 - [ ] delete_subscription
 - [ ] describe_attack
 - [ ] describe_attack_statistics
 - [ ] describe_drt_access
 - [ ] describe_emergency_contact_settings
 - [X] describe_protection
-- [ ] describe_protection_group
+- [X] describe_protection_group
 - [X] describe_subscription
 - [ ] disable_application_layer_automatic_response
 - [ ] disable_proactive_engagement
@@ -11022,7 +11700,7 @@
 - [ ] enable_proactive_engagement
 - [ ] get_subscription_state
 - [ ] list_attacks
-- [ ] list_protection_groups
+- [X] list_protection_groups
 - [X] list_protections
 - [ ] list_resources_in_protection_group
 - [X] list_tags_for_resource
@@ -11030,7 +11708,7 @@
 - [X] untag_resource
 - [ ] update_application_layer_automatic_response
 - [ ] update_emergency_contact_settings
-- [ ] update_protection_group
+- [X] update_protection_group
 - [ ] update_subscription
 </details>
 
@@ -11167,6 +11845,7 @@
 - [X] delete_patch_baseline
 - [ ] delete_resource_data_sync
 - [ ] delete_resource_policy
+- [ ] deregister_default_host_management_configuration
 - [ ] deregister_managed_instance
 - [X] deregister_patch_baseline_for_patch_group
 - [X] deregister_target_from_maintenance_window
@@ -11258,6 +11937,7 @@
 - [ ] put_inventory
 - [X] put_parameter
 - [ ] put_resource_policy
+- [ ] register_default_host_management_configuration
 - [ ] register_default_patch_baseline
 - [X] register_patch_baseline_for_patch_group
 - [X] register_target_with_maintenance_window
@@ -11424,7 +12104,7 @@
 
 ## sts
 <details>
-<summary>63% implemented</summary>
+<summary>46% implemented</summary>
 
 - [X] assume_role
 - [X] assume_role_with_saml
@@ -11433,20 +12113,26 @@
 - [ ] decode_authorization_message
 - [X] get_access_key_info
 - [X] get_caller_identity
+- [ ] get_certificate
 - [ ] get_delegated_access_token
 - [X] get_federation_token
+- [ ] get_scoped_credentials
 - [X] get_session_token
+- [ ] get_trust_bundles
 - [ ] get_web_identity_token
+- [ ] issue_workload_identity_context
 </details>
 
 ## support
 <details>
-<summary>31% implemented</summary>
+<summary>25% implemented</summary>
 
 - [ ] add_attachments_to_set
 - [ ] add_communication_to_case
+- [ ] complete_attachment_upload
 - [X] create_case
 - [ ] describe_attachment
+- [ ] describe_attachment_upload_status
 - [X] describe_cases
 - [ ] describe_communications
 - [ ] describe_create_case_options
@@ -11457,6 +12143,8 @@
 - [ ] describe_trusted_advisor_check_result
 - [ ] describe_trusted_advisor_check_summaries
 - [X] describe_trusted_advisor_checks
+- [ ] get_attachment_download_link
+- [ ] get_attachment_upload_links
 - [X] refresh_trusted_advisor_check
 - [X] resolve_case
 </details>
@@ -11536,33 +12224,46 @@
 
 ## textract
 <details>
-<summary>20% implemented</summary>
+<summary>13% implemented</summary>
 
 - [ ] analyze_document
 - [ ] analyze_expense
 - [ ] analyze_id
 - [ ] create_adapter
 - [ ] create_adapter_version
+- [ ] create_blueprint
+- [ ] create_blueprint_version
+- [ ] create_project
 - [ ] delete_adapter
 - [ ] delete_adapter_version
+- [ ] delete_blueprint
+- [ ] delete_project
 - [X] detect_document_text
 - [ ] get_adapter
 - [ ] get_adapter_version
+- [ ] get_blueprint
 - [X] get_document_analysis
+- [ ] get_document_insights
 - [X] get_document_text_detection
 - [ ] get_expense_analysis
 - [ ] get_lending_analysis
 - [ ] get_lending_analysis_summary
+- [ ] get_project
 - [ ] list_adapter_versions
 - [ ] list_adapters
+- [ ] list_blueprints
+- [ ] list_projects
 - [ ] list_tags_for_resource
 - [X] start_document_analysis
+- [ ] start_document_insights
 - [X] start_document_text_detection
 - [ ] start_expense_analysis
 - [ ] start_lending_analysis
 - [ ] tag_resource
 - [ ] untag_resource
 - [ ] update_adapter
+- [ ] update_blueprint
+- [ ] update_project
 </details>
 
 ## timestream-influxdb
@@ -11643,7 +12344,7 @@
 
 ## transcribe
 <details>
-<summary>37% implemented</summary>
+<summary>35% implemented</summary>
 
 - [ ] create_call_analytics_category
 - [ ] create_language_model
@@ -11683,8 +12384,10 @@
 - [X] start_medical_transcription_job
 - [X] start_transcription_job
 - [ ] tag_resource
+- [ ] transcribe_audio
 - [ ] untag_resource
 - [ ] update_call_analytics_category
+- [ ] update_language_model
 - [ ] update_medical_vocabulary
 - [ ] update_vocabulary
 - [ ] update_vocabulary_filter
@@ -11848,7 +12551,7 @@
 
 ## wafv2
 <details>
-<summary>50% implemented</summary>
+<summary>46% implemented</summary>
 
 - [X] associate_web_acl
 - [ ] check_capacity
@@ -11871,6 +12574,8 @@
 - [X] disassociate_web_acl
 - [ ] generate_mobile_sdk_release_url
 - [ ] get_decrypted_api_key
+- [ ] get_event
+- [ ] get_event_actor
 - [X] get_ip_set
 - [X] get_logging_configuration
 - [ ] get_managed_rule_set
@@ -11889,6 +12594,9 @@
 - [ ] list_api_keys
 - [ ] list_available_managed_rule_group_versions
 - [ ] list_available_managed_rule_groups
+- [ ] list_event_actors
+- [ ] list_events
+- [ ] list_events_by_web_acl
 - [X] list_ip_sets
 - [X] list_logging_configurations
 - [ ] list_managed_rule_sets
@@ -11913,15 +12621,31 @@
 
 ## workspaces
 <details>
-<summary>17% implemented</summary>
+<summary>12% implemented</summary>
 
 - [ ] accept_account_link_invitation
+- [ ] associate_account_models
+- [ ] associate_agent_enforced_policy
 - [ ] associate_connection_alias
 - [ ] associate_ip_groups
+- [ ] associate_workspace_agentic_connectors
+- [ ] associate_workspace_agentic_contexts
 - [ ] associate_workspace_application
+- [ ] associate_workspace_enforced_policy
+- [ ] associate_workspace_models
 - [ ] authorize_ip_rules
+- [ ] batch_get_agent_enforced_policy
+- [ ] batch_get_agent_runtime
+- [ ] batch_get_agentic_connector
+- [ ] batch_get_agentic_context_metadata
+- [ ] batch_get_agentic_persona_configuration
+- [ ] batch_get_model
+- [ ] batch_get_workspace_enforced_policy
 - [ ] copy_workspace_image
 - [ ] create_account_link_invitation
+- [ ] create_agent_enforced_policy
+- [ ] create_agentic_context
+- [ ] create_agentic_persona_configuration
 - [ ] create_connect_client_add_in
 - [ ] create_connection_alias
 - [ ] create_ip_group
@@ -11929,16 +12653,21 @@
 - [X] create_tags
 - [ ] create_updated_workspace_image
 - [ ] create_workspace_bundle
+- [ ] create_workspace_enforced_policy
 - [X] create_workspace_image
 - [X] create_workspaces
 - [ ] create_workspaces_pool
 - [ ] delete_account_link_invitation
+- [ ] delete_agent_enforced_policy
+- [ ] delete_agentic_context
+- [ ] delete_agentic_persona_configuration
 - [ ] delete_client_branding
 - [ ] delete_connect_client_add_in
 - [ ] delete_connection_alias
 - [ ] delete_ip_group
 - [ ] delete_tags
 - [ ] delete_workspace_bundle
+- [ ] delete_workspace_enforced_policy
 - [ ] delete_workspace_image
 - [ ] deploy_workspace_applications
 - [X] deregister_workspace_directory
@@ -11966,15 +12695,29 @@
 - [ ] describe_workspaces_connection_status
 - [ ] describe_workspaces_pool_sessions
 - [ ] describe_workspaces_pools
+- [ ] disassociate_account_models
 - [ ] disassociate_connection_alias
 - [ ] disassociate_ip_groups
+- [ ] disassociate_workspace_agentic_connectors
+- [ ] disassociate_workspace_agentic_contexts
 - [ ] disassociate_workspace_application
+- [ ] disassociate_workspace_models
 - [ ] get_account_link
+- [ ] get_agentic_account_setup
+- [ ] get_agentic_context
+- [ ] get_agentic_workspace_configuration
 - [ ] import_client_branding
 - [ ] import_custom_workspace_image
 - [ ] import_workspace_image
 - [ ] list_account_links
+- [ ] list_account_models
+- [ ] list_agent_enforced_policies
+- [ ] list_agentic_connectors
+- [ ] list_agentic_contexts
+- [ ] list_agentic_persona_configurations
 - [ ] list_available_management_cidr_ranges
+- [ ] list_supported_models
+- [ ] list_workspace_enforced_policies
 - [ ] migrate_workspace
 - [ ] modify_account
 - [ ] modify_certificate_based_auth_properties
@@ -11993,6 +12736,7 @@
 - [ ] reject_account_link_invitation
 - [ ] restore_workspace
 - [ ] revoke_ip_rules
+- [ ] start_agentic_account_setup
 - [ ] start_workspaces
 - [ ] start_workspaces_pool
 - [ ] stop_workspaces
@@ -12000,6 +12744,7 @@
 - [X] terminate_workspaces
 - [ ] terminate_workspaces_pool
 - [ ] terminate_workspaces_pool_session
+- [ ] update_agentic_connector_activation_status
 - [ ] update_connect_client_add_in
 - [ ] update_connection_alias_permission
 - [ ] update_rules_of_ip_group
@@ -12092,14 +12837,20 @@
 ## Unimplemented:
 <details>
 
+- abuse-signal
 - accessanalyzer
 - account-access
+- account-access-runtime
+- agent-discovery
 - agent-registry
 - agent-registry-control
 - aiops
 - amplify
 - amplifybackend
+- amplifygen3
 - amplifyuibuilder
+- apiportal
+- appconfigcloudextension
 - appconfigdata
 - appfabric
 - appflow
@@ -12107,14 +12858,17 @@
 - application-insights
 - application-signals
 - applicationcostprofiler
+- appmonetization
 - apprunner
 - appstream
 - arc-region-switch
 - arc-zonal-shift
 - artifact
+- assurance
 - auditmanager
 - autoscaling-plans
 - b2bi
+- backup-external
 - backup-gateway
 - backupsearch
 - bcm-dashboards
@@ -12137,11 +12891,13 @@
 - cleanroomsml
 - cloud9
 - cloudcontrol
+- cloudextensions
 - cloudfront-keyvaluestore
 - cloudhsm
 - cloudsearch
 - cloudsearchdomain
 - cloudtrail-data
+- cloudwatchomni
 - codeartifact
 - codecatalyst
 - codeconnections
@@ -12159,9 +12915,14 @@
 - connectcases
 - connecthealth
 - connectparticipant
+- connectscheduling
+- context
+- continuum
 - controlcatalog
 - controltower
 - cost-optimization-hub
+- credentialbroker
+- credentialbroker-control
 - cur
 - customer-profiles
 - dataexchange
@@ -12172,17 +12933,17 @@
 - devops-guru
 - discovery
 - dlm
-- docdb
 - docdb-elastic
 - drs
 - ds-data
 - ecr-public
 - eks-auth
+- elb-proxy
 - elementalinference
+- endusermessaging
 - entityresolution
+- eventbridgev2
 - evs
-- finspace
-- finspace-data
 - fms
 - forecastquery
 - frauddetector
@@ -12198,6 +12959,7 @@
 - groundstation
 - health
 - healthlake
+- iam-toolbox
 - imagebuilder
 - importexport
 - inspector
@@ -12227,6 +12989,7 @@
 - kinesisanalytics
 - lambda-core
 - lambda-microvms
+- lambda-web
 - launch-wizard
 - lex-models
 - lex-runtime
@@ -12264,6 +13027,7 @@
 - mwaa-serverless
 - neptune-graph
 - neptunedata
+- network-security-manager
 - networkflowmonitor
 - networkmonitor
 - notifications
@@ -12273,13 +13037,17 @@
 - observabilityadmin
 - odb
 - omics
+- opensearchmemory
 - outposts
 - partnercentral-account
+- partnercentral-analytics
 - partnercentral-benefits
 - partnercentral-channel
+- partnercentral-marketing
 - partnercentral-revenue-measurement
 - partnercentral-selling
 - payment-cryptography-data
+- payments
 - pca-connector-ad
 - pca-connector-scep
 - pcs
@@ -12313,8 +13081,11 @@
 - sagemaker-a2i-runtime
 - sagemaker-edge
 - sagemaker-featurestore-runtime
+- sagemaker-gateway-runtime
 - sagemaker-geospatial
+- sagemaker-inference-router-runtime
 - sagemakerjobruntime
+- sagemakertrainingsessionruntime
 - savingsplans
 - schemas
 - security-ir
@@ -12341,7 +13112,6 @@
 - supportauthz
 - sustainability
 - taxsettings
-- tnb
 - translate
 - trustedadvisor
 - uxc

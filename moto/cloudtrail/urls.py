@@ -9,4 +9,7 @@ url_bases = [
 ]
 
 
-url_paths = {"{0}/$": response.dispatch}
+url_paths = {
+    "{0}/$": response.dispatch,  # json protocol
+    "{0}/.*": response.dispatch,  # cbor protocol
+}

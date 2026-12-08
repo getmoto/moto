@@ -39,6 +39,9 @@ iam
 - [ ] create_service_specific_credential
 - [X] create_user
 - [X] create_virtual_mfa_device
+- [ ] create_workload_identity_provider
+- [ ] create_workload_identity_provider_outbound_signer
+- [ ] create_workload_identity_template
 - [X] deactivate_mfa_device
   Deactivate and detach MFA Device from user if device exists.
 
@@ -65,18 +68,27 @@ iam
 - [ ] delete_user_permissions_boundary
 - [X] delete_user_policy
 - [X] delete_virtual_mfa_device
+- [ ] delete_workload_identity_provider
+- [ ] delete_workload_identity_provider_outbound_signer
+- [ ] delete_workload_identity_provider_resource_policy
+- [ ] delete_workload_identity_template
+- [ ] delete_workload_identity_template_attestation_policy
 - [X] detach_group_policy
 - [X] detach_role_policy
 - [X] detach_user_policy
+- [ ] disable_organization_level_resources
 - [ ] disable_organizations_root_credentials_management
 - [ ] disable_organizations_root_sessions
 - [ ] disable_outbound_web_identity_federation
+- [ ] disable_workload_identity_provider_outbound_signer
 - [X] enable_mfa_device
   Enable MFA Device for user.
 
+- [ ] enable_organization_level_resources
 - [ ] enable_organizations_root_credentials_management
 - [ ] enable_organizations_root_sessions
 - [ ] enable_outbound_web_identity_federation
+- [ ] enable_workload_identity_provider_outbound_signer
 - [ ] generate_credential_report
 - [ ] generate_organizations_access_report
 - [ ] generate_service_last_accessed_details
@@ -90,10 +102,6 @@ iam
 - [X] get_credential_report
 - [ ] get_delegation_request
 - [X] get_group
-  
-Pagination is not yet implemented
-
-
 - [X] get_group_policy
 - [ ] get_human_readable_summary
 - [X] get_instance_profile
@@ -119,11 +127,12 @@ This method always succeeds for now - we do not yet keep track of deletions
 - [X] get_ssh_public_key
 - [X] get_user
 - [X] get_user_policy
+- [ ] get_workload_identity_provider
+- [ ] get_workload_identity_provider_deletion_status
+- [ ] get_workload_identity_provider_resource_policy
+- [ ] get_workload_identity_template
+- [ ] get_workload_identity_template_attestation_policy
 - [X] list_access_keys
-  
-Pagination is not yet implemented
-
-
 - [X] list_account_aliases
 - [X] list_attached_group_policies
 - [X] list_attached_role_policies
@@ -131,10 +140,6 @@ Pagination is not yet implemented
 - [ ] list_delegation_requests
 - [ ] list_entities_for_policy
 - [X] list_group_policies
-  
-Pagination is not yet implemented
-
-
 - [X] list_groups
 - [ ] list_groups_for_user
 - [ ] list_instance_profile_tags
@@ -156,10 +161,6 @@ Pagination is not yet implemented
 - [X] list_saml_providers
 - [ ] list_server_certificate_tags
 - [X] list_server_certificates
-  
-Pagination is not yet implemented
-
-
 - [ ] list_service_specific_credentials
 - [X] list_signing_certificates
 - [ ] list_ssh_public_keys
@@ -167,12 +168,19 @@ Pagination is not yet implemented
 - [X] list_user_tags
 - [X] list_users
 - [X] list_virtual_mfa_devices
+- [ ] list_workload_identity_provider_outbound_signers
+- [ ] list_workload_identity_provider_tags
+- [ ] list_workload_identity_providers
+- [ ] list_workload_identity_template_tags
+- [ ] list_workload_identity_templates
 - [ ] put_account_properties
 - [X] put_group_policy
 - [X] put_role_permissions_boundary
 - [X] put_role_policy
 - [ ] put_user_permissions_boundary
 - [X] put_user_policy
+- [ ] put_workload_identity_provider_resource_policy
+- [ ] put_workload_identity_template_attestation_policy
 - [ ] reject_delegation_request
 - [ ] remove_client_id_from_open_id_connect_provider
 - [X] remove_role_from_instance_profile
@@ -192,6 +200,8 @@ Pagination is not yet implemented
 - [ ] tag_saml_provider
 - [ ] tag_server_certificate
 - [X] tag_user
+- [ ] tag_workload_identity_provider
+- [ ] tag_workload_identity_template
 - [X] untag_instance_profile
 - [ ] untag_mfa_device
 - [X] untag_open_id_connect_provider
@@ -200,12 +210,15 @@ Pagination is not yet implemented
 - [ ] untag_saml_provider
 - [ ] untag_server_certificate
 - [X] untag_user
+- [ ] untag_workload_identity_provider
+- [ ] untag_workload_identity_template
 - [X] update_access_key
 - [X] update_account_password_policy
 - [X] update_assume_role_policy
 - [ ] update_delegation_request
 - [X] update_group
 - [X] update_login_profile
+- [ ] update_open_id_connect_provider
 - [X] update_open_id_connect_provider_thumbprint
 - [X] update_role
 - [X] update_role_description
@@ -215,6 +228,7 @@ Pagination is not yet implemented
 - [X] update_signing_certificate
 - [X] update_ssh_public_key
 - [X] update_user
+- [ ] update_workload_identity_provider_outbound_signer
 - [X] upload_server_certificate
 - [X] upload_signing_certificate
 - [X] upload_ssh_public_key

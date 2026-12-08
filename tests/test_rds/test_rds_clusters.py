@@ -1,3 +1,4 @@
+import datetime
 import re
 
 import boto3
@@ -369,6 +370,8 @@ def test_create_db_cluster_additional_parameters(client):
         VpcSecurityGroupIds=["sg1", "sg2"],
         EnableIAMDatabaseAuthentication=True,
         AutoMinorVersionUpgrade=False,
+        EnablePerformanceInsights=True,
+        PerformanceInsightsRetentionPeriod=7,
     )
 
     cluster = resp["DBCluster"]
@@ -399,6 +402,8 @@ def test_create_db_cluster_additional_parameters(client):
     assert {"VpcSecurityGroupId": "sg1", "Status": "active"} in security_groups
     assert {"VpcSecurityGroupId": "sg2", "Status": "active"} in security_groups
     assert cluster["IAMDatabaseAuthenticationEnabled"] is True
+    assert cluster["PerformanceInsightsEnabled"] is True
+    assert cluster["PerformanceInsightsRetentionPeriod"] == 7
 
 
 @mock_aws
@@ -1817,6 +1822,44 @@ def test_restore_db_cluster_to_point_in_time(client):
 
 
 @mock_aws
+@pytest.mark.parametrize(
+    "restore_kwargs",
+    [
+        {"UseLatestRestorableTime": True},
+        {"RestoreType": "copy-on-write"},
+    ],
+)
+def test_restore_db_cluster_to_point_in_time_rejects_restore_to_time_combination(
+    client, restore_kwargs
+):
+    client.create_db_cluster(
+        DBClusterIdentifier="cluster-1",
+        Engine="aurora-postgresql",
+        MasterUsername="root",
+        MasterUserPassword="password",
+    )
+    with pytest.raises(ClientError) as exc:
+        client.restore_db_cluster_to_point_in_time(
+            SourceDBClusterIdentifier="cluster-1",
+            DBClusterIdentifier="pit-id",
+            RestoreToTime=datetime.datetime(2025, 1, 1, tzinfo=datetime.timezone.utc),
+            **restore_kwargs,
+        )
+    assert exc.value.response["Error"]["Code"] == "InvalidParameterCombination"
+    resp = client.describe_db_clusters(
+        Filters=[
+            {
+                "Name": "db-cluster-id",
+                "Values": [
+                    "pit-id",
+                ],
+            },
+        ]
+    )
+    assert len(resp["DBClusters"]) == 0
+
+
+@mock_aws
 def test_failover_db_cluster(client):
     cluster_identifier = "cluster-1"
     create_db_cluster(
@@ -2221,4 +2264,38 @@ def test_add_role_to_db_cluster_cluster_in_invalid_state_throws_InvalidDBInstanc
     assert (
         ex.value.response["Error"]["Message"]
         == f"Cluster {db_cluster_identifier} should be in a valid state to add role."
+    )
+
+
+@mock_aws
+def test_create_db_cluster_with_performance_insights_options_but_disabled_raises_error():
+    with pytest.raises(ClientError) as ex:
+        create_db_cluster(
+            PerformanceInsightsRetentionPeriod=31,
+        )
+
+    assert ex.value.operation_name == "CreateDBCluster"
+    assert ex.value.response["Error"]["Code"] == "InvalidParameterCombination"
+    assert (
+        ex.value.response["Error"]["Message"] == "To enable Performance Insights, "
+        "EnablePerformanceInsights must be set to 'true'"
+    )
+
+
+@mock_aws
+def test_create_db_cluster_with_invalid_performance_insights_retention_period_raises_error():
+    with pytest.raises(ClientError) as ex:
+        create_db_cluster(
+            EnablePerformanceInsights=True,
+            PerformanceInsightsRetentionPeriod=13,
+        )
+
+    assert ex.value.operation_name == "CreateDBCluster"
+    assert ex.value.response["Error"]["Code"] == "InvalidParameterValue"
+    assert (
+        ex.value.response["Error"]["Message"]
+        == "Invalid Performance Insights retention period. "
+        "Valid values are: [7, 31, 62, 93, 124, 155, 186, 217, "
+        "248, 279, 310, 341, 372, 403, 434, 465, 496, 527, "
+        "558, 589, 620, 651, 682, 713, 731]"
     )

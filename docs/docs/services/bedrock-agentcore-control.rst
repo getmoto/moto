@@ -24,6 +24,7 @@ bedrock-agentcore-control
 - [ ] create_capacity_provider
 - [ ] create_code_interpreter
 - [ ] create_configuration_bundle
+- [ ] create_consent_portal
 - [ ] create_dataset
 - [ ] create_dataset_version
 - [ ] create_evaluator
@@ -52,6 +53,7 @@ bedrock-agentcore-control
 - [ ] delete_capacity_provider
 - [ ] delete_code_interpreter
 - [ ] delete_configuration_bundle
+- [ ] delete_consent_portal
 - [ ] delete_dataset
 - [ ] delete_dataset_examples
 - [ ] delete_evaluator
@@ -73,6 +75,7 @@ bedrock-agentcore-control
 - [ ] delete_registry_record
 - [ ] delete_resource_policy
 - [ ] delete_workload_identity
+- [ ] get_agent_insight_store
 - [X] get_agent_runtime
 - [X] get_agent_runtime_endpoint
 - [ ] get_api_key_credential_provider
@@ -82,6 +85,7 @@ bedrock-agentcore-control
 - [ ] get_code_interpreter
 - [ ] get_configuration_bundle
 - [ ] get_configuration_bundle_version
+- [ ] get_consent_portal
 - [ ] get_dataset
 - [ ] get_evaluator
 - [X] get_gateway
@@ -107,6 +111,7 @@ bedrock-agentcore-control
 - [ ] get_resource_policy
 - [ ] get_token_vault
 - [ ] get_workload_identity
+- [ ] list_agent_insight_stores
 - [X] list_agent_runtime_endpoints
 - [X] list_agent_runtime_versions
 - [ ] list_agent_runtime_versions_by_capacity_provider
@@ -118,6 +123,7 @@ bedrock-agentcore-control
 - [ ] list_code_interpreters
 - [ ] list_configuration_bundle_versions
 - [ ] list_configuration_bundles
+- [ ] list_consent_portals
 - [ ] list_dataset_examples
 - [ ] list_dataset_versions
 - [ ] list_datasets
@@ -147,17 +153,21 @@ bedrock-agentcore-control
 - [X] list_tags_for_resource
 - [ ] list_workload_identities
 - [ ] put_resource_policy
+- [ ] reset_token_vault_key_material
+- [ ] rotate_payment_connector_credentials
 - [ ] set_token_vault_cmk
 - [ ] start_policy_generation
 - [ ] submit_registry_record_for_approval
 - [ ] synchronize_gateway_targets
 - [X] tag_resource
 - [X] untag_resource
+- [ ] update_agent_insight_store
 - [X] update_agent_runtime
 - [X] update_agent_runtime_endpoint
 - [ ] update_api_key_credential_provider
 - [ ] update_capacity_provider
 - [ ] update_configuration_bundle
+- [ ] update_consent_portal
 - [ ] update_dataset
 - [ ] update_dataset_examples
 - [ ] update_evaluator

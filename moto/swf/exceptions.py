@@ -1,88 +1,91 @@
+"""Exceptions raised by the swf service."""
+
 from typing import TYPE_CHECKING, Any
 
-from moto.core.exceptions import JsonRESTError
+from moto.core.exceptions import ServiceException
 
 if TYPE_CHECKING:
     from .models.generic_type import GenericType
 
 
-class SWFClientError(JsonRESTError):
-    code = 400
+class SWFClientError(ServiceException):
+    pass
 
 
 class SWFUnknownResourceFault(SWFClientError):
+    code = "UnknownResourceFault"
+
     def __init__(self, resource_type: str, resource_name: str | None = None):
         if resource_name:
             message = f"Unknown {resource_type}: {resource_name}"
         else:
             message = f"Unknown {resource_type}"
-        super().__init__("com.amazonaws.swf.base.model#UnknownResourceFault", message)
+        super().__init__(message)
 
 
 class SWFDomainAlreadyExistsFault(SWFClientError):
+    code = "DomainAlreadyExistsFault"
+
     def __init__(self, domain_name: str):
-        super().__init__(
-            "com.amazonaws.swf.base.model#DomainAlreadyExistsFault", domain_name
-        )
+        super().__init__(domain_name)
 
 
 class SWFDomainDeprecatedFault(SWFClientError):
+    code = "DomainDeprecatedFault"
+
     def __init__(self, domain_name: str):
-        super().__init__(
-            "com.amazonaws.swf.base.model#DomainDeprecatedFault", domain_name
-        )
+        super().__init__(domain_name)
 
 
 class SWFSerializationException(SWFClientError):
+    code = "SerializationException"
+
     def __init__(self, value: Any):
         message = "class java.lang.Foo can not be converted to an String "
         message += f" (not a real SWF exception ; happened on: {value})"
-        __type = "com.amazonaws.swf.base.model#SerializationException"
-        super().__init__(__type, message)
+        super().__init__(message)
 
 
 class SWFTypeAlreadyExistsFault(SWFClientError):
+    code = "TypeAlreadyExistsFault"
+
     def __init__(self, _type: "GenericType"):
         super().__init__(
-            "com.amazonaws.swf.base.model#TypeAlreadyExistsFault",
-            f"{_type.__class__.__name__}=[name={_type.name}, version={_type.version}]",
+            f"{_type.__class__.__name__}=[name={_type.name}, version={_type.version}]"
         )
 
 
 class SWFTypeDeprecatedFault(SWFClientError):
+    code = "TypeDeprecatedFault"
+
     def __init__(self, _type: "GenericType"):
         super().__init__(
-            "com.amazonaws.swf.base.model#TypeDeprecatedFault",
-            f"{_type.__class__.__name__}=[name={_type.name}, version={_type.version}]",
+            f"{_type.__class__.__name__}=[name={_type.name}, version={_type.version}]"
         )
 
 
 class SWFWorkflowExecutionAlreadyStartedFault(SWFClientError):
-    def __init__(self) -> None:
-        super().__init__(
-            "com.amazonaws.swf.base.model#WorkflowExecutionAlreadyStartedFault",
-            "Already Started",
-        )
+    code = "WorkflowExecutionAlreadyStartedFault"
+    message = "Already Started"
 
 
 class SWFDefaultUndefinedFault(SWFClientError):
+    code = "DefaultUndefinedFault"
+
     def __init__(self, key: str):
         # TODO: move that into moto.core.utils maybe?
         words = key.split("_")
         key_camel_case = words.pop(0)
         for word in words:
             key_camel_case += word.capitalize()
-        super().__init__(
-            "com.amazonaws.swf.base.model#DefaultUndefinedFault", key_camel_case
-        )
+        super().__init__(key_camel_case)
 
 
 class SWFValidationException(SWFClientError):
-    def __init__(self, message: str):
-        super().__init__("com.amazon.coral.validate#ValidationException", message)
+    code = "ValidationException"
 
 
-class SWFDecisionValidationException(SWFClientError):
+class SWFDecisionValidationException(SWFValidationException):
     def __init__(self, problems: list[dict[str, Any]]):
         # messages
         messages = []
@@ -104,10 +107,7 @@ class SWFDecisionValidationException(SWFClientError):
             prefix = "{0} validation error detected: "
         else:
             prefix = "{0} validation errors detected: "
-        super().__init__(
-            "com.amazon.coral.validate#ValidationException",
-            prefix.format(count) + "; ".join(messages),
-        )
+        super().__init__(prefix.format(count) + "; ".join(messages))
 
 
 class SWFWorkflowExecutionClosedError(Exception):
