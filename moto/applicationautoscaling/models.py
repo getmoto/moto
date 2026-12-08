@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 from moto.core.base_backend import BackendDict, BaseBackend
 from moto.core.common_models import BaseModel
 from moto.ecs import ecs_backends
+from moto.ecs.models import EC2ContainerServiceBackend
 from moto.moto_api._internal import mock_random
 from moto.utilities.utils import ARN_PARTITION_REGEX, get_partition
 
@@ -73,10 +74,13 @@ class ScalableDimensionValueSet(Enum):
 class ApplicationAutoscalingBackend(BaseBackend):
     def __init__(self, region_name: str, account_id: str) -> None:
         super().__init__(region_name, account_id)
-        self.ecs_backend = ecs_backends[account_id][region_name]
         self.targets: dict[str, dict[str, FakeScalableTarget]] = OrderedDict()
         self.policies: dict[str, FakeApplicationAutoscalingPolicy] = {}
         self.scheduled_actions: list[FakeScheduledAction] = []
+
+    @property
+    def ecs_backend(self) -> EC2ContainerServiceBackend:
+        return ecs_backends[self.account_id][self.region_name]
 
     def describe_scalable_targets(
         self, namespace: str, r_ids: None | list[str], dimension: None | str
