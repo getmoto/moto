@@ -1956,9 +1956,6 @@ class AutoScalingBackend(BaseBackend, TaggableResourcesMixin):
         return TerminateInstanceActivity(instance, original_size)
 
     def describe_tags(self, filters: list[dict[str, str]]) -> list[dict[str, str]]:
-        """
-        Pagination is not yet implemented.
-        """
         resources = self.autoscaling_groups.values()
         tags = list(itertools.chain(*[r.tags for r in resources]))
         for f in filters:
