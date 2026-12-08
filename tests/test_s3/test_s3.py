@@ -24,7 +24,7 @@ from moto import mock_aws, moto_proxy, settings
 from moto.moto_api import state_manager
 from moto.s3.models import s3_backends
 from moto.s3.responses import DEFAULT_REGION_NAME
-from tests import DEFAULT_ACCOUNT_ID, aws_verified
+from tests import DEFAULT_ACCOUNT_ID, allow_aws_request, aws_verified
 
 from . import s3_aws_verified
 
@@ -3725,3 +3725,23 @@ def test_options_request_on_service_root():
     assert "<Message>CORSResponse: Bucket not found</Message>" in resp.text
     assert "<Method>OPTIONS</Method>" in resp.text
     assert "<ResourceType>BUCKET</ResourceType>" in resp.text
+
+
+@pytest.mark.aws_verified
+@s3_aws_verified
+def test_invalid_range_request_on_presigned_url(bucket_name=None):
+    s3 = boto3.client("s3", region_name="us-east-1")
+    key_name = "empty.txt"
+    s3.put_object(Bucket=bucket_name, Key=key_name, Body=b"")
+    presigned_url = s3.generate_presigned_url(
+        "get_object", Params={"Bucket": bucket_name, "Key": key_name}
+    )
+    get_kwargs = {}
+    if not allow_aws_request() and settings.is_test_proxy_mode():
+        add_proxy_details(get_kwargs)
+    resp = requests.get(presigned_url, headers={"Range": "bytes=0-0"}, **get_kwargs)
+    assert resp.status_code == 416
+    assert "<Code>InvalidRange</Code>" in resp.text
+    assert "<Message>The requested range is not satisfiable</Message>" in resp.text
+    assert "<RangeRequested>bytes=0-0</RangeRequested>" in resp.text
+    assert "<ActualObjectSize>0</ActualObjectSize>" in resp.text
