@@ -461,7 +461,7 @@ class BaseResponse(ActionAuthenticatorMixin):
         headers.update(self.response_headers)
         # HACK for downstream enrich/transform response calls
         # TODO: refactor this out
-        headers.update({"status": status_code})
+        headers.update({"status": str(status_code)})
         return status_code, headers, body
 
     def call_action(self) -> TYPE_RESPONSE:

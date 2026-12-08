@@ -4,7 +4,7 @@ import boto3
 import pytest
 import requests
 
-from moto import settings
+from moto import mock_aws, settings
 from moto.s3.responses import DEFAULT_REGION_NAME
 from moto.server import ThreadedMotoServer
 from tests import allow_aws_request
@@ -48,6 +48,24 @@ def test_presigned_url_generates_content_response_headers(bucket_name=None):
     assert response.headers.get("Content-Type") == "image/jpeg"
     assert response.headers.get("Content-Length") == "4"
     assert response.headers.get("Expires") == "Wed, 21 Oct 2015 07:28:00 GMT"
+
+
+@mock_aws
+def test_presigned_get_with_unsatisfiable_range_returns_416():
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    client.create_bucket(Bucket="mybucket")
+    client.put_object(Bucket="mybucket", Key="empty.txt", Body=b"")
+
+    url = client.generate_presigned_url(
+        "get_object", Params={"Bucket": "mybucket", "Key": "empty.txt"}
+    )
+    response = requests.get(url, headers={"Range": "bytes=0-0"})
+
+    # An unsatisfiable range must produce a complete error response, not a
+    # response whose "status" header is an int (which requests rejects while
+    # building the response headers).
+    assert response.status_code == 416
+    assert b"<Code>InvalidRange</Code>" in response.content
 
 
 def test_presigned_url_replaces_stored_content_disposition_in_server_mode():
