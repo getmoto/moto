@@ -1,9 +1,11 @@
-from moto.core.responses import ActionResult, BaseResponse, EmptyResult
+from moto.core.responses import (
+    ActionResult,
+    BaseResponse,
+    EmptyResult,
+    PaginatedResult,
+)
 
 from .models import EKSBackend, eks_backends
-
-DEFAULT_MAX_RESULTS = 100
-DEFAULT_NEXT_TOKEN = ""
 
 
 class EKSResponse(BaseResponse):
@@ -173,38 +175,20 @@ class EKSResponse(BaseResponse):
         return ActionResult({"update": update})
 
     def list_clusters(self) -> ActionResult:
-        max_results = self._get_param("maxResults", DEFAULT_MAX_RESULTS)
-        next_token = self._get_param("nextToken", DEFAULT_NEXT_TOKEN)
-
-        clusters, next_token = self.eks_backend.list_clusters(
-            max_results=max_results, next_token=next_token
-        )
-
-        return ActionResult({"clusters": clusters, "nextToken": next_token})
+        clusters = self.eks_backend.list_clusters()
+        return PaginatedResult({"clusters": clusters})
 
     def list_fargate_profiles(self) -> ActionResult:
         cluster_name = self._get_param("clusterName")
-        max_results = self._get_param("maxResults", DEFAULT_MAX_RESULTS)
-        next_token = self._get_param("nextToken", DEFAULT_NEXT_TOKEN)
-
-        fargate_profile_names, next_token = self.eks_backend.list_fargate_profiles(
-            cluster_name=cluster_name, max_results=max_results, next_token=next_token
+        fargate_profile_names = self.eks_backend.list_fargate_profiles(
+            cluster_name=cluster_name
         )
-
-        return ActionResult(
-            {"fargateProfileNames": fargate_profile_names, "nextToken": next_token}
-        )
+        return PaginatedResult({"fargateProfileNames": fargate_profile_names})
 
     def list_nodegroups(self) -> ActionResult:
         cluster_name = self._get_param("clusterName")
-        max_results = self._get_param("maxResults", DEFAULT_MAX_RESULTS)
-        next_token = self._get_param("nextToken", DEFAULT_NEXT_TOKEN)
-
-        nodegroups, next_token = self.eks_backend.list_nodegroups(
-            cluster_name=cluster_name, max_results=max_results, next_token=next_token
-        )
-
-        return ActionResult({"nodegroups": nodegroups, "nextToken": next_token})
+        nodegroups = self.eks_backend.list_nodegroups(cluster_name=cluster_name)
+        return PaginatedResult({"nodegroups": nodegroups})
 
     def delete_cluster(self) -> ActionResult:
         name = self._get_param("name")

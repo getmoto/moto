@@ -31,10 +31,10 @@ from moto.eks.models import (
     NODEGROUP_EXISTS_MSG,
     NODEGROUP_NOT_FOUND_MSG,
 )
-from moto.eks.responses import DEFAULT_MAX_RESULTS
 from moto.moto_api._internal import mock_random
 
 from .test_eks_constants import (
+    DEFAULT_MAX_RESULTS,
     DEFAULT_NAMESPACE,
     DISK_SIZE,
     INSTANCE_TYPES,
