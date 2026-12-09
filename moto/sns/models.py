@@ -225,6 +225,16 @@ class Topic(CloudFormationModel):
         }
 
 
+SUBSCRIPTION_ATTRIBUTE_NAMES = [
+    "RawMessageDelivery",
+    "DeliveryPolicy",
+    "FilterPolicy",
+    "FilterPolicyScope",
+    "RedrivePolicy",
+    "SubscriptionRoleArn",
+]
+
+
 class Subscription(BaseModel):
     def __init__(self, account_id: str, topic: Topic, endpoint: str, protocol: str):
         self.account_id = account_id
@@ -241,6 +251,24 @@ class Subscription(BaseModel):
     @property
     def topic_arn(self) -> str:
         return self.topic.arn
+
+    def has_attribute(self, name: str, value: Any) -> bool:
+        """Whether this subscription already has this attribute value.
+        An attribute that was never set has its default value, and the policies compare as JSON."""
+        current = self.attributes.get(name)
+        if current is None and name == "FilterPolicyScope":
+            current = "MessageAttributes"
+        if name == "FilterPolicy" and not current and not value:
+            # An empty FilterPolicy means no policy
+            return True
+        if name in ("FilterPolicy", "DeliveryPolicy", "RedrivePolicy") and isinstance(
+            current, str
+        ):
+            try:
+                return json.loads(current) == json.loads(value)
+            except (TypeError, ValueError):
+                pass
+        return current == value
 
     def publish(
         self,
@@ -628,7 +656,15 @@ class SNSBackend(BaseBackend, TaggableResourcesMixin):
         topic = self.get_topic(topic_arn)
         setattr(topic, attribute_name, attribute_value)
 
-    def subscribe(self, topic_arn: str, endpoint: str, protocol: str) -> Subscription:
+    def subscribe(
+        self,
+        topic_arn: str,
+        endpoint: str,
+        protocol: str,
+        attributes: dict[str, Any] | None = None,
+    ) -> Subscription:
+        # SNS matches the protocol case-insensitively, and stores it in lowercase
+        protocol = protocol.lower()
         topic = self.get_topic(topic_arn)
         if protocol == "sms":
             if re.search(r"[./-]{2,}", endpoint) or re.search(
@@ -659,9 +695,23 @@ class SNSBackend(BaseBackend, TaggableResourcesMixin):
                 # Subscribing to an unknown queue is apparently not a problem
                 pass
 
-        # AWS doesn't create duplicates
+        requested_attributes = dict(attributes or {})
         old_subscription = self._find_subscription(topic_arn, endpoint, protocol)
+
+        # AWS validates the attributes first: a refused Subscribe creates nothing
+        self._validate_subscription_attributes(requested_attributes, old_subscription)
+
+        # AWS doesn't create duplicates
         if old_subscription:
+            # A repeat with the same (or no) attributes returns the existing subscription,
+            # but AWS refuses one that would change them, and leaves the subscription as is
+            if any(
+                not old_subscription.has_attribute(name, value)
+                for name, value in requested_attributes.items()
+            ):
+                raise SNSInvalidParameter(
+                    "Invalid parameter: Attributes Reason: Subscription already exists with different attributes"
+                )
             return old_subscription
 
         if protocol == "application":
@@ -692,6 +742,16 @@ class SNSBackend(BaseBackend, TaggableResourcesMixin):
 
         subscription.attributes = attributes
         self.subscriptions[subscription.arn] = subscription
+
+        # The FilterPolicyScope goes first, as the FilterPolicy is validated against it
+        if "FilterPolicyScope" in requested_attributes:
+            self.set_subscription_attributes(
+                subscription.arn,
+                "FilterPolicyScope",
+                requested_attributes.pop("FilterPolicyScope"),
+            )
+        for name, value in requested_attributes.items():
+            self.set_subscription_attributes(subscription.arn, name, value)
         return subscription
 
     def _find_subscription(
@@ -896,15 +956,23 @@ class SNSBackend(BaseBackend, TaggableResourcesMixin):
 
         return attributes
 
+    def _validate_subscription_attributes(
+        self, attributes: dict[str, Any], existing: Subscription | None
+    ) -> None:
+        for name in attributes:
+            if name not in SUBSCRIPTION_ATTRIBUTE_NAMES:
+                raise SNSInvalidParameter("AttributeName")
+        if attributes.get("FilterPolicy"):
+            # Without a scope in the request, the policy applies with the subscription's scope
+            scope = attributes.get("FilterPolicyScope")
+            if scope is None and existing:
+                scope = existing.attributes.get("FilterPolicyScope")
+            self._validate_filter_policy(
+                json.loads(attributes["FilterPolicy"]), scope=scope
+            )
+
     def set_subscription_attributes(self, arn: str, name: str, value: Any) -> None:
-        if name not in [
-            "RawMessageDelivery",
-            "DeliveryPolicy",
-            "FilterPolicy",
-            "FilterPolicyScope",
-            "RedrivePolicy",
-            "SubscriptionRoleArn",
-        ]:
+        if name not in SUBSCRIPTION_ATTRIBUTE_NAMES:
             raise SNSInvalidParameter("AttributeName")
 
         # TODO: should do validation
