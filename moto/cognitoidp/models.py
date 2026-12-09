@@ -17,6 +17,7 @@ from moto.utilities.paginator import paginate
 from moto.utilities.utils import get_partition, load_resource, md5_hash
 
 from ..settings import (
+    get_cognito_idp_issuer_base_url,
     get_cognito_idp_user_pool_client_id_strategy,
     get_cognito_idp_user_pool_enable_totp,
     get_cognito_idp_user_pool_id_strategy,
@@ -468,6 +469,18 @@ class CognitoIdpUserPool(BaseModel):
             None,
         )
 
+    @property
+    def issuer(self) -> str:
+        # The issuer has to match the "iss" claim of the tokens Moto hands out,
+        # and the "issuer" in the OIDC discovery document.
+        # MOTO_COGNITO_IDP_ISSUER_BASE_URL lets moto_server users point both at
+        # a URL their OIDC client can actually reach; by default it stays the
+        # AWS-style URL, which matches real Cognito.
+        base = get_cognito_idp_issuer_base_url()
+        if not base:
+            base = f"https://cognito-idp.{self.region}.amazonaws.com"
+        return f"{base.rstrip('/')}/{self.id}"
+
     def update_extended_config(self, extended_config: dict[str, Any]) -> None:
         self.extended_config = DEFAULT_USER_POOL_CONFIG.copy()
         self.extended_config.update(extended_config or {})
@@ -541,7 +554,7 @@ class CognitoIdpUserPool(BaseModel):
     ) -> tuple[str, int]:
         now = int(time.time())
         payload = {
-            "iss": f"https://cognito-idp.{self.region}.amazonaws.com/{self.id}",
+            "iss": self.issuer,
             "sub": self._get_user(username).id,
             "client_id" if token_use == "access" else "aud": client_id,
             "token_use": token_use,

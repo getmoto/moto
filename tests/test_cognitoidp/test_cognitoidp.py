@@ -2,6 +2,7 @@ import base64
 import datetime
 import hashlib
 import hmac
+import json
 import os
 import random
 import re
@@ -20,6 +21,7 @@ from joserfc import jwk, jws, jwt
 
 import moto.cognitoidp.models
 from moto import mock_aws, settings
+from moto.cognitoidp.responses import CognitoIdpOpenIdConfigurationResponse
 from moto.cognitoidp.utils import create_id
 from moto.core import DEFAULT_ACCOUNT_ID as ACCOUNT_ID
 from moto.core import set_initial_no_auth_action_count
@@ -6185,3 +6187,92 @@ def fetch_public_keys():
     }
     response = requests.get(keys_url, headers=headers).json()
     return response["keys"]
+
+
+@mock.patch.dict(
+    os.environ, {"MOTO_COGNITO_IDP_ISSUER_BASE_URL": "http://localhost:5055"}
+)
+def test_openid_configuration_issuer_uses_configured_base_url():
+    # https://github.com/getmoto/moto/issues/10570
+    # An OIDC client fetches the discovery document from the issuer URL, so
+    # the document's issuer has to be a URL the client can actually reach.
+    _status, _headers, body = (
+        CognitoIdpOpenIdConfigurationResponse.serve_openid_configuration(
+            None,
+            "http://localhost:5055/us-east-1_abc/.well-known/openid-configuration",
+            {},
+        )
+    )
+    document = json.loads(body)
+    assert document["issuer"] == "http://localhost:5055/us-east-1_abc"
+    # The JWKS URI already followed the request host, and still does
+    assert (
+        document["jwks_uri"]
+        == "http://localhost:5055/us-east-1_abc/.well-known/jwks.json"
+    )
+
+
+def test_openid_configuration_issuer_defaults_to_aws_url():
+    _status, _headers, body = (
+        CognitoIdpOpenIdConfigurationResponse.serve_openid_configuration(
+            None,
+            "http://localhost:5055/us-east-1_abc/.well-known/openid-configuration",
+            {},
+        )
+    )
+    document = json.loads(body)
+    assert (
+        document["issuer"]
+        == "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_abc"
+    )
+
+
+@mock.patch.dict(
+    os.environ, {"MOTO_COGNITO_IDP_ISSUER_BASE_URL": "http://localhost:5055"}
+)
+@mock_aws
+def test_token_iss_uses_configured_base_url():
+    # https://github.com/getmoto/moto/issues/10570
+    # The "iss" claim has to match the discovery document's issuer, or an
+    # OIDC client rejects the token.
+    conn = boto3.client("cognito-idp", "us-east-1")
+    user_pool_id = conn.create_user_pool(PoolName="test")["UserPool"]["Id"]
+    client_id = conn.create_user_pool_client(
+        UserPoolId=user_pool_id, ClientName="test"
+    )["UserPoolClient"]["ClientId"]
+    conn.admin_create_user(UserPoolId=user_pool_id, Username="bob")
+    conn.admin_set_user_password(
+        UserPoolId=user_pool_id, Username="bob", Password="Passw0rd!x", Permanent=True
+    )
+    result = conn.admin_initiate_auth(
+        UserPoolId=user_pool_id,
+        ClientId=client_id,
+        AuthFlow="ADMIN_USER_PASSWORD_AUTH",
+        AuthParameters={"USERNAME": "bob", "PASSWORD": "Passw0rd!x"},
+    )
+    payload = get_jwt_payload(result["AuthenticationResult"]["AccessToken"])
+    assert payload.claims["iss"] == f"http://localhost:5055/{user_pool_id}"
+
+
+@mock_aws
+def test_token_iss_defaults_to_aws_url():
+    conn = boto3.client("cognito-idp", "us-east-1")
+    user_pool_id = conn.create_user_pool(PoolName="test")["UserPool"]["Id"]
+    client_id = conn.create_user_pool_client(
+        UserPoolId=user_pool_id, ClientName="test"
+    )["UserPoolClient"]["ClientId"]
+    conn.admin_create_user(UserPoolId=user_pool_id, Username="bob")
+    conn.admin_set_user_password(
+        UserPoolId=user_pool_id, Username="bob", Password="Passw0rd!x", Permanent=True
+    )
+    result = conn.admin_initiate_auth(
+        UserPoolId=user_pool_id,
+        ClientId=client_id,
+        AuthFlow="ADMIN_USER_PASSWORD_AUTH",
+        AuthParameters={"USERNAME": "bob", "PASSWORD": "Passw0rd!x"},
+    )
+    payload = get_jwt_payload(result["AuthenticationResult"]["AccessToken"])
+    assert (
+        payload.claims["iss"]
+        == f"https://cognito-idp.us-east-1.amazonaws.com/{user_pool_id}"
+    )
