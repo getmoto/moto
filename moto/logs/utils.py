@@ -6,6 +6,12 @@ PAGINATION_MODEL = {
         "unique_attribute": "arn",
         "fail_on_invalid_token": False,
     },
+    "describe_queries": {
+        "input_token": "next_token",
+        "limit_key": "max_results",
+        "limit_default": 1000,
+        "unique_attribute": "query_id",
+    },
     "describe_log_streams": {
         "input_token": "next_token",
         "limit_key": "limit",
