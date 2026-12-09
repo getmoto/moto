@@ -400,6 +400,14 @@ class ResponseSerializer:
             wrapper = serialized
         for member_key, member_shape in shape.members.items():
             member_shape.parent = shape  # type: ignore[attr-defined]
+            if member_shape.is_http_response_code_trait:
+                if isinstance(shape, ErrorShape):
+                    # Status codes for error responses are handled elsewhere.
+                    continue
+                member_value = self.get_value(value, member_key, member_shape)
+                if member_value is not None:
+                    serialized["status_code"] = int(member_value)
+                continue
             self._serialize_structure_member(wrapper, value, member_shape, member_key)
         if key:
             self._default_serialize(serialized, wrapper, shape, key)
@@ -769,6 +777,8 @@ class BaseRestSerializer(ResponseSerializer):
                 resp = super()._serialized_result_to_response(
                     resp, result, shape, serialized_result.get("body", {})
                 )
+        if "status_code" in serialized_result:
+            resp["status_code"] = serialized_result["status_code"]
         if "headers" in serialized_result:
             resp["headers"].update(serialized_result["headers"])
         if resp["body"] and "Content-Type" not in resp["headers"]:

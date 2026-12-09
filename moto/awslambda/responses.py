@@ -5,7 +5,6 @@ from typing import Any
 from urllib.parse import unquote
 
 from moto.core.responses import TYPE_RESPONSE, ActionResult, BaseResponse
-from moto.utilities.aws_headers import amz_crc32
 from moto.utilities.utils import ARN_PARTITION_REGEX
 
 from .exceptions import FunctionAlreadyExists, UnknownFunctionException
@@ -47,8 +46,7 @@ class LambdaResponse(BaseResponse):
         else:
             return 404, {"status": 404}, "{}"
 
-    @amz_crc32
-    def invoke(self) -> tuple[int, dict[str, str], str | bytes]:
+    def invoke(self) -> tuple[int, dict[str, str], str | bytes] | ActionResult:
         response_headers: dict[str, str] = {}
 
         # URL Decode in case it's a ARN:
@@ -83,22 +81,25 @@ class LambdaResponse(BaseResponse):
                 ):
                     del response_headers["x-amz-log-result"]
                 status_code = 200
-            return status_code, response_headers, payload
+            result = {
+                "StatusCode": status_code,
+                "FunctionError": response_headers.get("x-amz-function-error"),
+                "LogResult": response_headers.get("x-amz-log-result"),
+                "Payload": payload,
+            }
+            return ActionResult(result)
         else:
             return 404, response_headers, "{}"
 
-    @amz_crc32
-    def invoke_async(self) -> tuple[int, dict[str, str], str | bytes]:
+    def invoke_async(self) -> ActionResult:
         response_headers: dict[str, Any] = {}
 
         function_index = -3 if self.path.endswith("/") else -2
         function_name = unquote(self.path.rsplit("/", 3)[function_index])
 
         fn = self.backend.get_function(function_name, None)
-        payload = fn.invoke(self.body, self.headers, response_headers)
-        response_headers["Content-Length"] = str(len(payload))
-        response_headers["status"] = 202
-        return 202, response_headers, payload
+        _ = fn.invoke(self.body, self.headers, response_headers)
+        return ActionResult({"Status": 202})
 
     def list_functions(self) -> str:
         querystring = self.querystring
