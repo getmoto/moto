@@ -217,8 +217,11 @@ def test_list_tags_returns_all(ClusterBuilder):
 def test_list_tags_returns_all_after_delete(ClusterBuilder):
     client, generated_test_data = ClusterBuilder(BatchCountSize.SINGLE)
     cluster_arn = generated_test_data.cluster_describe_output[ClusterAttributes.ARN]
-    client.tag_resource(resourceArn=cluster_arn, tags={"key1": "val1", "key2": "val2"})
-    client.untag_resource(resourceArn=cluster_arn, tagKeys=["key1"])
+    client.tag_resource(
+        resourceArn=cluster_arn,
+        tags={"key1": "val1", "key2": "val2", "key3": "val3"},
+    )
+    client.untag_resource(resourceArn=cluster_arn, tagKeys=["key1", "key3"])
     result = client.list_tags_for_resource(resourceArn=cluster_arn)
     assert len(result["tags"]) == 1
     assert result["tags"] == {"key2": "val2"}
