@@ -265,6 +265,24 @@ def test_subscription_paging():
 
 
 @mock_aws
+def test_list_with_a_forged_next_token():
+    conn = boto3.client("sns", region_name="us-east-1")
+    topic_arn = conn.create_topic(Name="topic1")["TopicArn"]
+    forged = "c2ltMnJlYWwtbm90LWEtcmVhbC10b2tlbg=="
+
+    for call in [
+        lambda: conn.list_topics(NextToken=forged),
+        lambda: conn.list_subscriptions(NextToken=forged),
+        lambda: conn.list_subscriptions_by_topic(TopicArn=topic_arn, NextToken=forged),
+    ]:
+        with pytest.raises(ClientError) as exc:
+            call()
+        err = exc.value.response["Error"]
+        assert err["Code"] == "InvalidParameter"
+        assert err["Message"] == "Invalid parameter: NextToken"
+
+
+@mock_aws
 def test_subscribe_attributes():
     client = boto3.client("sns", region_name="us-east-1")
     client.create_topic(Name="some-topic")
