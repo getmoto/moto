@@ -639,9 +639,6 @@ class EKSBackend(BaseBackend):
         """
         This function currently will remove tags on an EKS cluster only.  It does not remove tags from a managed node group
         """
-        if not isinstance(tag_keys, list):
-            tag_keys = [tag_keys]
-
         try:
             cluster = next(
                 self.clusters[x]
