@@ -594,9 +594,7 @@ class Route53Backend(BaseBackend):
             "Type": "SOA",
             "TTL": 900,
             "ResourceRecords": [
-                {
-                    "Value": f"{delegation_set.name_servers[0]}. hostmaster.example.com. 1 7200 900 1209600 86400"
-                }
+                f"{delegation_set.name_servers[0]}. hostmaster.example.com. 1 7200 900 1209600 86400"
             ],
         }
         # default nameservers are also part of rrset
