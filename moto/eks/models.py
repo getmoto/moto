@@ -684,11 +684,11 @@ class EKSBackend(BaseBackend):
         return sorted(self.clusters.keys())
 
     def list_fargate_profiles(self, cluster_name: str) -> list[str]:
-        cluster = self.clusters[cluster_name]
+        cluster = self.describe_cluster(cluster_name)
         return sorted(cluster.fargate_profiles.keys())
 
     def list_nodegroups(self, cluster_name: str) -> list[str]:
-        cluster = self.clusters[cluster_name]
+        cluster = self.describe_cluster(cluster_name)
         return sorted(cluster.nodegroups.keys())
 
     def update_cluster_config(
