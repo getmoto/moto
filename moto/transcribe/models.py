@@ -1,4 +1,3 @@
-import re
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -223,11 +222,15 @@ class FakeTranscriptionJob(BaseObject, ManagedState):
         elif new_status == "COMPLETED":
             self.completion_time = utcnow() + timedelta(seconds=10)
             if self._output_bucket_name:
-                remove_json_extension = re.compile("\\.json$")
+                if self.output_key and not self.output_key.endswith(".json"):
+                    output_prefix = f"{self.output_key.removesuffix('/')}/{self.transcription_job_name}"
+                else:
+                    output_prefix = (
+                        self.output_key or self.transcription_job_name
+                    ).removesuffix(".json")
                 transcript_file_prefix = (
                     f"https://s3.{self._region_name}.amazonaws.com/"
-                    f"{self._output_bucket_name}/"
-                    f"{remove_json_extension.sub('', self.output_key or self.transcription_job_name)}"
+                    f"{self._output_bucket_name}/{output_prefix}"
                 )
                 self.output_location_type = "CUSTOMER_BUCKET"
             else:
