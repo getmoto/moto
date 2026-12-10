@@ -187,3 +187,122 @@ def retrieve_all_vpncs(client, filters=None):
         all_vpncs.extend(resp["VpnConnections"])
         token = resp.get("NextToken")
     return all_vpncs
+
+
+@mock_aws
+def test_create_and_delete_vpn_connection_route():
+    client = boto3.client("ec2", region_name="us-east-1")
+    cgw_id = client.create_customer_gateway(
+        Type="ipsec.1", PublicIp="205.251.242.54", BgpAsn=65534
+    )["CustomerGateway"]["CustomerGatewayId"]
+    vgw_id = client.create_vpn_gateway(Type="ipsec.1")["VpnGateway"]["VpnGatewayId"]
+    vpn_id = client.create_vpn_connection(
+        Type="ipsec.1",
+        CustomerGatewayId=cgw_id,
+        VpnGatewayId=vgw_id,
+        Options={"StaticRoutesOnly": True},
+    )["VpnConnection"]["VpnConnectionId"]
+
+    client.create_vpn_connection_route(
+        VpnConnectionId=vpn_id, DestinationCidrBlock="10.1.0.0/16"
+    )
+    client.create_vpn_connection_route(
+        VpnConnectionId=vpn_id, DestinationCidrBlock="10.2.0.0/16"
+    )
+    # creating the same route twice keeps one entry
+    client.create_vpn_connection_route(
+        VpnConnectionId=vpn_id, DestinationCidrBlock="10.2.0.0/16"
+    )
+
+    conn = client.describe_vpn_connections(VpnConnectionIds=[vpn_id])["VpnConnections"][
+        0
+    ]
+    assert conn["Options"]["StaticRoutesOnly"] is True
+    assert conn["Routes"] == [
+        {
+            "DestinationCidrBlock": "10.1.0.0/16",
+            "Source": "Static",
+            "State": "available",
+        },
+        {
+            "DestinationCidrBlock": "10.2.0.0/16",
+            "Source": "Static",
+            "State": "available",
+        },
+    ]
+
+    client.delete_vpn_connection_route(
+        VpnConnectionId=vpn_id, DestinationCidrBlock="10.1.0.0/16"
+    )
+
+    conn = client.describe_vpn_connections(VpnConnectionIds=[vpn_id])["VpnConnections"][
+        0
+    ]
+    assert [r["DestinationCidrBlock"] for r in conn["Routes"]] == ["10.2.0.0/16"]
+
+
+@mock_aws
+def test_create_vpn_connection_route_unknown_connection():
+    client = boto3.client("ec2", region_name="us-east-1")
+    with pytest.raises(ClientError) as exc:
+        client.create_vpn_connection_route(
+            VpnConnectionId="vpn-0123abcd", DestinationCidrBlock="10.1.0.0/16"
+        )
+    assert exc.value.response["Error"]["Code"] == "InvalidVpnConnectionID.NotFound"
+
+
+@mock_aws
+def test_describe_vpn_connections_by_route_destination():
+    client = boto3.client("ec2", region_name="us-east-1")
+    cgw_id = client.create_customer_gateway(
+        Type="ipsec.1", PublicIp="205.251.242.54", BgpAsn=65534
+    )["CustomerGateway"]["CustomerGatewayId"]
+    vgw_id = client.create_vpn_gateway(Type="ipsec.1")["VpnGateway"]["VpnGatewayId"]
+    vpn_ids = [
+        client.create_vpn_connection(
+            Type="ipsec.1", CustomerGatewayId=cgw_id, VpnGatewayId=vgw_id
+        )["VpnConnection"]["VpnConnectionId"]
+        for _ in range(2)
+    ]
+    client.create_vpn_connection_route(
+        VpnConnectionId=vpn_ids[0], DestinationCidrBlock="10.1.0.0/16"
+    )
+
+    conns = client.describe_vpn_connections(
+        Filters=[
+            {"Name": "route.destination-cidr-block", "Values": ["10.1.0.0/16"]},
+            {"Name": "vpn-connection-id", "Values": vpn_ids},
+        ]
+    )["VpnConnections"]
+    assert [c["VpnConnectionId"] for c in conns] == [vpn_ids[0]]
+
+
+@mock_aws
+@pytest.mark.parametrize("static_routes_only", [True, False])
+def test_create_vpn_connection_static_routes_only_option(static_routes_only):
+    client = boto3.client("ec2", region_name="us-east-1")
+    cgw_id = client.create_customer_gateway(
+        Type="ipsec.1", PublicIp="205.251.242.54", BgpAsn=65534
+    )["CustomerGateway"]["CustomerGatewayId"]
+    vgw_id = client.create_vpn_gateway(Type="ipsec.1")["VpnGateway"]["VpnGatewayId"]
+    vpn_id = client.create_vpn_connection(
+        Type="ipsec.1",
+        CustomerGatewayId=cgw_id,
+        VpnGatewayId=vgw_id,
+        Options={"StaticRoutesOnly": static_routes_only},
+    )["VpnConnection"]["VpnConnectionId"]
+
+    conn = client.describe_vpn_connections(VpnConnectionIds=[vpn_id])["VpnConnections"][
+        0
+    ]
+    assert conn["Options"]["StaticRoutesOnly"] is static_routes_only
+
+    filtered = client.describe_vpn_connections(
+        Filters=[
+            {
+                "Name": "option.static-routes-only",
+                "Values": [str(static_routes_only).lower()],
+            }
+        ]
+    )["VpnConnections"]
+    assert [c["VpnConnectionId"] for c in filtered] == [vpn_id]
