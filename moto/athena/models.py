@@ -7,6 +7,8 @@ from typing import Any
 from moto.athena.exceptions import (
     InvalidRequestException,
     MetadataException,
+    NamedQueryNotFound,
+    PreparedStatementNotFound,
     QueryExecutionNotFound,
     QueryStillRunning,
 )
@@ -550,8 +552,10 @@ class AthenaBackend(BaseBackend, TaggableResourcesMixin):
         self.named_queries[nq.id] = nq
         return nq.id
 
-    def get_named_query(self, query_id: str) -> NamedQuery | None:
-        return self.named_queries[query_id] if query_id in self.named_queries else None
+    def get_named_query(self, query_id: str) -> NamedQuery:
+        if query_id not in self.named_queries:
+            raise NamedQueryNotFound(query_id=query_id)
+        return self.named_queries[query_id]
 
     def list_data_catalogs(self) -> list[dict[str, str]]:
         return [
@@ -612,12 +616,14 @@ class AthenaBackend(BaseBackend, TaggableResourcesMixin):
 
     def get_prepared_statement(
         self, statement_name: str, work_group: WorkGroup
-    ) -> PreparedStatement | None:
+    ) -> PreparedStatement:
         if statement_name in self.prepared_statements:
             ps = self.prepared_statements[statement_name]
             if ps.workgroup == work_group:
                 return ps
-        return None
+        raise PreparedStatementNotFound(
+            statement_name=statement_name, work_group=work_group
+        )
 
     def get_query_runtime_statistics(self, query_execution_id: str) -> Execution | None:
         if query_execution_id in self.executions:
