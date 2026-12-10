@@ -370,6 +370,7 @@ class FakeDelegatedAdministrator(BaseModel):
         "guardduty.amazonaws.com",
         "access-analyzer.amazonaws.com",
         "macie.amazonaws.com",
+        "securitylake.amazonaws.com",
         "servicecatalog.amazonaws.com",
         "ssm.amazonaws.com",
     ]
