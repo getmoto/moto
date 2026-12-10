@@ -40,6 +40,84 @@ def test_copy_key(key_name):
     assert resp["Body"].read() == b"some value"
 
 
+@pytest.mark.parametrize("versioned", [False, True])
+@pytest.mark.parametrize("condition", ["If-Match", "If-None-Match"])
+@mock_aws
+def test_copy_object_rejects_unmet_destination_condition(versioned, condition):
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    bucket = str(uuid4())
+    client.create_bucket(Bucket=bucket)
+    if versioned:
+        enable_versioning(bucket, client)
+
+    source_etag = client.put_object(Bucket=bucket, Key="source", Body=b"new content")[
+        "ETag"
+    ]
+    target = {"Bucket": bucket, "Key": "destination"}
+    original = client.put_object(**target, Body=b"keep this content")
+    assert source_etag != original["ETag"]
+    precondition = (
+        {"IfMatch": source_etag} if condition == "If-Match" else {"IfNoneMatch": "*"}
+    )
+
+    with pytest.raises(ClientError) as exc:
+        client.copy_object(**target, CopySource=f"{bucket}/source", **precondition)
+
+    assert exc.value.response["ResponseMetadata"]["HTTPStatusCode"] == 412
+    assert exc.value.response["Error"]["Code"] == "PreconditionFailed"
+    assert exc.value.response["Error"]["Condition"] == condition
+    assert client.get_object(**target)["Body"].read() == b"keep this content"
+    if versioned:
+        versions = client.list_object_versions(Bucket=bucket, Prefix="destination")[
+            "Versions"
+        ]
+        assert [version["VersionId"] for version in versions] == [original["VersionId"]]
+
+
+@pytest.mark.parametrize("etag_quoted", [True, False])
+@mock_aws
+def test_copy_object_accepts_matching_destination_etag(etag_quoted):
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    bucket = str(uuid4())
+    client.create_bucket(Bucket=bucket)
+    client.put_object(Bucket=bucket, Key="source", Body=b"new content")
+    target = {"Bucket": bucket, "Key": "destination"}
+    etag = client.put_object(**target, Body=b"old content")["ETag"]
+
+    result = client.copy_object(
+        **target,
+        CopySource=f"{bucket}/source",
+        IfMatch=etag if etag_quoted else etag.strip('"'),
+    )
+
+    assert result["ResponseMetadata"]["HTTPStatusCode"] == 200
+    assert client.get_object(**target)["Body"].read() == b"new content"
+
+
+@pytest.mark.parametrize("delete_marker", [False, True])
+@mock_aws
+def test_copy_object_destination_conditions_without_a_current_object(delete_marker):
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    bucket = str(uuid4())
+    client.create_bucket(Bucket=bucket)
+    source = f"{bucket}/source"
+    etag = client.put_object(Bucket=bucket, Key="source", Body=b"new content")["ETag"]
+    target = {"Bucket": bucket, "Key": "destination"}
+    if delete_marker:
+        enable_versioning(bucket, client)
+        etag = client.put_object(**target, Body=b"old content")["ETag"]
+        assert client.delete_object(**target)["DeleteMarker"]
+
+    with pytest.raises(ClientError) as exc:
+        client.copy_object(**target, CopySource=source, IfMatch=etag)
+
+    assert exc.value.response["ResponseMetadata"]["HTTPStatusCode"] == 404
+    assert exc.value.response["Error"]["Code"] == "NoSuchKey"
+    result = client.copy_object(**target, CopySource=source, IfNoneMatch="*")
+    assert result["ResponseMetadata"]["HTTPStatusCode"] == 200
+    assert client.get_object(**target)["Body"].read() == b"new content"
+
+
 @pytest.mark.aws_verified
 @s3_aws_verified
 def test_copy_key_with_args(bucket_name=None):
