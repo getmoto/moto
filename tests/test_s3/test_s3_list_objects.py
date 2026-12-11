@@ -88,3 +88,68 @@ def test_list_object_versions_with_custom_limit():
     )
     assert page2["MaxKeys"] == 5
     assert len(page2["Contents"]) == 3
+
+
+@mock_aws
+def test_list_objects_v1_delimiter_pagination_merges_prefixes_and_keys():
+    s3_client = boto3.client("s3", region_name="us-east-1")
+    s3_client.create_bucket(Bucket="mybucket")
+    for key in ["a/1", "a/2", "b", "c/1", "d", "e/1"]:
+        s3_client.put_object(Bucket="mybucket", Key=key, Body=b"x")
+
+    seen = []
+    marker = ""
+    pages = 0
+    while True:
+        resp = s3_client.list_objects(
+            Bucket="mybucket", Delimiter="/", MaxKeys=2, Marker=marker
+        )
+        pages += 1
+        page = [p["Prefix"] for p in resp.get("CommonPrefixes", [])] + [
+            c["Key"] for c in resp.get("Contents", [])
+        ]
+        assert len(page) <= 2
+        seen.extend(page)
+        if not resp["IsTruncated"]:
+            break
+        marker = resp["NextMarker"]
+        assert pages < 10
+
+    assert sorted(seen) == ["a/", "b", "c/", "d", "e/"]
+    assert len(seen) == 5
+
+
+@mock_aws
+def test_list_objects_v1_marker_filters_common_prefixes():
+    s3_client = boto3.client("s3", region_name="us-east-1")
+    s3_client.create_bucket(Bucket="mybucket")
+    for key in ["a/1", "b/1", "c/1"]:
+        s3_client.put_object(Bucket="mybucket", Key=key, Body=b"x")
+
+    resp = s3_client.list_objects(Bucket="mybucket", Delimiter="/", Marker="b/")
+
+    assert [p["Prefix"] for p in resp["CommonPrefixes"]] == ["c/"]
+
+
+@mock_aws
+@pytest.mark.parametrize("prefix", ["", "p/"])
+def test_list_objects_delimiter_skips_prefix_with_only_delete_markers(prefix):
+    s3_client = boto3.client("s3", region_name="us-east-1")
+    s3_client.create_bucket(Bucket="mybucket")
+    s3_client.put_bucket_versioning(
+        Bucket="mybucket", VersioningConfiguration={"Status": "Enabled"}
+    )
+    for key in [f"{prefix}gone/1", f"{prefix}live/1", f"{prefix}top"]:
+        s3_client.put_object(Bucket="mybucket", Key=key, Body=b"x")
+    s3_client.delete_object(Bucket="mybucket", Key=f"{prefix}gone/1")
+
+    v1 = s3_client.list_objects(Bucket="mybucket", Prefix=prefix, Delimiter="/")
+    assert [p["Prefix"] for p in v1["CommonPrefixes"]] == [f"{prefix}live/"]
+
+    v2 = s3_client.list_objects_v2(
+        Bucket="mybucket", Prefix=prefix, Delimiter="/", MaxKeys=2
+    )
+    assert [p["Prefix"] for p in v2["CommonPrefixes"]] == [f"{prefix}live/"]
+    assert [c["Key"] for c in v2["Contents"]] == [f"{prefix}top"]
+    assert v2["KeyCount"] == 2
+    assert v2["IsTruncated"] is False
