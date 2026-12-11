@@ -554,14 +554,6 @@ class NoSuchWebsiteConfiguration(S3ClientError):
         self.bucket_name = bucket_name
 
 
-class ServerSideEncryptionConfigurationNotFoundError(S3ClientError):
-    code = "ServerSideEncryptionConfigurationNotFoundError"
-
-    def __init__(self, bucket_name: str):
-        super().__init__("The server side encryption configuration was not found")
-        self.bucket_name = bucket_name
-
-
 class BucketAlreadyOwnedByYou(S3ClientError):
     code = "BucketAlreadyOwnedByYou"
 
