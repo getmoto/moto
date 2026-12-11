@@ -260,3 +260,50 @@ def test_list_hosted_zones_by_vpc_pagination():
     # Every zone seen exactly once
     assert len(collected) == 3
     assert set(collected) == expected_names
+
+
+@mock_aws
+def test_list_hosted_zones_by_vpc_includes_other_accounts():
+    region = "us-east-1"
+    ec2c = boto3.client("ec2", region_name=region)
+    vpc_id = ec2c.create_vpc(CidrBlock="10.1.0.0/16")["Vpc"]["VpcId"]
+
+    # Zone owned by the default account
+    conn = boto3.client("route53", region_name=region)
+    conn.create_hosted_zone(
+        Name="mine.example.",
+        CallerReference="ref-mine",
+        HostedZoneConfig={"PrivateZone": True},
+        VPC={"VPCRegion": region, "VPCId": vpc_id},
+    )
+
+    # Zone owned by a second account, associated with the same VPC
+    other_account = "222233334444"
+    sts = boto3.client("sts", region_name=region)
+    creds = sts.assume_role(
+        RoleArn=f"arn:aws:iam::{other_account}:role/other",
+        RoleSessionName="other",
+    )["Credentials"]
+    other_conn = boto3.client(
+        "route53",
+        region_name=region,
+        aws_access_key_id=creds["AccessKeyId"],
+        aws_secret_access_key=creds["SecretAccessKey"],
+        aws_session_token=creds["SessionToken"],
+    )
+    other_conn.create_hosted_zone(
+        Name="other.example.",
+        CallerReference="ref-other",
+        HostedZoneConfig={"PrivateZone": True},
+        VPC={"VPCRegion": region, "VPCId": vpc_id},
+    )
+
+    # The VPC owner should see both zones, each with the right owner
+    response = conn.list_hosted_zones_by_vpc(VPCId=vpc_id, VPCRegion=region)
+    owners = {
+        z["Name"]: z["Owner"]["OwningAccount"] for z in response["HostedZoneSummaries"]
+    }
+    assert owners == {
+        "mine.example.": "123456789012",
+        "other.example.": other_account,
+    }

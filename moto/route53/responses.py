@@ -95,7 +95,6 @@ class Route53(BaseResponse):
             "NextToken": next_token,
         }
         return ActionResult(result)
-        
 
     def get_hosted_zone_count(self) -> ActionResult:
         num_zones = self.backend.get_hosted_zone_count()
