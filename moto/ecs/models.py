@@ -11,6 +11,7 @@ from moto.core.utils import pascal_to_camelcase, remap_nested_keys, utcnow
 from moto.ec2 import ec2_backends
 from moto.moto_api._internal import mock_random
 from moto.moto_api._internal.managed_state_model import ManagedState
+from moto.utilities.paginator import paginate
 from moto.utilities.utils import ARN_PARTITION_REGEX, get_partition
 
 from ..ec2.exceptions import InvalidSecurityGroupNotFoundError, InvalidSubnetIdError
@@ -28,6 +29,15 @@ from .exceptions import (
     TaskSetNotFoundException,
     UnknownAccountSettingException,
 )
+
+PAGINATION_MODEL = {
+    "list_task_definitions": {
+        "input_token": "next_token",
+        "limit_key": "max_results",
+        "limit_default": 100,
+        "unique_attribute": "arn",
+    },
+}
 
 
 class AccountSetting(BaseModel):
@@ -1207,22 +1217,25 @@ class EC2ContainerServiceBackend(BaseBackend, TaggableResourcesMixin):
             ):
                 raise TaskDefinitionMemoryError(cd["name"])
 
+    @paginate(pagination_model=PAGINATION_MODEL)
     def list_task_definitions(
-        self, family_prefix: str, status: str = "ACTIVE"
+        self,
+        family_prefix: str | None,
+        status: str = "ACTIVE",
+        sort: str = "ASC",
     ) -> list[str]:
-        task_arns = []
-        for task_definition_list in self.task_definitions.values():
-            task_arns.extend(
-                [
-                    task_definition.arn
-                    for task_definition in task_definition_list.values()
-                    if (
-                        family_prefix is None or task_definition.family == family_prefix
-                    )
-                    and task_definition.status == status
-                ]
-            )
-        return task_arns
+        task_definitions = [
+            task_definition
+            for revisions in self.task_definitions.values()
+            for task_definition in revisions.values()
+            if (family_prefix is None or task_definition.family == family_prefix)
+            and task_definition.status == status
+        ]
+        # Revisions are sorted numerically: app:2 comes before app:10
+        task_definitions.sort(
+            key=lambda td: (td.family, td.revision), reverse=sort == "DESC"
+        )
+        return [task_definition.arn for task_definition in task_definitions]
 
     def deregister_task_definition(self, task_definition_str: str) -> TaskDefinition:
         task_definition_name = task_definition_str.split("/")[-1]
@@ -1544,7 +1557,11 @@ class EC2ContainerServiceBackend(BaseBackend, TaggableResourcesMixin):
             )
 
         if family:
-            task_definition_arns = self.list_task_definitions(family)
+            task_definition_arns = [
+                task_definition.arn
+                for task_definition in self.task_definitions.get(family, {}).values()
+                if task_definition.status == "ACTIVE"
+            ]
             filtered_tasks = list(
                 filter(
                     lambda t: t.task_definition_arn in task_definition_arns,
