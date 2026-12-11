@@ -1652,6 +1652,62 @@ def test_can_list_secret_version_ids():
     assert [first_version_id, second_version_id].sort() == returned_version_ids.sort()
 
 
+@mock_aws
+def test_list_secret_version_ids_include_deprecated():
+    conn = boto3.client("secretsmanager", region_name="us-east-1")
+    deprecated = conn.create_secret(Name=DEFAULT_SECRET_NAME, SecretString="v1")
+    previous = conn.put_secret_value(SecretId=DEFAULT_SECRET_NAME, SecretString="v2")
+    current = conn.put_secret_value(SecretId=DEFAULT_SECRET_NAME, SecretString="v3")
+
+    # Versions without staging labels are excluded by default
+    for kwargs in ({}, {"IncludeDeprecated": False}):
+        resp = conn.list_secret_version_ids(SecretId=DEFAULT_SECRET_NAME, **kwargs)
+        assert {v["VersionId"]: v["VersionStages"] for v in resp["Versions"]} == {
+            previous["VersionId"]: ["AWSPREVIOUS"],
+            current["VersionId"]: ["AWSCURRENT"],
+        }
+
+    resp = conn.list_secret_version_ids(
+        SecretId=DEFAULT_SECRET_NAME, IncludeDeprecated=True
+    )
+    assert {v["VersionId"] for v in resp["Versions"]} == {
+        deprecated["VersionId"],
+        previous["VersionId"],
+        current["VersionId"],
+    }
+
+
+@mock_aws
+def test_list_secret_version_ids_pagination():
+    conn = boto3.client("secretsmanager", region_name="us-east-1")
+    versions = [conn.create_secret(Name=DEFAULT_SECRET_NAME, SecretString="v0")]
+    for idx in range(1, 5):
+        versions.append(
+            conn.put_secret_value(SecretId=DEFAULT_SECRET_NAME, SecretString=f"v{idx}")
+        )
+    kwargs = {
+        "SecretId": DEFAULT_SECRET_NAME,
+        "IncludeDeprecated": True,
+        "MaxResults": 2,
+    }
+
+    page1 = conn.list_secret_version_ids(**kwargs)
+    page2 = conn.list_secret_version_ids(**kwargs, NextToken=page1["NextToken"])
+    page3 = conn.list_secret_version_ids(**kwargs, NextToken=page2["NextToken"])
+    assert "NextToken" not in page3
+
+    pages = [page1["Versions"], page2["Versions"], page3["Versions"]]
+    assert [len(page) for page in pages] == [2, 2, 1]
+    assert {v["VersionId"] for page in pages for v in page} == {
+        v["VersionId"] for v in versions
+    }
+
+    # Versions that are filtered out do not count towards MaxResults
+    resp = conn.list_secret_version_ids(SecretId=DEFAULT_SECRET_NAME, MaxResults=2)
+    assert len(resp["Versions"]) == 2
+    assert "NextToken" not in resp
+
+
 @aws_verified
 @pytest.mark.aws_verified
 def test_create_duplicate_secret_without_specifying_token():
