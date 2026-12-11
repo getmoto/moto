@@ -118,6 +118,66 @@ def test_list_hosted_zones_by_vpc():
 
 
 @mock_aws
+def test_list_hosted_zones_by_vpc_other_account_and_pagination():
+    region = "us-east-1"
+    ec2c = boto3.client("ec2", region_name=region)
+    vpc_id = ec2c.create_vpc(CidrBlock="10.1.0.0/16")["Vpc"]["VpcId"]
+    conn = boto3.client("route53", region_name=region)
+    for i in range(3):
+        conn.create_hosted_zone(
+            Name=f"zone{i}.example.",
+            CallerReference=f"ref{i}",
+            HostedZoneConfig={"PrivateZone": True},
+            VPC={"VPCRegion": region, "VPCId": vpc_id},
+        )
+    # A private zone owned by another account, associated with the same VPC
+    creds = boto3.client("sts", region_name=region).assume_role(
+        RoleArn="arn:aws:iam::222233334444:role/other", RoleSessionName="other"
+    )["Credentials"]
+    other = boto3.client(
+        "route53",
+        region_name=region,
+        aws_access_key_id=creds["AccessKeyId"],
+        aws_secret_access_key=creds["SecretAccessKey"],
+        aws_session_token=creds["SessionToken"],
+    )
+    other.create_hosted_zone(
+        Name="other.example.",
+        CallerReference="ref-other",
+        HostedZoneConfig={"PrivateZone": True},
+        VPC={"VPCRegion": region, "VPCId": vpc_id},
+    )
+
+    # All four zones are listed, with the owning account of each
+    response = conn.list_hosted_zones_by_vpc(VPCId=vpc_id, VPCRegion=region)
+    owners = {
+        z["Name"]: z["Owner"]["OwningAccount"]
+        for z in response["HostedZoneSummaries"]
+    }
+    assert owners == {
+        "zone0.example.": "123456789012",
+        "zone1.example.": "123456789012",
+        "zone2.example.": "123456789012",
+        "other.example.": "222233334444",
+    }
+    assert "NextToken" not in response
+
+    # MaxItems/NextToken paginate through the same list
+    seen, token = [], None
+    while True:
+        kwargs = dict(VPCId=vpc_id, VPCRegion=region, MaxItems="2")
+        if token:
+            kwargs["NextToken"] = token
+        page = conn.list_hosted_zones_by_vpc(**kwargs)
+        assert len(page["HostedZoneSummaries"]) <= 2
+        seen += [z["Name"] for z in page["HostedZoneSummaries"]]
+        token = page.get("NextToken")
+        if not token:
+            break
+    assert sorted(seen) == sorted(owners)
+
+
+@mock_aws
 def test_route53_associate_vpc():
     ec2c = boto3.client("ec2", region_name="us-east-1")
     vpc_id = ec2c.create_vpc(CidrBlock="10.1.0.0/16")["Vpc"]["VpcId"]

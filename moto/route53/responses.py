@@ -82,8 +82,12 @@ class Route53(BaseResponse):
 
     def list_hosted_zones_by_vpc(self) -> ActionResult:
         vpc_id = self._get_param("VPCId")
-        zones = self.backend.list_hosted_zones_by_vpc(vpc_id)
-        result = {"HostedZoneSummaries": zones}
+        max_items = self._get_int_param("MaxItems")
+        next_token = self._get_param("NextToken")
+        zones, token = self.backend.list_hosted_zones_by_vpc(
+            vpc_id, max_items=max_items, next_token=next_token
+        )
+        result = {"HostedZoneSummaries": zones, "NextToken": token}
         return ActionResult(result)
 
     def get_hosted_zone_count(self) -> ActionResult:

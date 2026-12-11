@@ -782,25 +782,43 @@ class Route53Backend(BaseBackend):
             zones = sorted(self.zones.values(), key=sort_key)
         return dnsname, zones
 
-    def list_hosted_zones_by_vpc(self, vpc_id: str) -> list[dict[str, Any]]:
-        """
-        Pagination is not yet implemented
-        """
+    def list_hosted_zones_by_vpc(
+        self,
+        vpc_id: str,
+        max_items: int | None = None,
+        next_token: str | None = None,
+    ) -> tuple[list[dict[str, Any]], str | None]:
+        # AWS lists every private zone associated with the VPC, regardless
+        # of which account owns the zone
         zone_list = []
-        for zone in self.zones.values():
-            if zone.private_zone is True:
-                this_zone = self.get_hosted_zone(zone.id)
-                for vpc in this_zone.vpcs:
-                    if vpc["vpc_id"] == vpc_id:
+        for account_backends in route53_backends.values():
+            for backend in account_backends.values():
+                if backend.region_name != self.region_name:
+                    continue
+                for zone in backend.zones.values():
+                    if zone.private_zone is True and any(
+                        vpc["vpc_id"] == vpc_id for vpc in zone.vpcs
+                    ):
                         zone_list.append(
                             {
                                 "HostedZoneId": zone.resource_id,
                                 "Name": zone.name,
-                                "Owner": {"OwningAccount": self.account_id},
+                                "Owner": {"OwningAccount": backend.account_id},
                             }
                         )
 
-        return zone_list
+        start = 0
+        if next_token is not None:
+            ids = [z["HostedZoneId"] for z in zone_list]
+            if next_token in ids:
+                start = ids.index(next_token) + 1
+        if max_items is None:
+            return zone_list[start:], None
+        page = zone_list[start : start + max_items]
+        token = None
+        if page and start + max_items < len(zone_list):
+            token = page[-1]["HostedZoneId"]
+        return page, token
 
     def get_hosted_zone(self, id_: str) -> FakeZone:
         the_zone = self.zones.get(id_.replace("/hostedzone/", ""))
