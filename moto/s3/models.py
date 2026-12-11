@@ -14,7 +14,7 @@ import sys
 import tempfile
 import threading
 import urllib.parse
-from bisect import insort
+from bisect import bisect_right, insort
 from collections.abc import Iterator
 from enum import Enum
 from importlib import reload
@@ -553,8 +553,9 @@ class FakeMultipart(BaseModel):
         return start, start + self.completed_part_sizes[part_number - 1] - 1
 
     def list_parts(self, part_number_marker: int, max_parts: int) -> Iterator[FakeKey]:
-        max_marker = part_number_marker + max_parts
-        for part_id in self.partlist[part_number_marker:max_marker]:
+        # The marker is a part number: list the parts that come after it
+        start = bisect_right(self.partlist, part_number_marker)
+        for part_id in self.partlist[start : start + max_parts]:
             yield self.parts[part_id]
 
     def dispose(self) -> None:
@@ -2017,7 +2018,8 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         prefix: str | None,
         bucket_region: str | None,
         max_buckets: str | None,
-    ) -> list[FakeBucket]:
+        continuation_token: str | None = None,
+    ) -> tuple[list[FakeBucket], str | None]:
         buckets = self.buckets
         if prefix:
             buckets = {
@@ -2032,9 +2034,23 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
                 if bucket.region_name == bucket_region
             }
         filtered_buckets = list(buckets.values())
-        if max_buckets:
-            return filtered_buckets[: int(max_buckets)]
-        return filtered_buckets
+        if continuation_token:
+            last_bucket_name = self._pagination_tokens.get(continuation_token)
+            if last_bucket_name is not None:
+                names = [bucket.name for bucket in filtered_buckets]
+                if last_bucket_name in names:
+                    filtered_buckets = filtered_buckets[
+                        names.index(last_bucket_name) + 1 :
+                    ]
+        next_continuation_token = None
+        if max_buckets and len(filtered_buckets) > int(max_buckets):
+            filtered_buckets = filtered_buckets[: int(max_buckets)]
+            if filtered_buckets:
+                next_continuation_token = str(random.uuid4())
+                self._pagination_tokens[next_continuation_token] = (
+                    filtered_buckets[-1].name
+                )
+        return filtered_buckets, next_continuation_token
 
     def get_bucket(self, bucket_name: str) -> FakeBucket:
         if bucket_name in self.buckets:
@@ -2698,7 +2714,8 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         self, bucket_name: str, multipart_id: str, next_part_number_marker: int
     ) -> bool:
         bucket = self.get_bucket(bucket_name)
-        return len(bucket.multiparts[multipart_id].parts) > next_part_number_marker
+        parts_list = bucket.multiparts[multipart_id].partlist
+        return bool(parts_list) and parts_list[-1] > next_part_number_marker
 
     def create_multipart_upload(
         self,
