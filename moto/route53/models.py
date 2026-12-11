@@ -782,10 +782,8 @@ class Route53Backend(BaseBackend):
             zones = sorted(self.zones.values(), key=sort_key)
         return dnsname, zones
 
+    @paginate(pagination_model=PAGINATION_MODEL)
     def list_hosted_zones_by_vpc(self, vpc_id: str) -> list[dict[str, Any]]:
-        """
-        Pagination is not yet implemented
-        """
         zone_list = []
         for zone in self.zones.values():
             if zone.private_zone is True:
