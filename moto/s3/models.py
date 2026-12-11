@@ -2018,7 +2018,8 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         prefix: str | None,
         bucket_region: str | None,
         max_buckets: str | None,
-    ) -> list[FakeBucket]:
+        continuation_token: str | None = None,
+    ) -> tuple[list[FakeBucket], str | None]:
         buckets = self.buckets
         if prefix:
             buckets = {
@@ -2033,9 +2034,23 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
                 if bucket.region_name == bucket_region
             }
         filtered_buckets = list(buckets.values())
-        if max_buckets:
-            return filtered_buckets[: int(max_buckets)]
-        return filtered_buckets
+        if continuation_token:
+            last_bucket_name = self._pagination_tokens.get(continuation_token)
+            if last_bucket_name is not None:
+                names = [bucket.name for bucket in filtered_buckets]
+                if last_bucket_name in names:
+                    filtered_buckets = filtered_buckets[
+                        names.index(last_bucket_name) + 1 :
+                    ]
+        next_continuation_token = None
+        if max_buckets and len(filtered_buckets) > int(max_buckets):
+            filtered_buckets = filtered_buckets[: int(max_buckets)]
+            if filtered_buckets:
+                next_continuation_token = str(random.uuid4())
+                self._pagination_tokens[next_continuation_token] = (
+                    filtered_buckets[-1].name
+                )
+        return filtered_buckets, next_continuation_token
 
     def get_bucket(self, bucket_name: str) -> FakeBucket:
         if bucket_name in self.buckets:

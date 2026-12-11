@@ -3654,6 +3654,35 @@ def test_list_buckets_with_max_buckets():
 
 
 @mock_aws
+@pytest.mark.requires_clean_slate
+def test_list_buckets_pagination():
+    client = boto3.client("s3", region_name="us-east-1")
+    buckets = [str(uuid.uuid4()) for _ in range(3)]
+    for bucket in buckets:
+        client.create_bucket(Bucket=bucket)
+
+    first = client.list_buckets(MaxBuckets=1)
+    assert [b["Name"] for b in first["Buckets"]] == buckets[:1]
+    assert "ContinuationToken" in first
+
+    second = client.list_buckets(
+        MaxBuckets=1, ContinuationToken=first["ContinuationToken"]
+    )
+    assert [b["Name"] for b in second["Buckets"]] == buckets[1:2]
+    assert "ContinuationToken" in second
+
+    third = client.list_buckets(
+        MaxBuckets=1, ContinuationToken=second["ContinuationToken"]
+    )
+    assert [b["Name"] for b in third["Buckets"]] == buckets[2:]
+    assert "ContinuationToken" not in third
+
+    paginator = client.get_paginator("list_buckets")
+    pages = paginator.paginate(PaginationConfig={"PageSize": 1})
+    assert [b["Name"] for page in pages for b in page["Buckets"]] == buckets
+
+
+@mock_aws
 def test_list_buckets_with_prefix():
     client = boto3.client("s3", region_name="us-east-1")
     prefix = "prefix"
