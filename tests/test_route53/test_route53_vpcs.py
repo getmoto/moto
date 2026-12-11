@@ -218,3 +218,92 @@ def test_route53_disassociate_last_vpc():
         err["Message"]
         == "The VPC that you're trying to disassociate from the private hosted zone is the last VPC that is associated with the hosted zone. Amazon Route 53 doesn't support disassociating the last VPC from a hosted zone."
     )
+
+
+@mock_aws
+def test_list_hosted_zones_by_vpc_pagination():
+    region = "us-east-1"
+    ec2c = boto3.client("ec2", region_name=region)
+    vpc_id = ec2c.create_vpc(CidrBlock="10.1.0.0/16")["Vpc"]["VpcId"]
+
+    conn = boto3.client("route53", region_name=region)
+    expected_names = set()
+    for zone in ["a", "b", "c"]:
+        zone_name = f"test.{zone}.com."
+        conn.create_hosted_zone(
+            Name=zone_name,
+            CallerReference=f"ref-{zone}",
+            HostedZoneConfig={"PrivateZone": True, "Comment": f"test {zone}"},
+            VPC={"VPCRegion": region, "VPCId": vpc_id},
+        )
+        expected_names.add(zone_name)
+
+    # First page: exactly one zone, plus a token for the next page
+    response = conn.list_hosted_zones_by_vpc(
+        VPCId=vpc_id, VPCRegion=region, MaxItems="1"
+    )
+    assert len(response["HostedZoneSummaries"]) == 1
+    assert "NextToken" in response
+
+    # Follow the tokens until there are no more pages
+    collected = [z["Name"] for z in response["HostedZoneSummaries"]]
+    while "NextToken" in response:
+        response = conn.list_hosted_zones_by_vpc(
+            VPCId=vpc_id,
+            VPCRegion=region,
+            MaxItems="1",
+            NextToken=response["NextToken"],
+        )
+        assert len(response["HostedZoneSummaries"]) <= 1
+        collected.extend(z["Name"] for z in response["HostedZoneSummaries"])
+
+    # Every zone seen exactly once
+    assert len(collected) == 3
+    assert set(collected) == expected_names
+
+
+@mock_aws
+def test_list_hosted_zones_by_vpc_includes_other_accounts():
+    region = "us-east-1"
+    ec2c = boto3.client("ec2", region_name=region)
+    vpc_id = ec2c.create_vpc(CidrBlock="10.1.0.0/16")["Vpc"]["VpcId"]
+
+    # Zone owned by the default account
+    conn = boto3.client("route53", region_name=region)
+    conn.create_hosted_zone(
+        Name="mine.example.",
+        CallerReference="ref-mine",
+        HostedZoneConfig={"PrivateZone": True},
+        VPC={"VPCRegion": region, "VPCId": vpc_id},
+    )
+
+    # Zone owned by a second account, associated with the same VPC
+    other_account = "222233334444"
+    sts = boto3.client("sts", region_name=region)
+    creds = sts.assume_role(
+        RoleArn=f"arn:aws:iam::{other_account}:role/other",
+        RoleSessionName="other",
+    )["Credentials"]
+    other_conn = boto3.client(
+        "route53",
+        region_name=region,
+        aws_access_key_id=creds["AccessKeyId"],
+        aws_secret_access_key=creds["SecretAccessKey"],
+        aws_session_token=creds["SessionToken"],
+    )
+    other_conn.create_hosted_zone(
+        Name="other.example.",
+        CallerReference="ref-other",
+        HostedZoneConfig={"PrivateZone": True},
+        VPC={"VPCRegion": region, "VPCId": vpc_id},
+    )
+
+    # The VPC owner should see both zones, each with the right owner
+    response = conn.list_hosted_zones_by_vpc(VPCId=vpc_id, VPCRegion=region)
+    owners = {
+        z["Name"]: z["Owner"]["OwningAccount"] for z in response["HostedZoneSummaries"]
+    }
+    assert owners == {
+        "mine.example.": "123456789012",
+        "other.example.": other_account,
+    }

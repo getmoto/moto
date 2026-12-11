@@ -16,6 +16,13 @@ PAGINATION_MODEL = {
         "unique_attribute": "hosted_zone_id",
         "fail_on_invalid_token": InvalidPaginationToken,
     },
+    "list_hosted_zones_by_vpc": {
+        "input_token": "next_token",
+        "limit_key": "max_results",
+        "limit_default": 100,
+        "unique_attribute": "HostedZoneId",
+        "fail_on_invalid_token": InvalidPaginationToken,
+    },
 }
 
 
