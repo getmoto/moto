@@ -50,6 +50,7 @@ from moto.s3.exceptions import (
     HeadOnDeleteMarker,
     InvalidBucketName,
     InvalidBucketState,
+    InvalidContinuationToken,
     InvalidNotificationDestination,
     InvalidNotificationEvent,
     InvalidObjectState,
@@ -69,6 +70,7 @@ from moto.s3.exceptions import (
     NoSuchUpload,
     ObjectLockConfigurationNotFoundError,
 )
+from moto.utilities.paginator import paginate
 from moto.utilities.tagging_service import TaggingService
 from moto.utilities.utils import PARTITION_NAMES, LowercaseDict, get_partition, md5_hash
 
@@ -2013,11 +2015,19 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         self.table_buckets[bucket_name] = new_bucket
         return new_bucket
 
+    @paginate(
+        {
+            "list_buckets": {
+                "input_token": "continuation_token",
+                "limit_key": "max_buckets",
+                "limit_default": sys.maxsize,
+                "unique_attribute": "name",
+                "fail_on_invalid_token": InvalidContinuationToken,
+            }
+        }
+    )
     def list_buckets(
-        self,
-        prefix: str | None,
-        bucket_region: str | None,
-        max_buckets: str | None,
+        self, prefix: str | None, bucket_region: str | None
     ) -> list[FakeBucket]:
         buckets = self.buckets
         if prefix:
@@ -2032,10 +2042,7 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
                 for name, bucket in buckets.items()
                 if bucket.region_name == bucket_region
             }
-        filtered_buckets = list(buckets.values())
-        if max_buckets:
-            return filtered_buckets[: int(max_buckets)]
-        return filtered_buckets
+        return list(buckets.values())
 
     def get_bucket(self, bucket_name: str) -> FakeBucket:
         if bucket_name in self.buckets:
