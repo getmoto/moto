@@ -1,5 +1,10 @@
 from moto.core.common_types import TYPE_RESPONSE
-from moto.core.responses import ActionResult, BaseResponse, EmptyResult
+from moto.core.responses import (
+    ActionResult,
+    BaseResponse,
+    EmptyResult,
+    PaginatedResult,
+)
 from moto.ec2.utils import parse_user_data
 from moto.utilities.aws_headers import amz_crc32
 
@@ -51,26 +56,8 @@ class AutoScalingResponse(BaseResponse):
         all_launch_configurations = (
             self.autoscaling_backend.describe_launch_configurations(names)
         )
-        marker = self._get_param("NextToken")
-        all_names = [lc.name for lc in all_launch_configurations]
-        if marker:
-            start = all_names.index(marker) + 1
-        else:
-            start = 0
-        # the default is 100, but using 50 to make testing easier
-        max_records = self._get_int_param("MaxRecords") or 50
-        launch_configurations_resp = all_launch_configurations[
-            start : start + max_records
-        ]
-        next_token = None
-        if len(all_launch_configurations) > start + max_records:
-            next_token = launch_configurations_resp[-1].name
-
-        result = {
-            "LaunchConfigurations": launch_configurations_resp,
-            "NextToken": next_token,
-        }
-        return ActionResult(result)
+        result = {"LaunchConfigurations": all_launch_configurations}
+        return PaginatedResult(result)
 
     def delete_launch_configuration(self) -> ActionResult:
         launch_configurations_name = self._get_param("LaunchConfigurationName")
@@ -217,25 +204,12 @@ class AutoScalingResponse(BaseResponse):
 
     def describe_auto_scaling_groups(self) -> ActionResult:
         names = self._get_param("AutoScalingGroupNames", [])
-        token = self._get_param("NextToken")
         filters = self._get_param("Filters", [])
         all_groups = self.autoscaling_backend.describe_auto_scaling_groups(
             names, filters=filters
         )
-        all_names = [group.name for group in all_groups]
-        if token:
-            start = all_names.index(token) + 1
-        else:
-            start = 0
-        max_records = self._get_int_param("MaxRecords", 50)
-        if max_records > 100:
-            raise ValueError
-        groups = all_groups[start : start + max_records]
-        next_token = None
-        if max_records and len(all_groups) > start + max_records:
-            next_token = groups[-1].name
-        result = {"AutoScalingGroups": groups, "NextToken": next_token}
-        return ActionResult(result)
+        result = {"AutoScalingGroups": all_groups}
+        return PaginatedResult(result)
 
     def update_auto_scaling_group(self) -> ActionResult:
         self.autoscaling_backend.update_auto_scaling_group(
@@ -423,8 +397,8 @@ class AutoScalingResponse(BaseResponse):
     def describe_tags(self) -> ActionResult:
         filters = self._get_param("Filters", [])
         tags = self.autoscaling_backend.describe_tags(filters=filters)
-        result = {"Tags": tags, "NextToken": None}
-        return ActionResult(result)
+        result = {"Tags": tags}
+        return PaginatedResult(result)
 
     def enable_metrics_collection(self) -> ActionResult:
         group_name = self._get_param("AutoScalingGroupName")

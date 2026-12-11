@@ -31,10 +31,10 @@ from moto.eks.models import (
     NODEGROUP_EXISTS_MSG,
     NODEGROUP_NOT_FOUND_MSG,
 )
-from moto.eks.responses import DEFAULT_MAX_RESULTS
 from moto.moto_api._internal import mock_random
 
 from .test_eks_constants import (
+    DEFAULT_MAX_RESULTS,
     DEFAULT_NAMESPACE,
     DISK_SIZE,
     INSTANCE_TYPES,
@@ -217,8 +217,11 @@ def test_list_tags_returns_all(ClusterBuilder):
 def test_list_tags_returns_all_after_delete(ClusterBuilder):
     client, generated_test_data = ClusterBuilder(BatchCountSize.SINGLE)
     cluster_arn = generated_test_data.cluster_describe_output[ClusterAttributes.ARN]
-    client.tag_resource(resourceArn=cluster_arn, tags={"key1": "val1", "key2": "val2"})
-    client.untag_resource(resourceArn=cluster_arn, tagKeys=["key1"])
+    client.tag_resource(
+        resourceArn=cluster_arn,
+        tags={"key1": "val1", "key2": "val2", "key3": "val3"},
+    )
+    client.untag_resource(resourceArn=cluster_arn, tagKeys=["key1", "key3"])
     result = client.list_tags_for_resource(resourceArn=cluster_arn)
     assert len(result["tags"]) == 1
     assert result["tags"] == {"key2": "val2"}
@@ -668,6 +671,20 @@ def test_create_nodegroup_saves_provided_parameters(NodegroupBuilder):
 
 
 @mock_aws
+def test_list_nodegroups_throws_exception_when_cluster_not_found(ClusterBuilder):
+    client, generated_test_data = ClusterBuilder()
+    expected_exception = ResourceNotFoundException
+    expected_msg = CLUSTER_NOT_FOUND_MSG.format(
+        clusterName=generated_test_data.nonexistent_cluster_name
+    )
+
+    with pytest.raises(ClientError) as raised_exception:
+        client.list_nodegroups(clusterName=generated_test_data.nonexistent_cluster_name)
+
+    assert_expected_exception(raised_exception, expected_exception, expected_msg)
+
+
+@mock_aws
 def test_describe_nodegroup_throws_exception_when_cluster_not_found(NodegroupBuilder):
     client, generated_test_data = NodegroupBuilder()
     expected_exception = ResourceNotFoundException
@@ -1072,6 +1089,22 @@ def test_create_fargate_profile_saves_provided_parameters(FargateProfileBuilder)
 
     for key, expected_value in generated_test_data.attributes_to_test:
         assert generated_test_data.fargate_describe_output[key] == expected_value
+
+
+@mock_aws
+def test_list_fargate_profile_throws_exception_when_cluster_not_found(ClusterBuilder):
+    client, generated_test_data = ClusterBuilder()
+    expected_exception = ResourceNotFoundException
+    expected_msg = CLUSTER_NOT_FOUND_MSG.format(
+        clusterName=generated_test_data.nonexistent_cluster_name
+    )
+
+    with pytest.raises(ClientError) as raised_exception:
+        client.list_fargate_profiles(
+            clusterName=generated_test_data.nonexistent_cluster_name
+        )
+
+    assert_expected_exception(raised_exception, expected_exception, expected_msg)
 
 
 @mock_aws

@@ -298,6 +298,24 @@ def test_create_20_tags_auto_scaling_group():
     )
 
 
+@mock_aws
+def test_describe_tags_paginated():
+    subnet = setup_networking()["subnet1"]
+    client = boto3.client("autoscaling", region_name="us-east-1")
+    create_asgs(client, subnet)
+
+    page1 = client.describe_tags(MaxRecords=3)
+    assert len(page1["Tags"]) == 3
+    assert "NextToken" in page1
+
+    page2 = client.describe_tags(MaxRecords=3, NextToken=page1["NextToken"])
+    assert len(page2["Tags"]) == 1
+    assert "NextToken" not in page2
+
+    all_tags = page1["Tags"] + page2["Tags"]
+    assert all_tags == client.describe_tags()["Tags"]
+
+
 def create_asgs(client, subnet):
     _ = client.create_launch_configuration(
         LaunchConfigurationName="test_launch_configuration",

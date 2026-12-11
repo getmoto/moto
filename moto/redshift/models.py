@@ -9,6 +9,7 @@ from moto.core.base_backend import BackendDict, BaseBackend
 from moto.core.common_models import BaseModel, CloudFormationModel
 from moto.core.utils import utcnow
 from moto.ec2 import ec2_backends
+from moto.ec2.models import EC2Backend
 from moto.ec2.models.security_groups import SecurityGroup as EC2SecurityGroup
 from moto.moto_api._internal import mock_random
 from moto.utilities.utils import get_partition
@@ -556,7 +557,6 @@ class RedshiftBackend(BaseBackend):
                 self.region_name,
             )
         }
-        self.ec2_backend = ec2_backends[self.account_id][self.region_name]
         self.snapshots: dict[str, Snapshot] = OrderedDict()
         self.RESOURCE_TYPE_MAP: dict[str, dict[str, TaggableResourceMixin]] = {
             "cluster": self.clusters,  # type: ignore
@@ -579,6 +579,10 @@ class RedshiftBackend(BaseBackend):
             "wlm_json_configuration": '[{"auto_wlm":true}]',
             "use_fips_ssl": "false",
         }
+
+    @property
+    def ec2_backend(self) -> EC2Backend:
+        return ec2_backends[self.account_id][self.region_name]
 
     def enable_snapshot_copy(self, **kwargs: Any) -> Cluster:
         cluster_identifier = kwargs["cluster_identifier"]

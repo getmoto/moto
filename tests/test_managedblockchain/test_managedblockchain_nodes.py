@@ -1,9 +1,12 @@
+from datetime import datetime
+
 import boto3
 import pytest
 from botocore.config import Config
 from botocore.exceptions import ClientError
 
 from moto import mock_aws
+from moto.core import DEFAULT_ACCOUNT_ID as ACCOUNT_ID
 
 from . import helpers
 
@@ -43,6 +46,11 @@ def test_create_node():
     ]
     assert get_node["Id"] == node_id
     assert get_node["AvailabilityZone"] == "us-east-1a"
+    assert get_node["StateDB"] == "CouchDB"
+    assert get_node["Arn"] == (
+        f"arn:aws:managedblockchain:us-east-1:{ACCOUNT_ID}:nodes/{node_id}"
+    )
+    assert isinstance(get_node["CreationDate"], datetime)
 
     framework = get_node["FrameworkAttributes"]
     assert framework == {

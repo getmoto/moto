@@ -1152,9 +1152,18 @@ class AutoScalingBackend(BaseBackend, TaggableResourcesMixin):
         self.scheduled_actions: dict[str, FakeScheduledAction] = OrderedDict()
         self.policies: dict[str, FakeScalingPolicy] = {}
         self.lifecycle_hooks: dict[str, LifecycleHook] = {}
-        self.ec2_backend: EC2Backend = ec2_backends[self.account_id][region_name]
-        self.elb_backend: ELBBackend = elb_backends[self.account_id][region_name]
-        self.elbv2_backend: ELBv2Backend = elbv2_backends[self.account_id][region_name]
+
+    @property
+    def ec2_backend(self) -> EC2Backend:
+        return ec2_backends[self.account_id][self.region_name]
+
+    @property
+    def elb_backend(self) -> ELBBackend:
+        return elb_backends[self.account_id][self.region_name]
+
+    @property
+    def elbv2_backend(self) -> ELBv2Backend:
+        return elbv2_backends[self.account_id][self.region_name]
 
     def create_launch_configuration(
         self,
@@ -1947,9 +1956,6 @@ class AutoScalingBackend(BaseBackend, TaggableResourcesMixin):
         return TerminateInstanceActivity(instance, original_size)
 
     def describe_tags(self, filters: list[dict[str, str]]) -> list[dict[str, str]]:
-        """
-        Pagination is not yet implemented.
-        """
         resources = self.autoscaling_groups.values()
         tags = list(itertools.chain(*[r.tags for r in resources]))
         for f in filters:

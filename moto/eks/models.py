@@ -639,9 +639,6 @@ class EKSBackend(BaseBackend):
         """
         This function currently will remove tags on an EKS cluster only.  It does not remove tags from a managed node group
         """
-        if not isinstance(tag_keys, list):
-            tag_keys = [tag_keys]
-
         try:
             cluster = next(
                 self.clusters[x]
@@ -683,24 +680,16 @@ class EKSBackend(BaseBackend):
             )
         return cluster.tags
 
-    def list_clusters(
-        self, max_results: int, next_token: str | None
-    ) -> tuple[list[Cluster], Cluster | None]:
-        return paginated_list(list(self.clusters.keys()), max_results, next_token)
+    def list_clusters(self) -> list[str]:
+        return sorted(self.clusters.keys())
 
-    def list_fargate_profiles(
-        self, cluster_name: str, max_results: int, next_token: str | None
-    ) -> tuple[list[FargateProfile], FargateProfile | None]:
-        cluster = self.clusters[cluster_name]
-        return paginated_list(
-            list(cluster.fargate_profiles.keys()), max_results, next_token
-        )
+    def list_fargate_profiles(self, cluster_name: str) -> list[str]:
+        cluster = self.describe_cluster(cluster_name)
+        return sorted(cluster.fargate_profiles.keys())
 
-    def list_nodegroups(
-        self, cluster_name: str, max_results: int, next_token: str | None
-    ) -> tuple[list[Nodegroup], Nodegroup | None]:
-        cluster = self.clusters[cluster_name]
-        return paginated_list(list(cluster.nodegroups.keys()), max_results, next_token)
+    def list_nodegroups(self, cluster_name: str) -> list[str]:
+        cluster = self.describe_cluster(cluster_name)
+        return sorted(cluster.nodegroups.keys())
 
     def update_cluster_config(
         self,
@@ -841,26 +830,6 @@ class EKSBackend(BaseBackend):
             "createdAt": utcnow(),
             "errors": [],
         }
-
-
-def paginated_list(
-    full_list: list[Any], max_results: int, next_token: str | None
-) -> tuple[list[Any], Any]:
-    """
-    Returns a tuple containing a slice of the full list
-    starting at next_token and ending with at most the
-    max_results number of elements, and the new
-    next_token which can be passed back in for the next
-    segment of the full list.
-    """
-    sorted_list = sorted(full_list)
-    list_len = len(sorted_list)
-
-    start = sorted_list.index(next_token) if next_token else 0
-    end = min(start + max_results, list_len)
-    new_next = None if end == list_len else sorted_list[end]
-
-    return sorted_list[start:end], new_next
 
 
 def validate_safe_to_delete(cluster: Cluster) -> None:

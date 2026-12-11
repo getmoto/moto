@@ -1,0 +1,21 @@
+{
+  "version": 1.0,
+  "merge": {
+    "pagination": {
+      "DescribeAutoScalingGroups": {
+        "limit_default": 50,
+        "token_strategy": "marker",
+        "unique_attribute": "name"
+      },
+      "DescribeLaunchConfigurations": {
+        "limit_default": 50,
+        "token_strategy": "marker",
+        "unique_attribute": "name"
+      },
+      "DescribeTags": {
+        "limit_default": 50,
+        "unique_attribute": ["ResourceId", "Key"]
+      }
+    }
+  }
+}
