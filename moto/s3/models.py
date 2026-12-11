@@ -34,7 +34,6 @@ from moto.core.utils import (
     iso_8601_datetime_without_milliseconds_s3,
     rfc_1123_datetime,
     unix_time,
-    unix_time_millis,
     utcnow,
 )
 from moto.moto_api._internal import mock_random as random
@@ -102,12 +101,21 @@ class TransitionDefaultMinimumObjectSize(Enum):
     VARIES_BY_STORAGE_CLASS = "varies_by_storage_class"
 
 
+def parse_lock_until(value: str) -> datetime.datetime:
+    try:
+        return datetime.datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return datetime.datetime.strptime(value, "%Y-%m-%dT%H:%M:%S.%fZ")
+
+
 class FakeDeleteMarker(BaseModel):
-    def __init__(self, key: FakeKey):
+    def __init__(self, key: FakeKey, version_id: str | None = None):
         self.key = key
         self.name = key.name
         self.last_modified = utcnow()
-        self._version_id = str(random.uuid4())
+        self._version_id = version_id or str(random.uuid4())
+        self.size = 0
+        self.etag = '"d41d8cd98f00b204e9800998ecf8427e"'
 
     @property
     def last_modified_ISO8601(self) -> str:
@@ -405,22 +413,11 @@ class FakeKey(BaseModel, ManagedState):
         if self.lock_mode == "GOVERNANCE" and governance_bypass:
             return False
 
-        if self.lock_mode in ["GOVERNANCE", "COMPLIANCE"]:
-            now = utcnow()
-            try:
-                until = datetime.datetime.strptime(
-                    self.lock_until,  # type: ignore
-                    "%Y-%m-%dT%H:%M:%SZ",
-                )
-            except ValueError:
-                until = datetime.datetime.strptime(
-                    self.lock_until,  # type: ignore
-                    "%Y-%m-%dT%H:%M:%S.%fZ",
-                )
+        return self.retention_active()
 
-            if until > now:
-                return True
-
+    def retention_active(self) -> bool:
+        if self.lock_mode in ["GOVERNANCE", "COMPLIANCE"] and self.lock_until:
+            return parse_lock_until(self.lock_until) > utcnow()
         return False
 
     def dispose(self, garbage: bool = False) -> None:
@@ -2082,7 +2079,12 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         return bucket.accelerate_configuration
 
     def put_bucket_versioning(self, bucket_name: str, status: str) -> None:
-        self.get_bucket(bucket_name).versioning_status = status
+        bucket = self.get_bucket(bucket_name)
+        if bucket.object_lock_enabled and status != "Enabled":
+            raise InvalidBucketState(
+                "An Object Lock configuration is present on this bucket, so the versioning state cannot be changed."
+            )
+        bucket.versioning_status = status
 
     def get_bucket_versioning(self, bucket_name: str) -> str | None:
         return self.get_bucket(bucket_name).versioning_status
@@ -2116,13 +2118,13 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         all_versions = list(
             itertools.chain(
                 *(
-                    copy.deepcopy(version_key)
+                    copy.deepcopy(version_key[::-1])
                     for key, version_key in bucket.keys.iterlists()
                 )
             )
         )
-        # sort by name, revert last-modified-date
-        all_versions.sort(key=lambda r: (r.name, -unix_time_millis(r.last_modified)))
+        # sort by name; the stable sort keeps the newest version of each key first
+        all_versions.sort(key=lambda r: r.name)
         last_name = None
 
         skip_versions = True
@@ -2140,11 +2142,10 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
                     # If KeyMarker is not supplied, we do not skip anything
                     skip_versions = False
                 elif not version_id_marker:
-                    # Only KeyMarker is supplied, and it will be set to the last item of the previous page
-                    # We skip all versions with ``name < key_marker``
-                    # Because our list is ordered, we keep everything where ``name >= key_marker`` (i.e.: the next page)
-                    skip_versions = version.name < key_marker
-                    continue
+                    # Only KeyMarker is supplied: list every version of the keys after it
+                    if version.name <= key_marker:
+                        continue
+                    skip_versions = False
                 elif (
                     version.name == key_marker
                     and version.version_id == version_id_marker
@@ -2436,8 +2437,19 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         key_name: str,
         version_id: str | None,
         retention: tuple[str | None, str | None],
+        bypass: bool = False,
     ) -> None:
         key = self.get_object(bucket_name, key_name, version_id=version_id)
+        if key.retention_active():  # type: ignore
+            new_mode, new_until = retention
+            shortened = new_until is None or parse_lock_until(
+                new_until
+            ) < parse_lock_until(key.lock_until)  # type: ignore
+            if key.lock_mode == "COMPLIANCE":  # type: ignore
+                if new_mode != "COMPLIANCE" or shortened:
+                    raise AccessDeniedByLock
+            elif not bypass and (new_mode is None or shortened):
+                raise AccessDeniedByLock
         key.lock_mode = retention[0]  # type: ignore
         key.lock_until = retention[1]  # type: ignore
 
@@ -2833,6 +2845,8 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
                     key_without_prefix = key_name.replace(prefix, "", 1)
                     if delimiter and delimiter in key_without_prefix:
                         # If delimiter, we need to split out folder_results
+                        if isinstance(key, FakeDeleteMarker):
+                            continue
                         key_without_delimiter = key_without_prefix.split(delimiter)[0]
                         folder_results.add(
                             f"{prefix}{key_without_delimiter}{delimiter}"
@@ -2843,6 +2857,8 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
             for key_name, key in bucket.keys.items():  # type: ignore
                 if delimiter and delimiter in key_name:
                     # If delimiter, we need to split out folder_results
+                    if isinstance(key, FakeDeleteMarker):
+                        continue
                     folder_results.add(key_name.split(delimiter)[0] + delimiter)
                 else:
                     key_results.add(key)
@@ -2853,18 +2869,25 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         key_results = sorted(key_results, key=lambda key: key.name)  # type: ignore
         folder_results = sorted(folder_results)  # type: ignore[assignment]
 
+        if not marker and max_keys is None:
+            return key_results, folder_results, False, None  # type: ignore
+
+        # keys and common prefixes share one lexical order, marker and max_keys
+        all_results = sorted(key_results + folder_results, key=self._get_name)  # type: ignore
         if marker:
             limit = self._pagination_tokens.get(marker) or marker
-            key_results = self._get_results_from_token(key_results, limit)
+            all_results = self._get_results_from_token(all_results, limit)
 
         if max_keys is not None:
-            key_results, is_truncated, next_marker = self._truncate_result(
-                key_results, max_keys
+            all_results, is_truncated, next_marker = self._truncate_result(
+                all_results, max_keys
             )
         else:
             is_truncated = False
             next_marker = None
 
+        key_results = [r for r in all_results if isinstance(r, FakeKey)]  # type: ignore
+        folder_results = [r for r in all_results if isinstance(r, str)]  # type: ignore
         return key_results, folder_results, is_truncated, next_marker
 
     def list_objects_v2(
@@ -2938,9 +2961,22 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
 
     def _set_delete_marker(self, bucket_name: str, key_name: str) -> FakeDeleteMarker:
         bucket = self.get_bucket(bucket_name)
-        delete_marker = FakeDeleteMarker(key=bucket.keys[key_name])
+        delete_marker = FakeDeleteMarker(key=self._marker_target(bucket, key_name))
         bucket.keys[key_name] = delete_marker
         return delete_marker
+
+    def _marker_target(self, bucket: FakeBucket, key_name: str) -> FakeKey:
+        if key_name in bucket.keys:
+            return bucket.keys[key_name]
+        placeholder = FakeKey(
+            name=key_name,
+            value=b"",
+            account_id=self.account_id,
+            region_name=self.region_name,
+            bucket_name=bucket.name,
+        )
+        placeholder.dispose()
+        return placeholder
 
     def delete_object_tagging(
         self, bucket_name: str, key_name: str, version_id: str | None = None
@@ -2971,8 +3007,9 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         response_meta = {}
         delete_key = bucket.keys.get(key_name)
 
+        suspended = bucket.versioning_status == "Suspended"
         try:
-            if not bucket.is_versioned:
+            if not bucket.is_versioned and not suspended:
                 bucket.keys.pop(key_name)
                 notifications.send_event(
                     self.account_id,
@@ -2981,7 +3018,28 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
                     delete_key,
                 )
             else:
-                if version_id is None:
+                if version_id is None and suspended:
+                    delete_marker = FakeDeleteMarker(
+                        key=self._marker_target(bucket, key_name), version_id="null"
+                    )
+                    bucket.keys.setlist(
+                        key_name,
+                        [
+                            key
+                            for key in bucket.keys.getlist(key_name, [])
+                            if str(key.version_id) != "null"
+                        ]
+                        + [delete_marker],
+                    )
+                    response_meta["version-id"] = delete_marker.version_id
+                    response_meta["delete-marker"] = "true"
+                    notifications.send_event(
+                        self.account_id,
+                        notifications.S3NotificationEvent.OBJECT_REMOVED_DELETE_MARKER_CREATED_EVENT,
+                        bucket,
+                        delete_marker,
+                    )
+                elif version_id is None:
                     delete_marker = self._set_delete_marker(bucket_name, key_name)
                     response_meta["version-id"] = delete_marker.version_id
                     response_meta["delete-marker"] = "true"
