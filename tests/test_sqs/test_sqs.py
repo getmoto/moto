@@ -2892,6 +2892,30 @@ def test_receive_messages_with_message_group_id():
 
 
 @mock_aws
+def test_fifo_long_poll_refreshes_pending_message_groups():
+    if settings.TEST_SERVER_MODE:
+        raise SkipTest("Cannot patch the queue in server mode")
+
+    sqs = boto3.resource("sqs", region_name=REGION)
+    queue = sqs.create_queue(
+        QueueName="long-poll.fifo",
+        Attributes={"FifoQueue": "true", "ContentBasedDeduplication": "true"},
+    )
+
+    def receive_while_waiting(timeout):
+        queue.send_message(MessageBody="first", MessageGroupId="a")
+        queue.send_message(MessageBody="second", MessageGroupId="a")
+        queue.send_message(MessageBody="other", MessageGroupId="b")
+        assert queue.receive_messages()[0].body == "first"
+
+    with mock.patch.object(
+        Queue, "wait_for_messages", side_effect=receive_while_waiting
+    ):
+        messages = queue.receive_messages(WaitTimeSeconds=5)
+    assert [message.body for message in messages] == ["other"]
+
+
+@mock_aws
 def test_receive_messages_with_message_group_id_on_requeue():
     sqs = boto3.resource("sqs", region_name=REGION)
     queue = sqs.create_queue(
