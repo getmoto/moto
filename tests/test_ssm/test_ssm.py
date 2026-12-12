@@ -1168,6 +1168,14 @@ def test_describe_parameters_needs_param():
             "The following filter values are missing : null for filter key Name",
         ),
         (
+            [{"Key": "KeyId"}],
+            "The following filter values are missing : null for filter key KeyId",
+        ),
+        (
+            [{"Key": "Type"}],
+            "The following filter values are missing : null for filter key Type",
+        ),
+        (
             [
                 {"Key": "Name", "Values": ["test"]},
                 {"Key": "Name", "Values": ["test test"]},
