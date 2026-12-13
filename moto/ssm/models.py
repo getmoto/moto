@@ -21,7 +21,7 @@ from moto.ec2 import ec2_backends
 from moto.moto_api._internal import mock_random as random
 from moto.secretsmanager import secretsmanager_backends
 from moto.secretsmanager.exceptions import SecretsManagerClientError
-from moto.utilities.utils import load_resource
+from moto.utilities.utils import get_partition, load_resource
 
 from .exceptions import (
     AccessDeniedException,
@@ -1892,17 +1892,16 @@ class SimpleSystemManagerBackend(BaseBackend, TaggableResourcesMixin):
 
         for name in set(names):
             # Names may be full ARNs, as when reading a parameter shared from
-            # another account. Strip the prefix for the lookup, but keep the
-            # caller's original string as the key, so that the response layer
-            # reports InvalidParameters using what was actually requested.
-            if self._strip_parameter_arn(name).split(":")[0] in self._parameters:
-                try:
-                    param = self.get_parameter(name)
+            # another account. Keep the caller's original string as the key,
+            # so that the response layer reports InvalidParameters using what
+            # was actually requested.
+            try:
+                param = self.get_parameter(name)
 
-                    if param is not None:
-                        result[name] = param
-                except ParameterVersionNotFound:
-                    pass
+                if param is not None:
+                    result[name] = param
+            except ParameterVersionNotFound:
+                pass
         return result
 
     def get_parameters_by_path(
@@ -2063,6 +2062,23 @@ class SimpleSystemManagerBackend(BaseBackend, TaggableResourcesMixin):
         return True
 
     def get_parameter(self, name: str) -> Parameter | None:
+        # A full ARN owned by another account or region (e.g. a parameter
+        # shared via RAM) is resolved against the owning backend.
+        # Sharing permissions are not enforced.
+        arn_match = re.match(
+            r"^arn:([\w-]+):ssm:([\w-]+):(\d{12}):parameter(/.+)$", name
+        )
+        if arn_match:
+            partition, region, account_id, bare_name = arn_match.groups()
+            if (account_id, region) != (self.account_id, self.region_name):
+                if region not in ssm_backends[account_id] or partition != get_partition(
+                    region
+                ):
+                    return None
+                return ssm_backends[account_id][region]._get_parameter(bare_name)
+        return self._get_parameter(name)
+
+    def _get_parameter(self, name: str) -> Parameter | None:
         name = self._strip_parameter_arn(name)
 
         name_parts = name.split(":")
@@ -2360,7 +2376,7 @@ class SimpleSystemManagerBackend(BaseBackend, TaggableResourcesMixin):
         self, resource_type: str, resource_id: str
     ) -> str:
         if resource_type == "Parameter":
-            if not (parameter := self.get_parameter(resource_id)):
+            if not (parameter := self._get_parameter(resource_id)):
                 raise InvalidResourceId()
             else:
                 return parameter.name

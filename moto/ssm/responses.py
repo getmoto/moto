@@ -181,8 +181,13 @@ class SimpleSystemManagerResponse(BaseResponse):
         if result is None:
             raise ParameterNotFound(f"Parameter {name} not found.")
 
-        response = {"Parameter": result.response_object(with_decryption, self.region)}
+        region = self._parameter_region(name)
+        response = {"Parameter": result.response_object(with_decryption, region)}
         return ActionResult(response)
+
+    def _parameter_region(self, name: str) -> str:
+        # A parameter requested by full ARN may live in another region
+        return name.split(":")[3] if name.startswith("arn:") else self.region
 
     def get_parameters(self) -> ActionResult:
         names = self._get_param("Names")
@@ -192,8 +197,9 @@ class SimpleSystemManagerResponse(BaseResponse):
 
         response: dict[str, Any] = {"Parameters": [], "InvalidParameters": []}
 
-        for parameter in result.values():
-            param_data = parameter.response_object(with_decryption, self.region)
+        for name, parameter in result.items():
+            region = self._parameter_region(name)
+            param_data = parameter.response_object(with_decryption, region)
             response["Parameters"].append(param_data)
 
         valid_param_names = [name for name, parameter in result.items()]
