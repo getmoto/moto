@@ -8,7 +8,7 @@ import botocore.exceptions
 import pytest
 from botocore.exceptions import ClientError
 
-from moto import mock_aws
+from moto import mock_aws, settings
 from moto.core import DEFAULT_ACCOUNT_ID as ACCOUNT_ID
 from moto.ssm.models import (
     PARAMETER_BY_PATH_MAX_RESULTS,
@@ -2375,6 +2375,90 @@ def test_get_parameters_by_arn_reports_unknown_arn_as_invalid():
 
     assert [p["Name"] for p in response["Parameters"]] == ["/Parameter1"]
     assert response["InvalidParameters"] == [unknown]
+
+
+@mock_aws
+@pytest.mark.skipif(
+    settings.TEST_SERVER_MODE, reason="Cannot set account ID in server mode"
+)
+def test_get_parameter_by_arn_shared_from_another_account(monkeypatch):
+    owner, consumer = "222222222222", "111111111111"
+    region = "ap-southeast-2"
+    arn_prefix = f"arn:aws:ssm:{region}:{owner}:parameter"
+
+    monkeypatch.setenv("MOTO_ACCOUNT_ID", owner)
+    ssm = boto3.client("ssm", region_name=region)
+    ssm.put_parameter(
+        Name="/Parameter1", Value="Value1", Type="String", Tier="Advanced"
+    )
+    ssm.put_parameter(
+        Name="/Parameter2", Value="Value2", Type="String", Tier="Advanced"
+    )
+    ssm.put_parameter(
+        Name="/Parameter1", Value="Value1b", Type="String", Overwrite=True
+    )
+    boto3.client("ram", region_name=region).create_resource_share(
+        name="ShareTest",
+        resourceArns=[f"{arn_prefix}/Parameter1", f"{arn_prefix}/Parameter2"],
+        principals=[consumer],
+    )
+
+    monkeypatch.setenv("MOTO_ACCOUNT_ID", consumer)
+    ssm = boto3.client("ssm", region_name=region)
+
+    param = ssm.get_parameter(Name=f"{arn_prefix}/Parameter1")["Parameter"]
+    assert param["Value"] == "Value1b"
+    assert param["Version"] == 2
+    param = ssm.get_parameter(Name=f"{arn_prefix}/Parameter1:1")["Parameter"]
+    assert param["Value"] == "Value1"
+
+    unknown = f"{arn_prefix}/DoesNotExist"
+    with pytest.raises(ClientError) as exc:
+        ssm.get_parameter(Name=unknown)
+    assert exc.value.response["Error"]["Code"] == "ParameterNotFound"
+
+    with pytest.raises(ClientError) as exc:
+        ssm.get_parameter(Name=f"arn:aws:ssm:nowhere-1:{owner}:parameter/Parameter1")
+    assert exc.value.response["Error"]["Code"] == "ParameterNotFound"
+
+    # The consumer's own backend must not see the owner's parameters by name
+    with pytest.raises(ClientError) as exc:
+        ssm.get_parameter(Name="/Parameter1")
+    assert exc.value.response["Error"]["Code"] == "ParameterNotFound"
+
+    response = ssm.get_parameters(
+        Names=[
+            f"{arn_prefix}/Parameter1:1",
+            f"{arn_prefix}/Parameter2",
+            unknown,
+        ]
+    )
+    assert {p["Name"]: p["Value"] for p in response["Parameters"]} == {
+        "/Parameter1": "Value1",
+        "/Parameter2": "Value2",
+    }
+    assert response["InvalidParameters"] == [unknown]
+
+    # Tags live with the owner; the consumer cannot tag a foreign ARN
+    with pytest.raises(ClientError) as exc:
+        ssm.add_tags_to_resource(
+            ResourceType="Parameter",
+            ResourceId=f"{arn_prefix}/Parameter1",
+            Tags=[{"Key": "k", "Value": "v"}],
+        )
+    assert exc.value.response["Error"]["Code"] == "InvalidResourceId"
+
+    # Cross-region lookups report the owner's region in the ARN
+    ssm = boto3.client("ssm", region_name="us-east-1")
+    param = ssm.get_parameter(Name=f"{arn_prefix}/Parameter2")["Parameter"]
+    assert param["ARN"] == f"{arn_prefix}/Parameter2"
+    response = ssm.get_parameters(Names=[f"{arn_prefix}/Parameter2"])
+    assert response["Parameters"][0]["ARN"] == f"{arn_prefix}/Parameter2"
+
+    # The partition must match the region
+    with pytest.raises(ClientError) as exc:
+        ssm.get_parameter(Name=f"arn:aws-cn:ssm:{region}:{owner}:parameter/Parameter2")
+    assert exc.value.response["Error"]["Code"] == "ParameterNotFound"
 
 
 @mock_aws
