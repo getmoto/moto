@@ -58,3 +58,44 @@ def test_converse_inference_profile_arn():
         messages=[{"role": "user", "content": [{"text": "Hello"}]}],
     )
     assert resp["stopReason"] == "end_turn"
+
+
+@mock_aws
+def test_converse_stream():
+    client = boto3.client("bedrock-runtime", region_name="us-east-1")
+    resp = client.converse_stream(
+        modelId="test-model-id",
+        messages=[{"role": "user", "content": [{"text": "Hello"}]}],
+    )
+    events = list(resp["stream"])
+    assert events == [
+        {"messageStart": {"role": "assistant"}},
+        {
+            "contentBlockDelta": {
+                "delta": {"text": "This is a mocked response from Moto."},
+                "contentBlockIndex": 0,
+            }
+        },
+        {"contentBlockStop": {"contentBlockIndex": 0}},
+        {"messageStop": {"stopReason": "end_turn"}},
+        {
+            "metadata": {
+                "usage": {"inputTokens": 0, "outputTokens": 0, "totalTokens": 0},
+                "metrics": {"latencyMs": 0},
+            }
+        },
+    ]
+
+
+@mock_aws
+def test_converse_stream_performance_config_and_service_tier():
+    client = boto3.client("bedrock-runtime", region_name="us-east-1")
+    resp = client.converse_stream(
+        modelId="test-model-id",
+        messages=[{"role": "user", "content": [{"text": "Hello"}]}],
+        performanceConfig={"latency": "optimized"},
+        serviceTier={"type": "flex"},
+    )
+    metadata = list(resp["stream"])[-1]["metadata"]
+    assert metadata["performanceConfig"] == {"latency": "optimized"}
+    assert metadata["serviceTier"] == {"type": "flex"}

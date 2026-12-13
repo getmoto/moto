@@ -61,3 +61,19 @@ class BedrockRuntimeResponse(BaseResponse):
         if service_tier is not None:
             result["serviceTier"] = service_tier
         return ActionResult(result)
+
+    def converse_stream(self) -> ActionResult:
+        model_id = self._get_param("modelId")
+        messages = self._get_param("messages", [])
+        performance_config = self._get_param("performanceConfig")
+        service_tier = self._get_param("serviceTier")
+        events = self.bedrockruntime_backend.converse_stream(
+            model_id=model_id,
+            messages=messages,
+        )
+        metadata = events[-1]["metadata"]
+        if performance_config is not None:
+            metadata["performanceConfig"] = performance_config
+        if service_tier is not None:
+            metadata["serviceTier"] = service_tier
+        return ActionResult({"stream": events})

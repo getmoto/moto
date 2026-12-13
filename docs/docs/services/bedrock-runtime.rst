@@ -22,7 +22,11 @@ bedrock-runtime
 Moto does not run a model, so this always returns the same static response.
 
 
-- [ ] converse_stream
+- [X] converse_stream
+  
+Moto does not run a model, so this always returns the same static events.
+
+
 - [ ] count_tokens
 - [ ] get_async_invoke
 - [ ] invoke_guardrail_checks
