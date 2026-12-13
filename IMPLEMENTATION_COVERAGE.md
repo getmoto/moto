@@ -1457,10 +1457,10 @@
 
 ## bedrock-runtime
 <details>
-<summary>9% implemented</summary>
+<summary>18% implemented</summary>
 
 - [ ] apply_guardrail
-- [ ] converse
+- [X] converse
 - [ ] converse_stream
 - [ ] count_tokens
 - [ ] get_async_invoke

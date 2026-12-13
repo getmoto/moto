@@ -17,3 +17,44 @@ def test_invoke_model():
     )
     assert resp["performanceConfigLatency"] == "optimized"
     assert resp["serviceTier"] == "flex"
+
+
+@mock_aws
+def test_converse():
+    client = boto3.client("bedrock-runtime", region_name="us-east-1")
+    resp = client.converse(
+        modelId="test-model-id",
+        messages=[{"role": "user", "content": [{"text": "Hello"}]}],
+    )
+    assert resp["output"]["message"] == {
+        "role": "assistant",
+        "content": [{"text": "This is a mocked response from Moto."}],
+    }
+    assert resp["stopReason"] == "end_turn"
+    assert resp["usage"] == {"inputTokens": 0, "outputTokens": 0, "totalTokens": 0}
+    assert resp["metrics"] == {"latencyMs": 0}
+    assert "performanceConfig" not in resp
+    assert "serviceTier" not in resp
+
+
+@mock_aws
+def test_converse_performance_config_and_service_tier():
+    client = boto3.client("bedrock-runtime", region_name="us-east-1")
+    resp = client.converse(
+        modelId="test-model-id",
+        messages=[{"role": "user", "content": [{"text": "Hello"}]}],
+        performanceConfig={"latency": "optimized"},
+        serviceTier={"type": "flex"},
+    )
+    assert resp["performanceConfig"] == {"latency": "optimized"}
+    assert resp["serviceTier"] == {"type": "flex"}
+
+
+@mock_aws
+def test_converse_inference_profile_arn():
+    client = boto3.client("bedrock-runtime", region_name="us-east-1")
+    resp = client.converse(
+        modelId="arn:aws:bedrock:us-east-1:123456789012:inference-profile/us.anthropic.claude-3-haiku-20240307-v1:0",
+        messages=[{"role": "user", "content": [{"text": "Hello"}]}],
+    )
+    assert resp["stopReason"] == "end_turn"

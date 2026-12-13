@@ -46,3 +46,18 @@ class BedrockRuntimeResponse(BaseResponse):
             "serviceTier": service_tier,
         }
         return ActionResult(result)
+
+    def converse(self) -> ActionResult:
+        model_id = self._get_param("modelId")
+        messages = self._get_param("messages", [])
+        performance_config = self._get_param("performanceConfig")
+        service_tier = self._get_param("serviceTier")
+        result = self.bedrockruntime_backend.converse(
+            model_id=model_id,
+            messages=messages,
+        )
+        if performance_config is not None:
+            result["performanceConfig"] = performance_config
+        if service_tier is not None:
+            result["serviceTier"] = service_tier
+        return ActionResult(result)

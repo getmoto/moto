@@ -21,6 +21,28 @@ class BedrockRuntimeBackend(BaseBackend):
         inference_result: dict[str, Any] = {}
         return inference_result
 
+    def converse(
+        self,
+        model_id: str,
+        messages: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        """
+        Moto does not run a model, so this always returns the same static response.
+        """
+        assert model_id is not None
+        assert messages is not None
+        return {
+            "output": {
+                "message": {
+                    "role": "assistant",
+                    "content": [{"text": "This is a mocked response from Moto."}],
+                }
+            },
+            "stopReason": "end_turn",
+            "usage": {"inputTokens": 0, "outputTokens": 0, "totalTokens": 0},
+            "metrics": {"latencyMs": 0},
+        }
+
 
 # Using `ec2` for the service name to work around lack of regions for bedrock-runtime in Botocore.
 # https://github.com/getmoto/moto/issues/7745

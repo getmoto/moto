@@ -17,7 +17,11 @@ bedrock-runtime
 |start-h3| Implemented features for this service |end-h3|
 
 - [ ] apply_guardrail
-- [ ] converse
+- [X] converse
+  
+Moto does not run a model, so this always returns the same static response.
+
+
 - [ ] converse_stream
 - [ ] count_tokens
 - [ ] get_async_invoke
