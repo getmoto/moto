@@ -84,7 +84,7 @@ class FakeSecret(BaseModel):
         secret_version: dict[str, Any],
         version_id: str,
         secret_string: str | None = None,
-        secret_binary: str | None = None,
+        secret_binary: bytes | None = None,
         description: str | None = None,
         tags: list[dict[str, str]] | None = None,
         kms_key_id: str | None = None,
@@ -221,7 +221,7 @@ class FakeSecret(BaseModel):
         include_version_stages: bool = False,
         version_id: str | None = None,
         include_version_id: bool = True,
-    ) -> str:
+    ) -> dict[str, Any]:
         if not version_id:
             version_id = self.default_version_id
         dct: dict[str, Any] = {
@@ -234,7 +234,7 @@ class FakeSecret(BaseModel):
             dct["VersionStages"] = self.versions[version_id]["version_stages"]
         if self.replicas:
             dct["ReplicationStatus"] = [replica.config for replica in self.replicas]
-        return json.dumps(dct)
+        return dct
 
     def to_dict(self) -> dict[str, Any]:
         version_id_to_stages = self._form_version_ids_to_stages()
@@ -413,7 +413,7 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
         else:
             return str(mock_random.uuid4())
 
-    def cancel_rotate_secret(self, secret_id: str) -> str:
+    def cancel_rotate_secret(self, secret_id: str) -> dict[str, Any]:
         if not self._is_valid_identifier(secret_id):
             raise SecretNotFoundException()
 
@@ -496,7 +496,7 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
             "secret_string" not in secret_version
             and "secret_binary" not in secret_version
         ):
-            raise SecretHasNoValueException(version_stage or "AWSCURRENT")
+            raise SecretHasNoValueException(version_stage=version_stage or "AWSCURRENT")
 
         return response_data
 
@@ -529,7 +529,7 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
                     errors.append(
                         {
                             "SecretId": secret_id,
-                            "ErrorCode": e.error_type,
+                            "ErrorCode": e.code,
                             "Message": e.message,
                         }
                     )
@@ -555,11 +555,11 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
         self,
         secret_id: str,
         secret_string: str | None = None,
-        secret_binary: str | None = None,
+        secret_binary: bytes | None = None,
         client_request_token: str | None = None,
         kms_key_id: str | None = None,
         description: str | None = None,
-    ) -> str:
+    ) -> dict[str, Any]:
         # error if secret does not exist
         if secret_id not in self.secrets:
             raise SecretNotFoundException()
@@ -596,14 +596,14 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
         self,
         name: str,
         secret_string: str | None,
-        secret_binary: str | None,
+        secret_binary: bytes | None,
         description: str | None,
         tags: list[dict[str, str]] | None,
         kms_key_id: str | None,
         client_request_token: str | None,
         replica_regions: list[dict[str, str]],
         force_overwrite: bool,
-    ) -> str:
+    ) -> dict[str, Any]:
         existing_secret = self._check_with_existing_secrets_and_versions(
             name, client_request_token, secret_string, secret_binary, on_create=True
         )
@@ -629,7 +629,7 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
         secret_name: str,
         client_request_token: str | None,
         secret_string: str | None,
-        secret_binary: str | None,
+        secret_binary: bytes | None,
         on_create: bool = False,
     ) -> FakeSecret | None:
         """
@@ -684,7 +684,7 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
         self,
         secret_id: str,
         secret_string: str | None = None,
-        secret_binary: str | None = None,
+        secret_binary: bytes | None = None,
         description: str | None = None,
         tags: list[dict[str, str]] | None = None,
         kms_key_id: str | None = None,
@@ -751,7 +751,7 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
         service_name: str,
         secret_id: str,
         secret_string: str | None = None,
-        secret_binary: str | None = None,
+        secret_binary: bytes | None = None,
         description: str | None = None,
         tags: list[dict[str, str]] | None = None,
         kms_key_id: str | None = None,
@@ -787,10 +787,10 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
         self,
         secret_id: str,
         secret_string: str,
-        secret_binary: str,
+        secret_binary: bytes,
         client_request_token: str,
         version_stages: list[str],
-    ) -> str:
+    ) -> dict[str, Any]:
         if not self._is_valid_identifier(secret_id):
             raise SecretNotFoundException()
         else:
@@ -839,7 +839,7 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
         rotation_lambda_arn: str | None = None,
         rotation_rules: dict[str, Any] | None = None,
         rotate_immediately: bool = True,
-    ) -> str:
+    ) -> dict[str, Any]:
         rotation_days = "AutomaticallyAfterDays"
 
         if not self._is_valid_identifier(secret_id):
@@ -985,7 +985,7 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
         exclude_lowercase: bool,
         include_space: bool,
         require_each_included_type: bool,
-    ) -> str:
+    ) -> dict[str, Any]:
         # password size must have value less than or equal to 4096
         if password_length > 4096:
             raise ClientError(
@@ -999,22 +999,20 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
                 when calling the GetRandomPassword operation: Password length is too short based on the required types."
             )
 
-        return json.dumps(
-            {
-                "RandomPassword": random_password(
-                    password_length,
-                    exclude_characters,
-                    exclude_numbers,
-                    exclude_punctuation,
-                    exclude_uppercase,
-                    exclude_lowercase,
-                    include_space,
-                    require_each_included_type,
-                )
-            }
-        )
+        return {
+            "RandomPassword": random_password(
+                password_length,
+                exclude_characters,
+                exclude_numbers,
+                exclude_punctuation,
+                exclude_uppercase,
+                exclude_lowercase,
+                include_space,
+                require_each_included_type,
+            )
+        }
 
-    def list_secret_version_ids(self, secret_id: str) -> str:
+    def list_secret_version_ids(self, secret_id: str) -> dict[str, Any]:
         secret = self.secrets[secret_id]
 
         version_list = []
@@ -1028,14 +1026,12 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
                 }
             )
 
-        return json.dumps(
-            {
-                "ARN": secret.secret_id,
-                "Name": secret.name,
-                "NextToken": "",
-                "Versions": version_list,
-            }
-        )
+        return {
+            "ARN": secret.secret_id,
+            "Name": secret.name,
+            "NextToken": "",
+            "Versions": version_list,
+        }
 
     def list_secrets(
         self,
@@ -1203,7 +1199,7 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
         secret.policy = policy
         return secret.arn, secret.name
 
-    def get_resource_policy(self, secret_id: str) -> str:
+    def get_resource_policy(self, secret_id: str) -> dict[str, Any]:
         if not self._is_valid_identifier(secret_id):
             raise SecretNotFoundException()
 
@@ -1216,7 +1212,7 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
         }
         if secret.policy is not None:
             resp["ResourcePolicy"] = secret.policy
-        return json.dumps(resp)
+        return resp
 
     def delete_resource_policy(self, secret_id: str) -> tuple[str, str]:
         if not self._is_valid_identifier(secret_id):

@@ -1,0 +1,31 @@
+{
+  "version": 1.0,
+  "merge": {
+    "metadata": {
+      "errorNamespace": "com.amazonaws.swf.base.model"
+    },
+    "shapes": {
+      "SerializationException": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "shape": "ErrorMessage"
+          }
+        },
+        "exception": true
+      },
+      "ValidationException": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "shape": "ErrorMessage"
+          }
+        },
+        "error": {
+          "namespace": "com.amazon.coral.validate"
+        },
+        "exception": true
+      }
+    }
+  }
+}

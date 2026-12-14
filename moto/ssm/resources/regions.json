@@ -724,6 +724,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.af-south-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "entityresolution": {
                 "Value": "entityresolution",
                 "endpoint": {
@@ -936,6 +945,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -1216,6 +1228,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.af-south-1.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "networkmanager": {
                 "Value": "networkmanager",
                 "endpoint": {
@@ -1256,6 +1277,15 @@
                 "Value": "observabilityadmin",
                 "endpoint": {
                   "Value": "observabilityadmin.af-south-1.amazonaws.com"
+                }
+              },
+              "opensearchserverless": {
+                "Value": "opensearchserverless",
+                "endpoint": {
+                  "Value": "aoss.af-south-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
                 }
               },
               "organizations": {
@@ -3137,6 +3167,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.ap-east-1.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "networkmanager": {
                 "Value": "networkmanager",
                 "endpoint": {
@@ -3906,6 +3945,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "account": {
+                "Value": "account",
+                "endpoint": {
+                  "Value": "account.us-east-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "acm": {
                 "Value": "acm",
                 "endpoint": {
@@ -4191,6 +4239,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "docdb": {
+                "Value": "docdb",
+                "endpoint": {
+                  "Value": "rds.ap-east-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "drs": {
                 "Value": "drs",
                 "endpoint": {
@@ -4321,6 +4378,15 @@
                 "Value": "emr-serverless",
                 "endpoint": {
                   "Value": "emr-serverless.ap-east-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.ap-east-2.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -4509,6 +4575,9 @@
                   "Value": "HTTPS"
                 }
               },
+              "interconnect": {
+                "Value": "interconnect"
+              },
               "kafka": {
                 "Value": "kafka",
                 "endpoint": {
@@ -4660,6 +4729,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.ap-east-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.ap-east-2.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -4875,6 +4953,9 @@
                   "Value": "HTTPS, HTTP"
                 }
               },
+              "s3control": {
+                "Value": "s3control"
+              },
               "s3vectors": {
                 "Value": "s3vectors",
                 "endpoint": {
@@ -4942,6 +5023,15 @@
                 "Value": "servicediscovery",
                 "endpoint": {
                   "Value": "servicediscovery.ap-east-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "ses": {
+                "Value": "ses",
+                "endpoint": {
+                  "Value": "email.ap-east-2.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -5665,6 +5755,15 @@
                   "Value": "HTTPS, HTTP"
                 }
               },
+              "cloudwatchomni": {
+                "Value": "cloudwatchomni",
+                "endpoint": {
+                  "Value": "cloudwatch-omni.ap-northeast-1.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "codeartifact": {
                 "Value": "codeartifact",
                 "endpoint": {
@@ -6178,6 +6277,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.ap-northeast-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "entityresolution": {
                 "Value": "entityresolution",
                 "endpoint": {
@@ -6468,6 +6576,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -6986,6 +7097,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.ap-northeast-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.ap-northeast-1.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -7772,6 +7892,15 @@
                 "Value": "synthetics",
                 "endpoint": {
                   "Value": "synthetics.ap-northeast-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "textract": {
+                "Value": "textract",
+                "endpoint": {
+                  "Value": "textract.ap-northeast-1.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -8929,6 +9058,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.ap-northeast-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "entityresolution": {
                 "Value": "entityresolution",
                 "endpoint": {
@@ -9128,15 +9266,6 @@
                 },
                 "protocols": {
                   "Value": "https"
-                }
-              },
-              "groundstation": {
-                "Value": "groundstation",
-                "endpoint": {
-                  "Value": "groundstation.ap-northeast-2.amazonaws.com"
-                },
-                "protocols": {
-                  "Value": "HTTPS"
                 }
               },
               "guardduty": {
@@ -9679,6 +9808,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.ap-northeast-2.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "networkflowmonitor": {
                 "Value": "networkflowmonitor",
                 "endpoint": {
@@ -10153,6 +10291,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "securityagent": {
+                "Value": "securityagent",
+                "endpoint": {
+                  "Value": "securityagent.ap-northeast-2.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "securityhub": {
                 "Value": "securityhub",
                 "endpoint": {
@@ -10535,6 +10682,15 @@
                 "Value": "waf-regional",
                 "endpoint": {
                   "Value": "waf-regional.ap-northeast-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "wellarchitectedagent": {
+                "Value": "wellarchitectedagent",
+                "endpoint": {
+                  "Value": "wellarchitected-agent.ap-northeast-2.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -11273,6 +11429,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.ap-northeast-3.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "es": {
                 "Value": "es",
                 "endpoint": {
@@ -11476,6 +11641,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -11766,6 +11934,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.ap-northeast-3.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.ap-northeast-3.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -12947,6 +13124,15 @@
                   "Value": "HTTPS, HTTP"
                 }
               },
+              "cloudwatchomni": {
+                "Value": "cloudwatchomni",
+                "endpoint": {
+                  "Value": "cloudwatch-omni.ap-south-1.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "codeartifact": {
                 "Value": "codeartifact",
                 "endpoint": {
@@ -13365,6 +13551,15 @@
                 "Value": "emr-serverless",
                 "endpoint": {
                   "Value": "emr-serverless.ap-south-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.ap-south-1.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -14067,6 +14262,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.ap-south-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.ap-south-1.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -14990,6 +15194,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "wellarchitectedagent": {
+                "Value": "wellarchitectedagent",
+                "endpoint": {
+                  "Value": "wellarchitected-agent.ap-south-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "wellarchitectedtool": {
                 "Value": "wellarchitectedtool",
                 "endpoint": {
@@ -15606,6 +15819,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.ap-south-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "es": {
                 "Value": "es",
                 "endpoint": {
@@ -16032,6 +16254,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.ap-south-2.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "networkmanager": {
                 "Value": "networkmanager",
                 "endpoint": {
@@ -16117,6 +16348,12 @@
                 },
                 "protocols": {
                   "Value": "HTTPS"
+                }
+              },
+              "pcs": {
+                "Value": "pcs",
+                "endpoint": {
+                  "Value": "pcs.ap-south-2.amazonaws.com"
                 }
               },
               "pi": {
@@ -17178,6 +17415,15 @@
                   "Value": "HTTPS, HTTP"
                 }
               },
+              "cloudwatchomni": {
+                "Value": "cloudwatchomni",
+                "endpoint": {
+                  "Value": "cloudwatch-omni.ap-southeast-1.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "codeartifact": {
                 "Value": "codeartifact",
                 "endpoint": {
@@ -17673,6 +17919,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.ap-southeast-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "entityresolution": {
                 "Value": "entityresolution",
                 "endpoint": {
@@ -17972,6 +18227,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -18406,6 +18664,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.ap-southeast-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.ap-southeast-1.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -19203,9 +19470,6 @@
                   "Value": "HTTPS"
                 }
               },
-              "timestream": {
-                "Value": "timestream"
-              },
               "timestream-influxdb": {
                 "Value": "timestream-influxdb",
                 "endpoint": {
@@ -19327,6 +19591,15 @@
                 "Value": "waf-regional",
                 "endpoint": {
                   "Value": "waf-regional.ap-southeast-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "wellarchitectedagent": {
+                "Value": "wellarchitectedagent",
+                "endpoint": {
+                  "Value": "wellarchitected-agent.ap-southeast-1.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -19938,6 +20211,15 @@
                   "Value": "HTTPS, HTTP"
                 }
               },
+              "cloudwatchomni": {
+                "Value": "cloudwatchomni",
+                "endpoint": {
+                  "Value": "cloudwatch-omni.ap-southeast-2.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "codeartifact": {
                 "Value": "codeartifact",
                 "endpoint": {
@@ -20469,6 +20751,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.ap-southeast-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "entityresolution": {
                 "Value": "entityresolution",
                 "endpoint": {
@@ -20777,6 +21068,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -21268,6 +21562,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.ap-southeast-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.ap-southeast-2.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -22245,6 +22548,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "wellarchitectedagent": {
+                "Value": "wellarchitectedagent",
+                "endpoint": {
+                  "Value": "wellarchitected-agent.ap-southeast-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "wellarchitectedtool": {
                 "Value": "wellarchitectedtool",
                 "endpoint": {
@@ -22903,6 +23215,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.ap-southeast-3.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "es": {
                 "Value": "es",
                 "endpoint": {
@@ -23282,6 +23603,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.ap-southeast-3.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.ap-southeast-3.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -24506,6 +24836,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.ap-southeast-4.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "es": {
                 "Value": "es",
                 "endpoint": {
@@ -24679,6 +25018,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -24933,6 +25275,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.ap-southeast-4.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.ap-southeast-4.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -25301,6 +25652,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "ses": {
+                "Value": "ses",
+                "endpoint": {
+                  "Value": "email.ap-southeast-4.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "shield": {
                 "Value": "shield",
                 "endpoint": {
@@ -25570,6 +25930,15 @@
                 "Value": "accessanalyzer",
                 "endpoint": {
                   "Value": "access-analyzer.ap-southeast-5.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "account": {
+                "Value": "account",
+                "endpoint": {
+                  "Value": "account.us-east-1.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -26589,10 +26958,28 @@
                   "Value": "HTTPS"
                 }
               },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.ap-southeast-5.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "networkmanager": {
                 "Value": "networkmanager",
                 "endpoint": {
                   "Value": "networkmanager.us-west-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "networkmonitor": {
+                "Value": "networkmonitor",
+                "endpoint": {
+                  "Value": "networkmonitor.ap-southeast-5.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -26647,6 +27034,12 @@
                 },
                 "protocols": {
                   "Value": "HTTPS"
+                }
+              },
+              "pcs": {
+                "Value": "pcs",
+                "endpoint": {
+                  "Value": "pcs.ap-southeast-5.amazonaws.com"
                 }
               },
               "pi": {
@@ -26834,6 +27227,9 @@
                 "protocols": {
                   "Value": "HTTPS, HTTP"
                 }
+              },
+              "s3control": {
+                "Value": "s3control"
               },
               "s3vectors": {
                 "Value": "s3vectors",
@@ -27205,6 +27601,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "account": {
+                "Value": "account",
+                "endpoint": {
+                  "Value": "account.us-east-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "acm": {
                 "Value": "acm",
                 "endpoint": {
@@ -27517,6 +27922,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "docdb": {
+                "Value": "docdb",
+                "endpoint": {
+                  "Value": "rds.ap-southeast-6.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "drs": {
                 "Value": "drs",
                 "endpoint": {
@@ -27656,6 +28070,15 @@
                 "Value": "emr-serverless",
                 "endpoint": {
                   "Value": "emr-serverless.ap-southeast-6.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.ap-southeast-6.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -27817,6 +28240,9 @@
                   "Value": "HTTPS"
                 }
               },
+              "interconnect": {
+                "Value": "interconnect"
+              },
               "kafka": {
                 "Value": "kafka",
                 "endpoint": {
@@ -27950,6 +28376,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.ap-southeast-6.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.ap-southeast-6.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -28174,6 +28609,9 @@
                   "Value": "HTTPS, HTTP"
                 }
               },
+              "s3control": {
+                "Value": "s3control"
+              },
               "s3vectors": {
                 "Value": "s3vectors",
                 "endpoint": {
@@ -28259,6 +28697,15 @@
                 "Value": "servicediscovery",
                 "endpoint": {
                   "Value": "servicediscovery.ap-southeast-6.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "ses": {
+                "Value": "ses",
+                "endpoint": {
+                  "Value": "email.ap-southeast-6.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -28494,6 +28941,15 @@
                 "Value": "accessanalyzer",
                 "endpoint": {
                   "Value": "access-analyzer.ap-southeast-7.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "account": {
+                "Value": "account",
+                "endpoint": {
+                  "Value": "account.us-east-1.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -28985,6 +29441,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "emr-containers": {
+                "Value": "emr-containers",
+                "endpoint": {
+                  "Value": "emr-containers.ap-southeast-7.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "emr-serverless": {
                 "Value": "emr-serverless",
                 "endpoint": {
@@ -29336,10 +29801,28 @@
                   "Value": "HTTPS"
                 }
               },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.ap-southeast-7.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "networkmanager": {
                 "Value": "networkmanager",
                 "endpoint": {
                   "Value": "networkmanager.us-west-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "networkmonitor": {
+                "Value": "networkmonitor",
+                "endpoint": {
+                  "Value": "networkmonitor.ap-southeast-7.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -29573,6 +30056,9 @@
                   "Value": "HTTPS, HTTP"
                 }
               },
+              "s3control": {
+                "Value": "s3control"
+              },
               "s3vectors": {
                 "Value": "s3vectors",
                 "endpoint": {
@@ -29649,6 +30135,15 @@
                 "Value": "servicediscovery",
                 "endpoint": {
                   "Value": "servicediscovery.ap-southeast-7.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "ses": {
+                "Value": "ses",
+                "endpoint": {
+                  "Value": "email.ap-southeast-7.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -29923,6 +30418,15 @@
                 },
                 "protocols": {
                   "Value": "https"
+                }
+              },
+              "agent-registry": {
+                "Value": "agent-registry",
+                "endpoint": {
+                  "Value": "agent-registry.ca-central-1.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
                 }
               },
               "ahl": {
@@ -30352,6 +30856,15 @@
                 },
                 "protocols": {
                   "Value": "HTTPS, HTTP"
+                }
+              },
+              "cloudwatchomni": {
+                "Value": "cloudwatchomni",
+                "endpoint": {
+                  "Value": "cloudwatch-omni.ca-central-1.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
                 }
               },
               "codebuild": {
@@ -30804,6 +31317,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.ca-central-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "entityresolution": {
                 "Value": "entityresolution",
                 "endpoint": {
@@ -30865,15 +31387,6 @@
                 "Value": "finspace",
                 "endpoint": {
                   "Value": "finspace.ca-central-1.amazonaws.com"
-                },
-                "protocols": {
-                  "Value": "HTTPS"
-                }
-              },
-              "finspace-data": {
-                "Value": "finspace-data",
-                "endpoint": {
-                  "Value": "finspace-api.ca-central-1.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -31067,6 +31580,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -31503,6 +32019,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.ca-central-1.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "networkflowmonitor": {
                 "Value": "networkflowmonitor",
                 "endpoint": {
@@ -31615,6 +32140,12 @@
                 },
                 "protocols": {
                   "Value": "HTTPS"
+                }
+              },
+              "pcs": {
+                "Value": "pcs",
+                "endpoint": {
+                  "Value": "pcs.ca-central-1.amazonaws.com"
                 }
               },
               "personalize": {
@@ -31972,6 +32503,15 @@
                 "Value": "security-ir",
                 "endpoint": {
                   "Value": "security-ir.ca-central-1.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "securityagent": {
+                "Value": "securityagent",
+                "endpoint": {
+                  "Value": "securityagent.ca-central-1.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -32382,6 +32922,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "wellarchitectedagent": {
+                "Value": "wellarchitectedagent",
+                "endpoint": {
+                  "Value": "wellarchitected-agent.ca-central-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "wellarchitectedtool": {
                 "Value": "wellarchitectedtool",
                 "endpoint": {
@@ -32436,11 +32985,6 @@
                   "Value": "HTTPS"
                 }
               }
-            },
-            "wavelength-zones": {
-              "cac1-wl1-yto-wlz1": {
-                "Value": "cac1-wl1-yto-wlz1"
-              }
             }
           },
           "ca-west-1": {
@@ -32476,6 +33020,15 @@
                 "Value": "accessanalyzer",
                 "endpoint": {
                   "Value": "access-analyzer.ca-west-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "account": {
+                "Value": "account",
+                "endpoint": {
+                  "Value": "account.us-east-1.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -32973,6 +33526,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.ca-west-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "es": {
                 "Value": "es",
                 "endpoint": {
@@ -33339,10 +33901,28 @@
                   "Value": "HTTPS"
                 }
               },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.ca-west-1.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "networkmanager": {
                 "Value": "networkmanager",
                 "endpoint": {
                   "Value": "networkmanager.us-west-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "networkmonitor": {
+                "Value": "networkmonitor",
+                "endpoint": {
+                  "Value": "networkmonitor.ca-west-1.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -36908,6 +37488,15 @@
                   "Value": "https"
                 }
               },
+              "agent-registry": {
+                "Value": "agent-registry",
+                "endpoint": {
+                  "Value": "agent-registry.eu-central-1.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "aiops": {
                 "Value": "aiops",
                 "endpoint": {
@@ -37368,6 +37957,15 @@
                 },
                 "protocols": {
                   "Value": "HTTPS, HTTP"
+                }
+              },
+              "cloudwatchomni": {
+                "Value": "cloudwatchomni",
+                "endpoint": {
+                  "Value": "cloudwatch-omni.eu-central-1.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
                 }
               },
               "codeartifact": {
@@ -37874,6 +38472,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.eu-central-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "entityresolution": {
                 "Value": "entityresolution",
                 "endpoint": {
@@ -38173,6 +38780,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -38664,6 +39274,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.eu-central-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.eu-central-1.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -39656,6 +40275,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "wellarchitectedagent": {
+                "Value": "wellarchitectedagent",
+                "endpoint": {
+                  "Value": "wellarchitected-agent.eu-central-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "wellarchitectedtool": {
                 "Value": "wellarchitectedtool",
                 "endpoint": {
@@ -40305,6 +40933,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.eu-central-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "es": {
                 "Value": "es",
                 "endpoint": {
@@ -40496,6 +41133,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -40696,6 +41336,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.eu-central-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.eu-central-2.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -41251,6 +41900,15 @@
                 "Value": "synthetics",
                 "endpoint": {
                   "Value": "synthetics.eu-central-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "textract": {
+                "Value": "textract",
+                "endpoint": {
+                  "Value": "textract.eu-central-2.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -42198,6 +42856,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.eu-north-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "es": {
                 "Value": "es",
                 "endpoint": {
@@ -42428,6 +43095,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -42808,6 +43478,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.eu-north-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.eu-north-1.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -43239,6 +43918,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "securityagent": {
+                "Value": "securityagent",
+                "endpoint": {
+                  "Value": "securityagent.eu-north-1.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "securityhub": {
                 "Value": "securityhub",
                 "endpoint": {
@@ -43499,9 +44187,6 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
-              },
-              "timestream": {
-                "Value": "timestream"
               },
               "timestream-influxdb": {
                 "Value": "timestream-influxdb",
@@ -44368,6 +45053,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.eu-south-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "es": {
                 "Value": "es",
                 "endpoint": {
@@ -44571,6 +45265,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -44816,6 +45513,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.eu-south-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.eu-south-1.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -46154,6 +46860,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.eu-south-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "es": {
                 "Value": "es",
                 "endpoint": {
@@ -46643,6 +47358,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.eu-south-2.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "networkmanager": {
                 "Value": "networkmanager",
                 "endpoint": {
@@ -47082,6 +47806,15 @@
                 "Value": "servicediscovery",
                 "endpoint": {
                   "Value": "servicediscovery.eu-south-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "ses": {
+                "Value": "ses",
+                "endpoint": {
+                  "Value": "email.eu-south-2.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -47856,6 +48589,15 @@
                   "Value": "HTTPS, HTTP"
                 }
               },
+              "cloudwatchomni": {
+                "Value": "cloudwatchomni",
+                "endpoint": {
+                  "Value": "cloudwatch-omni.eu-west-1.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "codeartifact": {
                 "Value": "codeartifact",
                 "endpoint": {
@@ -48342,6 +49084,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.eu-west-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "entityresolution": {
                 "Value": "entityresolution",
                 "endpoint": {
@@ -48403,15 +49154,6 @@
                 "Value": "finspace",
                 "endpoint": {
                   "Value": "finspace.eu-west-1.amazonaws.com"
-                },
-                "protocols": {
-                  "Value": "HTTPS"
-                }
-              },
-              "finspace-data": {
-                "Value": "finspace-data",
-                "endpoint": {
-                  "Value": "finspace-api.eu-west-1.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -48659,6 +49401,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -49222,6 +49967,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.eu-west-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.eu-west-1.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -50217,6 +50971,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "wellarchitectedagent": {
+                "Value": "wellarchitectedagent",
+                "endpoint": {
+                  "Value": "wellarchitected-agent.eu-west-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "wellarchitectedtool": {
                 "Value": "wellarchitectedtool",
                 "endpoint": {
@@ -50348,6 +51111,15 @@
                 },
                 "protocols": {
                   "Value": "https"
+                }
+              },
+              "agent-registry": {
+                "Value": "agent-registry",
+                "endpoint": {
+                  "Value": "agent-registry.eu-west-2.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
                 }
               },
               "ahl": {
@@ -50792,6 +51564,15 @@
                 },
                 "protocols": {
                   "Value": "HTTPS, HTTP"
+                }
+              },
+              "cloudwatchomni": {
+                "Value": "cloudwatchomni",
+                "endpoint": {
+                  "Value": "cloudwatch-omni.eu-west-2.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
                 }
               },
               "codeartifact": {
@@ -51316,6 +52097,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.eu-west-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "entityresolution": {
                 "Value": "entityresolution",
                 "endpoint": {
@@ -51588,6 +52378,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -52049,6 +52842,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.eu-west-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.eu-west-2.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -52522,6 +53324,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "securityagent": {
+                "Value": "securityagent",
+                "endpoint": {
+                  "Value": "securityagent.eu-west-2.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "securityhub": {
                 "Value": "securityhub",
                 "endpoint": {
@@ -52922,6 +53733,15 @@
                 "Value": "waf-regional",
                 "endpoint": {
                   "Value": "waf-regional.eu-west-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "wellarchitectedagent": {
+                "Value": "wellarchitectedagent",
+                "endpoint": {
+                  "Value": "wellarchitected-agent.eu-west-2.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -53776,6 +54596,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.eu-west-3.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "es": {
                 "Value": "es",
                 "endpoint": {
@@ -53988,6 +54817,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -54365,6 +55197,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.eu-west-3.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.eu-west-3.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -54808,6 +55649,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "securityagent": {
+                "Value": "securityagent",
+                "endpoint": {
+                  "Value": "securityagent.eu-west-3.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "securityhub": {
                 "Value": "securityhub",
                 "endpoint": {
@@ -55189,6 +56039,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "wellarchitectedagent": {
+                "Value": "wellarchitectedagent",
+                "endpoint": {
+                  "Value": "wellarchitected-agent.eu-west-3.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "wellarchitectedtool": {
                 "Value": "wellarchitectedtool",
                 "endpoint": {
@@ -55327,6 +56186,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "aps": {
+                "Value": "aps",
+                "endpoint": {
+                  "Value": "aps.eusc-de-east-1.amazonaws.eu"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "arc-zonal-shift": {
                 "Value": "arc-zonal-shift",
                 "endpoint": {
@@ -55444,6 +56312,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "cloudfront": {
+                "Value": "cloudfront",
+                "endpoint": {
+                  "Value": "cloudfront.amazonaws.eu"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "cloudtrail": {
                 "Value": "cloudtrail",
                 "endpoint": {
@@ -55462,10 +56339,28 @@
                   "Value": "HTTPS, HTTP"
                 }
               },
+              "codebuild": {
+                "Value": "codebuild",
+                "endpoint": {
+                  "Value": "codebuild.eusc-de-east-1.amazonaws.eu"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "codedeploy": {
                 "Value": "codedeploy",
                 "endpoint": {
                   "Value": "codedeploy.eusc-de-east-1.amazonaws.eu"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "codepipeline": {
+                "Value": "codepipeline",
+                "endpoint": {
+                  "Value": "codepipeline.eusc-de-east-1.amazonaws.eu"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -55705,6 +56600,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "emr-containers": {
+                "Value": "emr-containers",
+                "endpoint": {
+                  "Value": "emr-containers.eusc-de-east-1.amazonaws.eu"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "emr-serverless": {
                 "Value": "emr-serverless",
                 "endpoint": {
@@ -55873,6 +56777,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "kafkaconnect": {
+                "Value": "kafkaconnect",
+                "endpoint": {
+                  "Value": "kafkaconnect.eusc-de-east-1.amazonaws.eu"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "kinesis": {
                 "Value": "kinesis",
                 "endpoint": {
@@ -55993,6 +56906,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.eusc-de-east-1.api.amazonwebservices.eu"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "notifications": {
                 "Value": "notifications",
                 "endpoint": {
@@ -56030,6 +56952,15 @@
                 "Value": "organizations",
                 "endpoint": {
                   "Value": "organizations.eusc-de-east-1.amazonaws.eu"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "outposts": {
+                "Value": "outposts",
+                "endpoint": {
+                  "Value": "outposts.eusc-de-east-1.amazonaws.eu"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -56401,7 +57332,7 @@
               "support": {
                 "Value": "support",
                 "endpoint": {
-                  "Value": "support.eusc-de-east-1.api.amazonwebservices.eu"
+                  "Value": "support.eusc-de-east-1.amazonaws.eu"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -56434,6 +57365,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "transcribe": {
+                "Value": "transcribe",
+                "endpoint": {
+                  "Value": "transcribe.eusc-de-east-1.amazonaws.eu"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "transfer": {
                 "Value": "transfer",
                 "endpoint": {
@@ -56454,6 +57394,15 @@
               },
               "trustedadvisor": {
                 "Value": "trustedadvisor"
+              },
+              "verifiedpermissions": {
+                "Value": "verifiedpermissions",
+                "endpoint": {
+                  "Value": "verifiedpermissions.eusc-de-east-1.amazonaws.eu"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
               },
               "vpc": {
                 "Value": "vpc"
@@ -56520,6 +57469,15 @@
                 "Value": "accessanalyzer",
                 "endpoint": {
                   "Value": "access-analyzer.il-central-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "account": {
+                "Value": "account",
+                "endpoint": {
+                  "Value": "account.us-east-1.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -57092,6 +58050,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.il-central-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "es": {
                 "Value": "es",
                 "endpoint": {
@@ -57528,6 +58495,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.il-central-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.il-central-1.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -59601,15 +60577,6 @@
                   "Value": "HTTPS"
                 }
               },
-              "ses": {
-                "Value": "ses",
-                "endpoint": {
-                  "Value": "email.me-central-1.amazonaws.com"
-                },
-                "protocols": {
-                  "Value": "HTTPS"
-                }
-              },
               "shield": {
                 "Value": "shield",
                 "endpoint": {
@@ -60022,15 +60989,6 @@
                 "Value": "aps",
                 "endpoint": {
                   "Value": "aps.me-south-1.amazonaws.com"
-                },
-                "protocols": {
-                  "Value": "HTTPS"
-                }
-              },
-              "arc-zonal-shift": {
-                "Value": "arc-zonal-shift",
-                "endpoint": {
-                  "Value": "arc-zonal-shift.me-south-1.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -60639,15 +61597,6 @@
                   "Value": "HTTPS"
                 }
               },
-              "groundstation": {
-                "Value": "groundstation",
-                "endpoint": {
-                  "Value": "groundstation.me-south-1.amazonaws.com"
-                },
-                "protocols": {
-                  "Value": "HTTPS"
-                }
-              },
               "guardduty": {
                 "Value": "guardduty",
                 "endpoint": {
@@ -60988,15 +61937,6 @@
                 "Value": "networkmanager",
                 "endpoint": {
                   "Value": "networkmanager.us-west-2.amazonaws.com"
-                },
-                "protocols": {
-                  "Value": "HTTPS"
-                }
-              },
-              "networkmonitor": {
-                "Value": "networkmonitor",
-                "endpoint": {
-                  "Value": "networkmonitor.me-south-1.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -61675,6 +62615,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "account": {
+                "Value": "account",
+                "endpoint": {
+                  "Value": "account.us-east-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "acm": {
                 "Value": "acm",
                 "endpoint": {
@@ -62113,6 +63062,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.mx-central-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "es": {
                 "Value": "es",
                 "endpoint": {
@@ -62437,6 +63395,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "mwaa": {
+                "Value": "mwaa",
+                "endpoint": {
+                  "Value": "api.airflow.mx-central-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "mwaa-serverless": {
                 "Value": "mwaa-serverless",
                 "endpoint": {
@@ -62455,10 +63422,28 @@
                   "Value": "HTTPS"
                 }
               },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.mx-central-1.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "networkmanager": {
                 "Value": "networkmanager",
                 "endpoint": {
                   "Value": "networkmanager.us-west-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "networkmonitor": {
+                "Value": "networkmonitor",
+                "endpoint": {
+                  "Value": "networkmonitor.mx-central-1.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -62692,6 +63677,9 @@
                   "Value": "HTTPS, HTTP"
                 }
               },
+              "s3control": {
+                "Value": "s3control"
+              },
               "s3vectors": {
                 "Value": "s3vectors",
                 "endpoint": {
@@ -62759,6 +63747,15 @@
                 "Value": "servicediscovery",
                 "endpoint": {
                   "Value": "servicediscovery.mx-central-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "ses": {
+                "Value": "ses",
+                "endpoint": {
+                  "Value": "email.mx-central-1.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -63383,6 +64380,15 @@
                   "Value": "HTTPS, HTTP"
                 }
               },
+              "cloudwatchomni": {
+                "Value": "cloudwatchomni",
+                "endpoint": {
+                  "Value": "cloudwatch-omni.sa-east-1.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "codebuild": {
                 "Value": "codebuild",
                 "endpoint": {
@@ -63761,6 +64767,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.sa-east-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "es": {
                 "Value": "es",
                 "endpoint": {
@@ -63988,6 +65003,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -64365,6 +65383,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.sa-east-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.sa-east-1.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -65189,6 +66216,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "wellarchitectedagent": {
+                "Value": "wellarchitectedagent",
+                "endpoint": {
+                  "Value": "wellarchitected-agent.sa-east-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "wellarchitectedtool": {
                 "Value": "wellarchitectedtool",
                 "endpoint": {
@@ -65256,6 +66292,9 @@
               "use1-atl2-az2": {
                 "Value": "use1-atl2-az2"
               },
+              "use1-bog1-az1": {
+                "Value": "use1-bog1-az1"
+              },
               "use1-bos1-az1": {
                 "Value": "use1-bos1-az1"
               },
@@ -65316,6 +66355,12 @@
                 },
                 "protocols": {
                   "Value": "HTTPS"
+                }
+              },
+              "account-access": {
+                "Value": "account-access",
+                "endpoint": {
+                  "Value": "account-access.us-east-1.api.aws"
                 }
               },
               "acm": {
@@ -65906,6 +66951,15 @@
                   "Value": "HTTPS, HTTP"
                 }
               },
+              "cloudwatchomni": {
+                "Value": "cloudwatchomni",
+                "endpoint": {
+                  "Value": "cloudwatch-omni.us-east-1.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "codeartifact": {
                 "Value": "codeartifact",
                 "endpoint": {
@@ -66479,6 +67533,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.us-east-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "entityresolution": {
                 "Value": "entityresolution",
                 "endpoint": {
@@ -66540,15 +67603,6 @@
                 "Value": "finspace",
                 "endpoint": {
                   "Value": "finspace.us-east-1.amazonaws.com"
-                },
-                "protocols": {
-                  "Value": "HTTPS"
-                }
-              },
-              "finspace-data": {
-                "Value": "finspace-data",
-                "endpoint": {
-                  "Value": "finspace-api.us-east-1.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -66805,6 +67859,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -68540,6 +69597,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "wellarchitectedagent": {
+                "Value": "wellarchitectedagent",
+                "endpoint": {
+                  "Value": "wellarchitected-agent.us-east-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "wellarchitectedtool": {
                 "Value": "wellarchitectedtool",
                 "endpoint": {
@@ -68695,6 +69761,15 @@
                 },
                 "protocols": {
                   "Value": "https"
+                }
+              },
+              "agent-registry": {
+                "Value": "agent-registry",
+                "endpoint": {
+                  "Value": "agent-registry.us-east-2.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
                 }
               },
               "ahl": {
@@ -69112,6 +70187,15 @@
                 },
                 "protocols": {
                   "Value": "HTTPS, HTTP"
+                }
+              },
+              "cloudwatchomni": {
+                "Value": "cloudwatchomni",
+                "endpoint": {
+                  "Value": "cloudwatch-omni.us-east-2.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
                 }
               },
               "codeartifact": {
@@ -69564,6 +70648,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.us-east-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "entityresolution": {
                 "Value": "entityresolution",
                 "endpoint": {
@@ -69625,15 +70718,6 @@
                 "Value": "finspace",
                 "endpoint": {
                   "Value": "finspace.us-east-2.amazonaws.com"
-                },
-                "protocols": {
-                  "Value": "HTTPS"
-                }
-              },
-              "finspace-data": {
-                "Value": "finspace-data",
-                "endpoint": {
-                  "Value": "finspace-api.us-east-2.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -69890,6 +70974,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -70294,6 +71381,15 @@
                 "Value": "network-firewall",
                 "endpoint": {
                   "Value": "network-firewall.us-east-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "network-security-manager": {
+                "Value": "network-security-manager",
+                "endpoint": {
+                  "Value": "network-security-manager.us-east-2.api.aws"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -70794,6 +71890,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "securityagent": {
+                "Value": "securityagent",
+                "endpoint": {
+                  "Value": "securityagent.us-east-2.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "securityhub": {
                 "Value": "securityhub",
                 "endpoint": {
@@ -71200,6 +72305,15 @@
                 "Value": "waf-regional",
                 "endpoint": {
                   "Value": "waf-regional.us-east-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "wellarchitectedagent": {
+                "Value": "wellarchitectedagent",
+                "endpoint": {
+                  "Value": "wellarchitected-agent.us-east-2.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -73034,6 +74148,15 @@
                   "Value": "https"
                 }
               },
+              "agent-registry": {
+                "Value": "agent-registry",
+                "endpoint": {
+                  "Value": "agent-registry.us-gov-west-1.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "amazonlocationservice": {
                 "Value": "amazonlocationservice"
               },
@@ -73156,6 +74279,9 @@
                 "protocols": {
                   "Value": "HTTPS, HTTP"
                 }
+              },
+              "aws-devops-agent": {
+                "Value": "aws-devops-agent"
               },
               "awshealthdashboard": {
                 "Value": "awshealthdashboard",
@@ -73322,6 +74448,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "codeconnections": {
+                "Value": "codeconnections",
+                "endpoint": {
+                  "Value": "codeconnections.us-gov-west-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "codedeploy": {
                 "Value": "codedeploy",
                 "endpoint": {
@@ -73335,6 +74470,15 @@
                 "Value": "codepipeline",
                 "endpoint": {
                   "Value": "codepipeline.us-gov-west-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "codestar-connections": {
+                "Value": "codestar-connections",
+                "endpoint": {
+                  "Value": "codestar-connections.us-gov-west-1.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -75666,6 +76810,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.us-west-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "es": {
                 "Value": "es",
                 "endpoint": {
@@ -75893,6 +77046,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -76290,6 +77446,12 @@
                   "Value": "observabilityadmin.us-west-1.amazonaws.com"
                 }
               },
+              "odb": {
+                "Value": "odb",
+                "endpoint": {
+                  "Value": "odb.us-west-1.amazonaws.com"
+                }
+              },
               "opensearchserverless": {
                 "Value": "opensearchserverless",
                 "endpoint": {
@@ -76360,6 +77522,12 @@
                 },
                 "protocols": {
                   "Value": "HTTPS"
+                }
+              },
+              "pcs": {
+                "Value": "pcs",
+                "endpoint": {
+                  "Value": "pcs.us-west-1.amazonaws.com"
                 }
               },
               "pi": {
@@ -77061,6 +78229,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "wellarchitectedagent": {
+                "Value": "wellarchitectedagent",
+                "endpoint": {
+                  "Value": "wellarchitected-agent.us-west-1.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "wellarchitectedtool": {
                 "Value": "wellarchitectedtool",
                 "endpoint": {
@@ -77670,6 +78847,15 @@
                   "Value": "HTTPS, HTTP"
                 }
               },
+              "cloudwatchomni": {
+                "Value": "cloudwatchomni",
+                "endpoint": {
+                  "Value": "cloudwatch-omni.us-west-2.api.aws"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "codeartifact": {
                 "Value": "codeartifact",
                 "endpoint": {
@@ -78237,6 +79423,15 @@
                   "Value": "HTTPS"
                 }
               },
+              "endusermessaging": {
+                "Value": "endusermessaging",
+                "endpoint": {
+                  "Value": "end-user-messaging.us-west-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
               "entityresolution": {
                 "Value": "entityresolution",
                 "endpoint": {
@@ -78298,15 +79493,6 @@
                 "Value": "finspace",
                 "endpoint": {
                   "Value": "finspace.us-west-2.amazonaws.com"
-                },
-                "protocols": {
-                  "Value": "HTTPS"
-                }
-              },
-              "finspace-data": {
-                "Value": "finspace-data",
-                "endpoint": {
-                  "Value": "finspace-api.us-west-2.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"
@@ -78554,6 +79740,9 @@
                 "protocols": {
                   "Value": "HTTPS"
                 }
+              },
+              "interconnect": {
+                "Value": "interconnect"
               },
               "internetmonitor": {
                 "Value": "internetmonitor",
@@ -80119,6 +81308,15 @@
                 "Value": "waf-regional",
                 "endpoint": {
                   "Value": "waf-regional.us-west-2.amazonaws.com"
+                },
+                "protocols": {
+                  "Value": "HTTPS"
+                }
+              },
+              "wellarchitectedagent": {
+                "Value": "wellarchitectedagent",
+                "endpoint": {
+                  "Value": "wellarchitected-agent.us-west-2.amazonaws.com"
                 },
                 "protocols": {
                   "Value": "HTTPS"

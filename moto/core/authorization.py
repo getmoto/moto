@@ -57,7 +57,7 @@ class ActionAuthenticatorMixin:
                 data=self.data,  # type: ignore[attr-defined]
                 body=self.raw_body,  # type: ignore[attr-defined]
                 headers=self.headers,  # type: ignore[attr-defined]
-                action=self._get_action(),  # type: ignore[attr-defined]
+                action=self._get_iam_action(),  # type: ignore[attr-defined]
             )
             iam_request.check_signature()
             iam_request.check_action_permitted(resource)

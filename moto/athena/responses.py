@@ -1,20 +1,21 @@
-import json
 from typing import Any
 
-from moto.core.responses import BaseResponse
+from moto.core.responses import ActionResult, BaseResponse, EmptyResult
 
+from .exceptions import InvalidRequestException
 from .models import AthenaBackend, athena_backends
 
 
 class AthenaResponse(BaseResponse):
     def __init__(self) -> None:
         super().__init__(service_name="athena")
+        self.automated_parameter_parsing = True
 
     @property
     def athena_backend(self) -> AthenaBackend:
         return athena_backends[self.current_account][self.region]
 
-    def create_work_group(self) -> tuple[str, dict[str, int]] | str:
+    def create_work_group(self) -> ActionResult:
         name = self._get_param("Name")
         description = self._get_param("Description")
         configuration = self._get_param("Configuration", {})
@@ -23,37 +24,29 @@ class AthenaResponse(BaseResponse):
             name, configuration, description, tags
         )
         if not work_group:
-            return self.error("WorkGroup already exists", 400)
-        return json.dumps(
-            {
-                "CreateWorkGroupResponse": {
-                    "ResponseMetadata": {
-                        "RequestId": "384ac68d-3775-11df-8963-01868b7c937a"
-                    }
-                }
-            }
-        )
+            raise InvalidRequestException("WorkGroup already exists")
+        return EmptyResult()
 
-    def list_work_groups(self) -> str:
-        return json.dumps({"WorkGroups": self.athena_backend.list_work_groups()})
+    def list_work_groups(self) -> ActionResult:
+        return ActionResult({"WorkGroups": self.athena_backend.list_work_groups()})
 
-    def get_work_group(self) -> str:
+    def get_work_group(self) -> ActionResult:
         name = self._get_param("WorkGroup")
-        return json.dumps({"WorkGroup": self.athena_backend.get_work_group(name)})
+        return ActionResult({"WorkGroup": self.athena_backend.get_work_group(name)})
 
-    def delete_work_group(self) -> str:
+    def delete_work_group(self) -> ActionResult:
         name = self._get_param("WorkGroup")
         self.athena_backend.delete_work_group(name)
-        return "{}"
+        return EmptyResult()
 
-    def start_query_execution(self) -> tuple[str, dict[str, int]] | str:
+    def start_query_execution(self) -> ActionResult:
         query = self._get_param("QueryString")
         context = self._get_param("QueryExecutionContext")
         config = self._get_param("ResultConfiguration")
         workgroup = self._get_param("WorkGroup")
         execution_parameters = self._get_param("ExecutionParameters")
         if workgroup and not self.athena_backend.get_work_group(workgroup):
-            return self.error("WorkGroup does not exist", 400)
+            raise InvalidRequestException("WorkGroup does not exist")
         q_exec_id = self.athena_backend.start_query_execution(
             query=query,
             context=context,
@@ -61,9 +54,9 @@ class AthenaResponse(BaseResponse):
             workgroup=workgroup,
             execution_parameters=execution_parameters,
         )
-        return json.dumps({"QueryExecutionId": q_exec_id})
+        return ActionResult({"QueryExecutionId": q_exec_id})
 
-    def get_query_execution(self) -> str:
+    def get_query_execution(self) -> ActionResult:
         exec_id = self._get_param("QueryExecutionId")
         execution = self.athena_backend.get_query_execution(exec_id)
         ddl_commands = ("ALTER", "CREATE", "DESCRIBE", "DROP", "MSCK", "SHOW")
@@ -102,21 +95,21 @@ class AthenaResponse(BaseResponse):
             result["QueryExecution"]["ExecutionParameters"] = (
                 execution.execution_parameters
             )
-        return json.dumps(result)
+        return ActionResult(result)
 
-    def create_capacity_reservation(self) -> tuple[str, dict[str, int]] | str:
+    def create_capacity_reservation(self) -> ActionResult:
         name = self._get_param("Name")
         target_dpus = self._get_param("TargetDpus")
         tags = self._get_param("Tags")
         self.athena_backend.create_capacity_reservation(name, target_dpus, tags)
-        return json.dumps({})
+        return EmptyResult()
 
-    def get_capacity_reservation(self) -> str | tuple[str, dict[str, int]]:
+    def get_capacity_reservation(self) -> ActionResult:
         name = self._get_param("Name")
         capacity_reservation = self.athena_backend.get_capacity_reservation(name)
         if not capacity_reservation:
-            return self.error("Capacity reservation does not exist", 400)
-        return json.dumps(
+            raise InvalidRequestException("Capacity reservation does not exist")
+        return ActionResult(
             {
                 "CapacityReservation": {
                     "Name": capacity_reservation.name,
@@ -126,54 +119,48 @@ class AthenaResponse(BaseResponse):
             }
         )
 
-    def list_capacity_reservations(self) -> str:
+    def list_capacity_reservations(self) -> ActionResult:
         capacity_reservations = self.athena_backend.list_capacity_reservations()
-        return json.dumps({"CapacityReservations": capacity_reservations})
+        return ActionResult({"CapacityReservations": capacity_reservations})
 
-    def update_capacity_reservation(self) -> str:
+    def update_capacity_reservation(self) -> ActionResult:
         name = self._get_param("Name")
         target_dpus = self._get_param("TargetDpus")
         self.athena_backend.update_capacity_reservation(name, target_dpus)
-        return "{}"
+        return EmptyResult()
 
-    def get_query_results(self) -> str:
+    def get_query_results(self) -> ActionResult:
         exec_id = self._get_param("QueryExecutionId")
         result = self.athena_backend.get_query_results(exec_id)
-        return json.dumps(result.to_dict())
+        return ActionResult(result.to_dict())
 
-    def list_query_executions(self) -> str:
+    def list_query_executions(self) -> ActionResult:
         workgroup = self._get_param("WorkGroup")
         executions = self.athena_backend.list_query_executions(workgroup)
-        return json.dumps({"QueryExecutionIds": list(executions.keys())})
+        return ActionResult({"QueryExecutionIds": list(executions.keys())})
 
-    def stop_query_execution(self) -> str:
+    def stop_query_execution(self) -> ActionResult:
         exec_id = self._get_param("QueryExecutionId")
         self.athena_backend.stop_query_execution(exec_id)
-        return json.dumps({})
+        return EmptyResult()
 
-    def error(self, msg: str, status: int) -> tuple[str, dict[str, int]]:
-        return (
-            json.dumps({"__type": "InvalidRequestException", "Message": msg}),
-            {"status": status},
-        )
-
-    def create_named_query(self) -> tuple[str, dict[str, int]] | str:
+    def create_named_query(self) -> ActionResult:
         name = self._get_param("Name")
         description = self._get_param("Description")
         database = self._get_param("Database")
         query_string = self._get_param("QueryString")
         workgroup = self._get_param("WorkGroup") or "primary"
         if not self.athena_backend.get_work_group(workgroup):
-            return self.error("WorkGroup does not exist", 400)
+            raise InvalidRequestException("WorkGroup does not exist")
         query_id = self.athena_backend.create_named_query(
             name, description, database, query_string, workgroup
         )
-        return json.dumps({"NamedQueryId": query_id})
+        return ActionResult({"NamedQueryId": query_id})
 
-    def get_named_query(self) -> str:
+    def get_named_query(self) -> ActionResult:
         query_id = self._get_param("NamedQueryId")
         nq = self.athena_backend.get_named_query(query_id)
-        return json.dumps(
+        return ActionResult(
             {
                 "NamedQuery": {
                     "Name": nq.name,  # type: ignore[union-attr]
@@ -186,44 +173,46 @@ class AthenaResponse(BaseResponse):
             }
         )
 
-    def list_data_catalogs(self) -> str:
-        return json.dumps(
+    def list_data_catalogs(self) -> ActionResult:
+        return ActionResult(
             {"DataCatalogsSummary": self.athena_backend.list_data_catalogs()}
         )
 
-    def list_tags_for_resource(self) -> tuple[str, dict[str, int]] | str:
+    def list_tags_for_resource(self) -> ActionResult:
         resource_arn = self._get_param("ResourceARN")
         tags = self.athena_backend.list_tags_for_resource(resource_arn)
         if not tags:
-            return self.error(f"Athena Resource, {resource_arn} Does Not Exist", 400)
-        return json.dumps(tags)
+            raise InvalidRequestException(
+                f"Athena Resource, {resource_arn} Does Not Exist"
+            )
+        return ActionResult(tags)
 
-    def tag_resource(self) -> str:
+    def tag_resource(self) -> ActionResult:
         """Handler for tag_resource API call."""
         resource_arn = self._get_param("ResourceARN")
         tags = self._get_param("Tags", [])
         tags = {tag["Key"]: tag["Value"] for tag in tags}
         self.athena_backend.tag_resource(resource_arn, tags)
-        return json.dumps({})
+        return EmptyResult()
 
-    def untag_resource(self) -> str:
+    def untag_resource(self) -> ActionResult:
         """Handler for untag_resource API call."""
         resource_arn = self._get_param("ResourceARN")
         tag_keys = self._get_param("TagKeys", [])
         self.athena_backend.untag_resource(resource_arn, tag_keys)
-        return json.dumps({})
+        return EmptyResult()
 
-    def get_data_catalog(self) -> str:
+    def get_data_catalog(self) -> ActionResult:
         name = self._get_param("Name")
-        return json.dumps({"DataCatalog": self.athena_backend.get_data_catalog(name)})
+        return ActionResult({"DataCatalog": self.athena_backend.get_data_catalog(name)})
 
-    def get_database(self) -> str:
+    def get_database(self) -> ActionResult:
         catalog_name = self._get_param("CatalogName")
         database_name = self._get_param("DatabaseName")
         database = self.athena_backend.get_database(catalog_name, database_name)
-        return json.dumps({"Database": database})
+        return ActionResult({"Database": database})
 
-    def list_databases(self) -> str:
+    def list_databases(self) -> ActionResult:
         catalog_name = self._get_param("CatalogName")
         max_results = self._get_param("MaxResults")
         next_token = self._get_param("NextToken")
@@ -242,9 +231,9 @@ class AthenaResponse(BaseResponse):
         }
         if new_next_token:
             result["NextToken"] = new_next_token
-        return json.dumps(result)
+        return ActionResult(result)
 
-    def create_data_catalog(self) -> tuple[str, dict[str, int]] | str:
+    def create_data_catalog(self) -> ActionResult:
         name = self._get_param("Name")
         catalog_type = self._get_param("Type")
         description = self._get_param("Description")
@@ -254,49 +243,41 @@ class AthenaResponse(BaseResponse):
             name, catalog_type, description, parameters, tags
         )
         if not data_catalog:
-            return self.error("DataCatalog already exists", 400)
-        return json.dumps(
-            {
-                "CreateDataCatalogResponse": {
-                    "ResponseMetadata": {
-                        "RequestId": "384ac68d-3775-11df-8963-01868b7c937a"
-                    }
-                }
-            }
-        )
+            raise InvalidRequestException("DataCatalog already exists")
+        return EmptyResult()
 
-    def list_named_queries(self) -> str:
+    def list_named_queries(self) -> ActionResult:
         next_token = self._get_param("NextToken")
         max_results = self._get_param("MaxResults")
         work_group = self._get_param("WorkGroup") or "primary"
         named_query_ids, next_token = self.athena_backend.list_named_queries(
             next_token=next_token, max_results=max_results, work_group=work_group
         )
-        return json.dumps({"NamedQueryIds": named_query_ids, "NextToken": next_token})
+        return ActionResult({"NamedQueryIds": named_query_ids, "NextToken": next_token})
 
-    def create_prepared_statement(self) -> str | tuple[str, dict[str, int]]:
+    def create_prepared_statement(self) -> ActionResult:
         statement_name = self._get_param("StatementName")
         work_group = self._get_param("WorkGroup")
         query_statement = self._get_param("QueryStatement")
         description = self._get_param("Description")
         if not self.athena_backend.get_work_group(work_group):
-            return self.error("WorkGroup does not exist", 400)
+            raise InvalidRequestException("WorkGroup does not exist")
         self.athena_backend.create_prepared_statement(
             statement_name=statement_name,
             workgroup=work_group,
             query_statement=query_statement,
             description=description,
         )
-        return json.dumps({})
+        return EmptyResult()
 
-    def get_prepared_statement(self) -> str:
+    def get_prepared_statement(self) -> ActionResult:
         statement_name = self._get_param("StatementName")
         work_group = self._get_param("WorkGroup")
         ps = self.athena_backend.get_prepared_statement(
             statement_name=statement_name,
             work_group=work_group,
         )
-        return json.dumps(
+        return ActionResult(
             {
                 "PreparedStatement": {
                     "StatementName": ps.statement_name,  # type: ignore[union-attr]
@@ -308,7 +289,7 @@ class AthenaResponse(BaseResponse):
             }
         )
 
-    def get_query_runtime_statistics(self) -> str | tuple[str, dict[str, int]]:
+    def get_query_runtime_statistics(self) -> ActionResult:
         query_execution_id = self._get_param("QueryExecutionId")
 
         ps = self.athena_backend.get_query_runtime_statistics(
@@ -316,9 +297,11 @@ class AthenaResponse(BaseResponse):
         )
 
         if ps is None:
-            return self.error(f"QueryExecution {query_execution_id} was not found", 400)
+            raise InvalidRequestException(
+                f"QueryExecution {query_execution_id} was not found"
+            )
 
-        return json.dumps(
+        return ActionResult(
             {
                 "QueryRuntimeStatistics": {
                     "OutputStage": {
