@@ -2847,6 +2847,39 @@ def test_delete_objects_unknown_key():
 
 
 @mock_aws
+def test_delete_objects_quiet_omits_deleted():
+    bucket_name = str(uuid.uuid4())
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    client.create_bucket(Bucket=bucket_name)
+    client.put_object(Bucket=bucket_name, Key="file1", Body="body")
+
+    objs = client.delete_objects(
+        Bucket=bucket_name,
+        Delete={"Objects": [{"Key": "file1"}, {"Key": "missing"}], "Quiet": True},
+    )
+    assert "Deleted" not in objs
+    assert "Errors" not in objs or objs.get("Errors") in (None, [])
+    # Objects are still deleted.
+    assert "Contents" not in client.list_objects_v2(Bucket=bucket_name)
+    client.delete_bucket(Bucket=bucket_name)
+
+
+@mock_aws
+def test_delete_objects_not_quiet_includes_deleted():
+    bucket_name = str(uuid.uuid4())
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    client.create_bucket(Bucket=bucket_name)
+    client.put_object(Bucket=bucket_name, Key="file1", Body="body")
+
+    objs = client.delete_objects(
+        Bucket=bucket_name,
+        Delete={"Objects": [{"Key": "file1"}], "Quiet": False},
+    )
+    assert objs["Deleted"] == [{"Key": "file1"}]
+    client.delete_bucket(Bucket=bucket_name)
+
+
+@mock_aws
 def test_public_access_block():
     client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
     bucket_name = str(uuid.uuid4())
