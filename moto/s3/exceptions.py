@@ -26,8 +26,12 @@ class InvalidArgumentError(S3ClientError):
 
 
 class AccessForbidden(S3ClientError):
-    def __init__(self, msg: str):
+    def __init__(
+        self, msg: str, method: str | None = None, resource_type: str | None = None
+    ):
         super().__init__("AccessForbidden", msg)
+        self.method = method
+        self.resource_type = resource_type
 
 
 class BadRequest(S3ClientError):
@@ -133,6 +137,16 @@ class InvalidRequest(S3ClientError):
         super().__init__(
             "InvalidRequest",
             f"Found unsupported HTTP method in CORS config. Unsupported method is {method}",
+        )
+
+
+class ChecksumTypeMismatch(S3ClientError):
+    def __init__(self, expected: str, actual: str | None):
+        super().__init__(
+            "InvalidRequest",
+            "Checksum Type mismatch occurred, "
+            f"expected checksum Type: {expected.lower()}, "
+            f"actual checksum Type: {actual.lower() if actual else 'null'}",
         )
 
 

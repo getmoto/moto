@@ -51,6 +51,21 @@ def main():
                     .replace(tzinfo=None)
                 )
 
+            # Retrieve details about AMIs from EC2.
+            # Some parameters (e.g. the retired Amazon Linux ones) point at AMIs
+            # that can no longer be described. Passing them as ImageIds would fail
+            # the whole call with InvalidAMIID.NotFound, so we filter by image-id
+            # instead, which returns only the AMIs that exist. The parameters are
+            # still kept, which matches AWS: the parameter exists, but
+            # DescribeImages for its AMI returns nothing.
+            image_ids = [p["Value"] for p in params]
+            images = ec2.describe_images(
+                Filters=[{"Name": "image-id", "Values": image_ids}]
+            )["Images"]
+            image_as_dicts = gen_moto_amis(images)
+
+            # Only write files once all AWS calls for this region have succeeded,
+            # so we keep the SSM parameters and the AMIs in sync.
             root_dir = (
                 subprocess.check_output(["git", "rev-parse", "--show-toplevel"])
                 .decode()
@@ -63,10 +78,6 @@ def main():
             with open(dest, "w") as open_file:
                 json.dump(params, open_file, sort_keys=True, indent=2)
 
-            # Retrieve details about AMIs from EC2
-            image_ids = [p["Value"] for p in params]
-            images = ec2.describe_images(ImageIds=image_ids)["Images"]
-            image_as_dicts = gen_moto_amis(images)
             dest = os.path.join(
                 root_dir, f"moto/ec2/resources/latest_amis/{region}.json"
             )

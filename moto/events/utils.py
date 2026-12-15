@@ -1,5 +1,8 @@
 import json
+from datetime import datetime
 from typing import TYPE_CHECKING, Any, TypedDict
+
+from moto.core.utils import iso_8601_datetime_without_milliseconds, unix_time
 
 if TYPE_CHECKING:
     from typing_extensions import Any, Required
@@ -14,13 +17,13 @@ EventMessageType = TypedDict(
         "detail-type": "Required[str | list[str]]",
         "source": "Required[str | list[str]]",
         "account": str,
-        # support float type for internal use of moto.
-        "time": "str | float",
+        # support datetime type for internal use of moto.
+        "time": "str | datetime",
         "replay-name": str,
         "region": str,
         "resources": list[str],
         "detail": "Required[dict[str, Any]]",
-        "ingestion-time": float,
+        "ingestion-time": datetime,
     },
     total=False,
 )
@@ -69,8 +72,17 @@ _BASE_EVENT_MESSAGE: EventMessageType = {
 }
 
 
+class JSONEventSerializer(json.JSONEncoder):
+    """JSON encoder for event messages, which may contain datetime values."""
+
+    def default(self, o: Any) -> Any:
+        if isinstance(o, datetime):
+            return iso_8601_datetime_without_milliseconds(o)
+        return super().default(o)
+
+
 class EventTemplateParser:
-    DEFAULT_EVENT_INPUT_TEMPLATE = '{"id": "<id>", "time": <time>, "version": "0", "detail-type": "<detail-type>", "source": "<source>", "region": "<region>", "resources": <resources>, "detail": <detail>}'
+    DEFAULT_EVENT_INPUT_TEMPLATE = '{"id": "<id>", "time": "<time>", "version": "0", "detail-type": "<detail-type>", "source": "<source>", "region": "<region>", "resources": <resources>, "detail": <detail>}'
     DEFAULT_EVENT_INPUT_PATHS_MAP = {
         "account": "$.account",
         "detail": "$.detail",
@@ -85,7 +97,9 @@ class EventTemplateParser:
     @staticmethod
     def _stringify(result: Any) -> str:  # type: ignore[misc]
         if isinstance(result, dict):
-            result = json.dumps(result)
+            result = json.dumps(result, cls=JSONEventSerializer)
+        elif isinstance(result, datetime):
+            result = iso_8601_datetime_without_milliseconds(result)
         elif isinstance(result, list):
             result = json.dumps([EventTemplateParser._stringify(x) for x in result])
         elif isinstance(result, (int, float)):
@@ -115,7 +129,7 @@ class EventTemplateParser:
 
         default_inputs_map = {
             "aws.events.event.json": event,
-            "aws.events.event.ingestion-time": event["ingestion-time"],
+            "aws.events.event.ingestion-time": unix_time(event["ingestion-time"]),
         }
         for input_path in default_inputs_map:
             result = EventTemplateParser._stringify(default_inputs_map[input_path])

@@ -14,7 +14,7 @@ import sys
 import tempfile
 import threading
 import urllib.parse
-from bisect import insort
+from bisect import bisect_right, insort
 from collections.abc import Iterator
 from enum import Enum
 from importlib import reload
@@ -553,8 +553,9 @@ class FakeMultipart(BaseModel):
         return start, start + self.completed_part_sizes[part_number - 1] - 1
 
     def list_parts(self, part_number_marker: int, max_parts: int) -> Iterator[FakeKey]:
-        max_marker = part_number_marker + max_parts
-        for part_id in self.partlist[part_number_marker:max_marker]:
+        # The marker is a part number: list the parts that come after it
+        start = bisect_right(self.partlist, part_number_marker)
+        for part_id in self.partlist[start : start + max_parts]:
             yield self.parts[part_id]
 
     def dispose(self) -> None:
@@ -2698,7 +2699,8 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         self, bucket_name: str, multipart_id: str, next_part_number_marker: int
     ) -> bool:
         bucket = self.get_bucket(bucket_name)
-        return len(bucket.multiparts[multipart_id].parts) > next_part_number_marker
+        parts_list = bucket.multiparts[multipart_id].partlist
+        return bool(parts_list) and parts_list[-1] > next_part_number_marker
 
     def create_multipart_upload(
         self,

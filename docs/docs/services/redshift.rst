@@ -122,6 +122,7 @@ redshift
 - [ ] get_reserved_node_exchange_offerings
 - [ ] get_resource_policy
 - [ ] list_recommendations
+- [ ] modify_account_attributes
 - [ ] modify_aqua_configuration
 - [ ] modify_authentication_profile
 - [X] modify_cluster

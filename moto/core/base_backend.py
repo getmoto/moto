@@ -311,10 +311,13 @@ class BackendDict(dict[str, AccountSpecificBackend[SERVICE_BACKEND]]):
     @classmethod
     def reset(cls) -> None:
         with backend_lock:
-            for backend in BackendDict._instances:  # type: ignore[misc]
-                for account_specific_backend in backend.values():
+            for backend in list(BackendDict._instances):  # type: ignore[misc]
+                for account_specific_backend in list(backend.values()):
                     account_specific_backend.reset()
                     # account_specific_backend.__getitem__.cache_clear()
+            # Resetting a backend re-runs its __init__, which can (re)create other backends it depends on,
+            # e.g. AutoScaling -> EC2. Only clear once every backend is reset, so that nothing is left behind.
+            for backend in BackendDict._instances:  # type: ignore[misc]
                 backend.clear()
             # https://github.com/getmoto/moto/issues/6592
             # Could be fixed by removing the cache, forcing all data to be regenerated every reset

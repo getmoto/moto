@@ -77,3 +77,59 @@ def test_fsx_backup_service_tagging_api(client, resource_groups_client):
     assert len(resource_group_tags) == 1
     assert resource_group_tags[0]["ResourceARN"] == file_system["ResourceARN"]
     assert resource_group_tags[0]["Tags"] == tags
+
+
+@mock_aws
+def test_fsx_storage_virtual_machine_service_tagging_api(
+    client, resource_groups_client
+):
+    tags = [
+        {"Key": "Moto", "Value": "Hello"},
+        {"Key": "Environment", "Value": "Dev"},
+    ]
+    fs = client.create_file_system(
+        FileSystemType="ONTAP",
+        StorageCapacity=1024,
+        SubnetIds=[FAKE_SUBNET_ID],
+    )
+
+    svm = client.create_storage_virtual_machine(
+        FileSystemId=fs["FileSystem"]["FileSystemId"], Name="svm1", Tags=tags
+    )["StorageVirtualMachine"]
+
+    resource_group_tags = resource_groups_client.get_resources(
+        ResourceTypeFilters=["fsx:storage-virtual-machine"],
+    )["ResourceTagMappingList"]
+    assert len(resource_group_tags) == 1
+    assert resource_group_tags[0]["ResourceARN"] == svm["ResourceARN"]
+    assert resource_group_tags[0]["Tags"] == tags
+
+
+@mock_aws
+def test_fsx_volume_service_tagging_api(client, resource_groups_client):
+    tags = [{"Key": "Moto", "Value": "Hello"}]
+    fs = client.create_file_system(
+        FileSystemType="ONTAP",
+        StorageCapacity=1024,
+        SubnetIds=[FAKE_SUBNET_ID],
+    )
+    svm = client.create_storage_virtual_machine(
+        FileSystemId=fs["FileSystem"]["FileSystemId"], Name="svm1"
+    )["StorageVirtualMachine"]
+    volume = client.create_volume(
+        VolumeType="ONTAP",
+        Name="vol1",
+        OntapConfiguration={
+            "StorageVirtualMachineId": svm["StorageVirtualMachineId"],
+            "SizeInMegabytes": 20,
+        },
+        Tags=tags,
+    )["Volume"]
+
+    resource_group_tags = resource_groups_client.get_resources(
+        ResourceTypeFilters=["fsx:volume"],
+        TagFilters=[{"Key": "Moto"}],
+    )["ResourceTagMappingList"]
+    assert len(resource_group_tags) == 1
+    assert resource_group_tags[0]["ResourceARN"] == volume["ResourceARN"]
+    assert resource_group_tags[0]["Tags"] == tags

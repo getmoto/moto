@@ -10,6 +10,7 @@ from boto3 import Session
 from moto.core import DEFAULT_ACCOUNT_ID as ACCOUNT_ID
 
 DEFAULT_ENCODING = "utf-8"
+DEFAULT_MAX_RESULTS = 100
 DEFAULT_HTTP_HEADERS = {"Content-type": "application/json"}
 DEFAULT_NAMESPACE = "namespace_1"
 FROZEN_TIME = "2013-11-27T01:42:00Z"
@@ -274,8 +275,8 @@ class Endpoints:
     DESCRIBE_NODEGROUP = "/clusters/{clusterName}/node-groups/{nodegroupName}"
     DELETE_CLUSTER = "/clusters/{clusterName}"
     DELETE_NODEGROUP = "/clusters/{clusterName}/node-groups/{nodegroupName}"
-    LIST_CLUSTERS = "/clusters?maxResults={maxResults}&nextToken={nextToken}"
-    LIST_NODEGROUPS = "/clusters/{clusterName}/node-groups?maxResults={maxResults}&nextToken={nextToken}"
+    LIST_CLUSTERS = "/clusters?maxResults={maxResults}"
+    LIST_NODEGROUPS = "/clusters/{clusterName}/node-groups?maxResults={maxResults}"
 
 
 class StatusCodes:

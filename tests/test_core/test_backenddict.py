@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest
 
+from moto import mock_aws, settings
 from moto.autoscaling.models import AutoScalingBackend
 from moto.core import DEFAULT_ACCOUNT_ID
 from moto.core.base_backend import AccountSpecificBackend, BackendDict, BaseBackend
@@ -210,3 +211,20 @@ def test_iterate_backend_dict() -> None:
         assert region in regions
         regions.remove(region)
         assert account == DEFAULT_ACCOUNT_ID
+
+
+def test_reset_clears_backends_that_are_recreated_during_reset() -> None:
+    if not settings.TEST_DECORATOR_MODE:
+        pytest.skip("Backends live in a separate process in ServerMode/ProxyMode")
+    from moto.autoscaling.models import autoscaling_backends
+    from moto.ec2.models import ec2_backends
+
+    with mock_aws():
+        # Register EC2 before AutoScaling
+        _ = ec2_backends[DEFAULT_ACCOUNT_ID]["us-east-1"]
+        _ = autoscaling_backends[DEFAULT_ACCOUNT_ID]["us-east-1"]
+
+    # Resetting AutoScaling re-runs its __init__, which retrieves the EC2 backend.
+    # That should not leave a new EC2 backend behind, that a later reset does not know about
+    assert DEFAULT_ACCOUNT_ID not in ec2_backends
+    assert DEFAULT_ACCOUNT_ID not in autoscaling_backends

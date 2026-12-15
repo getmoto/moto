@@ -4,7 +4,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote_plus
 
-from moto.core.utils import iso_8601_datetime_with_milliseconds, unix_time
+from moto.core.utils import iso_8601_datetime_with_milliseconds, utcnow
 
 if TYPE_CHECKING:
     from moto.s3.models import FakeBucket
@@ -73,6 +73,9 @@ def _get_s3_event(
     event_time = iso_8601_datetime_with_milliseconds()
     # https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html
     key_name = quote_plus(key.name)
+    s3_object: dict[str, Any] = {"key": key_name, "size": key.size, "eTag": etag}
+    if key.version_id != "null":
+        s3_object["versionId"] = key.version_id
     return {
         "Records": [
             {
@@ -88,7 +91,7 @@ def _get_s3_event(
                         "name": bucket.name,
                         "arn": bucket.arn,
                     },
-                    "object": {"key": key_name, "size": key.size, "eTag": etag},
+                    "object": s3_object,
                 },
             }
         ]
@@ -180,7 +183,7 @@ def _send_event_bridge_message(
         event["detail-type"] = _detail_type(event_name)
         event["source"] = "aws.s3"
         event["account"] = account_id
-        event["time"] = unix_time()
+        event["time"] = utcnow()
         event["region"] = bucket.region_name
         event["resources"] = [bucket.arn]
         event["detail"] = {
