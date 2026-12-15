@@ -203,6 +203,10 @@ backend_url_patterns = [
     ("route53", re.compile("https?://route53(\\..+)?\\.amazonaws.com")),
     ("route53domains", re.compile("https?://route53domains\\.(.+)\\.amazonaws\\.com")),
     (
+        "route53recoverycontrolconfig",
+        re.compile("https?://route53-recovery-control-config\\.(.+)\\.amazonaws\\.com"),
+    ),
+    (
         "route53resolver",
         re.compile("https?://route53resolver\\.(.+)\\.amazonaws\\.com"),
     ),
