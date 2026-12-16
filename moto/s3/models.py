@@ -19,7 +19,7 @@ from collections.abc import Iterator
 from enum import Enum
 from importlib import reload
 from io import BytesIO
-from typing import Any
+from typing import Any, NamedTuple
 
 from moto.cloudwatch.models import MetricDatum
 from moto.core.base_backend import BackendDict, BaseBackend
@@ -442,6 +442,12 @@ class FakeKey(BaseModel, ManagedState):
         self.dispose(garbage=True)
 
 
+class CompletedPart(NamedTuple):
+    number: int
+    size: int
+    checksum: str | None
+
+
 class FakeMultipart(BaseModel):
     def __init__(
         self,
@@ -464,8 +470,8 @@ class FakeMultipart(BaseModel):
         self.acl = acl
         self.parts: dict[int, FakeKey] = {}
         self.partlist: list[int] = []  # ordered list of part ID's
-        # Sizes of the parts that make up the completed object, in order.
-        self.completed_part_sizes: list[int] = []
+        # Only parts selected by CompleteMultipartUpload make up the object.
+        self.completed_parts: list[CompletedPart] = []
         rand_b64 = base64.b64encode(os.urandom(UPLOAD_ID_BYTES))
         self.id = (
             rand_b64.decode("utf-8").replace("=", "").replace("+", "").replace("/", "")
@@ -486,7 +492,7 @@ class FakeMultipart(BaseModel):
 
         last = None
         count = 0
-        part_sizes = []
+        completed_parts = []
         for pn, etag in body:
             part = self.parts.get(pn)
             part_etag = None
@@ -498,16 +504,17 @@ class FakeMultipart(BaseModel):
             if last is not None and last.contentsize < S3_UPLOAD_PART_MIN_SIZE:
                 raise EntityTooSmall()
             md5s.extend(decode_hex(part_etag)[0])  # type: ignore
-            total.extend(part.value)
-            checksum_builder.addPart(part.value)
-            part_sizes.append(part.size)
+            part_value = part.value
+            total.extend(part_value)
+            part_checksum = checksum_builder.addPart(part_value)
+            completed_parts.append(CompletedPart(pn, part.size, part_checksum))
             last = part
             count += 1
 
         if count == 0:
             raise MalformedXML
 
-        self.completed_part_sizes = part_sizes
+        self.completed_parts = completed_parts
 
         full_etag = md5_hash()
         full_etag.update(bytes(md5s))
@@ -539,7 +546,7 @@ class FakeMultipart(BaseModel):
 
     @property
     def parts_count(self) -> int:
-        return len(self.completed_part_sizes)
+        return len(self.completed_parts)
 
     def get_part_range(self, part_number: int) -> tuple[int, int]:
         """
@@ -549,8 +556,8 @@ class FakeMultipart(BaseModel):
             raise InvalidPartNumber(
                 part_number_requested=part_number, actual_part_count=self.parts_count
             )
-        start = sum(self.completed_part_sizes[: part_number - 1])
-        return start, start + self.completed_part_sizes[part_number - 1] - 1
+        start = sum(part.size for part in self.completed_parts[: part_number - 1])
+        return start, start + self.completed_parts[part_number - 1].size - 1
 
     def list_parts(self, part_number_marker: int, max_parts: int) -> Iterator[FakeKey]:
         # The marker is a part number: list the parts that come after it
@@ -567,6 +574,7 @@ class MultipartChecksumBuilder:
     def __init__(self, checksum_algorithm: str | None, checksum_type: str | None):
         self.complete_object = bytearray()
         self.checksum = bytearray()
+        self.has_part_checksum = checksum_algorithm is not None
 
         self.part_count = 0
 
@@ -580,15 +588,20 @@ class MultipartChecksumBuilder:
                 "FULL_OBJECT" if self.checksum_algorithm == "CRC64NVME" else "COMPOSITE"
             )
 
-    def addPart(self, part: bytes) -> None:
+    def addPart(self, part: bytes) -> str | None:
+        part_checksum = (
+            compute_checksum(part, self.checksum_algorithm, encode_base64=False)
+            if self.checksum_type == "COMPOSITE" or self.has_part_checksum
+            else None
+        )
         if self.checksum_type == "COMPOSITE":
-            self.checksum.extend(
-                compute_checksum(part, self.checksum_algorithm, encode_base64=False)
-            )
+            assert part_checksum is not None
+            self.checksum.extend(part_checksum)
         else:
             self.complete_object.extend(part)
 
         self.part_count += 1
+        return base64.b64encode(part_checksum).decode() if part_checksum else None
 
     def build(self) -> tuple[str, str, int] | None:
         if self.checksum_type == "COMPOSITE":
@@ -2445,9 +2458,11 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         self,
         key: FakeKey,
         attributes_to_get: list[str],
+        part_number_marker: int = 0,
+        max_parts: int = 1000,
     ) -> dict[str, Any]:
         """
-        The following attributes are not yet returned: DeleteMarker, RequestCharged, ObjectParts
+        The following attributes are not yet returned: DeleteMarker, RequestCharged
         """
         response_keys: dict[str, Any] = {
             "etag": None,
@@ -2465,6 +2480,35 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
             response_keys["size"] = key.size
         if "StorageClass" in attributes_to_get:
             response_keys["storage_class"] = key.storage_class
+        if "ObjectParts" in attributes_to_get and key.multipart is not None:
+            multipart = key.multipart
+            available = [
+                part
+                for part in multipart.completed_parts
+                if part.number > part_number_marker
+            ]
+            page = available[:max_parts]
+            has_part_checksums = key.checksum_algorithm is not None
+            object_parts: dict[str, Any] = {
+                "TotalPartsCount": multipart.parts_count,
+                "PartNumberMarker": part_number_marker,
+                "MaxParts": max_parts,
+                "IsTruncated": len(available) > len(page)
+                if has_part_checksums
+                else False,
+            }
+            if has_part_checksums:
+                object_parts["Parts"] = [
+                    {
+                        "PartNumber": part.number,
+                        "Size": part.size,
+                        f"Checksum{key.checksum_algorithm}": part.checksum,
+                    }
+                    for part in page
+                ]
+                if object_parts["IsTruncated"]:
+                    object_parts["NextPartNumberMarker"] = page[-1].number
+            response_keys["object_parts"] = object_parts
         return response_keys
 
     def get_object(
