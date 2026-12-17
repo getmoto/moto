@@ -134,6 +134,7 @@ if TYPE_CHECKING:
     from moto.route53resolver.models import Route53ResolverBackend
     from moto.s3.models import S3Backend
     from moto.s3control.models import S3ControlBackend
+    from moto.s3files.models import S3FilesBackend
     from moto.s3tables.models import S3TablesBackend
     from moto.s3vectors.models import S3VectorsBackend
     from moto.sagemaker.models import SageMakerModelBackend
@@ -335,6 +336,7 @@ SERVICE_NAMES = Union[
     "Literal['s3']",
     "Literal['s3bucket_path']",
     "Literal['s3control']",
+    "Literal['s3files']",
     "Literal['s3tables']",
     "Literal['s3vectors']",
     "Literal['sagemaker']",
@@ -742,6 +744,8 @@ def get_backend(name: "Literal['s3']") -> "BackendDict[S3Backend]": ...
 def get_backend(name: "Literal['s3bucket_path']") -> "BackendDict[S3Backend]": ...
 @overload
 def get_backend(name: "Literal['s3control']") -> "BackendDict[S3ControlBackend]": ...
+@overload
+def get_backend(name: "Literal['s3files']") -> "BackendDict[S3FilesBackend]": ...
 @overload
 def get_backend(name: "Literal['s3vectors']") -> "BackendDict[S3VectorsBackend]": ...
 @overload

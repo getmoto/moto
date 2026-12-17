@@ -1,0 +1,19 @@
+{
+  "version": 1.0,
+  "merge": {
+    "pagination": {
+      "ListAccessPoints": {
+        "unique_attribute": "accessPointId"
+      },
+      "ListFileSystems": {
+        "unique_attribute": "fileSystemId"
+      },
+      "ListMountTargets": {
+        "unique_attribute": "mountTargetId"
+      },
+      "ListTagsForResource": {
+        "unique_attribute": "key"
+      }
+    }
+  }
+}
