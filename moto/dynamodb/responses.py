@@ -90,6 +90,16 @@ def include_consumed_capacity(
     return _inner
 
 
+def validate_key_has_no_empty_values(key: dict[str, Any]) -> None:
+    # A null key value ({"S": None}) is dropped by the parameter parser,
+    # leaving an empty dict - treat it like an empty string value
+    empty_keys = [
+        k for k, v in key.items() if not v or not next(iter(v.values()))
+    ]
+    if empty_keys:
+        raise KeyIsEmptyStringException(empty_keys[0])
+
+
 def validate_put_has_empty_keys(
     field_updates: dict[str, Any], table: Table, custom_error_msg: str | None = None
 ) -> None:
@@ -106,7 +116,8 @@ def validate_put_has_empty_keys(
         empty_str_fields = [
             key
             for (key, val) in field_updates.items()
-            if next(iter(val.keys())) in ["S", "B"] and next(iter(val.values())) == ""
+            if not val
+            or (next(iter(val.keys())) in ["S", "B"] and next(iter(val.values())) == "")
         ]
 
         # First validate that all of the GSI-keys are set
@@ -782,9 +793,7 @@ class DynamoHandler(BaseResponse):
         name = self.body["TableName"]
         table = self.dynamodb_backend.get_table(name)
         key = self.body["Key"]
-        empty_keys = [k for k, v in key.items() if not next(iter(v.values()))]
-        if empty_keys:
-            raise KeyIsEmptyStringException(empty_keys[0])
+        validate_key_has_no_empty_values(key)
 
         projection_expression = self._get_projection_expression()
         attributes_to_get = self.body.get("AttributesToGet")
@@ -1180,6 +1189,7 @@ class DynamoHandler(BaseResponse):
         table = self.dynamodb_backend.get_table(name)
         if not all(k in table.attribute_keys for k in key):
             raise ProvidedKeyDoesNotExist
+        validate_key_has_no_empty_values(key)
 
         # Attempt to parse simple ConditionExpressions into an Expected
         # expression
@@ -1230,6 +1240,7 @@ class DynamoHandler(BaseResponse):
         table = self.dynamodb_backend.get_table(name)
         if not all(k in table.attribute_keys for k in key):
             raise ProvidedKeyDoesNotExist
+        validate_key_has_no_empty_values(key)
 
         expression_attribute_names_used = []
         expression_attribute_values_used = []
