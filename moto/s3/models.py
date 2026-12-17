@@ -37,6 +37,7 @@ from moto.core.utils import (
     unix_time_millis,
     utcnow,
 )
+from moto.iam.utils import random_access_key, random_alphanumeric
 from moto.moto_api._internal import mock_random as random
 from moto.moto_api._internal.managed_state_model import ManagedState
 from moto.s3.exceptions import (
@@ -69,6 +70,7 @@ from moto.s3.exceptions import (
     NoSuchUpload,
     ObjectLockConfigurationNotFoundError,
 )
+from moto.sts.utils import random_session_token
 from moto.utilities.tagging_service import TaggingService
 from moto.utilities.utils import PARTITION_NAMES, LowercaseDict, get_partition, md5_hash
 
@@ -1525,7 +1527,13 @@ class FakeBucket(CloudFormationModel):
         self.acl = acl
 
     @property
+    def is_directory_bucket(self) -> bool:
+        return self.name.endswith("--x-s3")
+
+    @property
     def arn(self) -> str:
+        if self.is_directory_bucket:
+            return f"arn:{self.partition}:s3express:{self.region_name}:{self.account_id}:bucket/{self.name}"
         return f"arn:{self.partition}:s3:::{self.name}"
 
     @property
@@ -2019,7 +2027,11 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         bucket_region: str | None,
         max_buckets: str | None,
     ) -> list[FakeBucket]:
-        buckets = self.buckets
+        buckets = {
+            name: bucket
+            for name, bucket in self.buckets.items()
+            if not bucket.is_directory_bucket
+        }
         if prefix:
             buckets = {
                 name: bucket
@@ -2036,6 +2048,26 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         if max_buckets:
             return filtered_buckets[: int(max_buckets)]
         return filtered_buckets
+
+    def list_directory_buckets(self, region_name: str) -> list[FakeBucket]:
+        return [
+            bucket
+            for bucket in self.buckets.values()
+            if bucket.is_directory_bucket and bucket.region_name == region_name
+        ]
+
+    def create_session(self) -> dict[str, Any]:
+        """
+        The credentials that are returned are not validated when they are used.
+        """
+        # The bucket is not validated: when using a custom endpoint (like ServerMode),
+        # boto3 creates a session before every request - including CreateBucket
+        return {
+            "AccessKeyId": random_access_key(),
+            "SecretAccessKey": random_alphanumeric(40),
+            "SessionToken": random_session_token(),
+            "Expiration": utcnow() + datetime.timedelta(minutes=5),
+        }
 
     def get_bucket(self, bucket_name: str) -> FakeBucket:
         if bucket_name in self.buckets:
@@ -3292,6 +3324,12 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
             return bucket.inventory_configs[id]
 
         raise MissingInventoryConfig()
+
+    def delete_bucket_inventory_configuration(self, bucket_name: str, id: str) -> None:
+        bucket = self.get_bucket(bucket_name)
+        if id not in bucket.inventory_configs:
+            raise MissingInventoryConfig()
+        del bucket.inventory_configs[id]
 
     def list_bucket_inventory_configurations(
         self, bucket_name: str

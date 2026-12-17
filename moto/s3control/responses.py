@@ -52,6 +52,7 @@ class S3ControlResponse(BaseResponse):
             vpc_configuration=vpc_configuration,
             public_access_block_configuration=public_access_block_configuration,
             tags=tags,
+            region_name=self.region,
         )
         return ActionResult(
             {
@@ -217,6 +218,31 @@ class S3ControlResponse(BaseResponse):
         if next_token:
             result["NextToken"] = next_token
         return ActionResult(result)
+
+    def list_access_points_for_directory_buckets(self) -> ActionResult:
+        account_id = self._get_param("AccountId")
+        access_points, next_token = (
+            self.backend.list_access_points_for_directory_buckets(
+                account_id=account_id,
+                region_name=self.region,
+                directory_bucket=self._get_param("DirectoryBucket"),
+                max_results=self._get_int_param("MaxResults"),
+                next_token=self._get_param("NextToken"),
+            )
+        )
+        ap_list = [
+            {
+                "Name": ap.name,
+                "NetworkOrigin": ap.network_origin,
+                "VpcConfiguration": {"VpcId": ap.vpc_id} if ap.vpc_id else None,
+                "Bucket": ap.bucket,
+                "AccessPointArn": ap.arn,
+                "Alias": ap.alias,
+                "BucketAccountId": account_id,
+            }
+            for ap in access_points
+        ]
+        return ActionResult({"AccessPointList": ap_list, "NextToken": next_token})
 
     def create_multi_region_access_point(self) -> ActionResult:
         account_id = self._get_param("AccountId")

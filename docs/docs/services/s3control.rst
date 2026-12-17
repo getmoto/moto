@@ -80,7 +80,7 @@ s3control
 - [ ] list_access_grants_instances
 - [ ] list_access_grants_locations
 - [X] list_access_points
-- [ ] list_access_points_for_directory_buckets
+- [X] list_access_points_for_directory_buckets
 - [ ] list_access_points_for_object_lambda
 - [ ] list_caller_access_grants
 - [ ] list_jobs
