@@ -264,6 +264,10 @@ class S3Response(BaseResponse):
         self.data["Action"] = "ListAllMyBuckets"
         self._authenticate_and_authorize_s3_action()
 
+        # Requests for directory buckets are signed for S3 Express
+        if "/s3express/" in self.headers.get("Authorization", ""):
+            return self.list_directory_buckets()
+
         # No bucket specified. Listing all buckets
         prefix = self._get_param("prefix")
         bucket_region = self._get_param("bucket-region")
@@ -287,6 +291,23 @@ class S3Response(BaseResponse):
                 }
             )
         )
+
+    def list_directory_buckets(self) -> TYPE_RESPONSE:
+        buckets = [
+            {
+                "Name": bucket.name,
+                "CreationDate": bucket.creation_date_ISO8601,
+                "BucketArn": bucket.arn,
+            }
+            for bucket in self.backend.list_directory_buckets(self.region)
+        ]
+        self.data["Action"] = "ListDirectoryBuckets"
+        return self.serialized(ActionResult({"Buckets": buckets}))
+
+    def create_session(self) -> TYPE_RESPONSE:
+        credentials = self.backend.create_session()
+        self.data["Action"] = "CreateSession"
+        return self.serialized(ActionResult({"Credentials": credentials}))
 
     @staticmethod
     def subdomain_based_buckets(request: Any) -> bool:
@@ -339,7 +360,8 @@ class S3Response(BaseResponse):
         path_based = (
             host == "s3.amazonaws.com"
             or re.match(
-                r"s3[\.\-](?:(?:dualstack|fips)[\.\-])?([^.]*)\.amazonaws\.com", host
+                r"s3(?:express-control)?[\.\-](?:(?:dualstack|fips)[\.\-])?([^.]*)\.amazonaws\.com",
+                host,
             )
             or any(
                 re.match(
@@ -653,6 +675,8 @@ class S3Response(BaseResponse):
 
         if "uploads" in querystring:
             return self.list_multipart_uploads()
+        elif "session" in querystring:
+            return self.create_session()
         elif "location" in querystring:
             return self.get_bucket_location()
         elif "lifecycle" in querystring:
@@ -1123,7 +1147,10 @@ class S3Response(BaseResponse):
             # us-east-1, the default AWS region behaves a bit differently
             # - you should not use any location constraint
             location_constraint = self._get_location_constraint()
-            if self.region == DEFAULT_REGION_NAME:
+            if bucket_name.endswith("--x-s3"):
+                # Directory buckets are created in an Availability Zone of the current region
+                location_constraint = self.region
+            elif self.region == DEFAULT_REGION_NAME:
                 # REGION = us-east-1 - we should never receive a LocationConstraint for `us-east-1`
                 # However, you can create buckets in other regions from us-east-1
                 if location_constraint == DEFAULT_REGION_NAME:
@@ -1183,7 +1210,10 @@ class S3Response(BaseResponse):
                 new_bucket.ownership_rule = ownership_rule
 
             result: dict[str, Any] = {"Location": f"/{new_bucket.name}"}
-            if new_bucket.bucket_namespace == "account-regional":
+            if (
+                new_bucket.bucket_namespace == "account-regional"
+                or new_bucket.is_directory_bucket
+            ):
                 result["BucketArn"] = new_bucket.arn
             self.data["Action"] = "CreateBucket"
             return self.serialized(ActionResult(result))
@@ -1577,7 +1607,11 @@ class S3Response(BaseResponse):
             if inv.filters:
                 config["Filter"] = inv.filters
             if inv.optional_fields:
-                config["OptionalFields"] = inv.optional_fields
+                config["OptionalFields"] = (
+                    inv.optional_fields.get("Field", [])
+                    if isinstance(inv.optional_fields, dict)
+                    else inv.optional_fields
+                )
             configs.append(config)
 
         # TODO: Add support for pagination/ continuation tokens
@@ -1612,6 +1646,8 @@ class S3Response(BaseResponse):
             return self.delete_bucket_replication()
         elif "ownershipControls" in querystring:
             return self.delete_bucket_ownership_controls()
+        elif "inventory" in querystring:
+            return self.delete_bucket_inventory_configuration()
 
         return self.delete_bucket()
 
@@ -1624,6 +1660,12 @@ class S3Response(BaseResponse):
         else:
             # Tried to delete a bucket that still has keys
             raise BucketNotEmpty(bucket_name=self.bucket_name)
+
+    def delete_bucket_inventory_configuration(self) -> TYPE_RESPONSE:
+        self.backend.delete_bucket_inventory_configuration(
+            self.bucket_name, self.querystring["id"][0]
+        )
+        return 204, {}, ""
 
     def delete_bucket_ownership_controls(self) -> TYPE_RESPONSE:
         self.backend.delete_bucket_ownership_controls(self.bucket_name)
