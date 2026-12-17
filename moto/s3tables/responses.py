@@ -4,7 +4,7 @@ import json
 from typing import Any
 
 from moto.core.common_types import TYPE_RESPONSE
-from moto.core.responses import BaseResponse
+from moto.core.responses import ActionResult, BaseResponse, EmptyResult
 
 from .models import S3TablesBackend, s3tables_backends
 
@@ -26,6 +26,7 @@ class S3TablesResponse(BaseResponse):
         name = self._get_param("name")
         bucket = self.s3tables_backend.create_table_bucket(
             name=name,
+            tags=self._get_param("tags"),
         )
         return 200, self.default_response_headers, json.dumps({"arn": bucket.arn})
 
@@ -166,6 +167,7 @@ class S3TablesResponse(BaseResponse):
             namespace=namespace,
             name=name,
             format=format,
+            tags=self._get_param("tags"),
         )
         return (
             200,
@@ -223,6 +225,8 @@ class S3TablesResponse(BaseResponse):
                 {
                     "namespace": [table.namespace],
                     "name": table.name,
+                    "type": table.type,
+                    "tableARN": table.arn,
                     "createdAt": table.creation_date.isoformat(),
                     "modifiedAt": table.last_modified.isoformat(),
                 }
@@ -312,3 +316,136 @@ class S3TablesResponse(BaseResponse):
             version_token=version_token,
         )
         return 200, {}, ""
+
+    def put_table_bucket_policy(self) -> EmptyResult:
+        self.s3tables_backend.put_table_bucket_policy(
+            table_bucket_arn=self._get_param("tableBucketARN"),
+            resource_policy=self._get_param("resourcePolicy"),
+        )
+        return EmptyResult()
+
+    def get_table_bucket_policy(self) -> ActionResult:
+        policy = self.s3tables_backend.get_table_bucket_policy(
+            table_bucket_arn=self._get_param("tableBucketARN"),
+        )
+        return ActionResult({"resourcePolicy": policy})
+
+    def delete_table_bucket_policy(self) -> EmptyResult:
+        self.s3tables_backend.delete_table_bucket_policy(
+            table_bucket_arn=self._get_param("tableBucketARN"),
+        )
+        return EmptyResult()
+
+    def put_table_policy(self) -> EmptyResult:
+        self.s3tables_backend.put_table_policy(
+            table_bucket_arn=self._get_param("tableBucketARN"),
+            namespace=self._get_param("namespace"),
+            name=self._get_param("name"),
+            resource_policy=self._get_param("resourcePolicy"),
+        )
+        return EmptyResult()
+
+    def get_table_policy(self) -> ActionResult:
+        policy = self.s3tables_backend.get_table_policy(
+            table_bucket_arn=self._get_param("tableBucketARN"),
+            namespace=self._get_param("namespace"),
+            name=self._get_param("name"),
+        )
+        return ActionResult({"resourcePolicy": policy})
+
+    def delete_table_policy(self) -> EmptyResult:
+        self.s3tables_backend.delete_table_policy(
+            table_bucket_arn=self._get_param("tableBucketARN"),
+            namespace=self._get_param("namespace"),
+            name=self._get_param("name"),
+        )
+        return EmptyResult()
+
+    def put_table_bucket_replication(self) -> ActionResult:
+        replication = self.s3tables_backend.put_table_bucket_replication(
+            table_bucket_arn=self._get_param("tableBucketARN"),
+            configuration=self._get_param("configuration"),
+            version_token=self._get_param("versionToken"),
+        )
+        return ActionResult(
+            {"versionToken": replication.version_token, "status": "COMPLETED"}
+        )
+
+    def get_table_bucket_replication(self) -> ActionResult:
+        replication = self.s3tables_backend.get_table_bucket_replication(
+            table_bucket_arn=self._get_param("tableBucketARN"),
+        )
+        return ActionResult(
+            {
+                "versionToken": replication.version_token,
+                "configuration": replication.configuration,
+            }
+        )
+
+    def delete_table_bucket_replication(self) -> EmptyResult:
+        self.s3tables_backend.delete_table_bucket_replication(
+            table_bucket_arn=self._get_param("tableBucketARN"),
+            version_token=self._get_param("versionToken"),
+        )
+        return EmptyResult()
+
+    def put_storage_lens_configuration(self) -> ActionResult:
+        storage_lens = self.s3tables_backend.put_storage_lens_configuration(
+            storage_lens_id=self._get_param("storageLensId"),
+            configuration=self._get_param("storageLensConfiguration"),
+            tags=self._get_param("tags"),
+        )
+        return ActionResult({"arn": storage_lens.arn})
+
+    def get_storage_lens_configuration(self) -> ActionResult:
+        storage_lens = self.s3tables_backend.get_storage_lens_configuration(
+            storage_lens_id=self._get_param("storageLensId"),
+        )
+        return ActionResult({"storageLensConfiguration": storage_lens.configuration})
+
+    def list_storage_lens_configurations(self) -> ActionResult:
+        configurations, next_token = (
+            self.s3tables_backend.list_storage_lens_configurations(
+                next_token=self._get_param("nextToken"),
+            )
+        )
+        return ActionResult(
+            {
+                "storageLensConfigurations": [
+                    {
+                        "homeRegion": c.region_name,
+                        "id": c.id,
+                        "storageLensArn": c.arn,
+                        "isEnabled": c.configuration["isEnabled"],
+                    }
+                    for c in configurations
+                ],
+                "nextToken": next_token,
+            }
+        )
+
+    def delete_storage_lens_configuration(self) -> EmptyResult:
+        self.s3tables_backend.delete_storage_lens_configuration(
+            storage_lens_id=self._get_param("storageLensId"),
+        )
+        return EmptyResult()
+
+    def list_tags_for_resource(self) -> ActionResult:
+        tags = self.s3tables_backend.list_tags_for_resource(
+            arn=self._get_param("resourceArn"),
+        )
+        return ActionResult({"tags": tags})
+
+    def tag_resource(self) -> EmptyResult:
+        self.s3tables_backend.tag_resource(
+            arn=self._get_param("resourceArn"),
+            tags=self._get_param("tags"),
+        )
+        return EmptyResult()
+
+    def untag_resource(self) -> EmptyResult:
+        self.s3tables_backend.untag_resource(
+            arn=self._get_param("resourceArn"),
+            tag_keys=self._get_param("tagKeys"),
+        )
+        return EmptyResult()
