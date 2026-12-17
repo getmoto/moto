@@ -795,6 +795,21 @@
                 "Value": "ami-045971bce885447cc"
               }
             },
+            "ami-046bac5d79d6c5e24": {
+              "Value": {
+                "ecs_agent_version": "1.108.3",
+                "ecs_runtime_version": "Docker version 25.0.18",
+                "image_id": "ami-046bac5d79d6c5e24",
+                "image_name": "amzn2-ami-ecs-hvm-2.0.20261119-x86_64-ebs",
+                "image_version": "2.0.20261119",
+                "os": "Amazon Linux 2",
+                "schema_version": 1,
+                "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
+              },
+              "image_id": {
+                "Value": "ami-046bac5d79d6c5e24"
+              }
+            },
             "ami-047a66e37284d7d71": {
               "Value": {
                 "ecs_agent_version": "1.99.1",
@@ -1050,6 +1065,21 @@
                 "Value": "ami-07e74b9cfc7786dde"
               }
             },
+            "ami-083edec4727ab832e": {
+              "Value": {
+                "ecs_agent_version": "1.108.3",
+                "ecs_runtime_version": "Docker version 25.0.18",
+                "image_id": "ami-083edec4727ab832e",
+                "image_name": "amzn2-ami-ecs-hvm-2.0.20261113-x86_64-ebs",
+                "image_version": "2.0.20261113",
+                "os": "Amazon Linux 2",
+                "schema_version": 1,
+                "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261112.0-x86_64-ebs"
+              },
+              "image_id": {
+                "Value": "ami-083edec4727ab832e"
+              }
+            },
             "ami-08655c5375e142c1c": {
               "Value": {
                 "ecs_agent_version": "1.105.1",
@@ -1063,21 +1093,6 @@
               },
               "image_id": {
                 "Value": "ami-08655c5375e142c1c"
-              }
-            },
-            "ami-0870ae4e38c33391a": {
-              "Value": {
-                "ecs_agent_version": "1.88.0",
-                "ecs_runtime_version": "Docker version 25.0.6",
-                "image_id": "ami-0870ae4e38c33391a",
-                "image_name": "amzn2-ami-ecs-hvm-2.0.20241115-x86_64-ebs",
-                "image_version": "2.0.20241115",
-                "os": "Amazon Linux 2",
-                "schema_version": 1,
-                "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-              },
-              "image_id": {
-                "Value": "ami-0870ae4e38c33391a"
               }
             },
             "ami-089bfc60e81cb7ebd": {
@@ -1468,21 +1483,6 @@
               },
               "image_id": {
                 "Value": "ami-0bdd6786e63cf154e"
-              }
-            },
-            "ami-0be537476641f6cc5": {
-              "Value": {
-                "ecs_agent_version": "1.88.0",
-                "ecs_runtime_version": "Docker version 25.0.6",
-                "image_id": "ami-0be537476641f6cc5",
-                "image_name": "amzn2-ami-ecs-hvm-2.0.20241108-x86_64-ebs",
-                "image_version": "2.0.20241108",
-                "os": "Amazon Linux 2",
-                "schema_version": 1,
-                "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-              },
-              "image_id": {
-                "Value": "ami-0be537476641f6cc5"
               }
             },
             "ami-0bfc4df77b6cde56f": {
@@ -1980,34 +1980,19 @@
                 "Value": "ami-0fd7a602e29495dda"
               }
             },
-            "amzn2-ami-ecs-hvm-2.0.20241108-x86_64-ebs": {
+            "ami-0fe7d9a47fe7723fb": {
               "Value": {
-                "ecs_agent_version": "1.88.0",
-                "ecs_runtime_version": "Docker version 25.0.6",
-                "image_id": "ami-0be537476641f6cc5",
-                "image_name": "amzn2-ami-ecs-hvm-2.0.20241108-x86_64-ebs",
-                "image_version": "2.0.20241108",
+                "ecs_agent_version": "1.108.2",
+                "ecs_runtime_version": "Docker version 25.0.18",
+                "image_id": "ami-0fe7d9a47fe7723fb",
+                "image_name": "amzn2-ami-ecs-hvm-2.0.20261110-x86_64-ebs",
+                "image_version": "2.0.20261110",
                 "os": "Amazon Linux 2",
                 "schema_version": 1,
-                "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
+                "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261109.1-x86_64-ebs"
               },
               "image_id": {
-                "Value": "ami-0be537476641f6cc5"
-              }
-            },
-            "amzn2-ami-ecs-hvm-2.0.20241115-x86_64-ebs": {
-              "Value": {
-                "ecs_agent_version": "1.88.0",
-                "ecs_runtime_version": "Docker version 25.0.6",
-                "image_id": "ami-0870ae4e38c33391a",
-                "image_name": "amzn2-ami-ecs-hvm-2.0.20241115-x86_64-ebs",
-                "image_version": "2.0.20241115",
-                "os": "Amazon Linux 2",
-                "schema_version": 1,
-                "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-              },
-              "image_id": {
-                "Value": "ami-0870ae4e38c33391a"
+                "Value": "ami-0fe7d9a47fe7723fb"
               }
             },
             "amzn2-ami-ecs-hvm-2.0.20241120-x86_64-ebs": {
@@ -3600,22 +3585,52 @@
                 "Value": "ami-0e894c1314d980560"
               }
             },
-            "arm64": {
-              "ami-001dc7ed8fcadefa6": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-001dc7ed8fcadefa6",
-                  "image_name": "amzn2-ami-ecs-hvm-2.0.20241108-arm64-ebs",
-                  "image_version": "2.0.20241108",
-                  "os": "Amazon Linux 2",
-                  "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-arm64-ebs"
-                },
-                "image_id": {
-                  "Value": "ami-001dc7ed8fcadefa6"
-                }
+            "amzn2-ami-ecs-hvm-2.0.20261110-x86_64-ebs": {
+              "Value": {
+                "ecs_agent_version": "1.108.2",
+                "ecs_runtime_version": "Docker version 25.0.18",
+                "image_id": "ami-0fe7d9a47fe7723fb",
+                "image_name": "amzn2-ami-ecs-hvm-2.0.20261110-x86_64-ebs",
+                "image_version": "2.0.20261110",
+                "os": "Amazon Linux 2",
+                "schema_version": 1,
+                "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261109.1-x86_64-ebs"
               },
+              "image_id": {
+                "Value": "ami-0fe7d9a47fe7723fb"
+              }
+            },
+            "amzn2-ami-ecs-hvm-2.0.20261113-x86_64-ebs": {
+              "Value": {
+                "ecs_agent_version": "1.108.3",
+                "ecs_runtime_version": "Docker version 25.0.18",
+                "image_id": "ami-083edec4727ab832e",
+                "image_name": "amzn2-ami-ecs-hvm-2.0.20261113-x86_64-ebs",
+                "image_version": "2.0.20261113",
+                "os": "Amazon Linux 2",
+                "schema_version": 1,
+                "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261112.0-x86_64-ebs"
+              },
+              "image_id": {
+                "Value": "ami-083edec4727ab832e"
+              }
+            },
+            "amzn2-ami-ecs-hvm-2.0.20261119-x86_64-ebs": {
+              "Value": {
+                "ecs_agent_version": "1.108.3",
+                "ecs_runtime_version": "Docker version 25.0.18",
+                "image_id": "ami-046bac5d79d6c5e24",
+                "image_name": "amzn2-ami-ecs-hvm-2.0.20261119-x86_64-ebs",
+                "image_version": "2.0.20261119",
+                "os": "Amazon Linux 2",
+                "schema_version": 1,
+                "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
+              },
+              "image_id": {
+                "Value": "ami-046bac5d79d6c5e24"
+              }
+            },
+            "arm64": {
               "ami-0029cd6de77386d8e": {
                 "Value": {
                   "ecs_agent_version": "1.102.1",
@@ -3871,19 +3886,19 @@
                   "Value": "ami-014f58ece5ce0a1c9"
                 }
               },
-              "ami-01a96d5976be21183": {
+              "ami-01aa3a700364c46ea": {
                 "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-01a96d5976be21183",
-                  "image_name": "amzn2-ami-ecs-hvm-2.0.20241115-arm64-ebs",
-                  "image_version": "2.0.20241115",
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-01aa3a700364c46ea",
+                  "image_name": "amzn2-ami-ecs-hvm-2.0.20261119-arm64-ebs",
+                  "image_version": "2.0.20261119",
                   "os": "Amazon Linux 2",
                   "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-arm64-ebs"
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-arm64-ebs"
                 },
                 "image_id": {
-                  "Value": "ami-01a96d5976be21183"
+                  "Value": "ami-01aa3a700364c46ea"
                 }
               },
               "ami-01ba02e7eb20d4007": {
@@ -4124,6 +4139,21 @@
                 },
                 "image_id": {
                   "Value": "ami-04960c8c7cb3c431e"
+                }
+              },
+              "ami-04daba8f6b72664dc": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-04daba8f6b72664dc",
+                  "image_name": "amzn2-ami-ecs-hvm-2.0.20261113-arm64-ebs",
+                  "image_version": "2.0.20261113",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261112.0-arm64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-04daba8f6b72664dc"
                 }
               },
               "ami-0523824797dbefc46": {
@@ -4484,6 +4514,21 @@
                 },
                 "image_id": {
                   "Value": "ami-07f1fcffce01a18a1"
+                }
+              },
+              "ami-07fa9c414fb82452f": {
+                "Value": {
+                  "ecs_agent_version": "1.108.2",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-07fa9c414fb82452f",
+                  "image_name": "amzn2-ami-ecs-hvm-2.0.20261110-arm64-ebs",
+                  "image_version": "2.0.20261110",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261109.1-arm64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-07fa9c414fb82452f"
                 }
               },
               "ami-0802e983f46a57d7a": {
@@ -5219,36 +5264,6 @@
                 },
                 "image_id": {
                   "Value": "ami-0fd5f53ceadad78a9"
-                }
-              },
-              "amzn2-ami-ecs-hvm-2.0.20241108-arm64-ebs": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-001dc7ed8fcadefa6",
-                  "image_name": "amzn2-ami-ecs-hvm-2.0.20241108-arm64-ebs",
-                  "image_version": "2.0.20241108",
-                  "os": "Amazon Linux 2",
-                  "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-arm64-ebs"
-                },
-                "image_id": {
-                  "Value": "ami-001dc7ed8fcadefa6"
-                }
-              },
-              "amzn2-ami-ecs-hvm-2.0.20241115-arm64-ebs": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-01a96d5976be21183",
-                  "image_name": "amzn2-ami-ecs-hvm-2.0.20241115-arm64-ebs",
-                  "image_version": "2.0.20241115",
-                  "os": "Amazon Linux 2",
-                  "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-arm64-ebs"
-                },
-                "image_id": {
-                  "Value": "ami-01a96d5976be21183"
                 }
               },
               "amzn2-ami-ecs-hvm-2.0.20241120-arm64-ebs": {
@@ -6841,31 +6856,76 @@
                   "Value": "ami-007daa18399a7f653"
                 }
               },
-              "recommended": {
+              "amzn2-ami-ecs-hvm-2.0.20261110-arm64-ebs": {
                 "Value": {
                   "ecs_agent_version": "1.108.2",
                   "ecs_runtime_version": "Docker version 25.0.18",
-                  "image_id": "ami-007daa18399a7f653",
-                  "image_name": "amzn2-ami-ecs-hvm-2.0.20261031-arm64-ebs",
-                  "image_version": "2.0.20261031",
+                  "image_id": "ami-07fa9c414fb82452f",
+                  "image_name": "amzn2-ami-ecs-hvm-2.0.20261110-arm64-ebs",
+                  "image_version": "2.0.20261110",
                   "os": "Amazon Linux 2",
                   "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261102.0-arm64-ebs"
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261109.1-arm64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-07fa9c414fb82452f"
+                }
+              },
+              "amzn2-ami-ecs-hvm-2.0.20261113-arm64-ebs": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-04daba8f6b72664dc",
+                  "image_name": "amzn2-ami-ecs-hvm-2.0.20261113-arm64-ebs",
+                  "image_version": "2.0.20261113",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261112.0-arm64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-04daba8f6b72664dc"
+                }
+              },
+              "amzn2-ami-ecs-hvm-2.0.20261119-arm64-ebs": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-01aa3a700364c46ea",
+                  "image_name": "amzn2-ami-ecs-hvm-2.0.20261119-arm64-ebs",
+                  "image_version": "2.0.20261119",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-arm64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-01aa3a700364c46ea"
+                }
+              },
+              "recommended": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-01aa3a700364c46ea",
+                  "image_name": "amzn2-ami-ecs-hvm-2.0.20261119-arm64-ebs",
+                  "image_version": "2.0.20261119",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-arm64-ebs"
                 },
                 "ecs_agent_version": {
-                  "Value": "1.108.2"
+                  "Value": "1.108.3"
                 },
                 "ecs_runtime_version": {
                   "Value": "Docker version 25.0.18"
                 },
                 "image_id": {
-                  "Value": "ami-007daa18399a7f653"
+                  "Value": "ami-01aa3a700364c46ea"
                 },
                 "image_name": {
-                  "Value": "amzn2-ami-ecs-hvm-2.0.20261031-arm64-ebs"
+                  "Value": "amzn2-ami-ecs-hvm-2.0.20261119-arm64-ebs"
                 },
                 "image_version": {
-                  "Value": "2.0.20261031"
+                  "Value": "2.0.20261119"
                 },
                 "os": {
                   "Value": "Amazon Linux 2"
@@ -6874,7 +6934,7 @@
                   "Value": "1"
                 },
                 "source_image_name": {
-                  "Value": "amzn2-ami-minimal-hvm-2.0.20261102.0-arm64-ebs"
+                  "Value": "amzn2-ami-minimal-hvm-2.0.20261119.0-arm64-ebs"
                 }
               }
             },
@@ -7209,6 +7269,21 @@
                   "Value": "ami-02ab4c9c9392063b3"
                 }
               },
+              "ami-02ca3c4a68694573b": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-02ca3c4a68694573b",
+                  "image_name": "amzn2-ami-ecs-gpu-hvm-2.0.20261119-x86_64-ebs",
+                  "image_version": "2.0.20261119",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-02ca3c4a68694573b"
+                }
+              },
               "ami-02cf74b6efa69872e": {
                 "Value": {
                   "ecs_agent_version": "1.94.0",
@@ -7509,6 +7584,21 @@
                   "Value": "ami-05c00152030a03200"
                 }
               },
+              "ami-05c862c2bdddead2e": {
+                "Value": {
+                  "ecs_agent_version": "1.108.2",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-05c862c2bdddead2e",
+                  "image_name": "amzn2-ami-ecs-gpu-hvm-2.0.20261110-x86_64-ebs",
+                  "image_version": "2.0.20261110",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261109.1-x86_64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-05c862c2bdddead2e"
+                }
+              },
               "ami-05e7146ec613fc7a8": {
                 "Value": {
                   "ecs_agent_version": "1.101.1",
@@ -7672,21 +7762,6 @@
                 },
                 "image_id": {
                   "Value": "ami-0740034cf02e9591b"
-                }
-              },
-              "ami-075d55ab653ab68f6": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-075d55ab653ab68f6",
-                  "image_name": "amzn2-ami-ecs-gpu-hvm-2.0.20241115-x86_64-ebs",
-                  "image_version": "2.0.20241115",
-                  "os": "Amazon Linux 2",
-                  "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                },
-                "image_id": {
-                  "Value": "ami-075d55ab653ab68f6"
                 }
               },
               "ami-077504ab3fa5de0ac": {
@@ -7927,21 +8002,6 @@
                 },
                 "image_id": {
                   "Value": "ami-0a659b36eb72a8d50"
-                }
-              },
-              "ami-0a693b22eca4953f0": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-0a693b22eca4953f0",
-                  "image_name": "amzn2-ami-ecs-gpu-hvm-2.0.20241108-x86_64-ebs",
-                  "image_version": "2.0.20241108",
-                  "os": "Amazon Linux 2",
-                  "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                },
-                "image_id": {
-                  "Value": "ami-0a693b22eca4953f0"
                 }
               },
               "ami-0a6a09d46ceaa5945": {
@@ -8212,6 +8272,21 @@
                 },
                 "image_id": {
                   "Value": "ami-0c44f9c8c1577172a"
+                }
+              },
+              "ami-0c4a6cfbf1b2e7916": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-0c4a6cfbf1b2e7916",
+                  "image_name": "amzn2-ami-ecs-gpu-hvm-2.0.20261113-x86_64-ebs",
+                  "image_version": "2.0.20261113",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261112.0-x86_64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-0c4a6cfbf1b2e7916"
                 }
               },
               "ami-0c4ec3d56045fa525": {
@@ -8497,36 +8572,6 @@
                 },
                 "image_id": {
                   "Value": "ami-0ff9d484f2093d943"
-                }
-              },
-              "amzn2-ami-ecs-gpu-hvm-2.0.20241108-x86_64-ebs": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-0a693b22eca4953f0",
-                  "image_name": "amzn2-ami-ecs-gpu-hvm-2.0.20241108-x86_64-ebs",
-                  "image_version": "2.0.20241108",
-                  "os": "Amazon Linux 2",
-                  "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                },
-                "image_id": {
-                  "Value": "ami-0a693b22eca4953f0"
-                }
-              },
-              "amzn2-ami-ecs-gpu-hvm-2.0.20241115-x86_64-ebs": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-075d55ab653ab68f6",
-                  "image_name": "amzn2-ami-ecs-gpu-hvm-2.0.20241115-x86_64-ebs",
-                  "image_version": "2.0.20241115",
-                  "os": "Amazon Linux 2",
-                  "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                },
-                "image_id": {
-                  "Value": "ami-075d55ab653ab68f6"
                 }
               },
               "amzn2-ami-ecs-gpu-hvm-2.0.20241120-x86_64-ebs": {
@@ -10119,31 +10164,76 @@
                   "Value": "ami-0f530fa2ca28d26bb"
                 }
               },
-              "recommended": {
+              "amzn2-ami-ecs-gpu-hvm-2.0.20261110-x86_64-ebs": {
                 "Value": {
                   "ecs_agent_version": "1.108.2",
                   "ecs_runtime_version": "Docker version 25.0.18",
-                  "image_id": "ami-0f530fa2ca28d26bb",
-                  "image_name": "amzn2-ami-ecs-gpu-hvm-2.0.20261031-x86_64-ebs",
-                  "image_version": "2.0.20261031",
+                  "image_id": "ami-05c862c2bdddead2e",
+                  "image_name": "amzn2-ami-ecs-gpu-hvm-2.0.20261110-x86_64-ebs",
+                  "image_version": "2.0.20261110",
                   "os": "Amazon Linux 2",
                   "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261102.0-x86_64-ebs"
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261109.1-x86_64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-05c862c2bdddead2e"
+                }
+              },
+              "amzn2-ami-ecs-gpu-hvm-2.0.20261113-x86_64-ebs": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-0c4a6cfbf1b2e7916",
+                  "image_name": "amzn2-ami-ecs-gpu-hvm-2.0.20261113-x86_64-ebs",
+                  "image_version": "2.0.20261113",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261112.0-x86_64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-0c4a6cfbf1b2e7916"
+                }
+              },
+              "amzn2-ami-ecs-gpu-hvm-2.0.20261119-x86_64-ebs": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-02ca3c4a68694573b",
+                  "image_name": "amzn2-ami-ecs-gpu-hvm-2.0.20261119-x86_64-ebs",
+                  "image_version": "2.0.20261119",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-02ca3c4a68694573b"
+                }
+              },
+              "recommended": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-02ca3c4a68694573b",
+                  "image_name": "amzn2-ami-ecs-gpu-hvm-2.0.20261119-x86_64-ebs",
+                  "image_version": "2.0.20261119",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
                 },
                 "ecs_agent_version": {
-                  "Value": "1.108.2"
+                  "Value": "1.108.3"
                 },
                 "ecs_runtime_version": {
                   "Value": "Docker version 25.0.18"
                 },
                 "image_id": {
-                  "Value": "ami-0f530fa2ca28d26bb"
+                  "Value": "ami-02ca3c4a68694573b"
                 },
                 "image_name": {
-                  "Value": "amzn2-ami-ecs-gpu-hvm-2.0.20261031-x86_64-ebs"
+                  "Value": "amzn2-ami-ecs-gpu-hvm-2.0.20261119-x86_64-ebs"
                 },
                 "image_version": {
-                  "Value": "2.0.20261031"
+                  "Value": "2.0.20261119"
                 },
                 "os": {
                   "Value": "Amazon Linux 2"
@@ -10152,7 +10242,7 @@
                   "Value": "1"
                 },
                 "source_image_name": {
-                  "Value": "amzn2-ami-minimal-hvm-2.0.20261102.0-x86_64-ebs"
+                  "Value": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
                 }
               }
             },
@@ -10862,21 +10952,6 @@
                   "Value": "ami-0709933281d4d6263"
                 }
               },
-              "ami-0733d504c5b863c66": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-0733d504c5b863c66",
-                  "image_name": "amzn2-ami-ecs-inf-hvm-2.0.20241108-x86_64-ebs",
-                  "image_version": "2.0.20241108",
-                  "os": "Amazon Linux 2",
-                  "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                },
-                "image_id": {
-                  "Value": "ami-0733d504c5b863c66"
-                }
-              },
               "ami-075f13a30f025b3a4": {
                 "Value": {
                   "ecs_agent_version": "1.99.1",
@@ -10935,6 +11010,21 @@
                 },
                 "image_id": {
                   "Value": "ami-079776a51b2bbe3cb"
+                }
+              },
+              "ami-07c90f072b5ea0b84": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-07c90f072b5ea0b84",
+                  "image_name": "amzn2-ami-ecs-inf-hvm-2.0.20261113-x86_64-ebs",
+                  "image_version": "2.0.20261113",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261112.0-x86_64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-07c90f072b5ea0b84"
                 }
               },
               "ami-084d902d8d22ced4b": {
@@ -11025,21 +11115,6 @@
                 },
                 "image_id": {
                   "Value": "ami-0a0b013ff151e02f3"
-                }
-              },
-              "ami-0a0f01ab33b3e87b8": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-0a0f01ab33b3e87b8",
-                  "image_name": "amzn2-ami-ecs-inf-hvm-2.0.20241115-x86_64-ebs",
-                  "image_version": "2.0.20241115",
-                  "os": "Amazon Linux 2",
-                  "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                },
-                "image_id": {
-                  "Value": "ami-0a0f01ab33b3e87b8"
                 }
               },
               "ami-0a476c0dbee34dfb7": {
@@ -11175,6 +11250,21 @@
                 },
                 "image_id": {
                   "Value": "ami-0b5dd647fd4eb2aa3"
+                }
+              },
+              "ami-0b7340cd6fdd197f4": {
+                "Value": {
+                  "ecs_agent_version": "1.108.2",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-0b7340cd6fdd197f4",
+                  "image_name": "amzn2-ami-ecs-inf-hvm-2.0.20261110-x86_64-ebs",
+                  "image_version": "2.0.20261110",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261109.1-x86_64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-0b7340cd6fdd197f4"
                 }
               },
               "ami-0b8451ac2fd1117e5": {
@@ -11492,6 +11582,21 @@
                   "Value": "ami-0e5f158b8d0408f35"
                 }
               },
+              "ami-0e81e851242926c17": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-0e81e851242926c17",
+                  "image_name": "amzn2-ami-ecs-inf-hvm-2.0.20261119-x86_64-ebs",
+                  "image_version": "2.0.20261119",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-0e81e851242926c17"
+                }
+              },
               "ami-0e8720f520834674c": {
                 "Value": {
                   "ecs_agent_version": "1.108.0",
@@ -11775,36 +11880,6 @@
                 },
                 "image_id": {
                   "Value": "ami-0ff68a226f14f4f0f"
-                }
-              },
-              "amzn2-ami-ecs-inf-hvm-2.0.20241108-x86_64-ebs": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-0733d504c5b863c66",
-                  "image_name": "amzn2-ami-ecs-inf-hvm-2.0.20241108-x86_64-ebs",
-                  "image_version": "2.0.20241108",
-                  "os": "Amazon Linux 2",
-                  "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                },
-                "image_id": {
-                  "Value": "ami-0733d504c5b863c66"
-                }
-              },
-              "amzn2-ami-ecs-inf-hvm-2.0.20241115-x86_64-ebs": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-0a0f01ab33b3e87b8",
-                  "image_name": "amzn2-ami-ecs-inf-hvm-2.0.20241115-x86_64-ebs",
-                  "image_version": "2.0.20241115",
-                  "os": "Amazon Linux 2",
-                  "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                },
-                "image_id": {
-                  "Value": "ami-0a0f01ab33b3e87b8"
                 }
               },
               "amzn2-ami-ecs-inf-hvm-2.0.20241120-x86_64-ebs": {
@@ -13397,31 +13472,76 @@
                   "Value": "ami-0f8054dc5c1cfb2ee"
                 }
               },
-              "recommended": {
+              "amzn2-ami-ecs-inf-hvm-2.0.20261110-x86_64-ebs": {
                 "Value": {
                   "ecs_agent_version": "1.108.2",
                   "ecs_runtime_version": "Docker version 25.0.18",
-                  "image_id": "ami-0f8054dc5c1cfb2ee",
-                  "image_name": "amzn2-ami-ecs-inf-hvm-2.0.20261031-x86_64-ebs",
-                  "image_version": "2.0.20261031",
+                  "image_id": "ami-0b7340cd6fdd197f4",
+                  "image_name": "amzn2-ami-ecs-inf-hvm-2.0.20261110-x86_64-ebs",
+                  "image_version": "2.0.20261110",
                   "os": "Amazon Linux 2",
                   "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261102.0-x86_64-ebs"
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261109.1-x86_64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-0b7340cd6fdd197f4"
+                }
+              },
+              "amzn2-ami-ecs-inf-hvm-2.0.20261113-x86_64-ebs": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-07c90f072b5ea0b84",
+                  "image_name": "amzn2-ami-ecs-inf-hvm-2.0.20261113-x86_64-ebs",
+                  "image_version": "2.0.20261113",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261112.0-x86_64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-07c90f072b5ea0b84"
+                }
+              },
+              "amzn2-ami-ecs-inf-hvm-2.0.20261119-x86_64-ebs": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-0e81e851242926c17",
+                  "image_name": "amzn2-ami-ecs-inf-hvm-2.0.20261119-x86_64-ebs",
+                  "image_version": "2.0.20261119",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-0e81e851242926c17"
+                }
+              },
+              "recommended": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-0e81e851242926c17",
+                  "image_name": "amzn2-ami-ecs-inf-hvm-2.0.20261119-x86_64-ebs",
+                  "image_version": "2.0.20261119",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
                 },
                 "ecs_agent_version": {
-                  "Value": "1.108.2"
+                  "Value": "1.108.3"
                 },
                 "ecs_runtime_version": {
                   "Value": "Docker version 25.0.18"
                 },
                 "image_id": {
-                  "Value": "ami-0f8054dc5c1cfb2ee"
+                  "Value": "ami-0e81e851242926c17"
                 },
                 "image_name": {
-                  "Value": "amzn2-ami-ecs-inf-hvm-2.0.20261031-x86_64-ebs"
+                  "Value": "amzn2-ami-ecs-inf-hvm-2.0.20261119-x86_64-ebs"
                 },
                 "image_version": {
-                  "Value": "2.0.20261031"
+                  "Value": "2.0.20261119"
                 },
                 "os": {
                   "Value": "Amazon Linux 2"
@@ -13430,7 +13550,7 @@
                   "Value": "1"
                 },
                 "source_image_name": {
-                  "Value": "amzn2-ami-minimal-hvm-2.0.20261102.0-x86_64-ebs"
+                  "Value": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
                 }
               }
             },
@@ -13538,21 +13658,6 @@
                 },
                 "image_id": {
                   "Value": "ami-00c8b6af4fd2eae9c"
-                }
-              },
-              "ami-00d4be9b980434bdb": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-00d4be9b980434bdb",
-                  "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20241108-x86_64-ebs",
-                  "image_version": "2.0.20241108",
-                  "os": "Amazon Linux 2",
-                  "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                },
-                "image_id": {
-                  "Value": "ami-00d4be9b980434bdb"
                 }
               },
               "ami-00f1dacbb1a8e20b1": {
@@ -13673,6 +13778,21 @@
                 },
                 "image_id": {
                   "Value": "ami-020626e43e3936365"
+                }
+              },
+              "ami-021a0a8a7f6dbde7e": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-021a0a8a7f6dbde7e",
+                  "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261119-x86_64-ebs",
+                  "image_version": "2.0.20261119",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-021a0a8a7f6dbde7e"
                 }
               },
               "ami-02346e0f2285050d5": {
@@ -13988,21 +14108,6 @@
                 },
                 "image_id": {
                   "Value": "ami-04a086980214d7a60"
-                }
-              },
-              "ami-04b0838bbbd89aec4": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-04b0838bbbd89aec4",
-                  "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20241115-x86_64-ebs",
-                  "image_version": "2.0.20241115",
-                  "os": "Amazon Linux 2",
-                  "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                },
-                "image_id": {
-                  "Value": "ami-04b0838bbbd89aec4"
                 }
               },
               "ami-04d03300c7c92ca43": {
@@ -14620,6 +14725,21 @@
                   "Value": "ami-0a1d22930418196cc"
                 }
               },
+              "ami-0a5bb1246e15232b3": {
+                "Value": {
+                  "ecs_agent_version": "1.108.2",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-0a5bb1246e15232b3",
+                  "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261110-x86_64-ebs",
+                  "image_version": "2.0.20261110",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261109.1-x86_64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-0a5bb1246e15232b3"
+                }
+              },
               "ami-0ac3148e06de2b9ff": {
                 "Value": {
                   "ecs_agent_version": "1.106.2",
@@ -14935,6 +15055,21 @@
                   "Value": "ami-0e60702d793251c58"
                 }
               },
+              "ami-0e6fb85eb093cecaf": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-0e6fb85eb093cecaf",
+                  "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261113-x86_64-ebs",
+                  "image_version": "2.0.20261113",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261112.0-x86_64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-0e6fb85eb093cecaf"
+                }
+              },
               "ami-0e8d392bee2ae91d7": {
                 "Value": {
                   "ecs_agent_version": "1.101.2",
@@ -15053,36 +15188,6 @@
                 },
                 "image_id": {
                   "Value": "ami-0fde51680b5c9af57"
-                }
-              },
-              "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20241108-x86_64-ebs": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-00d4be9b980434bdb",
-                  "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20241108-x86_64-ebs",
-                  "image_version": "2.0.20241108",
-                  "os": "Amazon Linux 2",
-                  "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                },
-                "image_id": {
-                  "Value": "ami-00d4be9b980434bdb"
-                }
-              },
-              "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20241115-x86_64-ebs": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-04b0838bbbd89aec4",
-                  "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20241115-x86_64-ebs",
-                  "image_version": "2.0.20241115",
-                  "os": "Amazon Linux 2",
-                  "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                },
-                "image_id": {
-                  "Value": "ami-04b0838bbbd89aec4"
                 }
               },
               "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20241120-x86_64-ebs": {
@@ -16675,6 +16780,51 @@
                   "Value": "ami-0237265270c5834cf"
                 }
               },
+              "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261110-x86_64-ebs": {
+                "Value": {
+                  "ecs_agent_version": "1.108.2",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-0a5bb1246e15232b3",
+                  "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261110-x86_64-ebs",
+                  "image_version": "2.0.20261110",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261109.1-x86_64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-0a5bb1246e15232b3"
+                }
+              },
+              "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261113-x86_64-ebs": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-0e6fb85eb093cecaf",
+                  "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261113-x86_64-ebs",
+                  "image_version": "2.0.20261113",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261112.0-x86_64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-0e6fb85eb093cecaf"
+                }
+              },
+              "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261119-x86_64-ebs": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-021a0a8a7f6dbde7e",
+                  "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261119-x86_64-ebs",
+                  "image_version": "2.0.20261119",
+                  "os": "Amazon Linux 2",
+                  "schema_version": 1,
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
+                },
+                "image_id": {
+                  "Value": "ami-021a0a8a7f6dbde7e"
+                }
+              },
               "arm64": {
                 "ami-000a4dab79567e2fe": {
                   "Value": {
@@ -16689,6 +16839,21 @@
                   },
                   "image_id": {
                     "Value": "ami-000a4dab79567e2fe"
+                  }
+                },
+                "ami-000cb1470c9d587d8": {
+                  "Value": {
+                    "ecs_agent_version": "1.108.3",
+                    "ecs_runtime_version": "Docker version 25.0.18",
+                    "image_id": "ami-000cb1470c9d587d8",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261119-arm64-ebs",
+                    "image_version": "2.0.20261119",
+                    "os": "Amazon Linux 2",
+                    "schema_version": 1,
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-arm64-ebs"
+                  },
+                  "image_id": {
+                    "Value": "ami-000cb1470c9d587d8"
                   }
                 },
                 "ami-000ccd218c91f1a4f": {
@@ -16824,21 +16989,6 @@
                   },
                   "image_id": {
                     "Value": "ami-0175e7f6db8b12c93"
-                  }
-                },
-                "ami-01892d9b55dd0fdf0": {
-                  "Value": {
-                    "ecs_agent_version": "1.88.0",
-                    "ecs_runtime_version": "Docker version 25.0.6",
-                    "image_id": "ami-01892d9b55dd0fdf0",
-                    "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20241115-arm64-ebs",
-                    "image_version": "2.0.20241115",
-                    "os": "Amazon Linux 2",
-                    "schema_version": 1,
-                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-arm64-ebs"
-                  },
-                  "image_id": {
-                    "Value": "ami-01892d9b55dd0fdf0"
                   }
                 },
                 "ami-01e6740c05f909972": {
@@ -17396,6 +17546,21 @@
                     "Value": "ami-0615d792306443b43"
                   }
                 },
+                "ami-06304a111eec42a56": {
+                  "Value": {
+                    "ecs_agent_version": "1.108.2",
+                    "ecs_runtime_version": "Docker version 25.0.18",
+                    "image_id": "ami-06304a111eec42a56",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261110-arm64-ebs",
+                    "image_version": "2.0.20261110",
+                    "os": "Amazon Linux 2",
+                    "schema_version": 1,
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261109.1-arm64-ebs"
+                  },
+                  "image_id": {
+                    "Value": "ami-06304a111eec42a56"
+                  }
+                },
                 "ami-06369e07d7443b70e": {
                   "Value": {
                     "ecs_agent_version": "1.97.1",
@@ -17891,6 +18056,21 @@
                     "Value": "ami-0bc7129fba3cccdaf"
                   }
                 },
+                "ami-0bc875833f9ac1c4b": {
+                  "Value": {
+                    "ecs_agent_version": "1.108.3",
+                    "ecs_runtime_version": "Docker version 25.0.18",
+                    "image_id": "ami-0bc875833f9ac1c4b",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261113-arm64-ebs",
+                    "image_version": "2.0.20261113",
+                    "os": "Amazon Linux 2",
+                    "schema_version": 1,
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261112.0-arm64-ebs"
+                  },
+                  "image_id": {
+                    "Value": "ami-0bc875833f9ac1c4b"
+                  }
+                },
                 "ami-0c0f58136c535c39f": {
                   "Value": {
                     "ecs_agent_version": "1.101.3",
@@ -17979,21 +18159,6 @@
                   },
                   "image_id": {
                     "Value": "ami-0cf23a4184c8dc5ea"
-                  }
-                },
-                "ami-0cf9510f8504570ad": {
-                  "Value": {
-                    "ecs_agent_version": "1.88.0",
-                    "ecs_runtime_version": "Docker version 25.0.6",
-                    "image_id": "ami-0cf9510f8504570ad",
-                    "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20241108-arm64-ebs",
-                    "image_version": "2.0.20241108",
-                    "os": "Amazon Linux 2",
-                    "schema_version": 1,
-                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-arm64-ebs"
-                  },
-                  "image_id": {
-                    "Value": "ami-0cf9510f8504570ad"
                   }
                 },
                 "ami-0cf9921e28b2c9230": {
@@ -18294,36 +18459,6 @@
                   },
                   "image_id": {
                     "Value": "ami-0ff0894e9bc0336bf"
-                  }
-                },
-                "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20241108-arm64-ebs": {
-                  "Value": {
-                    "ecs_agent_version": "1.88.0",
-                    "ecs_runtime_version": "Docker version 25.0.6",
-                    "image_id": "ami-0cf9510f8504570ad",
-                    "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20241108-arm64-ebs",
-                    "image_version": "2.0.20241108",
-                    "os": "Amazon Linux 2",
-                    "schema_version": 1,
-                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-arm64-ebs"
-                  },
-                  "image_id": {
-                    "Value": "ami-0cf9510f8504570ad"
-                  }
-                },
-                "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20241115-arm64-ebs": {
-                  "Value": {
-                    "ecs_agent_version": "1.88.0",
-                    "ecs_runtime_version": "Docker version 25.0.6",
-                    "image_id": "ami-01892d9b55dd0fdf0",
-                    "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20241115-arm64-ebs",
-                    "image_version": "2.0.20241115",
-                    "os": "Amazon Linux 2",
-                    "schema_version": 1,
-                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-arm64-ebs"
-                  },
-                  "image_id": {
-                    "Value": "ami-01892d9b55dd0fdf0"
                   }
                 },
                 "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20241120-arm64-ebs": {
@@ -19916,31 +20051,76 @@
                     "Value": "ami-01eafa8c4c222ce1e"
                   }
                 },
-                "recommended": {
+                "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261110-arm64-ebs": {
                   "Value": {
                     "ecs_agent_version": "1.108.2",
                     "ecs_runtime_version": "Docker version 25.0.18",
-                    "image_id": "ami-01eafa8c4c222ce1e",
-                    "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261031-arm64-ebs",
-                    "image_version": "2.0.20261031",
+                    "image_id": "ami-06304a111eec42a56",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261110-arm64-ebs",
+                    "image_version": "2.0.20261110",
                     "os": "Amazon Linux 2",
                     "schema_version": 1,
-                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261102.0-arm64-ebs"
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261109.1-arm64-ebs"
+                  },
+                  "image_id": {
+                    "Value": "ami-06304a111eec42a56"
+                  }
+                },
+                "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261113-arm64-ebs": {
+                  "Value": {
+                    "ecs_agent_version": "1.108.3",
+                    "ecs_runtime_version": "Docker version 25.0.18",
+                    "image_id": "ami-0bc875833f9ac1c4b",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261113-arm64-ebs",
+                    "image_version": "2.0.20261113",
+                    "os": "Amazon Linux 2",
+                    "schema_version": 1,
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261112.0-arm64-ebs"
+                  },
+                  "image_id": {
+                    "Value": "ami-0bc875833f9ac1c4b"
+                  }
+                },
+                "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261119-arm64-ebs": {
+                  "Value": {
+                    "ecs_agent_version": "1.108.3",
+                    "ecs_runtime_version": "Docker version 25.0.18",
+                    "image_id": "ami-000cb1470c9d587d8",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261119-arm64-ebs",
+                    "image_version": "2.0.20261119",
+                    "os": "Amazon Linux 2",
+                    "schema_version": 1,
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-arm64-ebs"
+                  },
+                  "image_id": {
+                    "Value": "ami-000cb1470c9d587d8"
+                  }
+                },
+                "recommended": {
+                  "Value": {
+                    "ecs_agent_version": "1.108.3",
+                    "ecs_runtime_version": "Docker version 25.0.18",
+                    "image_id": "ami-000cb1470c9d587d8",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261119-arm64-ebs",
+                    "image_version": "2.0.20261119",
+                    "os": "Amazon Linux 2",
+                    "schema_version": 1,
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-arm64-ebs"
                   },
                   "ecs_agent_version": {
-                    "Value": "1.108.2"
+                    "Value": "1.108.3"
                   },
                   "ecs_runtime_version": {
                     "Value": "Docker version 25.0.18"
                   },
                   "image_id": {
-                    "Value": "ami-01eafa8c4c222ce1e"
+                    "Value": "ami-000cb1470c9d587d8"
                   },
                   "image_name": {
-                    "Value": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261031-arm64-ebs"
+                    "Value": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261119-arm64-ebs"
                   },
                   "image_version": {
-                    "Value": "2.0.20261031"
+                    "Value": "2.0.20261119"
                   },
                   "os": {
                     "Value": "Amazon Linux 2"
@@ -19949,7 +20129,7 @@
                     "Value": "1"
                   },
                   "source_image_name": {
-                    "Value": "amzn2-ami-minimal-hvm-2.0.20261102.0-arm64-ebs"
+                    "Value": "amzn2-ami-minimal-hvm-2.0.20261119.0-arm64-ebs"
                   }
                 }
               },
@@ -20584,21 +20764,6 @@
                     "Value": "ami-0529e8eea70099def"
                   }
                 },
-                "ami-05309df3c90e96da1": {
-                  "Value": {
-                    "ecs_agent_version": "1.88.0",
-                    "ecs_runtime_version": "Docker version 25.0.6",
-                    "image_id": "ami-05309df3c90e96da1",
-                    "image_name": "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20241108-x86_64-ebs",
-                    "image_version": "2.0.20241108",
-                    "os": "Amazon Linux 2",
-                    "schema_version": 1,
-                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                  },
-                  "image_id": {
-                    "Value": "ami-05309df3c90e96da1"
-                  }
-                },
                 "ami-056def7326d328a22": {
                   "Value": {
                     "ecs_agent_version": "1.95.0",
@@ -20657,6 +20822,21 @@
                   },
                   "image_id": {
                     "Value": "ami-069a651c9df3734ce"
+                  }
+                },
+                "ami-06c9677c0ca955bae": {
+                  "Value": {
+                    "ecs_agent_version": "1.108.3",
+                    "ecs_runtime_version": "Docker version 25.0.18",
+                    "image_id": "ami-06c9677c0ca955bae",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20261119-x86_64-ebs",
+                    "image_version": "2.0.20261119",
+                    "os": "Amazon Linux 2",
+                    "schema_version": 1,
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
+                  },
+                  "image_id": {
+                    "Value": "ami-06c9677c0ca955bae"
                   }
                 },
                 "ami-06e22f20b778bfc6a": {
@@ -21124,6 +21304,21 @@
                     "Value": "ami-0bb7f9f0c273980cd"
                   }
                 },
+                "ami-0bf473b70455052ce": {
+                  "Value": {
+                    "ecs_agent_version": "1.108.3",
+                    "ecs_runtime_version": "Docker version 25.0.18",
+                    "image_id": "ami-0bf473b70455052ce",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20261113-x86_64-ebs",
+                    "image_version": "2.0.20261113",
+                    "os": "Amazon Linux 2",
+                    "schema_version": 1,
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261112.0-x86_64-ebs"
+                  },
+                  "image_id": {
+                    "Value": "ami-0bf473b70455052ce"
+                  }
+                },
                 "ami-0c3d34a73e9edad74": {
                   "Value": {
                     "ecs_agent_version": "1.97.0",
@@ -21197,21 +21392,6 @@
                   },
                   "image_id": {
                     "Value": "ami-0cf488298f5c8f47c"
-                  }
-                },
-                "ami-0cf9ffedcc7e9282d": {
-                  "Value": {
-                    "ecs_agent_version": "1.88.0",
-                    "ecs_runtime_version": "Docker version 25.0.6",
-                    "image_id": "ami-0cf9ffedcc7e9282d",
-                    "image_name": "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20241115-x86_64-ebs",
-                    "image_version": "2.0.20241115",
-                    "os": "Amazon Linux 2",
-                    "schema_version": 1,
-                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                  },
-                  "image_id": {
-                    "Value": "ami-0cf9ffedcc7e9282d"
                   }
                 },
                 "ami-0d03a6fbe2c4cc091": {
@@ -21394,6 +21574,21 @@
                     "Value": "ami-0e237b7f6941fa0a8"
                   }
                 },
+                "ami-0e453f69e17927dc4": {
+                  "Value": {
+                    "ecs_agent_version": "1.108.2",
+                    "ecs_runtime_version": "Docker version 25.0.18",
+                    "image_id": "ami-0e453f69e17927dc4",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20261110-x86_64-ebs",
+                    "image_version": "2.0.20261110",
+                    "os": "Amazon Linux 2",
+                    "schema_version": 1,
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261109.1-x86_64-ebs"
+                  },
+                  "image_id": {
+                    "Value": "ami-0e453f69e17927dc4"
+                  }
+                },
                 "ami-0e47b0180344e7d4b": {
                   "Value": {
                     "ecs_agent_version": "1.88.0",
@@ -21572,36 +21767,6 @@
                   },
                   "image_id": {
                     "Value": "ami-0ff62ad729fbc1340"
-                  }
-                },
-                "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20241108-x86_64-ebs": {
-                  "Value": {
-                    "ecs_agent_version": "1.88.0",
-                    "ecs_runtime_version": "Docker version 25.0.6",
-                    "image_id": "ami-05309df3c90e96da1",
-                    "image_name": "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20241108-x86_64-ebs",
-                    "image_version": "2.0.20241108",
-                    "os": "Amazon Linux 2",
-                    "schema_version": 1,
-                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                  },
-                  "image_id": {
-                    "Value": "ami-05309df3c90e96da1"
-                  }
-                },
-                "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20241115-x86_64-ebs": {
-                  "Value": {
-                    "ecs_agent_version": "1.88.0",
-                    "ecs_runtime_version": "Docker version 25.0.6",
-                    "image_id": "ami-0cf9ffedcc7e9282d",
-                    "image_name": "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20241115-x86_64-ebs",
-                    "image_version": "2.0.20241115",
-                    "os": "Amazon Linux 2",
-                    "schema_version": 1,
-                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                  },
-                  "image_id": {
-                    "Value": "ami-0cf9ffedcc7e9282d"
                   }
                 },
                 "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20241120-x86_64-ebs": {
@@ -23194,31 +23359,76 @@
                     "Value": "ami-09c48aafcf49578b3"
                   }
                 },
-                "recommended": {
+                "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20261110-x86_64-ebs": {
                   "Value": {
                     "ecs_agent_version": "1.108.2",
                     "ecs_runtime_version": "Docker version 25.0.18",
-                    "image_id": "ami-09c48aafcf49578b3",
-                    "image_name": "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20261031-x86_64-ebs",
-                    "image_version": "2.0.20261031",
+                    "image_id": "ami-0e453f69e17927dc4",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20261110-x86_64-ebs",
+                    "image_version": "2.0.20261110",
                     "os": "Amazon Linux 2",
                     "schema_version": 1,
-                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261102.0-x86_64-ebs"
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261109.1-x86_64-ebs"
+                  },
+                  "image_id": {
+                    "Value": "ami-0e453f69e17927dc4"
+                  }
+                },
+                "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20261113-x86_64-ebs": {
+                  "Value": {
+                    "ecs_agent_version": "1.108.3",
+                    "ecs_runtime_version": "Docker version 25.0.18",
+                    "image_id": "ami-0bf473b70455052ce",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20261113-x86_64-ebs",
+                    "image_version": "2.0.20261113",
+                    "os": "Amazon Linux 2",
+                    "schema_version": 1,
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261112.0-x86_64-ebs"
+                  },
+                  "image_id": {
+                    "Value": "ami-0bf473b70455052ce"
+                  }
+                },
+                "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20261119-x86_64-ebs": {
+                  "Value": {
+                    "ecs_agent_version": "1.108.3",
+                    "ecs_runtime_version": "Docker version 25.0.18",
+                    "image_id": "ami-06c9677c0ca955bae",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20261119-x86_64-ebs",
+                    "image_version": "2.0.20261119",
+                    "os": "Amazon Linux 2",
+                    "schema_version": 1,
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
+                  },
+                  "image_id": {
+                    "Value": "ami-06c9677c0ca955bae"
+                  }
+                },
+                "recommended": {
+                  "Value": {
+                    "ecs_agent_version": "1.108.3",
+                    "ecs_runtime_version": "Docker version 25.0.18",
+                    "image_id": "ami-06c9677c0ca955bae",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20261119-x86_64-ebs",
+                    "image_version": "2.0.20261119",
+                    "os": "Amazon Linux 2",
+                    "schema_version": 1,
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
                   },
                   "ecs_agent_version": {
-                    "Value": "1.108.2"
+                    "Value": "1.108.3"
                   },
                   "ecs_runtime_version": {
                     "Value": "Docker version 25.0.18"
                   },
                   "image_id": {
-                    "Value": "ami-09c48aafcf49578b3"
+                    "Value": "ami-06c9677c0ca955bae"
                   },
                   "image_name": {
-                    "Value": "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20261031-x86_64-ebs"
+                    "Value": "amzn2-ami-ecs-kernel-5.10-gpu-hvm-2.0.20261119-x86_64-ebs"
                   },
                   "image_version": {
-                    "Value": "2.0.20261031"
+                    "Value": "2.0.20261119"
                   },
                   "os": {
                     "Value": "Amazon Linux 2"
@@ -23227,7 +23437,7 @@
                     "Value": "1"
                   },
                   "source_image_name": {
-                    "Value": "amzn2-ami-minimal-hvm-2.0.20261102.0-x86_64-ebs"
+                    "Value": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
                   }
                 }
               },
@@ -23742,6 +23952,21 @@
                     "Value": "ami-04d00cfa15bccb043"
                   }
                 },
+                "ami-04fde87687e3e6fa3": {
+                  "Value": {
+                    "ecs_agent_version": "1.108.2",
+                    "ecs_runtime_version": "Docker version 25.0.18",
+                    "image_id": "ami-04fde87687e3e6fa3",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20261110-x86_64-ebs",
+                    "image_version": "2.0.20261110",
+                    "os": "Amazon Linux 2",
+                    "schema_version": 1,
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261109.1-x86_64-ebs"
+                  },
+                  "image_id": {
+                    "Value": "ami-04fde87687e3e6fa3"
+                  }
+                },
                 "ami-05390ca6b9ab36afa": {
                   "Value": {
                     "ecs_agent_version": "1.103.2",
@@ -23785,21 +24010,6 @@
                   },
                   "image_id": {
                     "Value": "ami-0548eaa6602d78fb8"
-                  }
-                },
-                "ami-05500279d16ffc8c1": {
-                  "Value": {
-                    "ecs_agent_version": "1.88.0",
-                    "ecs_runtime_version": "Docker version 25.0.6",
-                    "image_id": "ami-05500279d16ffc8c1",
-                    "image_name": "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20241115-x86_64-ebs",
-                    "image_version": "2.0.20241115",
-                    "os": "Amazon Linux 2",
-                    "schema_version": 1,
-                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                  },
-                  "image_id": {
-                    "Value": "ami-05500279d16ffc8c1"
                   }
                 },
                 "ami-05575223f1f28a0a9": {
@@ -23920,6 +24130,21 @@
                   },
                   "image_id": {
                     "Value": "ami-05f7550aedb356cf5"
+                  }
+                },
+                "ami-05f98a6cdaa28542a": {
+                  "Value": {
+                    "ecs_agent_version": "1.108.3",
+                    "ecs_runtime_version": "Docker version 25.0.18",
+                    "image_id": "ami-05f98a6cdaa28542a",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20261119-x86_64-ebs",
+                    "image_version": "2.0.20261119",
+                    "os": "Amazon Linux 2",
+                    "schema_version": 1,
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
+                  },
+                  "image_id": {
+                    "Value": "ami-05f98a6cdaa28542a"
                   }
                 },
                 "ami-0634e69e92cde58e8": {
@@ -24552,6 +24777,21 @@
                     "Value": "ami-0d9c4e074e84956be"
                   }
                 },
+                "ami-0da603301d5478f14": {
+                  "Value": {
+                    "ecs_agent_version": "1.108.3",
+                    "ecs_runtime_version": "Docker version 25.0.18",
+                    "image_id": "ami-0da603301d5478f14",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20261113-x86_64-ebs",
+                    "image_version": "2.0.20261113",
+                    "os": "Amazon Linux 2",
+                    "schema_version": 1,
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261112.0-x86_64-ebs"
+                  },
+                  "image_id": {
+                    "Value": "ami-0da603301d5478f14"
+                  }
+                },
                 "ami-0dbafcb53a2c5d2f5": {
                   "Value": {
                     "ecs_agent_version": "1.91.2",
@@ -24732,21 +24972,6 @@
                     "Value": "ami-0ef8ff6cd673e6384"
                   }
                 },
-                "ami-0f25b2e16047e7614": {
-                  "Value": {
-                    "ecs_agent_version": "1.88.0",
-                    "ecs_runtime_version": "Docker version 25.0.6",
-                    "image_id": "ami-0f25b2e16047e7614",
-                    "image_name": "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20241108-x86_64-ebs",
-                    "image_version": "2.0.20241108",
-                    "os": "Amazon Linux 2",
-                    "schema_version": 1,
-                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                  },
-                  "image_id": {
-                    "Value": "ami-0f25b2e16047e7614"
-                  }
-                },
                 "ami-0f585c4bf4706f762": {
                   "Value": {
                     "ecs_agent_version": "1.90.0",
@@ -24850,36 +25075,6 @@
                   },
                   "image_id": {
                     "Value": "ami-0ff483ef7784e2d32"
-                  }
-                },
-                "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20241108-x86_64-ebs": {
-                  "Value": {
-                    "ecs_agent_version": "1.88.0",
-                    "ecs_runtime_version": "Docker version 25.0.6",
-                    "image_id": "ami-0f25b2e16047e7614",
-                    "image_name": "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20241108-x86_64-ebs",
-                    "image_version": "2.0.20241108",
-                    "os": "Amazon Linux 2",
-                    "schema_version": 1,
-                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                  },
-                  "image_id": {
-                    "Value": "ami-0f25b2e16047e7614"
-                  }
-                },
-                "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20241115-x86_64-ebs": {
-                  "Value": {
-                    "ecs_agent_version": "1.88.0",
-                    "ecs_runtime_version": "Docker version 25.0.6",
-                    "image_id": "ami-05500279d16ffc8c1",
-                    "image_name": "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20241115-x86_64-ebs",
-                    "image_version": "2.0.20241115",
-                    "os": "Amazon Linux 2",
-                    "schema_version": 1,
-                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20241031.0-x86_64-ebs"
-                  },
-                  "image_id": {
-                    "Value": "ami-05500279d16ffc8c1"
                   }
                 },
                 "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20241120-x86_64-ebs": {
@@ -26472,31 +26667,76 @@
                     "Value": "ami-0fc601f336735c4bd"
                   }
                 },
-                "recommended": {
+                "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20261110-x86_64-ebs": {
                   "Value": {
                     "ecs_agent_version": "1.108.2",
                     "ecs_runtime_version": "Docker version 25.0.18",
-                    "image_id": "ami-0fc601f336735c4bd",
-                    "image_name": "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20261031-x86_64-ebs",
-                    "image_version": "2.0.20261031",
+                    "image_id": "ami-04fde87687e3e6fa3",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20261110-x86_64-ebs",
+                    "image_version": "2.0.20261110",
                     "os": "Amazon Linux 2",
                     "schema_version": 1,
-                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261102.0-x86_64-ebs"
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261109.1-x86_64-ebs"
+                  },
+                  "image_id": {
+                    "Value": "ami-04fde87687e3e6fa3"
+                  }
+                },
+                "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20261113-x86_64-ebs": {
+                  "Value": {
+                    "ecs_agent_version": "1.108.3",
+                    "ecs_runtime_version": "Docker version 25.0.18",
+                    "image_id": "ami-0da603301d5478f14",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20261113-x86_64-ebs",
+                    "image_version": "2.0.20261113",
+                    "os": "Amazon Linux 2",
+                    "schema_version": 1,
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261112.0-x86_64-ebs"
+                  },
+                  "image_id": {
+                    "Value": "ami-0da603301d5478f14"
+                  }
+                },
+                "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20261119-x86_64-ebs": {
+                  "Value": {
+                    "ecs_agent_version": "1.108.3",
+                    "ecs_runtime_version": "Docker version 25.0.18",
+                    "image_id": "ami-05f98a6cdaa28542a",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20261119-x86_64-ebs",
+                    "image_version": "2.0.20261119",
+                    "os": "Amazon Linux 2",
+                    "schema_version": 1,
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
+                  },
+                  "image_id": {
+                    "Value": "ami-05f98a6cdaa28542a"
+                  }
+                },
+                "recommended": {
+                  "Value": {
+                    "ecs_agent_version": "1.108.3",
+                    "ecs_runtime_version": "Docker version 25.0.18",
+                    "image_id": "ami-05f98a6cdaa28542a",
+                    "image_name": "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20261119-x86_64-ebs",
+                    "image_version": "2.0.20261119",
+                    "os": "Amazon Linux 2",
+                    "schema_version": 1,
+                    "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
                   },
                   "ecs_agent_version": {
-                    "Value": "1.108.2"
+                    "Value": "1.108.3"
                   },
                   "ecs_runtime_version": {
                     "Value": "Docker version 25.0.18"
                   },
                   "image_id": {
-                    "Value": "ami-0fc601f336735c4bd"
+                    "Value": "ami-05f98a6cdaa28542a"
                   },
                   "image_name": {
-                    "Value": "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20261031-x86_64-ebs"
+                    "Value": "amzn2-ami-ecs-kernel-5.10-inf-hvm-2.0.20261119-x86_64-ebs"
                   },
                   "image_version": {
-                    "Value": "2.0.20261031"
+                    "Value": "2.0.20261119"
                   },
                   "os": {
                     "Value": "Amazon Linux 2"
@@ -26505,35 +26745,35 @@
                     "Value": "1"
                   },
                   "source_image_name": {
-                    "Value": "amzn2-ami-minimal-hvm-2.0.20261102.0-x86_64-ebs"
+                    "Value": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
                   }
                 }
               },
               "recommended": {
                 "Value": {
-                  "ecs_agent_version": "1.108.2",
+                  "ecs_agent_version": "1.108.3",
                   "ecs_runtime_version": "Docker version 25.0.18",
-                  "image_id": "ami-0237265270c5834cf",
-                  "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261031-x86_64-ebs",
-                  "image_version": "2.0.20261031",
+                  "image_id": "ami-021a0a8a7f6dbde7e",
+                  "image_name": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261119-x86_64-ebs",
+                  "image_version": "2.0.20261119",
                   "os": "Amazon Linux 2",
                   "schema_version": 1,
-                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261102.0-x86_64-ebs"
+                  "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
                 },
                 "ecs_agent_version": {
-                  "Value": "1.108.2"
+                  "Value": "1.108.3"
                 },
                 "ecs_runtime_version": {
                   "Value": "Docker version 25.0.18"
                 },
                 "image_id": {
-                  "Value": "ami-0237265270c5834cf"
+                  "Value": "ami-021a0a8a7f6dbde7e"
                 },
                 "image_name": {
-                  "Value": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261031-x86_64-ebs"
+                  "Value": "amzn2-ami-ecs-kernel-5.10-hvm-2.0.20261119-x86_64-ebs"
                 },
                 "image_version": {
-                  "Value": "2.0.20261031"
+                  "Value": "2.0.20261119"
                 },
                 "os": {
                   "Value": "Amazon Linux 2"
@@ -26542,35 +26782,35 @@
                   "Value": "1"
                 },
                 "source_image_name": {
-                  "Value": "amzn2-ami-minimal-hvm-2.0.20261102.0-x86_64-ebs"
+                  "Value": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
                 }
               }
             },
             "recommended": {
               "Value": {
-                "ecs_agent_version": "1.108.2",
+                "ecs_agent_version": "1.108.3",
                 "ecs_runtime_version": "Docker version 25.0.18",
-                "image_id": "ami-0e894c1314d980560",
-                "image_name": "amzn2-ami-ecs-hvm-2.0.20261031-x86_64-ebs",
-                "image_version": "2.0.20261031",
+                "image_id": "ami-046bac5d79d6c5e24",
+                "image_name": "amzn2-ami-ecs-hvm-2.0.20261119-x86_64-ebs",
+                "image_version": "2.0.20261119",
                 "os": "Amazon Linux 2",
                 "schema_version": 1,
-                "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261102.0-x86_64-ebs"
+                "source_image_name": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
               },
               "ecs_agent_version": {
-                "Value": "1.108.2"
+                "Value": "1.108.3"
               },
               "ecs_runtime_version": {
                 "Value": "Docker version 25.0.18"
               },
               "image_id": {
-                "Value": "ami-0e894c1314d980560"
+                "Value": "ami-046bac5d79d6c5e24"
               },
               "image_name": {
-                "Value": "amzn2-ami-ecs-hvm-2.0.20261031-x86_64-ebs"
+                "Value": "amzn2-ami-ecs-hvm-2.0.20261119-x86_64-ebs"
               },
               "image_version": {
-                "Value": "2.0.20261031"
+                "Value": "2.0.20261119"
               },
               "os": {
                 "Value": "Amazon Linux 2"
@@ -26579,56 +26819,11 @@
                 "Value": "1"
               },
               "source_image_name": {
-                "Value": "amzn2-ami-minimal-hvm-2.0.20261102.0-x86_64-ebs"
+                "Value": "amzn2-ami-minimal-hvm-2.0.20261119.0-x86_64-ebs"
               }
             }
           },
           "amazon-linux-2023": {
-            "al2023-ami-ecs-hvm-2023.0.20241031-kernel-6.1-x86_64": {
-              "Value": {
-                "ecs_agent_version": "1.87.1",
-                "ecs_runtime_version": "Docker version 25.0.6",
-                "image_id": "ami-0313c6e229f748dab",
-                "image_name": "al2023-ami-ecs-hvm-2023.0.20241031-kernel-6.1-x86_64",
-                "image_version": "2023.0.20241031",
-                "os": "Amazon Linux 2023",
-                "schema_version": 1,
-                "source_image_name": "al2023-ami-minimal-2023.6.20241010.0-kernel-6.1-x86_64"
-              },
-              "image_id": {
-                "Value": "ami-0313c6e229f748dab"
-              }
-            },
-            "al2023-ami-ecs-hvm-2023.0.20241108-kernel-6.1-x86_64": {
-              "Value": {
-                "ecs_agent_version": "1.88.0",
-                "ecs_runtime_version": "Docker version 25.0.6",
-                "image_id": "ami-05e980f28c1dd08fc",
-                "image_name": "al2023-ami-ecs-hvm-2023.0.20241108-kernel-6.1-x86_64",
-                "image_version": "2023.0.20241108",
-                "os": "Amazon Linux 2023",
-                "schema_version": 1,
-                "source_image_name": "al2023-ami-minimal-2023.6.20241031.0-kernel-6.1-x86_64"
-              },
-              "image_id": {
-                "Value": "ami-05e980f28c1dd08fc"
-              }
-            },
-            "al2023-ami-ecs-hvm-2023.0.20241115-kernel-6.1-x86_64": {
-              "Value": {
-                "ecs_agent_version": "1.88.0",
-                "ecs_runtime_version": "Docker version 25.0.6",
-                "image_id": "ami-02307fe1730b958d3",
-                "image_name": "al2023-ami-ecs-hvm-2023.0.20241115-kernel-6.1-x86_64",
-                "image_version": "2023.0.20241115",
-                "os": "Amazon Linux 2023",
-                "schema_version": 1,
-                "source_image_name": "al2023-ami-minimal-2023.6.20241111.0-kernel-6.1-x86_64"
-              },
-              "image_id": {
-                "Value": "ami-02307fe1730b958d3"
-              }
-            },
             "al2023-ami-ecs-hvm-2023.0.20241213-kernel-6.1-x86_64": {
               "Value": {
                 "ecs_agent_version": "1.89.1",
@@ -28099,6 +28294,51 @@
                 "Value": "ami-07f3b24d2ffbdbac0"
               }
             },
+            "al2023-ami-ecs-hvm-2023.0.20261110-kernel-6.1-x86_64": {
+              "Value": {
+                "ecs_agent_version": "1.108.2",
+                "ecs_runtime_version": "Docker version 25.0.18",
+                "image_id": "ami-0f72812c5f45f1959",
+                "image_name": "al2023-ami-ecs-hvm-2023.0.20261110-kernel-6.1-x86_64",
+                "image_version": "2023.0.20261110",
+                "os": "Amazon Linux 2023",
+                "schema_version": 1,
+                "source_image_name": "al2023-ami-minimal-2023.12.20261109.0-kernel-6.1-x86_64"
+              },
+              "image_id": {
+                "Value": "ami-0f72812c5f45f1959"
+              }
+            },
+            "al2023-ami-ecs-hvm-2023.0.20261113-kernel-6.1-x86_64": {
+              "Value": {
+                "ecs_agent_version": "1.108.3",
+                "ecs_runtime_version": "Docker version 25.0.18",
+                "image_id": "ami-0ac032c8d55e0a312",
+                "image_name": "al2023-ami-ecs-hvm-2023.0.20261113-kernel-6.1-x86_64",
+                "image_version": "2023.0.20261113",
+                "os": "Amazon Linux 2023",
+                "schema_version": 1,
+                "source_image_name": "al2023-ami-minimal-2023.12.20261112.0-kernel-6.1-x86_64"
+              },
+              "image_id": {
+                "Value": "ami-0ac032c8d55e0a312"
+              }
+            },
+            "al2023-ami-ecs-hvm-2023.0.20261119-kernel-6.1-x86_64": {
+              "Value": {
+                "ecs_agent_version": "1.108.3",
+                "ecs_runtime_version": "Docker version 25.0.18",
+                "image_id": "ami-01736cd0a716813cd",
+                "image_name": "al2023-ami-ecs-hvm-2023.0.20261119-kernel-6.1-x86_64",
+                "image_version": "2023.0.20261119",
+                "os": "Amazon Linux 2023",
+                "schema_version": 1,
+                "source_image_name": "al2023-ami-minimal-2023.12.20261119.0-kernel-6.1-x86_64"
+              },
+              "image_id": {
+                "Value": "ami-01736cd0a716813cd"
+              }
+            },
             "ami-00221f3f0a1632e63": {
               "Value": {
                 "ecs_agent_version": "1.91.2",
@@ -28309,6 +28549,21 @@
                 "Value": "ami-016a1521f39399e92"
               }
             },
+            "ami-01736cd0a716813cd": {
+              "Value": {
+                "ecs_agent_version": "1.108.3",
+                "ecs_runtime_version": "Docker version 25.0.18",
+                "image_id": "ami-01736cd0a716813cd",
+                "image_name": "al2023-ami-ecs-hvm-2023.0.20261119-kernel-6.1-x86_64",
+                "image_version": "2023.0.20261119",
+                "os": "Amazon Linux 2023",
+                "schema_version": 1,
+                "source_image_name": "al2023-ami-minimal-2023.12.20261119.0-kernel-6.1-x86_64"
+              },
+              "image_id": {
+                "Value": "ami-01736cd0a716813cd"
+              }
+            },
             "ami-0173ec30dac7ee8f1": {
               "Value": {
                 "ecs_agent_version": "1.103.1",
@@ -28412,21 +28667,6 @@
               },
               "image_id": {
                 "Value": "ami-0207ee12f634f8c47"
-              }
-            },
-            "ami-02307fe1730b958d3": {
-              "Value": {
-                "ecs_agent_version": "1.88.0",
-                "ecs_runtime_version": "Docker version 25.0.6",
-                "image_id": "ami-02307fe1730b958d3",
-                "image_name": "al2023-ami-ecs-hvm-2023.0.20241115-kernel-6.1-x86_64",
-                "image_version": "2023.0.20241115",
-                "os": "Amazon Linux 2023",
-                "schema_version": 1,
-                "source_image_name": "al2023-ami-minimal-2023.6.20241111.0-kernel-6.1-x86_64"
-              },
-              "image_id": {
-                "Value": "ami-02307fe1730b958d3"
               }
             },
             "ami-023a9339e4d30832c": {
@@ -28547,21 +28787,6 @@
               },
               "image_id": {
                 "Value": "ami-02f1642b865f62441"
-              }
-            },
-            "ami-0313c6e229f748dab": {
-              "Value": {
-                "ecs_agent_version": "1.87.1",
-                "ecs_runtime_version": "Docker version 25.0.6",
-                "image_id": "ami-0313c6e229f748dab",
-                "image_name": "al2023-ami-ecs-hvm-2023.0.20241031-kernel-6.1-x86_64",
-                "image_version": "2023.0.20241031",
-                "os": "Amazon Linux 2023",
-                "schema_version": 1,
-                "source_image_name": "al2023-ami-minimal-2023.6.20241010.0-kernel-6.1-x86_64"
-              },
-              "image_id": {
-                "Value": "ami-0313c6e229f748dab"
               }
             },
             "ami-031fb44d84d50404a": {
@@ -28787,21 +29012,6 @@
               },
               "image_id": {
                 "Value": "ami-05e14b8da1630bc18"
-              }
-            },
-            "ami-05e980f28c1dd08fc": {
-              "Value": {
-                "ecs_agent_version": "1.88.0",
-                "ecs_runtime_version": "Docker version 25.0.6",
-                "image_id": "ami-05e980f28c1dd08fc",
-                "image_name": "al2023-ami-ecs-hvm-2023.0.20241108-kernel-6.1-x86_64",
-                "image_version": "2023.0.20241108",
-                "os": "Amazon Linux 2023",
-                "schema_version": 1,
-                "source_image_name": "al2023-ami-minimal-2023.6.20241031.0-kernel-6.1-x86_64"
-              },
-              "image_id": {
-                "Value": "ami-05e980f28c1dd08fc"
               }
             },
             "ami-061a9f69468cc33f8": {
@@ -29269,6 +29479,21 @@
                 "Value": "ami-0a925474c3094b846"
               }
             },
+            "ami-0ac032c8d55e0a312": {
+              "Value": {
+                "ecs_agent_version": "1.108.3",
+                "ecs_runtime_version": "Docker version 25.0.18",
+                "image_id": "ami-0ac032c8d55e0a312",
+                "image_name": "al2023-ami-ecs-hvm-2023.0.20261113-kernel-6.1-x86_64",
+                "image_version": "2023.0.20261113",
+                "os": "Amazon Linux 2023",
+                "schema_version": 1,
+                "source_image_name": "al2023-ami-minimal-2023.12.20261112.0-kernel-6.1-x86_64"
+              },
+              "image_id": {
+                "Value": "ami-0ac032c8d55e0a312"
+              }
+            },
             "ami-0adea7f626205cf68": {
               "Value": {
                 "ecs_agent_version": "1.93.0",
@@ -29599,6 +29824,21 @@
                 "Value": "ami-0f2a4ead67b4dded4"
               }
             },
+            "ami-0f72812c5f45f1959": {
+              "Value": {
+                "ecs_agent_version": "1.108.2",
+                "ecs_runtime_version": "Docker version 25.0.18",
+                "image_id": "ami-0f72812c5f45f1959",
+                "image_name": "al2023-ami-ecs-hvm-2023.0.20261110-kernel-6.1-x86_64",
+                "image_version": "2023.0.20261110",
+                "os": "Amazon Linux 2023",
+                "schema_version": 1,
+                "source_image_name": "al2023-ami-minimal-2023.12.20261109.0-kernel-6.1-x86_64"
+              },
+              "image_id": {
+                "Value": "ami-0f72812c5f45f1959"
+              }
+            },
             "ami-0ff1109efb0a5d6de": {
               "Value": {
                 "ecs_agent_version": "1.97.0",
@@ -29615,51 +29855,6 @@
               }
             },
             "arm64": {
-              "al2023-ami-ecs-hvm-2023.0.20241031-kernel-6.1-arm64": {
-                "Value": {
-                  "ecs_agent_version": "1.87.1",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-04e6b0d926a09c0f1",
-                  "image_name": "al2023-ami-ecs-hvm-2023.0.20241031-kernel-6.1-arm64",
-                  "image_version": "2023.0.20241031",
-                  "os": "Amazon Linux 2023",
-                  "schema_version": 1,
-                  "source_image_name": "al2023-ami-minimal-2023.6.20241010.0-kernel-6.1-arm64"
-                },
-                "image_id": {
-                  "Value": "ami-04e6b0d926a09c0f1"
-                }
-              },
-              "al2023-ami-ecs-hvm-2023.0.20241108-kernel-6.1-arm64": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-044746da279db88f5",
-                  "image_name": "al2023-ami-ecs-hvm-2023.0.20241108-kernel-6.1-arm64",
-                  "image_version": "2023.0.20241108",
-                  "os": "Amazon Linux 2023",
-                  "schema_version": 1,
-                  "source_image_name": "al2023-ami-minimal-2023.6.20241031.0-kernel-6.1-arm64"
-                },
-                "image_id": {
-                  "Value": "ami-044746da279db88f5"
-                }
-              },
-              "al2023-ami-ecs-hvm-2023.0.20241115-kernel-6.1-arm64": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-0634aa5b9e32515e5",
-                  "image_name": "al2023-ami-ecs-hvm-2023.0.20241115-kernel-6.1-arm64",
-                  "image_version": "2023.0.20241115",
-                  "os": "Amazon Linux 2023",
-                  "schema_version": 1,
-                  "source_image_name": "al2023-ami-minimal-2023.6.20241111.0-kernel-6.1-arm64"
-                },
-                "image_id": {
-                  "Value": "ami-0634aa5b9e32515e5"
-                }
-              },
               "al2023-ami-ecs-hvm-2023.0.20241213-kernel-6.1-arm64": {
                 "Value": {
                   "ecs_agent_version": "1.89.1",
@@ -31130,6 +31325,51 @@
                   "Value": "ami-03d010c260c283b79"
                 }
               },
+              "al2023-ami-ecs-hvm-2023.0.20261110-kernel-6.1-arm64": {
+                "Value": {
+                  "ecs_agent_version": "1.108.2",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-071e1e3ceed96de83",
+                  "image_name": "al2023-ami-ecs-hvm-2023.0.20261110-kernel-6.1-arm64",
+                  "image_version": "2023.0.20261110",
+                  "os": "Amazon Linux 2023",
+                  "schema_version": 1,
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261109.0-kernel-6.1-arm64"
+                },
+                "image_id": {
+                  "Value": "ami-071e1e3ceed96de83"
+                }
+              },
+              "al2023-ami-ecs-hvm-2023.0.20261113-kernel-6.1-arm64": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-02ab17f8569d1ca29",
+                  "image_name": "al2023-ami-ecs-hvm-2023.0.20261113-kernel-6.1-arm64",
+                  "image_version": "2023.0.20261113",
+                  "os": "Amazon Linux 2023",
+                  "schema_version": 1,
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261112.0-kernel-6.1-arm64"
+                },
+                "image_id": {
+                  "Value": "ami-02ab17f8569d1ca29"
+                }
+              },
+              "al2023-ami-ecs-hvm-2023.0.20261119-kernel-6.1-arm64": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-000e3416d9a8a9cf2",
+                  "image_name": "al2023-ami-ecs-hvm-2023.0.20261119-kernel-6.1-arm64",
+                  "image_version": "2023.0.20261119",
+                  "os": "Amazon Linux 2023",
+                  "schema_version": 1,
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261119.0-kernel-6.1-arm64"
+                },
+                "image_id": {
+                  "Value": "ami-000e3416d9a8a9cf2"
+                }
+              },
               "ami-00097dc0cbe4a22e0": {
                 "Value": {
                   "ecs_agent_version": "1.101.2",
@@ -31143,6 +31383,21 @@
                 },
                 "image_id": {
                   "Value": "ami-00097dc0cbe4a22e0"
+                }
+              },
+              "ami-000e3416d9a8a9cf2": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-000e3416d9a8a9cf2",
+                  "image_name": "al2023-ami-ecs-hvm-2023.0.20261119-kernel-6.1-arm64",
+                  "image_version": "2023.0.20261119",
+                  "os": "Amazon Linux 2023",
+                  "schema_version": 1,
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261119.0-kernel-6.1-arm64"
+                },
+                "image_id": {
+                  "Value": "ami-000e3416d9a8a9cf2"
                 }
               },
               "ami-0013bddf8f8efb008": {
@@ -31445,6 +31700,21 @@
                   "Value": "ami-0269e14052df58843"
                 }
               },
+              "ami-02ab17f8569d1ca29": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-02ab17f8569d1ca29",
+                  "image_name": "al2023-ami-ecs-hvm-2023.0.20261113-kernel-6.1-arm64",
+                  "image_version": "2023.0.20261113",
+                  "os": "Amazon Linux 2023",
+                  "schema_version": 1,
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261112.0-kernel-6.1-arm64"
+                },
+                "image_id": {
+                  "Value": "ami-02ab17f8569d1ca29"
+                }
+              },
               "ami-03060f0e2f3a988ed": {
                 "Value": {
                   "ecs_agent_version": "1.102.1",
@@ -31550,21 +31820,6 @@
                   "Value": "ami-0422b7ba3a6383c0f"
                 }
               },
-              "ami-044746da279db88f5": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-044746da279db88f5",
-                  "image_name": "al2023-ami-ecs-hvm-2023.0.20241108-kernel-6.1-arm64",
-                  "image_version": "2023.0.20241108",
-                  "os": "Amazon Linux 2023",
-                  "schema_version": 1,
-                  "source_image_name": "al2023-ami-minimal-2023.6.20241031.0-kernel-6.1-arm64"
-                },
-                "image_id": {
-                  "Value": "ami-044746da279db88f5"
-                }
-              },
               "ami-0447b4f4d6638e911": {
                 "Value": {
                   "ecs_agent_version": "1.101.0",
@@ -31653,21 +31908,6 @@
                 },
                 "image_id": {
                   "Value": "ami-04e250f73df42155a"
-                }
-              },
-              "ami-04e6b0d926a09c0f1": {
-                "Value": {
-                  "ecs_agent_version": "1.87.1",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-04e6b0d926a09c0f1",
-                  "image_name": "al2023-ami-ecs-hvm-2023.0.20241031-kernel-6.1-arm64",
-                  "image_version": "2023.0.20241031",
-                  "os": "Amazon Linux 2023",
-                  "schema_version": 1,
-                  "source_image_name": "al2023-ami-minimal-2023.6.20241010.0-kernel-6.1-arm64"
-                },
-                "image_id": {
-                  "Value": "ami-04e6b0d926a09c0f1"
                 }
               },
               "ami-053da081593f89bd5": {
@@ -31775,21 +32015,6 @@
                   "Value": "ami-0611bb446a90229ae"
                 }
               },
-              "ami-0634aa5b9e32515e5": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-0634aa5b9e32515e5",
-                  "image_name": "al2023-ami-ecs-hvm-2023.0.20241115-kernel-6.1-arm64",
-                  "image_version": "2023.0.20241115",
-                  "os": "Amazon Linux 2023",
-                  "schema_version": 1,
-                  "source_image_name": "al2023-ami-minimal-2023.6.20241111.0-kernel-6.1-arm64"
-                },
-                "image_id": {
-                  "Value": "ami-0634aa5b9e32515e5"
-                }
-              },
               "ami-068fea7b0a23bb6c1": {
                 "Value": {
                   "ecs_agent_version": "1.106.1",
@@ -31878,6 +32103,21 @@
                 },
                 "image_id": {
                   "Value": "ami-07147e5de60af3496"
+                }
+              },
+              "ami-071e1e3ceed96de83": {
+                "Value": {
+                  "ecs_agent_version": "1.108.2",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-071e1e3ceed96de83",
+                  "image_name": "al2023-ami-ecs-hvm-2023.0.20261110-kernel-6.1-arm64",
+                  "image_version": "2023.0.20261110",
+                  "os": "Amazon Linux 2023",
+                  "schema_version": 1,
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261109.0-kernel-6.1-arm64"
+                },
+                "image_id": {
+                  "Value": "ami-071e1e3ceed96de83"
                 }
               },
               "ami-0739ffab98d5b36c8": {
@@ -32647,29 +32887,29 @@
               },
               "recommended": {
                 "Value": {
-                  "ecs_agent_version": "1.108.2",
+                  "ecs_agent_version": "1.108.3",
                   "ecs_runtime_version": "Docker version 25.0.18",
-                  "image_id": "ami-03d010c260c283b79",
-                  "image_name": "al2023-ami-ecs-hvm-2023.0.20261031-kernel-6.1-arm64",
-                  "image_version": "2023.0.20261031",
+                  "image_id": "ami-000e3416d9a8a9cf2",
+                  "image_name": "al2023-ami-ecs-hvm-2023.0.20261119-kernel-6.1-arm64",
+                  "image_version": "2023.0.20261119",
                   "os": "Amazon Linux 2023",
                   "schema_version": 1,
-                  "source_image_name": "al2023-ami-minimal-2023.12.20261102.0-kernel-6.1-arm64"
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261119.0-kernel-6.1-arm64"
                 },
                 "ecs_agent_version": {
-                  "Value": "1.108.2"
+                  "Value": "1.108.3"
                 },
                 "ecs_runtime_version": {
                   "Value": "Docker version 25.0.18"
                 },
                 "image_id": {
-                  "Value": "ami-03d010c260c283b79"
+                  "Value": "ami-000e3416d9a8a9cf2"
                 },
                 "image_name": {
-                  "Value": "al2023-ami-ecs-hvm-2023.0.20261031-kernel-6.1-arm64"
+                  "Value": "al2023-ami-ecs-hvm-2023.0.20261119-kernel-6.1-arm64"
                 },
                 "image_version": {
-                  "Value": "2023.0.20261031"
+                  "Value": "2023.0.20261119"
                 },
                 "os": {
                   "Value": "Amazon Linux 2023"
@@ -32678,7 +32918,7 @@
                   "Value": "1"
                 },
                 "source_image_name": {
-                  "Value": "al2023-ami-minimal-2023.12.20261102.0-kernel-6.1-arm64"
+                  "Value": "al2023-ami-minimal-2023.12.20261119.0-kernel-6.1-arm64"
                 }
               }
             },
@@ -34033,6 +34273,51 @@
                   "Value": "ami-0031c0ee152d2523e"
                 }
               },
+              "al2023-ami-ecs-gpu-hvm-2023.0.20261110-kernel-6.1-x86_64-ebs": {
+                "Value": {
+                  "ecs_agent_version": "1.108.2",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-06a606166df91fe03",
+                  "image_name": "al2023-ami-ecs-gpu-hvm-2023.0.20261110-kernel-6.1-x86_64-ebs",
+                  "image_version": "2023.0.20261110",
+                  "os": "Amazon Linux 2023",
+                  "schema_version": 1,
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261109.0-kernel-6.1-x86_64"
+                },
+                "image_id": {
+                  "Value": "ami-06a606166df91fe03"
+                }
+              },
+              "al2023-ami-ecs-gpu-hvm-2023.0.20261113-kernel-6.1-x86_64-ebs": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-0f5b7197580643f80",
+                  "image_name": "al2023-ami-ecs-gpu-hvm-2023.0.20261113-kernel-6.1-x86_64-ebs",
+                  "image_version": "2023.0.20261113",
+                  "os": "Amazon Linux 2023",
+                  "schema_version": 1,
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261112.0-kernel-6.1-x86_64"
+                },
+                "image_id": {
+                  "Value": "ami-0f5b7197580643f80"
+                }
+              },
+              "al2023-ami-ecs-gpu-hvm-2023.0.20261119-kernel-6.1-x86_64-ebs": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-0427635c95716c5b7",
+                  "image_name": "al2023-ami-ecs-gpu-hvm-2023.0.20261119-kernel-6.1-x86_64-ebs",
+                  "image_version": "2023.0.20261119",
+                  "os": "Amazon Linux 2023",
+                  "schema_version": 1,
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261119.0-kernel-6.1-x86_64"
+                },
+                "image_id": {
+                  "Value": "ami-0427635c95716c5b7"
+                }
+              },
               "ami-000ae95fbeb84fd4a": {
                 "Value": {
                   "ecs_agent_version": "1.100.1",
@@ -34378,6 +34663,21 @@
                   "Value": "ami-0427150d4103119bf"
                 }
               },
+              "ami-0427635c95716c5b7": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-0427635c95716c5b7",
+                  "image_name": "al2023-ami-ecs-gpu-hvm-2023.0.20261119-kernel-6.1-x86_64-ebs",
+                  "image_version": "2023.0.20261119",
+                  "os": "Amazon Linux 2023",
+                  "schema_version": 1,
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261119.0-kernel-6.1-x86_64"
+                },
+                "image_id": {
+                  "Value": "ami-0427635c95716c5b7"
+                }
+              },
               "ami-04646981c63649d3e": {
                 "Value": {
                   "ecs_agent_version": "1.106.1",
@@ -34526,6 +34826,21 @@
                 },
                 "image_id": {
                   "Value": "ami-069d329115ed87454"
+                }
+              },
+              "ami-06a606166df91fe03": {
+                "Value": {
+                  "ecs_agent_version": "1.108.2",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-06a606166df91fe03",
+                  "image_name": "al2023-ami-ecs-gpu-hvm-2023.0.20261110-kernel-6.1-x86_64-ebs",
+                  "image_version": "2023.0.20261110",
+                  "os": "Amazon Linux 2023",
+                  "schema_version": 1,
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261109.0-kernel-6.1-x86_64"
+                },
+                "image_id": {
+                  "Value": "ami-06a606166df91fe03"
                 }
               },
               "ami-06ae86c3d33df3845": {
@@ -35308,6 +35623,21 @@
                   "Value": "ami-0effae9397749461f"
                 }
               },
+              "ami-0f5b7197580643f80": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-0f5b7197580643f80",
+                  "image_name": "al2023-ami-ecs-gpu-hvm-2023.0.20261113-kernel-6.1-x86_64-ebs",
+                  "image_version": "2023.0.20261113",
+                  "os": "Amazon Linux 2023",
+                  "schema_version": 1,
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261112.0-kernel-6.1-x86_64"
+                },
+                "image_id": {
+                  "Value": "ami-0f5b7197580643f80"
+                }
+              },
               "ami-0f5b871e342362bee": {
                 "Value": {
                   "ecs_agent_version": "1.108.2",
@@ -35385,29 +35715,29 @@
               },
               "recommended": {
                 "Value": {
-                  "ecs_agent_version": "1.108.2",
+                  "ecs_agent_version": "1.108.3",
                   "ecs_runtime_version": "Docker version 25.0.18",
-                  "image_id": "ami-0031c0ee152d2523e",
-                  "image_name": "al2023-ami-ecs-gpu-hvm-2023.0.20261031-kernel-6.1-x86_64-ebs",
-                  "image_version": "2023.0.20261031",
+                  "image_id": "ami-0427635c95716c5b7",
+                  "image_name": "al2023-ami-ecs-gpu-hvm-2023.0.20261119-kernel-6.1-x86_64-ebs",
+                  "image_version": "2023.0.20261119",
                   "os": "Amazon Linux 2023",
                   "schema_version": 1,
-                  "source_image_name": "al2023-ami-minimal-2023.12.20261102.0-kernel-6.1-x86_64"
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261119.0-kernel-6.1-x86_64"
                 },
                 "ecs_agent_version": {
-                  "Value": "1.108.2"
+                  "Value": "1.108.3"
                 },
                 "ecs_runtime_version": {
                   "Value": "Docker version 25.0.18"
                 },
                 "image_id": {
-                  "Value": "ami-0031c0ee152d2523e"
+                  "Value": "ami-0427635c95716c5b7"
                 },
                 "image_name": {
-                  "Value": "al2023-ami-ecs-gpu-hvm-2023.0.20261031-kernel-6.1-x86_64-ebs"
+                  "Value": "al2023-ami-ecs-gpu-hvm-2023.0.20261119-kernel-6.1-x86_64-ebs"
                 },
                 "image_version": {
-                  "Value": "2023.0.20261031"
+                  "Value": "2023.0.20261119"
                 },
                 "os": {
                   "Value": "Amazon Linux 2023"
@@ -35416,56 +35746,11 @@
                   "Value": "1"
                 },
                 "source_image_name": {
-                  "Value": "al2023-ami-minimal-2023.12.20261102.0-kernel-6.1-x86_64"
+                  "Value": "al2023-ami-minimal-2023.12.20261119.0-kernel-6.1-x86_64"
                 }
               }
             },
             "neuron": {
-              "al2023-ami-ecs-neuron-hvm-2023.0.20241031-kernel-6.1-x86_64": {
-                "Value": {
-                  "ecs_agent_version": "1.87.1",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-01429e93a85404638",
-                  "image_name": "al2023-ami-ecs-neuron-hvm-2023.0.20241031-kernel-6.1-x86_64",
-                  "image_version": "2023.0.20241031",
-                  "os": "Amazon Linux 2023",
-                  "schema_version": 1,
-                  "source_image_name": "al2023-ami-minimal-2023.6.20241010.0-kernel-6.1-x86_64"
-                },
-                "image_id": {
-                  "Value": "ami-01429e93a85404638"
-                }
-              },
-              "al2023-ami-ecs-neuron-hvm-2023.0.20241108-kernel-6.1-x86_64": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-0f4ef171261c9f3b0",
-                  "image_name": "al2023-ami-ecs-neuron-hvm-2023.0.20241108-kernel-6.1-x86_64",
-                  "image_version": "2023.0.20241108",
-                  "os": "Amazon Linux 2023",
-                  "schema_version": 1,
-                  "source_image_name": "al2023-ami-minimal-2023.6.20241031.0-kernel-6.1-x86_64"
-                },
-                "image_id": {
-                  "Value": "ami-0f4ef171261c9f3b0"
-                }
-              },
-              "al2023-ami-ecs-neuron-hvm-2023.0.20241115-kernel-6.1-x86_64": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-088107d65f5f2f806",
-                  "image_name": "al2023-ami-ecs-neuron-hvm-2023.0.20241115-kernel-6.1-x86_64",
-                  "image_version": "2023.0.20241115",
-                  "os": "Amazon Linux 2023",
-                  "schema_version": 1,
-                  "source_image_name": "al2023-ami-minimal-2023.6.20241111.0-kernel-6.1-x86_64"
-                },
-                "image_id": {
-                  "Value": "ami-088107d65f5f2f806"
-                }
-              },
               "al2023-ami-ecs-neuron-hvm-2023.0.20241213-kernel-6.1-x86_64": {
                 "Value": {
                   "ecs_agent_version": "1.89.1",
@@ -36936,6 +37221,51 @@
                   "Value": "ami-05e952ce73450ed10"
                 }
               },
+              "al2023-ami-ecs-neuron-hvm-2023.0.20261110-kernel-6.1-x86_64": {
+                "Value": {
+                  "ecs_agent_version": "1.108.2",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-0b1f204dd183bd769",
+                  "image_name": "al2023-ami-ecs-neuron-hvm-2023.0.20261110-kernel-6.1-x86_64",
+                  "image_version": "2023.0.20261110",
+                  "os": "Amazon Linux 2023",
+                  "schema_version": 1,
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261109.0-kernel-6.1-x86_64"
+                },
+                "image_id": {
+                  "Value": "ami-0b1f204dd183bd769"
+                }
+              },
+              "al2023-ami-ecs-neuron-hvm-2023.0.20261113-kernel-6.1-x86_64": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-02acd9a5e0db29ed4",
+                  "image_name": "al2023-ami-ecs-neuron-hvm-2023.0.20261113-kernel-6.1-x86_64",
+                  "image_version": "2023.0.20261113",
+                  "os": "Amazon Linux 2023",
+                  "schema_version": 1,
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261112.0-kernel-6.1-x86_64"
+                },
+                "image_id": {
+                  "Value": "ami-02acd9a5e0db29ed4"
+                }
+              },
+              "al2023-ami-ecs-neuron-hvm-2023.0.20261119-kernel-6.1-x86_64": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-03302ca3fe80bfabb",
+                  "image_name": "al2023-ami-ecs-neuron-hvm-2023.0.20261119-kernel-6.1-x86_64",
+                  "image_version": "2023.0.20261119",
+                  "os": "Amazon Linux 2023",
+                  "schema_version": 1,
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261119.0-kernel-6.1-x86_64"
+                },
+                "image_id": {
+                  "Value": "ami-03302ca3fe80bfabb"
+                }
+              },
               "ami-00160e47c22264954": {
                 "Value": {
                   "ecs_agent_version": "1.99.0",
@@ -37056,21 +37386,6 @@
                   "Value": "ami-00f8b94f5f83c8887"
                 }
               },
-              "ami-01429e93a85404638": {
-                "Value": {
-                  "ecs_agent_version": "1.87.1",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-01429e93a85404638",
-                  "image_name": "al2023-ami-ecs-neuron-hvm-2023.0.20241031-kernel-6.1-x86_64",
-                  "image_version": "2023.0.20241031",
-                  "os": "Amazon Linux 2023",
-                  "schema_version": 1,
-                  "source_image_name": "al2023-ami-minimal-2023.6.20241010.0-kernel-6.1-x86_64"
-                },
-                "image_id": {
-                  "Value": "ami-01429e93a85404638"
-                }
-              },
               "ami-01fcf969f436f0222": {
                 "Value": {
                   "ecs_agent_version": "1.105.1",
@@ -37161,6 +37476,21 @@
                   "Value": "ami-029be24ffb1df4900"
                 }
               },
+              "ami-02acd9a5e0db29ed4": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-02acd9a5e0db29ed4",
+                  "image_name": "al2023-ami-ecs-neuron-hvm-2023.0.20261113-kernel-6.1-x86_64",
+                  "image_version": "2023.0.20261113",
+                  "os": "Amazon Linux 2023",
+                  "schema_version": 1,
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261112.0-kernel-6.1-x86_64"
+                },
+                "image_id": {
+                  "Value": "ami-02acd9a5e0db29ed4"
+                }
+              },
               "ami-02c31c8879827f1eb": {
                 "Value": {
                   "ecs_agent_version": "1.89.1",
@@ -37234,6 +37564,21 @@
                 },
                 "image_id": {
                   "Value": "ami-0320694da14d4b970"
+                }
+              },
+              "ami-03302ca3fe80bfabb": {
+                "Value": {
+                  "ecs_agent_version": "1.108.3",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-03302ca3fe80bfabb",
+                  "image_name": "al2023-ami-ecs-neuron-hvm-2023.0.20261119-kernel-6.1-x86_64",
+                  "image_version": "2023.0.20261119",
+                  "os": "Amazon Linux 2023",
+                  "schema_version": 1,
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261119.0-kernel-6.1-x86_64"
+                },
+                "image_id": {
+                  "Value": "ami-03302ca3fe80bfabb"
                 }
               },
               "ami-0365db9dc8af3bb45": {
@@ -37731,21 +38076,6 @@
                   "Value": "ami-084a1d8343ec99e5d"
                 }
               },
-              "ami-088107d65f5f2f806": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-088107d65f5f2f806",
-                  "image_name": "al2023-ami-ecs-neuron-hvm-2023.0.20241115-kernel-6.1-x86_64",
-                  "image_version": "2023.0.20241115",
-                  "os": "Amazon Linux 2023",
-                  "schema_version": 1,
-                  "source_image_name": "al2023-ami-minimal-2023.6.20241111.0-kernel-6.1-x86_64"
-                },
-                "image_id": {
-                  "Value": "ami-088107d65f5f2f806"
-                }
-              },
               "ami-0886fd6155dc3f2b8": {
                 "Value": {
                   "ecs_agent_version": "1.90.0",
@@ -38059,6 +38389,21 @@
                 },
                 "image_id": {
                   "Value": "ami-0ad5bcd4e7cf938ec"
+                }
+              },
+              "ami-0b1f204dd183bd769": {
+                "Value": {
+                  "ecs_agent_version": "1.108.2",
+                  "ecs_runtime_version": "Docker version 25.0.18",
+                  "image_id": "ami-0b1f204dd183bd769",
+                  "image_name": "al2023-ami-ecs-neuron-hvm-2023.0.20261110-kernel-6.1-x86_64",
+                  "image_version": "2023.0.20261110",
+                  "os": "Amazon Linux 2023",
+                  "schema_version": 1,
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261109.0-kernel-6.1-x86_64"
+                },
+                "image_id": {
+                  "Value": "ami-0b1f204dd183bd769"
                 }
               },
               "ami-0b498545c9ce7c3b6": {
@@ -38406,21 +38751,6 @@
                   "Value": "ami-0f478d1444504655a"
                 }
               },
-              "ami-0f4ef171261c9f3b0": {
-                "Value": {
-                  "ecs_agent_version": "1.88.0",
-                  "ecs_runtime_version": "Docker version 25.0.6",
-                  "image_id": "ami-0f4ef171261c9f3b0",
-                  "image_name": "al2023-ami-ecs-neuron-hvm-2023.0.20241108-kernel-6.1-x86_64",
-                  "image_version": "2023.0.20241108",
-                  "os": "Amazon Linux 2023",
-                  "schema_version": 1,
-                  "source_image_name": "al2023-ami-minimal-2023.6.20241031.0-kernel-6.1-x86_64"
-                },
-                "image_id": {
-                  "Value": "ami-0f4ef171261c9f3b0"
-                }
-              },
               "ami-0f7c06bef905bce79": {
                 "Value": {
                   "ecs_agent_version": "1.108.1",
@@ -38453,29 +38783,29 @@
               },
               "recommended": {
                 "Value": {
-                  "ecs_agent_version": "1.108.2",
+                  "ecs_agent_version": "1.108.3",
                   "ecs_runtime_version": "Docker version 25.0.18",
-                  "image_id": "ami-05e952ce73450ed10",
-                  "image_name": "al2023-ami-ecs-neuron-hvm-2023.0.20261031-kernel-6.1-x86_64",
-                  "image_version": "2023.0.20261031",
+                  "image_id": "ami-03302ca3fe80bfabb",
+                  "image_name": "al2023-ami-ecs-neuron-hvm-2023.0.20261119-kernel-6.1-x86_64",
+                  "image_version": "2023.0.20261119",
                   "os": "Amazon Linux 2023",
                   "schema_version": 1,
-                  "source_image_name": "al2023-ami-minimal-2023.12.20261102.0-kernel-6.1-x86_64"
+                  "source_image_name": "al2023-ami-minimal-2023.12.20261119.0-kernel-6.1-x86_64"
                 },
                 "ecs_agent_version": {
-                  "Value": "1.108.2"
+                  "Value": "1.108.3"
                 },
                 "ecs_runtime_version": {
                   "Value": "Docker version 25.0.18"
                 },
                 "image_id": {
-                  "Value": "ami-05e952ce73450ed10"
+                  "Value": "ami-03302ca3fe80bfabb"
                 },
                 "image_name": {
-                  "Value": "al2023-ami-ecs-neuron-hvm-2023.0.20261031-kernel-6.1-x86_64"
+                  "Value": "al2023-ami-ecs-neuron-hvm-2023.0.20261119-kernel-6.1-x86_64"
                 },
                 "image_version": {
-                  "Value": "2023.0.20261031"
+                  "Value": "2023.0.20261119"
                 },
                 "os": {
                   "Value": "Amazon Linux 2023"
@@ -38484,35 +38814,35 @@
                   "Value": "1"
                 },
                 "source_image_name": {
-                  "Value": "al2023-ami-minimal-2023.12.20261102.0-kernel-6.1-x86_64"
+                  "Value": "al2023-ami-minimal-2023.12.20261119.0-kernel-6.1-x86_64"
                 }
               }
             },
             "recommended": {
               "Value": {
-                "ecs_agent_version": "1.108.2",
+                "ecs_agent_version": "1.108.3",
                 "ecs_runtime_version": "Docker version 25.0.18",
-                "image_id": "ami-07f3b24d2ffbdbac0",
-                "image_name": "al2023-ami-ecs-hvm-2023.0.20261031-kernel-6.1-x86_64",
-                "image_version": "2023.0.20261031",
+                "image_id": "ami-01736cd0a716813cd",
+                "image_name": "al2023-ami-ecs-hvm-2023.0.20261119-kernel-6.1-x86_64",
+                "image_version": "2023.0.20261119",
                 "os": "Amazon Linux 2023",
                 "schema_version": 1,
-                "source_image_name": "al2023-ami-minimal-2023.12.20261102.0-kernel-6.1-x86_64"
+                "source_image_name": "al2023-ami-minimal-2023.12.20261119.0-kernel-6.1-x86_64"
               },
               "ecs_agent_version": {
-                "Value": "1.108.2"
+                "Value": "1.108.3"
               },
               "ecs_runtime_version": {
                 "Value": "Docker version 25.0.18"
               },
               "image_id": {
-                "Value": "ami-07f3b24d2ffbdbac0"
+                "Value": "ami-01736cd0a716813cd"
               },
               "image_name": {
-                "Value": "al2023-ami-ecs-hvm-2023.0.20261031-kernel-6.1-x86_64"
+                "Value": "al2023-ami-ecs-hvm-2023.0.20261119-kernel-6.1-x86_64"
               },
               "image_version": {
-                "Value": "2023.0.20261031"
+                "Value": "2023.0.20261119"
               },
               "os": {
                 "Value": "Amazon Linux 2023"
@@ -38521,7 +38851,7 @@
                 "Value": "1"
               },
               "source_image_name": {
-                "Value": "al2023-ami-minimal-2023.12.20261102.0-kernel-6.1-x86_64"
+                "Value": "al2023-ami-minimal-2023.12.20261119.0-kernel-6.1-x86_64"
               }
             }
           }

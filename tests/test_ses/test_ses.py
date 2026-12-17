@@ -1760,8 +1760,11 @@ def test_update_ses_template():
 
     result = conn.get_template(TemplateName=template["TemplateName"])
     assert result["Template"]["SubjectPart"] == "Hi, {{name}}!"
-    assert result["Template"]["TextPart"] == (
-        "Dear {{name}},\n Your favorite color is {{color}}"
+    # xmltodict>=1.0.6 escapes CR as &#13;, preserving CRLF through the XML
+    # round-trip; older versions emit a raw CR that XML parsers normalize to LF.
+    assert result["Template"]["TextPart"] in (
+        "Dear {{name}},\r\n Your favorite color is {{color}}",
+        "Dear {{name}},\n Your favorite color is {{color}}",
     )
     assert result["Template"]["HtmlPart"] == (
         "<h1>Hello {{name}},</h1><p>Your favorite color is {{color}}</p>"

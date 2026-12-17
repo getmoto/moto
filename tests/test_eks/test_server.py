@@ -15,11 +15,11 @@ from moto.eks.models import (
     NODEGROUP_EXISTS_MSG,
     NODEGROUP_NOT_FOUND_MSG,
 )
-from moto.eks.responses import DEFAULT_MAX_RESULTS, DEFAULT_NEXT_TOKEN
 from tests.test_eks.test_eks import all_arn_values_should_be_valid
 from tests.test_eks.test_eks_constants import (
     DEFAULT_ENCODING,
     DEFAULT_HTTP_HEADERS,
+    DEFAULT_MAX_RESULTS,
     NODEROLE_ARN_KEY,
     NODEROLE_ARN_VALUE,
     PARTITIONS,
@@ -229,9 +229,7 @@ def test_eks_list_clusters(test_client, create_cluster):
     [create_cluster(name) for name in NAME_LIST]
 
     response = test_client.get(
-        Endpoints.LIST_CLUSTERS.format(
-            maxResults=DEFAULT_MAX_RESULTS, nextToken=DEFAULT_NEXT_TOKEN
-        )
+        Endpoints.LIST_CLUSTERS.format(maxResults=DEFAULT_MAX_RESULTS)
     )
     result_data = json.loads(response.data.decode(DEFAULT_ENCODING))[
         ResponseAttributes.CLUSTERS
@@ -251,7 +249,6 @@ def test_eks_list_nodegroups(test_client, create_cluster, create_nodegroup):
         Endpoints.LIST_NODEGROUPS.format(
             clusterName=TestCluster.cluster_name,
             maxResults=DEFAULT_MAX_RESULTS,
-            nextToken=DEFAULT_NEXT_TOKEN,
         )
     )
     result_data = json.loads(response.data.decode(DEFAULT_ENCODING))[

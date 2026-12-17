@@ -9,7 +9,7 @@ from moto.organizations.exceptions import (
     AWSOrganizationsNotInUseException,
     OrganizationsClientError,
 )
-from moto.organizations.models import organizations_backends
+from moto.organizations.models import OrganizationsBackend, organizations_backends
 from moto.securityhub.exceptions import InvalidInputException
 from moto.securityhub.exceptions import SecurityHubClientError as RESTError
 from moto.utilities.paginator import paginate
@@ -50,10 +50,13 @@ class SecurityHubBackend(BaseBackend):
         super().__init__(region_name, account_id)
         self.findings: list[Finding] = []
         self.region_name = region_name
-        self.org_backend = organizations_backends[self.account_id]["aws"]
         self.enabled_at: str | None = None
         self.enabled = False
         self.members: dict[str, dict[str, str]] = {}
+
+    @property
+    def org_backend(self) -> OrganizationsBackend:
+        return organizations_backends[self.account_id]["aws"]
 
     def _get_org_config(self) -> dict[str, Any]:
         """Get organization config for the current account."""

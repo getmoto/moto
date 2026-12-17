@@ -49,6 +49,7 @@ s3
 - [X] get_bucket_acl
 - [ ] get_bucket_analytics_configuration
 - [X] get_bucket_cors
+- [ ] get_bucket_default_storage_class
 - [X] get_bucket_encryption
 - [ ] get_bucket_intelligent_tiering_configuration
 - [X] get_bucket_inventory_configuration
@@ -82,6 +83,7 @@ The following attributes are not yet returned: DeleteMarker, RequestCharged, Obj
 - [ ] get_object_retention
 - [X] get_object_tagging
 - [ ] get_object_torrent
+- [ ] get_part
 - [X] get_public_access_block
 - [X] head_bucket
 - [X] head_object
@@ -130,6 +132,7 @@ Note that the moto server configures global wildcard CORS settings by default. T
 MOTO_DISABLE_GLOBAL_CORS=true
 
 
+- [ ] put_bucket_default_storage_class
 - [X] put_bucket_encryption
 - [ ] put_bucket_intelligent_tiering_configuration
 - [X] put_bucket_inventory_configuration

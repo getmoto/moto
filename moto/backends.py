@@ -173,6 +173,7 @@ if TYPE_CHECKING:
 
 
 ALT_SERVICE_NAMES = {
+    "docdb": "rds",
     "lambda": "awslambda",
     "moto_api": "moto_api._internal",
     "neptune": "rds",
@@ -181,6 +182,7 @@ ALT_BACKEND_NAMES = {
     "moto_api._internal": "moto_api",
     "awslambda": "lambda",
     "awslambda_simple": "lambda_simple",
+    "docdb": "rds",
     "dynamodb_v20111205": "dynamodb",
     "elasticbeanstalk": "eb",
     "neptune": "rds",
@@ -251,6 +253,7 @@ SERVICE_NAMES = Union[
     "Literal['devopsagent']",
     "Literal['directconnect']",
     "Literal['dms']",
+    "Literal['docdb']",
     "Literal['ds']",
     "Literal['dsql']",
     "Literal['dynamodb']",
@@ -503,6 +506,8 @@ def get_backend(
 def get_backend(
     name: "Literal['directconnect']",
 ) -> "BackendDict[DirectConnectBackend]": ...
+@overload
+def get_backend(name: "Literal['docdb']") -> "BackendDict[RDSBackend]": ...
 @overload
 def get_backend(name: "Literal['ds']") -> "BackendDict[DirectoryServiceBackend]": ...
 @overload

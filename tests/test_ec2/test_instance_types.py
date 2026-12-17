@@ -147,7 +147,7 @@ def test_describe_instance_types_filter_by_bare_metal():
         instance_type["InstanceType"]
         for instance_type in instance_types["InstanceTypes"]
     ]
-    assert "a1.metal" in types
+    assert "c5.metal" in types
 
     # not contain
     assert "t1.micro" not in types

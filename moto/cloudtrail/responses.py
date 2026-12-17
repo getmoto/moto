@@ -1,9 +1,8 @@
 """Handles incoming cloudtrail requests, invokes methods, returns responses."""
 
-import json
 from typing import Any
 
-from moto.core.responses import BaseResponse
+from moto.core.responses import ActionResult, BaseResponse, EmptyResult
 
 from .exceptions import InvalidParameterCombinationException
 from .models import CloudTrailBackend, cloudtrail_backends
@@ -14,13 +13,14 @@ class CloudTrailResponse(BaseResponse):
 
     def __init__(self) -> None:
         super().__init__(service_name="cloudtrail")
+        self.automated_parameter_parsing = True
 
     @property
     def cloudtrail_backend(self) -> CloudTrailBackend:
         """Return backend instance specific for this region."""
         return cloudtrail_backends[self.current_account][self.region]
 
-    def create_trail(self) -> str:
+    def create_trail(self) -> ActionResult:
         name = self._get_param("Name")
         bucket_name = self._get_param("S3BucketName")
         is_global = self._get_bool_param("IncludeGlobalServiceEvents", True)
@@ -51,45 +51,45 @@ class CloudTrailResponse(BaseResponse):
             kms_key_id,
             tags_list,
         )
-        return json.dumps(trail.description())
+        return ActionResult(trail.description())
 
-    def get_trail(self) -> str:
+    def get_trail(self) -> ActionResult:
         name = self._get_param("Name")
         trail = self.cloudtrail_backend.get_trail(name)
-        return json.dumps({"Trail": trail.description()})
+        return ActionResult({"Trail": trail.description()})
 
-    def get_trail_status(self) -> str:
+    def get_trail_status(self) -> ActionResult:
         name = self._get_param("Name")
         status = self.cloudtrail_backend.get_trail_status(name)
-        return json.dumps(status.description())
+        return ActionResult(status.description())
 
-    def describe_trails(self) -> str:
+    def describe_trails(self) -> ActionResult:
         include_shadow_trails = self._get_bool_param("includeShadowTrails", True)
         trails = self.cloudtrail_backend.describe_trails(include_shadow_trails)
-        return json.dumps(
+        return ActionResult(
             {"trailList": [t.description(include_region=True) for t in trails]}
         )
 
-    def list_trails(self) -> str:
+    def list_trails(self) -> ActionResult:
         all_trails = self.cloudtrail_backend.list_trails()
-        return json.dumps({"Trails": [t.short() for t in all_trails]})
+        return ActionResult({"Trails": [t.short() for t in all_trails]})
 
-    def start_logging(self) -> str:
+    def start_logging(self) -> ActionResult:
         name = self._get_param("Name")
         self.cloudtrail_backend.start_logging(name)
-        return json.dumps({})
+        return EmptyResult()
 
-    def stop_logging(self) -> str:
+    def stop_logging(self) -> ActionResult:
         name = self._get_param("Name")
         self.cloudtrail_backend.stop_logging(name)
-        return json.dumps({})
+        return EmptyResult()
 
-    def delete_trail(self) -> str:
+    def delete_trail(self) -> ActionResult:
         name = self._get_param("Name")
         self.cloudtrail_backend.delete_trail(name)
-        return json.dumps({})
+        return EmptyResult()
 
-    def update_trail(self) -> str:
+    def update_trail(self) -> ActionResult:
         name = self._get_param("Name")
         s3_bucket_name = self._get_param("S3BucketName")
         s3_key_prefix = self._get_param("S3KeyPrefix")
@@ -114,13 +114,12 @@ class CloudTrailResponse(BaseResponse):
             cw_role_arn=cw_role_arn,
             kms_key_id=kms_key_id,
         )
-        return json.dumps(trail.description())
+        return ActionResult(trail.description())
 
-    def put_event_selectors(self) -> str:
-        params = json.loads(self.body)
-        trail_name = params.get("TrailName")
-        event_selectors = params.get("EventSelectors")
-        advanced_event_selectors = params.get("AdvancedEventSelectors")
+    def put_event_selectors(self) -> ActionResult:
+        trail_name = self._get_param("TrailName")
+        event_selectors = self._get_param("EventSelectors")
+        advanced_event_selectors = self._get_param("AdvancedEventSelectors")
         (
             trail_arn,
             event_selectors,
@@ -130,7 +129,7 @@ class CloudTrailResponse(BaseResponse):
             event_selectors=event_selectors,
             advanced_event_selectors=advanced_event_selectors,
         )
-        return json.dumps(
+        return ActionResult(
             {
                 "TrailARN": trail_arn,
                 "EventSelectors": event_selectors,
@@ -138,15 +137,14 @@ class CloudTrailResponse(BaseResponse):
             }
         )
 
-    def get_event_selectors(self) -> str:
-        params = json.loads(self.body)
-        trail_name = params.get("TrailName")
+    def get_event_selectors(self) -> ActionResult:
+        trail_name = self._get_param("TrailName")
         (
             trail_arn,
             event_selectors,
             advanced_event_selectors,
         ) = self.cloudtrail_backend.get_event_selectors(trail_name=trail_name)
-        return json.dumps(
+        return ActionResult(
             {
                 "TrailARN": trail_arn,
                 "EventSelectors": event_selectors,
@@ -154,40 +152,38 @@ class CloudTrailResponse(BaseResponse):
             }
         )
 
-    def add_tags(self) -> str:
-        params = json.loads(self.body)
-        resource_id = params.get("ResourceId")
-        tags_list = params.get("TagsList")
+    def add_tags(self) -> ActionResult:
+        resource_id = self._get_param("ResourceId")
+        tags_list = self._get_param("TagsList")
         self.cloudtrail_backend.add_tags(resource_id=resource_id, tags_list=tags_list)
-        return json.dumps({})
+        return EmptyResult()
 
-    def remove_tags(self) -> str:
+    def remove_tags(self) -> ActionResult:
         resource_id = self._get_param("ResourceId")
         tags_list = self._get_param("TagsList")
         self.cloudtrail_backend.remove_tags(
             resource_id=resource_id, tags_list=tags_list
         )
-        return json.dumps({})
+        return EmptyResult()
 
-    def list_tags(self) -> str:
-        params = json.loads(self.body)
-        resource_id_list = params.get("ResourceIdList")
+    def list_tags(self) -> ActionResult:
+        resource_id_list = self._get_param("ResourceIdList")
         resource_tag_list = self.cloudtrail_backend.list_tags(
             resource_id_list=resource_id_list
         )
-        return json.dumps({"ResourceTagList": resource_tag_list})
+        return ActionResult({"ResourceTagList": resource_tag_list})
 
-    def put_insight_selectors(self) -> str:
+    def put_insight_selectors(self) -> ActionResult:
         trail_name = self._get_param("TrailName")
         insight_selectors = self._get_param("InsightSelectors")
         trail_arn, insight_selectors = self.cloudtrail_backend.put_insight_selectors(
             trail_name=trail_name, insight_selectors=insight_selectors
         )
-        return json.dumps(
+        return ActionResult(
             {"TrailARN": trail_arn, "InsightSelectors": insight_selectors}
         )
 
-    def get_insight_selectors(self) -> str:
+    def get_insight_selectors(self) -> ActionResult:
         trail_name = self._get_param("TrailName")
         trail_arn, insight_selectors = self.cloudtrail_backend.get_insight_selectors(
             trail_name=trail_name
@@ -195,4 +191,4 @@ class CloudTrailResponse(BaseResponse):
         resp: dict[str, Any] = {"TrailARN": trail_arn}
         if insight_selectors:
             resp["InsightSelectors"] = insight_selectors
-        return json.dumps(resp)
+        return ActionResult(resp)

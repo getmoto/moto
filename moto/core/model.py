@@ -53,6 +53,10 @@ class Shape(BotocoreShape):
         return self.serialization.get("location") in ["header", "headers"]
 
     @property
+    def is_http_response_code_trait(self) -> bool:
+        return self.serialization.get("location") == "statusCode"
+
+    @property
     def is_not_bound_to_body(self) -> bool:
         return "location" in self.serialization
 

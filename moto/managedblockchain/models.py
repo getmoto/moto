@@ -5,6 +5,7 @@ from typing import Any
 from moto.core.base_backend import BackendDict, BaseBackend
 from moto.core.common_models import BaseModel
 from moto.core.utils import utcnow
+from moto.utilities.utils import get_partition
 
 from .exceptions import (
     BadRequestException,
@@ -63,7 +64,7 @@ class ManagedBlockchainNetwork(BaseModel):
         region: str,
         description: str | None = None,
     ):
-        self.creationdate = utcnow()
+        self.creation_date = utcnow()
         self.id = network_id
         self.name = name
         self.description = description
@@ -73,6 +74,11 @@ class ManagedBlockchainNetwork(BaseModel):
         self.voting_policy = voting_policy
         self.member_configuration = member_configuration
         self.region = region
+        self.status = "AVAILABLE"
+        self.arn = f"arn:{get_partition(region)}:managedblockchain:{region}::networks/{network_id}"
+        self.vpc_endpoint_service_name = (
+            f"com.amazonaws.{region}.managedblockchain.{network_id.lower()}"
+        )
 
         self.framework_attributes = {
             "Fabric": {
@@ -88,10 +94,6 @@ class ManagedBlockchainNetwork(BaseModel):
     @property
     def network_framework(self) -> str:
         return self.framework
-
-    @property
-    def network_creationdate(self) -> str:
-        return self.creationdate.strftime("%Y-%m-%dT%H:%M:%S.%f%z")
 
     @property
     def network_description(self) -> str | None:
@@ -126,6 +128,7 @@ class ManagedBlockchainProposal(BaseModel):
         network_expiration: float,
         network_threshold: float,
         network_threshold_comp: str,
+        region: str,
         description: str | None = None,
     ):
         # In general, passing all values instead of creating
@@ -141,10 +144,11 @@ class ManagedBlockchainProposal(BaseModel):
         self.network_threshold_comp = network_threshold_comp
         self.description = description
 
-        self.creationdate = utcnow()
-        self.expirationdate = self.creationdate + datetime.timedelta(
+        self.creation_date = utcnow()
+        self.expiration_date = self.creation_date + datetime.timedelta(
             hours=network_expiration
         )
+        self.arn = f"arn:{get_partition(region)}:managedblockchain:{region}::proposals/{proposal_id}"
         self.yes_vote_count = 0
         self.no_vote_count = 0
         self.outstanding_vote_count = self.numofmembers
@@ -156,6 +160,14 @@ class ManagedBlockchainProposal(BaseModel):
         return self.networkid
 
     @property
+    def proposed_by_member_id(self) -> str:
+        return self.memberid
+
+    @property
+    def proposed_by_member_name(self) -> str:
+        return self.membername
+
+    @property
     def proposal_status(self) -> str:
         return self.status
 
@@ -163,7 +175,7 @@ class ManagedBlockchainProposal(BaseModel):
     def proposal_votes(self) -> dict[str, Any]:  # type: ignore[misc]
         return self.votes
 
-    def proposal_actions(self, action_type: str) -> list[dict[str, Any]]:
+    def get_actions(self, action_type: str) -> list[dict[str, Any]]:
         if action_type.lower() == "invitations":
             if "Invitations" in self.actions:
                 return self.actions["Invitations"]
@@ -173,7 +185,7 @@ class ManagedBlockchainProposal(BaseModel):
         return []
 
     def check_to_expire_proposal(self) -> None:
-        if utcnow() > self.expirationdate:
+        if utcnow() > self.expiration_date:
             self.status = "EXPIRED"
 
     def set_vote(self, votermemberid: str, votermembername: str, vote: str) -> None:
@@ -220,15 +232,17 @@ class ManagedBlockchainNetworkSummary(BaseModel):
         networkdescription: str | None,
         networkframework: str,
         networkframeworkversion: str,
-        networkcreationdate: str,
+        networkcreationdate: datetime.datetime,
+        networkarn: str,
     ):
         self.id = networkid
         self.name = networkname
-        self.networkdescription = networkdescription
+        self.description = networkdescription
         self.framework = networkframework
-        self.framework_workversion = networkframeworkversion
+        self.framework_version = networkframeworkversion
         self.status = "AVAILABLE"
         self.creation_date = networkcreationdate
+        self.arn = networkarn
 
 
 class ManagedBlockchainInvitation(BaseModel):
@@ -239,11 +253,13 @@ class ManagedBlockchainInvitation(BaseModel):
         networkname: str,
         networkframework: str,
         networkframeworkversion: str,
-        networkcreationdate: str,
+        networkcreationdate: datetime.datetime,
+        networkarn: str,
+        account_id: str,
         region: str,
         networkdescription: str | None = None,
     ):
-        self.id = invitation_id
+        self.invitation_id = invitation_id
         self.network_summary = ManagedBlockchainNetworkSummary(
             networkid=networkid,
             networkname=networkname,
@@ -251,13 +267,15 @@ class ManagedBlockchainInvitation(BaseModel):
             networkframework=networkframework,
             networkframeworkversion=networkframeworkversion,
             networkcreationdate=networkcreationdate,
+            networkarn=networkarn,
         )
 
         self.status = "PENDING"
         self.region = region
+        self.arn = f"arn:{get_partition(region)}:managedblockchain:{region}:{account_id}:invitations/{invitation_id}"
 
-        self.creationdate = utcnow()
-        self.expirationdate = self.creationdate + datetime.timedelta(days=7)
+        self.creation_date = utcnow()
+        self.expiration_date = self.creation_date + datetime.timedelta(days=7)
 
     @property
     def invitation_status(self) -> str:
@@ -283,9 +301,10 @@ class ManagedBlockchainMember(BaseModel):
         member_id: str,
         networkid: str,
         member_configuration: dict[str, Any],
+        account_id: str,
         region: str,
     ):
-        self.creationdate = utcnow()
+        self.creation_date = utcnow()
         self.id = member_id
         self.network_id = networkid
         self.member_configuration = member_configuration
@@ -295,6 +314,9 @@ class ManagedBlockchainMember(BaseModel):
         self.description = member_configuration.get("Description")
         self.status = "AVAILABLE"
         self.region = region
+        self.arn = f"arn:{get_partition(region)}:managedblockchain:{region}:{account_id}:members/{member_id}"
+        # All members in this backend belong to the calling account
+        self.is_owned = True
 
         self.framework_attributes = {
             "Fabric": {
@@ -329,7 +351,9 @@ class ManagedBlockchainNode(BaseModel):
         availabilityzone: str,
         instancetype: str,
         logpublishingconfiguration: dict[str, Any],
+        account_id: str,
         region: str,
+        state_db: str | None = None,
     ):
         self.creation_date = utcnow()
         self.id = node_id
@@ -340,6 +364,8 @@ class ManagedBlockchainNode(BaseModel):
         self.region = region
         self.status = "AVAILABLE"
         self.availability_zone = availabilityzone
+        self.state_db = state_db or "CouchDB"
+        self.arn = f"arn:{get_partition(region)}:managedblockchain:{region}:{account_id}:nodes/{node_id}"
         self.framework_attributes = {
             "Fabric": {
                 "PeerEndpoint": f"{self.id.lower()}.{self.network_id.lower()}.{self.member_id.lower()}.managedblockchain.{self.region}.amazonaws.com:30003",
@@ -355,7 +381,7 @@ class ManagedBlockchainNode(BaseModel):
         self.status = "DELETED"
 
     def update(self, logpublishingconfiguration: dict[str, Any]) -> None:
-        self.logpublishingconfiguration = logpublishingconfiguration
+        self.log_publishing_configuration = logpublishingconfiguration
 
 
 class ManagedBlockchainBackend(BaseBackend):
@@ -379,18 +405,17 @@ class ManagedBlockchainBackend(BaseBackend):
     ) -> dict[str, str]:
         # Check framework
         if framework not in FRAMEWORKS:
-            raise BadRequestException("CreateNetwork", "Invalid request body")
+            raise BadRequestException("Invalid request body")
 
         # Check framework version
         if frameworkversion not in FRAMEWORKVERSIONS:
             raise BadRequestException(
-                "CreateNetwork",
                 f"Invalid version {frameworkversion} requested for framework HYPERLEDGER_FABRIC",
             )
 
         # Check edition
         if frameworkconfiguration["Fabric"]["Edition"] not in EDITIONS:
-            raise BadRequestException("CreateNetwork", "Invalid request body")
+            raise BadRequestException("Invalid request body")
 
         # Generate network ID
         network_id = get_network_id()
@@ -401,6 +426,7 @@ class ManagedBlockchainBackend(BaseBackend):
             member_id=member_id,
             networkid=network_id,
             member_configuration=member_configuration,
+            account_id=self.account_id,
             region=self.region_name,
         )
 
@@ -424,9 +450,7 @@ class ManagedBlockchainBackend(BaseBackend):
 
     def get_network(self, network_id: str) -> ManagedBlockchainNetwork:
         if network_id not in self.networks:
-            raise ResourceNotFoundException(
-                "GetNetwork", f"Network {network_id} not found."
-            )
+            raise ResourceNotFoundException(f"Network {network_id} not found.")
         return self.networks[network_id]
 
     def create_proposal(
@@ -438,15 +462,11 @@ class ManagedBlockchainBackend(BaseBackend):
     ) -> dict[str, str]:
         # Check if network exists
         if networkid not in self.networks:
-            raise ResourceNotFoundException(
-                "CreateProposal", f"Network {networkid} not found."
-            )
+            raise ResourceNotFoundException(f"Network {networkid} not found.")
 
         # Check if member exists
         if memberid not in self.members:
-            raise ResourceNotFoundException(
-                "CreateProposal", f"Member {memberid} not found."
-            )
+            raise ResourceNotFoundException(f"Member {memberid} not found.")
 
         # CLI docs say that Invitations and Removals cannot both be passed - but it does
         # not throw an error and can be performed
@@ -454,7 +474,6 @@ class ManagedBlockchainBackend(BaseBackend):
             for propinvitation in actions["Invitations"]:
                 if re.match("[0-9]{12}", propinvitation["Principal"]) is None:
                     raise InvalidRequestException(
-                        "CreateProposal",
                         "Account ID format specified in proposal is not valid.",
                     )
 
@@ -462,7 +481,6 @@ class ManagedBlockchainBackend(BaseBackend):
             for propmember in actions["Removals"]:
                 if propmember["MemberId"] not in self.members:
                     raise InvalidRequestException(
-                        "CreateProposal",
                         "Member ID format specified in proposal is not valid.",
                     )
 
@@ -481,6 +499,7 @@ class ManagedBlockchainBackend(BaseBackend):
             network_threshold_comp=self.networks[
                 networkid
             ].vote_pol_threshold_comparator,
+            region=self.region_name,
             description=description,
         )
 
@@ -490,9 +509,7 @@ class ManagedBlockchainBackend(BaseBackend):
     def list_proposals(self, networkid: str) -> list[ManagedBlockchainProposal]:
         # Check if network exists
         if networkid not in self.networks:
-            raise ResourceNotFoundException(
-                "ListProposals", f"Network {networkid} not found."
-            )
+            raise ResourceNotFoundException(f"Network {networkid} not found.")
 
         proposalsfornetwork = []
         for proposal_id in self.proposals:
@@ -507,14 +524,10 @@ class ManagedBlockchainBackend(BaseBackend):
     ) -> ManagedBlockchainProposal:
         # Check if network exists
         if networkid not in self.networks:
-            raise ResourceNotFoundException(
-                "GetProposal", f"Network {networkid} not found."
-            )
+            raise ResourceNotFoundException(f"Network {networkid} not found.")
 
         if proposalid not in self.proposals:
-            raise ResourceNotFoundException(
-                "GetProposal", f"Proposal {proposalid} not found."
-            )
+            raise ResourceNotFoundException(f"Proposal {proposalid} not found.")
 
         # See if it needs to be set to expipred
         self.proposals[proposalid].check_to_expire_proposal()
@@ -525,22 +538,16 @@ class ManagedBlockchainBackend(BaseBackend):
     ) -> None:
         # Check if network exists
         if networkid not in self.networks:
-            raise ResourceNotFoundException(
-                "VoteOnProposal", f"Network {networkid} not found."
-            )
+            raise ResourceNotFoundException(f"Network {networkid} not found.")
 
         if proposalid not in self.proposals:
-            raise ResourceNotFoundException(
-                "VoteOnProposal", f"Proposal {proposalid} not found."
-            )
+            raise ResourceNotFoundException(f"Proposal {proposalid} not found.")
 
         if votermemberid not in self.members:
-            raise ResourceNotFoundException(
-                "VoteOnProposal", f"Member {votermemberid} not found."
-            )
+            raise ResourceNotFoundException(f"Member {votermemberid} not found.")
 
         if vote.upper() not in VOTEVALUES:
-            raise BadRequestException("VoteOnProposal", "Invalid request body")
+            raise BadRequestException("Invalid request body")
 
         # See if it needs to be set to expipred
         self.proposals[proposalid].check_to_expire_proposal()
@@ -548,21 +555,18 @@ class ManagedBlockchainBackend(BaseBackend):
         # Exception if EXPIRED
         if self.proposals[proposalid].proposal_status == "EXPIRED":
             raise InvalidRequestException(
-                "VoteOnProposal",
                 f"Proposal {proposalid} is expired and you cannot vote on it.",
             )
 
         # Check if IN_PROGRESS
         if self.proposals[proposalid].proposal_status != "IN_PROGRESS":
             raise InvalidRequestException(
-                "VoteOnProposal",
                 f"Proposal {proposalid} has status {self.proposals[proposalid].proposal_status} and you cannot vote on it.",
             )
 
         # Check to see if this member already voted
         if votermemberid in self.proposals[proposalid].proposal_votes:
             raise ResourceAlreadyExistsException(
-                "VoteOnProposal",
                 f"Member {votermemberid} has already voted on proposal {proposalid}.",
             )
 
@@ -573,7 +577,7 @@ class ManagedBlockchainBackend(BaseBackend):
 
         if self.proposals[proposalid].proposal_status == "APPROVED":
             # Generate invitations
-            for _ in self.proposals[proposalid].proposal_actions("Invitations"):
+            for _ in self.proposals[proposalid].get_actions("Invitations"):
                 invitation_id = get_invitation_id()
                 self.invitations[invitation_id] = ManagedBlockchainInvitation(
                     invitation_id=invitation_id,
@@ -581,26 +585,24 @@ class ManagedBlockchainBackend(BaseBackend):
                     networkname=self.networks[networkid].network_name,
                     networkframework=self.networks[networkid].network_framework,
                     networkframeworkversion=self.networks[networkid].framework_version,
-                    networkcreationdate=self.networks[networkid].network_creationdate,
+                    networkcreationdate=self.networks[networkid].creation_date,
+                    networkarn=self.networks[networkid].arn,
+                    account_id=self.account_id,
                     region=self.region_name,
                     networkdescription=self.networks[networkid].network_description,
                 )
 
             # Delete members
-            for propmember in self.proposals[proposalid].proposal_actions("Removals"):
+            for propmember in self.proposals[proposalid].get_actions("Removals"):
                 self.delete_member(networkid, propmember["MemberId"])
 
     def list_proposal_votes(self, networkid: str, proposalid: str) -> list[str]:
         # Check if network exists
         if networkid not in self.networks:
-            raise ResourceNotFoundException(
-                "ListProposalVotes", f"Network {networkid} not found."
-            )
+            raise ResourceNotFoundException(f"Network {networkid} not found.")
 
         if proposalid not in self.proposals:
-            raise ResourceNotFoundException(
-                "ListProposalVotes", f"Proposal {proposalid} not found."
-            )
+            raise ResourceNotFoundException(f"Proposal {proposalid} not found.")
 
         # Output the vote summaries
         proposalvotesfornetwork = []
@@ -615,9 +617,7 @@ class ManagedBlockchainBackend(BaseBackend):
 
     def reject_invitation(self, invitationid: str) -> None:
         if invitationid not in self.invitations:
-            raise ResourceNotFoundException(
-                "RejectInvitation", f"InvitationId {invitationid} not found."
-            )
+            raise ResourceNotFoundException(f"InvitationId {invitationid} not found.")
         self.invitations[invitationid].reject_invitation()
 
     def create_member(
@@ -625,25 +625,18 @@ class ManagedBlockchainBackend(BaseBackend):
     ) -> dict[str, str]:
         # Check if network exists
         if networkid not in self.networks:
-            raise ResourceNotFoundException(
-                "CreateMember", f"Network {networkid} not found."
-            )
+            raise ResourceNotFoundException(f"Network {networkid} not found.")
 
         if invitationid not in self.invitations:
-            raise InvalidRequestException(
-                "CreateMember", f"Invitation {invitationid} not valid"
-            )
+            raise InvalidRequestException(f"Invitation {invitationid} not valid")
 
         if self.invitations[invitationid].invitation_status != "PENDING":
-            raise InvalidRequestException(
-                "CreateMember", f"Invitation {invitationid} not valid"
-            )
+            raise InvalidRequestException(f"Invitation {invitationid} not valid")
 
         if member_name_exist_in_network(
             self.members, networkid, member_configuration["Name"]
         ):
             raise InvalidRequestException(
-                "CreateMember",
                 f"Member name {member_configuration['Name']} already exists in network {networkid}.",
             )
 
@@ -653,7 +646,6 @@ class ManagedBlockchainBackend(BaseBackend):
             >= EDITIONS[networkedition]["MaxMembers"]
         ):
             raise ResourceLimitExceededException(
-                "CreateMember",
                 f"You cannot create a member in network {networkid}.{EDITIONS[networkedition]['MaxMembers']} is the maximum number of members allowed in a {networkedition} Edition network.",
             )
 
@@ -661,13 +653,14 @@ class ManagedBlockchainBackend(BaseBackend):
             "AdminPassword"
         ]
         if admin_password_ok(memberadminpassword) is False:
-            raise BadRequestException("CreateMember", "Invalid request body")
+            raise BadRequestException("Invalid request body")
 
         member_id = get_member_id()
         self.members[member_id] = ManagedBlockchainMember(
             member_id=member_id,
             networkid=networkid,
             member_configuration=member_configuration,
+            account_id=self.account_id,
             region=self.region_name,
         )
 
@@ -680,9 +673,7 @@ class ManagedBlockchainBackend(BaseBackend):
     def list_members(self, networkid: str) -> list[ManagedBlockchainMember]:
         # Check if network exists
         if networkid not in self.networks:
-            raise ResourceNotFoundException(
-                "ListMembers", f"Network {networkid} not found."
-            )
+            raise ResourceNotFoundException(f"Network {networkid} not found.")
 
         membersfornetwork = []
         for member in self.members.values():
@@ -693,34 +684,24 @@ class ManagedBlockchainBackend(BaseBackend):
     def get_member(self, networkid: str, memberid: str) -> ManagedBlockchainMember:
         # Check if network exists
         if networkid not in self.networks:
-            raise ResourceNotFoundException(
-                "GetMember", f"Network {networkid} not found."
-            )
+            raise ResourceNotFoundException(f"Network {networkid} not found.")
 
         if memberid not in self.members:
-            raise ResourceNotFoundException(
-                "GetMember", f"Member {memberid} not found."
-            )
+            raise ResourceNotFoundException(f"Member {memberid} not found.")
 
         # Cannot get a member than has been deleted (it does show up in the list)
         if self.members[memberid].member_status == "DELETED":
-            raise ResourceNotFoundException(
-                "GetMember", f"Member {memberid} not found."
-            )
+            raise ResourceNotFoundException(f"Member {memberid} not found.")
 
         return self.members[memberid]
 
     def delete_member(self, networkid: str, memberid: str) -> None:
         # Check if network exists
         if networkid not in self.networks:
-            raise ResourceNotFoundException(
-                "DeleteMember", f"Network {networkid} not found."
-            )
+            raise ResourceNotFoundException(f"Network {networkid} not found.")
 
         if memberid not in self.members:
-            raise ResourceNotFoundException(
-                "DeleteMember", f"Member {memberid} not found."
-            )
+            raise ResourceNotFoundException(f"Member {memberid} not found.")
 
         self.members[memberid].delete()
 
@@ -745,14 +726,10 @@ class ManagedBlockchainBackend(BaseBackend):
     ) -> None:
         # Check if network exists
         if networkid not in self.networks:
-            raise ResourceNotFoundException(
-                "UpdateMember", f"Network {networkid} not found."
-            )
+            raise ResourceNotFoundException(f"Network {networkid} not found.")
 
         if memberid not in self.members:
-            raise ResourceNotFoundException(
-                "UpdateMember", f"Member {memberid} not found."
-            )
+            raise ResourceNotFoundException(f"Member {memberid} not found.")
 
         self.members[memberid].update(logpublishingconfiguration)
 
@@ -763,17 +740,14 @@ class ManagedBlockchainBackend(BaseBackend):
         availabilityzone: str,
         instancetype: str,
         logpublishingconfiguration: dict[str, Any],
+        state_db: str | None = None,
     ) -> dict[str, str]:
         # Check if network exists
         if networkid not in self.networks:
-            raise ResourceNotFoundException(
-                "CreateNode", f"Network {networkid} not found."
-            )
+            raise ResourceNotFoundException(f"Network {networkid} not found.")
 
         if memberid not in self.members:
-            raise ResourceNotFoundException(
-                "CreateNode", f"Member {memberid} not found."
-            )
+            raise ResourceNotFoundException(f"Member {memberid} not found.")
 
         networkedition = self.networks[networkid].network_edition
         if (
@@ -781,7 +755,6 @@ class ManagedBlockchainBackend(BaseBackend):
             >= EDITIONS[networkedition]["MaxNodesPerMember"]
         ):
             raise ResourceLimitExceededException(
-                "CreateNode",
                 f"Maximum number of nodes exceeded in member {memberid}. The maximum number of nodes you can have in a member in a {networkedition} Edition network is {EDITIONS[networkedition]['MaxNodesPerMember']}",
             )
 
@@ -795,7 +768,6 @@ class ManagedBlockchainBackend(BaseBackend):
 
         if correctinstancefamily is False:
             raise InvalidRequestException(
-                "CreateNode",
                 f"Requested instance {instancetype} isn't supported.",
             )
 
@@ -803,16 +775,13 @@ class ManagedBlockchainBackend(BaseBackend):
         if networkedition == "STARTER":
             if instancetype not in EDITIONS["STARTER"]["AllowedNodeInstanceTypes"]:
                 raise InvalidRequestException(
-                    "CreateNode",
                     f"Instance type {instancetype} is not supported with STARTER Edition networks.",
                 )
 
         # Simple availability zone check
         chkregionpreregex = self.region_name + "[a-z]"
         if re.match(chkregionpreregex, availabilityzone, re.IGNORECASE) is None:
-            raise InvalidRequestException(
-                "CreateNode", "Availability Zone is not valid"
-            )
+            raise InvalidRequestException("Availability Zone is not valid")
 
         node_id = get_node_id()
         self.nodes[node_id] = ManagedBlockchainNode(
@@ -822,7 +791,9 @@ class ManagedBlockchainBackend(BaseBackend):
             availabilityzone=availabilityzone,
             instancetype=instancetype,
             logpublishingconfiguration=logpublishingconfiguration,
+            account_id=self.account_id,
             region=self.region_name,
+            state_db=state_db,
         )
 
         # Return the node ID
@@ -832,20 +803,14 @@ class ManagedBlockchainBackend(BaseBackend):
         self, networkid: str, memberid: str, status: str | None = None
     ) -> list[ManagedBlockchainNode]:
         if networkid not in self.networks:
-            raise ResourceNotFoundException(
-                "ListNodes", f"Network {networkid} not found."
-            )
+            raise ResourceNotFoundException(f"Network {networkid} not found.")
 
         if memberid not in self.members:
-            raise ResourceNotFoundException(
-                "ListNodes", f"Member {memberid} not found."
-            )
+            raise ResourceNotFoundException(f"Member {memberid} not found.")
 
         # If member is deleted, cannot list nodes
         if self.members[memberid].member_status == "DELETED":
-            raise ResourceNotFoundException(
-                "ListNodes", f"Member {memberid} not found."
-            )
+            raise ResourceNotFoundException(f"Member {memberid} not found.")
 
         nodesformember = []
         for node in self.nodes.values():
@@ -860,36 +825,30 @@ class ManagedBlockchainBackend(BaseBackend):
     ) -> ManagedBlockchainNode:
         # Check if network exists
         if networkid not in self.networks:
-            raise ResourceNotFoundException(
-                "GetNode", f"Network {networkid} not found."
-            )
+            raise ResourceNotFoundException(f"Network {networkid} not found.")
 
         if memberid not in self.members:
-            raise ResourceNotFoundException("GetNode", f"Member {memberid} not found.")
+            raise ResourceNotFoundException(f"Member {memberid} not found.")
 
         if nodeid not in self.nodes:
-            raise ResourceNotFoundException("GetNode", f"Node {nodeid} not found.")
+            raise ResourceNotFoundException(f"Node {nodeid} not found.")
 
         # Cannot get a node than has been deleted (it does show up in the list)
         if self.nodes[nodeid].node_status == "DELETED":
-            raise ResourceNotFoundException("GetNode", f"Node {nodeid} not found.")
+            raise ResourceNotFoundException(f"Node {nodeid} not found.")
 
         return self.nodes[nodeid]
 
     def delete_node(self, networkid: str, memberid: str, nodeid: str) -> None:
         # Check if network exists
         if networkid not in self.networks:
-            raise ResourceNotFoundException(
-                "DeleteNode", f"Network {networkid} not found."
-            )
+            raise ResourceNotFoundException(f"Network {networkid} not found.")
 
         if memberid not in self.members:
-            raise ResourceNotFoundException(
-                "DeleteNode", f"Member {memberid} not found."
-            )
+            raise ResourceNotFoundException(f"Member {memberid} not found.")
 
         if nodeid not in self.nodes:
-            raise ResourceNotFoundException("DeleteNode", f"Node {nodeid} not found.")
+            raise ResourceNotFoundException(f"Node {nodeid} not found.")
 
         self.nodes[nodeid].delete()
 
@@ -902,17 +861,13 @@ class ManagedBlockchainBackend(BaseBackend):
     ) -> None:
         # Check if network exists
         if networkid not in self.networks:
-            raise ResourceNotFoundException(
-                "UpdateNode", f"Network {networkid} not found."
-            )
+            raise ResourceNotFoundException(f"Network {networkid} not found.")
 
         if memberid not in self.members:
-            raise ResourceNotFoundException(
-                "UpdateNode", f"Member {memberid} not found."
-            )
+            raise ResourceNotFoundException(f"Member {memberid} not found.")
 
         if nodeid not in self.nodes:
-            raise ResourceNotFoundException("UpdateNode", f"Node {nodeid} not found.")
+            raise ResourceNotFoundException(f"Node {nodeid} not found.")
 
         self.nodes[nodeid].update(logpublishingconfiguration)
 

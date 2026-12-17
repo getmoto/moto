@@ -24,6 +24,7 @@ if TYPE_CHECKING:
 # TODO: Augment the service definitions with shape models for these errors.
 COMMON_ERROR_CODES = [
     "AccessDeniedException",
+    "BadRequestException",
     "InvalidParameterCombination",
     "InvalidParameterException",
     "InvalidParameterValue",

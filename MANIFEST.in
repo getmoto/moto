@@ -2,8 +2,10 @@ include README.md LICENSE AUTHORS.md
 include requirements.txt requirements-dev.txt
 include moto/*/*/paginators*.json
 include moto/py.typed
+include moto/athena/*/*.json
 include moto/awslambda/resources/*.txt
 include moto/cloudfront/*/*.json
+include moto/config/*/*.json
 include moto/config/resources/aws_managed_rules.json
 include moto/ec2/*/*.json
 include moto/ec2/resources/instance_types.json
@@ -38,5 +40,6 @@ include moto/ses/*/*.json
 include moto/sesv2/*/*.json
 include moto/servicediscovery/*/*.json
 include moto/support/resources/*.json
+include moto/swf/*/*.json
 recursive-include moto/moto_server *
 recursive-include tests *

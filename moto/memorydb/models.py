@@ -8,6 +8,7 @@ from moto.core.base_backend import BackendDict, BaseBackend
 from moto.core.common_models import BaseModel
 from moto.core.utils import utcnow
 from moto.ec2 import ec2_backends
+from moto.ec2.models import EC2Backend
 from moto.utilities.tagging_service import TaggingService
 
 from .exceptions import (
@@ -306,21 +307,33 @@ class MemoryDBBackend(BaseBackend):
     def __init__(self, region_name: str, account_id: str):
         super().__init__(region_name, account_id)
 
-        self.ec2_backend = ec2_backends[account_id][region_name]
         self.clusters: dict[str, MemoryDBCluster] = {}
         self.users: dict[str, MemoryDBUser] = {"default": self._default_user()}
-        self.subnet_groups: dict[str, MemoryDBSubnetGroup] = {
-            "default": MemoryDBSubnetGroup(
-                region_name,
-                account_id,
-                self.ec2_backend,
-                "default",
-                "Default MemoryDB Subnet Group",
-                self.get_default_subnets(),
-            )
-        }
+        self._subnet_groups: dict[str, MemoryDBSubnetGroup] = {}
         self.snapshots: dict[str, MemoryDBSnapshot] = {}
         self.tagger = TaggingService()
+
+    @property
+    def ec2_backend(self) -> EC2Backend:
+        return ec2_backends[self.account_id][self.region_name]
+
+    @property
+    def subnet_groups(self) -> dict[str, MemoryDBSubnetGroup]:
+        # The default subnet group is created on first use, instead of in __init__,
+        # because it needs the EC2 backend
+        if "default" not in self._subnet_groups:
+            default_subnets = self.get_default_subnets()
+            if default_subnets:
+                default = MemoryDBSubnetGroup(
+                    self.region_name,
+                    self.account_id,
+                    self.ec2_backend,
+                    "default",
+                    "Default MemoryDB Subnet Group",
+                    default_subnets,
+                )
+                self._subnet_groups = {"default": default, **self._subnet_groups}
+        return self._subnet_groups
 
     def _default_user(self) -> "MemoryDBUser":
         # AWS pre-creates an immutable "default" user in every account,

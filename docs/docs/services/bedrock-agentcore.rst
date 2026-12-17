@@ -16,13 +16,18 @@ bedrock-agentcore
 
 |start-h3| Implemented features for this service |end-h3|
 
+- [ ] authorize_payment_intent
 - [ ] batch_create_memory_records
 - [ ] batch_delete_memory_records
 - [ ] batch_update_memory_records
+- [ ] cancel_payment_intent
+- [ ] capture_payment_intent
 - [ ] complete_resource_token_auth
 - [ ] create_ab_test
+- [ ] create_buyer_approval_url
 - [X] create_event
 - [ ] create_payment_instrument
+- [ ] create_payment_intent
 - [ ] create_payment_session
 - [ ] delete_ab_test
 - [ ] delete_batch_evaluation
@@ -45,6 +50,7 @@ bedrock-agentcore
 - [ ] get_memory_record
 - [ ] get_payment_instrument
 - [ ] get_payment_instrument_balance
+- [ ] get_payment_intent
 - [ ] get_payment_session
 - [ ] get_recommendation
 - [ ] get_resource_api_key
@@ -54,6 +60,7 @@ bedrock-agentcore
 - [ ] get_workload_access_token_for_jwt
 - [ ] get_workload_access_token_for_user_id
 - [ ] ingest_data
+- [ ] initiate_payment_intent
 - [ ] invoke_agent_runtime
 - [ ] invoke_agent_runtime_command
 - [ ] invoke_browser

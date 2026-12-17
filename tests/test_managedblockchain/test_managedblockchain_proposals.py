@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 import boto3
 import pytest
 from botocore.exceptions import ClientError
@@ -37,7 +39,21 @@ def test_create_proposal():
 
     # Get proposal details
     response = conn.get_proposal(NetworkId=network_id, ProposalId=proposal_id)
-    assert response["Proposal"]["NetworkId"] == network_id
+    proposal = response["Proposal"]
+    assert proposal["NetworkId"] == network_id
+    assert proposal["Actions"] == helpers.default_policy_actions
+    assert proposal["ProposedByMemberId"] == member_id
+    assert proposal["ProposedByMemberName"] == "testmember1"
+    assert proposal["Arn"] == (
+        f"arn:aws:managedblockchain:us-east-1::proposals/{proposal_id}"
+    )
+    assert (proposal["ExpirationDate"] - proposal["CreationDate"]) == timedelta(
+        hours=helpers.default_votingpolicy["ApprovalThresholdPolicy"][
+            "ProposalDurationInHours"
+        ]
+    )
+    assert proposals[0]["ProposedByMemberId"] == member_id
+    assert proposals[0]["Arn"] == proposal["Arn"]
 
 
 @mock_aws
