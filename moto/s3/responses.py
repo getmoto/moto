@@ -29,6 +29,7 @@ from moto.s3bucket_path.utils import (
 )
 from moto.utilities.utils import PARTITION_NAMES, get_partition
 
+from ..core.config import default_user_config
 from ..core.exceptions import SignatureDoesNotMatchError
 from .exceptions import (
     AccessForbidden,
@@ -44,6 +45,7 @@ from .exceptions import (
     IncompatibleLocationConstraintException,
     InvalidContinuationToken,
     InvalidLocationConstraintException,
+    InvalidArgumentError,
     InvalidMaxPartArgument,
     InvalidMaxPartNumberArgument,
     InvalidNamespaceHeaderException,
@@ -194,6 +196,10 @@ def parse_key_name(pth: str) -> str:
     return pth[1:] if pth.startswith("/") else pth
 
 
+def _bucket_quota() -> int:
+    return default_user_config.get("s3", {}).get("bucket_quota", 10000)
+
+
 class S3Response(BaseResponse):
     use_raw_body = True
 
@@ -268,6 +274,14 @@ class S3Response(BaseResponse):
         prefix = self._get_param("prefix")
         bucket_region = self._get_param("bucket-region")
         max_buckets = self._get_param("max-buckets")
+        if max_buckets is None and _bucket_quota() > 10000:
+            raise InvalidArgumentError(
+                "Unpaginated ListBuckets requests are only supported for accounts "
+                "with the default general purpose bucket quota of 10,000. "
+                "Use the max-buckets parameter to paginate the request.",
+                "max-buckets",
+                "",
+            )
         all_buckets = self.backend.list_buckets(
             prefix=prefix, bucket_region=bucket_region, max_buckets=max_buckets
         )
