@@ -2146,7 +2146,7 @@ def test__get_resource_for_tagging_non_existing_ou():
 def test__get_resource_for_tagging_existing_account():
     org = FakeOrganization(ACCOUNT_ID, region_name="us-east-1", feature_set="ALL")
     org_backend = OrganizationsBackend(region_name="N/A", account_id="N/A")
-    account = FakeAccount(org, AccountName="test", Email="test@test.test")
+    account = FakeAccount(org, account_name="test", email="test@test.test")
 
     org_backend.accounts.append(account)
     response = org_backend._get_resource_for_tagging(account.id)
@@ -2165,7 +2165,7 @@ def test__get_resource_for_tagging_non_existing_account():
 def test__get_resource_for_tagging_existing_policy():
     org = FakeOrganization(ACCOUNT_ID, region_name="us-east-1", feature_set="ALL")
     org_backend = OrganizationsBackend(region_name="N/A", account_id="N/A")
-    policy = FakePolicy(org, Type="SERVICE_CONTROL_POLICY")
+    policy = FakePolicy(org, policy_type="SERVICE_CONTROL_POLICY")
 
     org_backend.policies.append(policy)
     response = org_backend._get_resource_for_tagging(policy.id)
