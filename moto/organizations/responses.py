@@ -1,6 +1,11 @@
 from typing import Any
 
-from moto.core.responses import ActionResult, BaseResponse, EmptyResult
+from moto.core.responses import (
+    ActionResult,
+    BaseResponse,
+    EmptyResult,
+    PaginatedResult,
+)
 
 from .models import (
     FakeAccount,
@@ -102,7 +107,7 @@ class OrganizationsResponse(BaseResponse):
 
     def list_roots(self) -> ActionResult:
         roots = self.organizations_backend.list_roots()
-        return ActionResult({"Roots": [_root(root) for root in roots]})
+        return PaginatedResult({"Roots": [_root(root) for root in roots]})
 
     def create_organizational_unit(self) -> ActionResult:
         ou = self.organizations_backend.create_organizational_unit(
@@ -132,27 +137,18 @@ class OrganizationsResponse(BaseResponse):
         return ActionResult({"OrganizationalUnit": _organizational_unit(ou)})
 
     def list_organizational_units_for_parent(self) -> ActionResult:
-        max_results = self._get_int_param("MaxResults")
-        next_token = self._get_param("NextToken")
-        parent_id = self._get_param("ParentId")
-        (
-            ous,
-            next_token,
-        ) = self.organizations_backend.list_organizational_units_for_parent(
-            max_results=max_results, next_token=next_token, parent_id=parent_id
+        ous = self.organizations_backend.list_organizational_units_for_parent(
+            parent_id=self._get_param("ParentId")
         )
-        result = {
-            "OrganizationalUnits": [_organizational_unit(ou) for ou in ous],
-            "NextToken": next_token,
-        }
-        return ActionResult(result)
+        result = {"OrganizationalUnits": [_organizational_unit(ou) for ou in ous]}
+        return PaginatedResult(result)
 
     def list_parents(self) -> ActionResult:
         parents = self.organizations_backend.list_parents(
             child_id=self._get_param("ChildId")
         )
         result = {"Parents": [{"Id": ou.id, "Type": ou.type} for ou in parents]}
-        return ActionResult(result)
+        return PaginatedResult(result)
 
     def create_account(self) -> ActionResult:
         account = self.organizations_backend.create_account(
@@ -182,35 +178,23 @@ class OrganizationsResponse(BaseResponse):
         return ActionResult({"CreateAccountStatus": _create_account_status(account)})
 
     def list_create_account_status(self) -> ActionResult:
-        accounts, next_token = self.organizations_backend.list_create_account_status(
-            states=self._get_param("States"),
-            next_token=self._get_param("NextToken"),
-            max_results=self._get_int_param("MaxResults"),
+        accounts = self.organizations_backend.list_create_account_status(
+            states=self._get_param("States")
         )
         result = {
-            "CreateAccountStatuses": [_create_account_status(a) for a in accounts],
-            "NextToken": next_token,
+            "CreateAccountStatuses": [_create_account_status(a) for a in accounts]
         }
-        return ActionResult(result)
+        return PaginatedResult(result)
 
     def list_accounts(self) -> ActionResult:
-        max_results = self._get_int_param("MaxResults")
-        next_token = self._get_param("NextToken")
-        accounts, next_token = self.organizations_backend.list_accounts(
-            max_results=max_results, next_token=next_token
-        )
-        result = {"Accounts": [_account(a) for a in accounts], "NextToken": next_token}
-        return ActionResult(result)
+        accounts = self.organizations_backend.list_accounts()
+        return PaginatedResult({"Accounts": [_account(a) for a in accounts]})
 
     def list_accounts_for_parent(self) -> ActionResult:
-        max_results = self._get_int_param("MaxResults")
-        next_token = self._get_param("NextToken")
-        parent_id = self._get_param("ParentId")
-        accounts, next_token = self.organizations_backend.list_accounts_for_parent(
-            max_results=max_results, next_token=next_token, parent_id=parent_id
+        accounts = self.organizations_backend.list_accounts_for_parent(
+            parent_id=self._get_param("ParentId")
         )
-        result = {"Accounts": [_account(a) for a in accounts], "NextToken": next_token}
-        return ActionResult(result)
+        return PaginatedResult({"Accounts": [_account(a) for a in accounts]})
 
     def move_account(self) -> ActionResult:
         self.organizations_backend.move_account(
@@ -226,7 +210,7 @@ class OrganizationsResponse(BaseResponse):
             child_type=self._get_param("ChildType"),
         )
         result = {"Children": [{"Id": c.id, "Type": c.type} for c in children]}
-        return ActionResult(result)
+        return PaginatedResult(result)
 
     def create_policy(self) -> ActionResult:
         policy = self.organizations_backend.create_policy(
@@ -261,38 +245,21 @@ class OrganizationsResponse(BaseResponse):
         return EmptyResult()
 
     def list_policies(self) -> ActionResult:
-        policy_type = self._get_param("Filter")
-        max_results = self._get_int_param("MaxResults")
-        next_token = self._get_param("NextToken")
-        policies, next_token = self.organizations_backend.list_policies(
-            policy_type=policy_type, max_results=max_results, next_token=next_token
+        policies = self.organizations_backend.list_policies(
+            policy_type=self._get_param("Filter")
         )
-        result = {
-            "Policies": [_policy_summary(p) for p in policies],
-            "NextToken": next_token,
-        }
-        return ActionResult(result)
+        return PaginatedResult({"Policies": [_policy_summary(p) for p in policies]})
 
     def delete_policy(self) -> ActionResult:
         self.organizations_backend.delete_policy(policy_id=self._get_param("PolicyId"))
         return EmptyResult()
 
     def list_policies_for_target(self) -> ActionResult:
-        target_id = self._get_param("TargetId")
-        policy_type = self._get_param("Filter")
-        max_results = self._get_int_param("MaxResults")
-        next_token = self._get_param("NextToken")
-        policies, next_token = self.organizations_backend.list_policies_for_target(
-            target_id=target_id,
-            policy_type=policy_type,
-            max_results=max_results,
-            next_token=next_token,
+        policies = self.organizations_backend.list_policies_for_target(
+            target_id=self._get_param("TargetId"),
+            policy_type=self._get_param("Filter"),
         )
-        result = {
-            "Policies": [_policy_summary(p) for p in policies],
-            "NextToken": next_token,
-        }
-        return ActionResult(result)
+        return PaginatedResult({"Policies": [_policy_summary(p) for p in policies]})
 
     def list_targets_for_policy(self) -> ActionResult:
         targets = self.organizations_backend.list_targets_for_policy(
@@ -304,7 +271,7 @@ class OrganizationsResponse(BaseResponse):
                 for t in targets
             ]
         }
-        return ActionResult(result)
+        return PaginatedResult(result)
 
     def tag_resource(self) -> ActionResult:
         self.organizations_backend.tag_resource(
@@ -317,7 +284,7 @@ class OrganizationsResponse(BaseResponse):
             resource_id=self._get_param("ResourceId")
         )
         result = {"Tags": [{"Key": k, "Value": v} for k, v in tags.items()]}
-        return ActionResult(result)
+        return PaginatedResult(result)
 
     def untag_resource(self) -> ActionResult:
         self.organizations_backend.untag_resource(
@@ -340,7 +307,7 @@ class OrganizationsResponse(BaseResponse):
                 for s in services
             ]
         }
-        return ActionResult(result)
+        return PaginatedResult(result)
 
     def disable_aws_service_access(self) -> ActionResult:
         self.organizations_backend.disable_aws_service_access(
@@ -365,7 +332,7 @@ class OrganizationsResponse(BaseResponse):
                 for a in admins
             ]
         }
-        return ActionResult(result)
+        return PaginatedResult(result)
 
     def list_delegated_services_for_account(self) -> ActionResult:
         services = self.organizations_backend.list_delegated_services_for_account(
@@ -377,7 +344,7 @@ class OrganizationsResponse(BaseResponse):
                 for principal, enabled in services.items()
             ]
         }
-        return ActionResult(result)
+        return PaginatedResult(result)
 
     def deregister_delegated_administrator(self) -> ActionResult:
         self.organizations_backend.deregister_delegated_administrator(
