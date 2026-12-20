@@ -6,115 +6,92 @@ class OrganizationsClientError(ServiceException):
 
 
 class AccountAlreadyRegisteredException(OrganizationsClientError):
-    def __init__(self) -> None:
-        super().__init__(
-            "AccountAlreadyRegisteredException",
-            "The provided account is already a delegated administrator for your organization.",
-        )
+    code = "AccountAlreadyRegisteredException"
+    message = "The provided account is already a delegated administrator for your organization."
 
 
 class AccountAlreadyClosedException(OrganizationsClientError):
-    def __init__(self) -> None:
-        super().__init__(
-            "AccountAlreadyClosedException",
-            "The provided account is already closed.",
-        )
+    code = "AccountAlreadyClosedException"
+    message = "The provided account is already closed."
 
 
 class AccountNotRegisteredException(OrganizationsClientError):
-    def __init__(self) -> None:
-        super().__init__(
-            "AccountNotRegisteredException",
-            "The provided account is not a registered delegated administrator for your organization.",
-        )
+    code = "AccountNotRegisteredException"
+    message = "The provided account is not a registered delegated administrator for your organization."
 
 
 class AccountNotFoundException(OrganizationsClientError):
-    def __init__(self) -> None:
-        super().__init__(
-            "AccountNotFoundException", "You specified an account that doesn't exist."
-        )
+    code = "AccountNotFoundException"
+    message = "You specified an account that doesn't exist."
 
 
 class AlreadyInOrganizationException(OrganizationsClientError):
-    def __init__(self) -> None:
-        super().__init__(
-            "AlreadyInOrganizationException",
-            "The provided account is already a member of an organization.",
-        )
+    code = "AlreadyInOrganizationException"
+    message = "The provided account is already a member of an organization."
 
 
 class AWSOrganizationsNotInUseException(OrganizationsClientError):
-    def __init__(self) -> None:
-        super().__init__(
-            "AWSOrganizationsNotInUseException",
-            "Your account is not a member of an organization.",
-        )
+    code = "AWSOrganizationsNotInUseException"
+    message = "Your account is not a member of an organization."
 
 
 class ConstraintViolationException(OrganizationsClientError):
-    def __init__(self, message: str):
-        super().__init__("ConstraintViolationException", message)
+    code = "ConstraintViolationException"
 
 
 class InvalidInputException(OrganizationsClientError):
-    def __init__(self, message: str):
-        super().__init__("InvalidInputException", message)
+    code = "InvalidInputException"
 
 
 class DuplicateOrganizationalUnitException(OrganizationsClientError):
-    def __init__(self) -> None:
-        super().__init__(
-            "DuplicateOrganizationalUnitException",
-            "An OU with the same name already exists.",
-        )
+    code = "DuplicateOrganizationalUnitException"
+    message = "An OU with the same name already exists."
 
 
 class DuplicatePolicyException(OrganizationsClientError):
-    def __init__(self) -> None:
-        super().__init__(
-            "DuplicatePolicyException", "A policy with the same name already exists."
-        )
+    code = "DuplicatePolicyException"
+    message = "A policy with the same name already exists."
 
 
 class OrganizationNotEmptyException(OrganizationsClientError):
-    def __init__(self) -> None:
-        super().__init__(
-            "OrganizationNotEmptyException",
-            "To delete an organization you must first remove all member accounts (except the master).",
-        )
+    code = "OrganizationNotEmptyException"
+    message = "To delete an organization you must first remove all member accounts (except the master)."
+
+
+class OrganizationalUnitNotFoundException(OrganizationsClientError):
+    code = "OrganizationalUnitNotFoundException"
+    message = "You specified an organizational unit that doesn't exist."
+
+
+class ParentNotFoundException(OrganizationsClientError):
+    code = "ParentNotFoundException"
+    message = "You specified parent that doesn't exist."
+
+
+class PolicyInUseException(OrganizationsClientError):
+    code = "PolicyInUseException"
+    message = "The policy is attached to one or more entities. You must detach it from all roots, OUs, and accounts before performing this operation."
 
 
 class PolicyTypeAlreadyEnabledException(OrganizationsClientError):
-    def __init__(self) -> None:
-        super().__init__(
-            "PolicyTypeAlreadyEnabledException",
-            "The specified policy type is already enabled.",
-        )
+    code = "PolicyTypeAlreadyEnabledException"
+    message = "The specified policy type is already enabled."
 
 
 class PolicyTypeNotEnabledException(OrganizationsClientError):
-    def __init__(self) -> None:
-        super().__init__(
-            "PolicyTypeNotEnabledException",
-            "This operation can be performed only for enabled policy types.",
-        )
+    code = "PolicyTypeNotEnabledException"
+    message = "This operation can be performed only for enabled policy types."
 
 
 class RootNotFoundException(OrganizationsClientError):
-    def __init__(self) -> None:
-        super().__init__(
-            "RootNotFoundException", "You specified a root that doesn't exist."
-        )
+    code = "RootNotFoundException"
+    message = "You specified a root that doesn't exist."
 
 
 class TargetNotFoundException(OrganizationsClientError):
-    def __init__(self) -> None:
-        super().__init__(
-            "TargetNotFoundException", "You specified a target that doesn't exist."
-        )
+    code = "TargetNotFoundException"
+    message = "You specified a target that doesn't exist."
 
 
 class PolicyNotFoundException(OrganizationsClientError):
-    def __init__(self, message: str) -> None:
-        super().__init__("PolicyNotFoundException", message)
+    code = "PolicyNotFoundException"

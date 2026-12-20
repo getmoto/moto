@@ -18,14 +18,16 @@ from moto.organizations.exceptions import (
     DuplicateOrganizationalUnitException,
     DuplicatePolicyException,
     InvalidInputException,
+    OrganizationalUnitNotFoundException,
     OrganizationNotEmptyException,
+    ParentNotFoundException,
+    PolicyInUseException,
     PolicyNotFoundException,
     PolicyTypeAlreadyEnabledException,
     PolicyTypeNotEnabledException,
     RootNotFoundException,
     TargetNotFoundException,
 )
-from moto.organizations.exceptions import OrganizationsClientError as RESTError
 from moto.utilities.utils import PARTITION_NAMES, get_partition
 
 
@@ -504,19 +506,14 @@ class OrganizationsBackend(BaseBackend):
     def get_organizational_unit_by_id(self, ou_id: str) -> FakeOrganizationalUnit:
         ou = next((ou for ou in self.ou if ou.id == ou_id), None)
         if ou is None:
-            raise RESTError(
-                "OrganizationalUnitNotFoundException",
-                "You specified an organizational unit that doesn't exist.",
-            )
+            raise OrganizationalUnitNotFoundException
         return ou
 
     def validate_parent_id(self, parent_id: str) -> str:
         try:
             self.get_organizational_unit_by_id(parent_id)
-        except RESTError:
-            raise RESTError(
-                "ParentNotFoundException", "You specified parent that doesn't exist."
-            )
+        except OrganizationalUnitNotFoundException:
+            raise ParentNotFoundException
         return parent_id
 
     def describe_organizational_unit(
@@ -712,10 +709,7 @@ class OrganizationsBackend(BaseBackend):
                     ou.attached_policies.append(policy)
                     policy.attachments.append(ou)
             else:
-                raise RESTError(
-                    "OrganizationalUnitNotFoundException",
-                    "You specified an organizational unit that doesn't exist.",
-                )
+                raise OrganizationalUnitNotFoundException
         elif re.compile(utils.ACCOUNT_ID_REGEX).match(target_id):
             account = next((a for a in self.accounts if a.id == target_id), None)
             if account is not None:
@@ -737,10 +731,7 @@ class OrganizationsBackend(BaseBackend):
         for idx, policy in enumerate(self.policies):
             if policy.id == policy_id:
                 if self.list_targets_for_policy(policy_id=policy.id):
-                    raise RESTError(
-                        "PolicyInUseException",
-                        "The policy is attached to one or more entities. You must detach it from all roots, OUs, and accounts before performing this operation.",
-                    )
+                    raise PolicyInUseException
                 del self.policies[idx]
                 return
         raise PolicyNotFoundException(
@@ -757,10 +748,7 @@ class OrganizationsBackend(BaseBackend):
         elif re.compile(utils.OU_ID_REGEX).match(target_id):
             obj = next((ou for ou in self.ou if ou.id == target_id), None)
             if obj is None:
-                raise RESTError(
-                    "OrganizationalUnitNotFoundException",
-                    "You specified an organizational unit that doesn't exist.",
-                )
+                raise OrganizationalUnitNotFoundException
         elif re.compile(utils.ACCOUNT_ID_REGEX).match(target_id):
             obj = next((a for a in self.accounts if a.id == target_id), None)
             if obj is None:
@@ -951,10 +939,7 @@ class OrganizationsBackend(BaseBackend):
                     ou.attached_policies.remove(policy)
                     policy.attachments.remove(ou)
             else:
-                raise RESTError(
-                    "OrganizationalUnitNotFoundException",
-                    "You specified an organizational unit that doesn't exist.",
-                )
+                raise OrganizationalUnitNotFoundException
         elif re.match(account_id_regex, target_id):
             account = next(
                 (account for account in self.accounts if account.id == target_id), None
