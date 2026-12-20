@@ -208,6 +208,6 @@ def set_transition(model_name, transition=None):
     else:
         post_body = {"model_name": model_name, "transition": transition}
         requests.post(
-            "http://localhost:5000/moto-api/state-manager/set-transition",
+            f"{settings.test_server_mode_endpoint()}/moto-api/state-manager/set-transition",
             data=json.dumps(post_body),
         )
