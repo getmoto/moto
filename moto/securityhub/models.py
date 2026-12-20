@@ -62,7 +62,7 @@ class SecurityHubBackend(BaseBackend):
         """Get organization config for the current account."""
         try:
             org = self.org_backend.describe_organization()
-            org_id = org["Organization"]["Id"]
+            org_id = org.id
         except OrganizationsClientError:
             raise AWSOrganizationsNotInUseException()
 
@@ -205,11 +205,11 @@ class SecurityHubBackend(BaseBackend):
     def enable_organization_admin_account(self, admin_account_id: str) -> None:
         try:
             org = self.org_backend.describe_organization()
-            org_id = org["Organization"]["Id"]
+            org_id = org.id
         except OrganizationsClientError:
             raise AWSOrganizationsNotInUseException()
 
-        if self.account_id != org["Organization"]["MasterAccountId"]:
+        if self.account_id != org.master_account_id:
             raise RESTError(
                 "AccessDeniedException",
                 "The request was rejected because you don't have sufficient permissions "
@@ -306,7 +306,7 @@ class SecurityHubBackend(BaseBackend):
     def get_administrator_account(self) -> dict[str, Any]:
         try:
             org = self.org_backend.describe_organization()
-            management_account_id = org["Organization"]["MasterAccountId"]
+            management_account_id = org.master_account_id
         except OrganizationsClientError:
             return {}
 

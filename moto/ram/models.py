@@ -75,7 +75,7 @@ class ResourceShare(BaseModel):
             )
             if match:
                 organization = self.organizations_backend.describe_organization()
-                if principal == organization["Organization"]["Arn"]:
+                if principal == organization.arn:
                     continue
                 else:
                     raise UnknownResourceException(
@@ -89,9 +89,9 @@ class ResourceShare(BaseModel):
                 roots = self.organizations_backend.list_roots()
                 root_id = next(
                     (
-                        root["Id"]
-                        for root in roots["Roots"]
-                        if root["Name"] == "Root" and match.group(1) in root["Arn"]
+                        root.id
+                        for root in roots
+                        if root.name == "Root" and match.group(1) in root.arn
                     ),
                     None,
                 )
