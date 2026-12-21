@@ -2856,11 +2856,16 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         if marker:
             limit = self._pagination_tokens.get(marker) or marker
             key_results = self._get_results_from_token(key_results, limit)
+            folder_results = self._get_results_from_token(folder_results, limit)
 
         if max_keys is not None:
-            key_results, is_truncated, next_marker = self._truncate_result(
-                key_results, max_keys
+            # CommonPrefixes count towards MaxKeys, just like regular keys
+            all_results = sorted(key_results + folder_results, key=self._get_name)  # type: ignore
+            truncated, is_truncated, next_marker = self._truncate_result(
+                all_results, max_keys
             )
+            key_results = [k for k in truncated if isinstance(k, FakeKey)]  # type: ignore[assignment]
+            folder_results = [f for f in truncated if not isinstance(f, FakeKey)]  # type: ignore[assignment]
         else:
             is_truncated = False
             next_marker = None
