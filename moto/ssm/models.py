@@ -1787,11 +1787,11 @@ class SimpleSystemManagerBackend(BaseBackend, TaggableResourcesMixin):
                     f"The following filter key is not valid: {key}. Valid filter keys include: [Type, KeyId]."
                 )
 
-            if key in ["Name", "Type", "Path", "Tier", "Keyid"] and not filter_obj.get(
+            if key in ["Name", "Type", "Path", "Tier", "KeyId"] and not filter_obj.get(
                 "Values"
             ):
                 raise InvalidFilterValue(
-                    "The following filter values are missing : null for filter key Name."
+                    f"The following filter values are missing : null for filter key {key}."
                 )
 
             if key in filter_keys:
