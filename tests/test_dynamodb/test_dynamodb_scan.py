@@ -911,3 +911,52 @@ class TestParallelScan(BaseTest):
             err["Message"]
             == "The Segment parameter is zero-based and must be less than parameter TotalSegments"
         )
+
+
+@pytest.mark.aws_verified
+@dynamodb_aws_verified(add_range=True)
+def test_legacy_filter_with_a_value_of_another_type(table_name=None):
+    client = boto3.client("dynamodb", region_name="us-east-1")
+    client.put_item(
+        TableName=table_name,
+        Item={"pk": {"S": "p"}, "sk": {"S": "target"}, "num": {"N": "6"}},
+    )
+    client.put_item(
+        TableName=table_name,
+        Item={"pk": {"S": "p"}, "sk": {"S": "other"}, "num": {"N": "99"}},
+    )
+
+    def matching_items(condition):
+        scanned = client.scan(TableName=table_name, ScanFilter={"num": condition})
+        queried = client.query(
+            TableName=table_name,
+            KeyConditions={
+                "pk": {"AttributeValueList": [{"S": "p"}], "ComparisonOperator": "EQ"}
+            },
+            QueryFilter={"num": condition},
+        )
+        scanned_ids = sorted(item["sk"]["S"] for item in scanned["Items"])
+        queried_ids = sorted(item["sk"]["S"] for item in queried["Items"])
+        assert scanned_ids == queried_ids
+        return scanned_ids
+
+    # A value of another type matches no item...
+    for operator in ["EQ", "LE", "LT", "GE", "GT"]:
+        condition = {"ComparisonOperator": operator, "AttributeValueList": [{"S": "6"}]}
+        assert matching_items(condition) == []
+    between = {
+        "ComparisonOperator": "BETWEEN",
+        "AttributeValueList": [{"S": "0"}, {"S": "9"}],
+    }
+    assert matching_items(between) == []
+    number_set = {"ComparisonOperator": "EQ", "AttributeValueList": [{"NS": ["6"]}]}
+    assert matching_items(number_set) == []
+
+    # ...except with NE, where every item is not equal to it
+    for value in [{"S": "6"}, {"NS": ["6"]}]:
+        condition = {"ComparisonOperator": "NE", "AttributeValueList": [value]}
+        assert matching_items(condition) == ["other", "target"]
+
+    # A value of the same type is still compared
+    condition = {"ComparisonOperator": "EQ", "AttributeValueList": [{"N": "6"}]}
+    assert matching_items(condition) == ["target"]
