@@ -2125,7 +2125,25 @@ class S3Response(BaseResponse):
             response_headers["x-amz-version-id"] = key.version_id
 
         attributes_to_get = self.headers.get("x-amz-object-attributes", "").split(",")
-        response_keys = self.backend.get_object_attributes(key, attributes_to_get)
+        part_number_marker, max_parts = 0, 1000
+        if "ObjectParts" in attributes_to_get:
+            for header, minimum, default in (
+                ("part-number-marker", 0, 0),
+                ("max-parts", 1, 1000),
+            ):
+                try:
+                    value = int(self.headers.get(f"x-amz-{header}", default))
+                except (TypeError, ValueError):
+                    raise InvalidMaxPartArgument(header, minimum, 2147483647)
+                if not minimum <= value <= 2147483647:
+                    raise InvalidMaxPartArgument(header, minimum, 2147483647)
+                if header == "part-number-marker":
+                    part_number_marker = value
+                else:
+                    max_parts = value
+        response_keys = self.backend.get_object_attributes(
+            key, attributes_to_get, part_number_marker, max_parts
+        )
 
         checksum = response_keys["checksum"]
         result: dict[str, Any] = {
@@ -2136,6 +2154,7 @@ class S3Response(BaseResponse):
             else None,
             "ObjectSize": response_keys["size"],
             "StorageClass": response_keys["storage_class"],
+            "ObjectParts": response_keys.get("object_parts"),
         }
         if checksum:
             result["Checksum"]["ChecksumType"] = checksum.get("type")
