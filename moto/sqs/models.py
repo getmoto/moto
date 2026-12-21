@@ -620,6 +620,17 @@ class Queue(CloudFormationModel):
         ):
             raise ReceiptHandleIsInvalid()
 
+        if self.fifo_queue and any(
+            receipt_handle in message._old_receipt_handles
+            for message in self._messages
+        ):
+            # On FIFO queues, only the most recent receipt handle is valid.
+            # An earlier handle expires once the message is received again.
+            raise InvalidParameterValue(
+                f"Value {receipt_handle} for parameter ReceiptHandle is "
+                "invalid. Reason: The receipt handle has expired."
+            )
+
         # Delete message from queue regardless of pending state
         new_messages = []
         for message in self._messages:
@@ -1082,6 +1093,15 @@ class SQSBackend(BaseBackend, TaggableResourcesMixin):
                         "SenderFault": True,
                         "Code": "ReceiptHandleIsInvalid",
                         "Message": f'The input receipt handle "{receipt_and_id["ReceiptHandle"]}" is not a valid receipt handle.',
+                    }
+                )
+            except InvalidParameterValue as e:
+                errors.append(
+                    {
+                        "Id": receipt_and_id["Id"],
+                        "SenderFault": True,
+                        "Code": "InvalidParameterValue",
+                        "Message": e.message,
                     }
                 )
         return success, errors
