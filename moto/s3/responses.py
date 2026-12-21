@@ -1748,6 +1748,8 @@ class S3Response(BaseResponse):
         if len(objects) == 0:
             raise MalformedXML()
 
+        quiet = ensure_boolean(body_dict["Delete"].get("Quiet", False))
+
         if authenticated:
             objects_to_delete = []
             errors = []
@@ -1799,15 +1801,12 @@ class S3Response(BaseResponse):
             for k, v, dv in deleted
         ]
         error_objects = [{"Key": k, "Code": c, "Message": m} for k, c, m in errors]
+        # Quiet mode (AWS Delete API): omit successful deletes; still return Errors.
+        result: dict[str, Any] = {"Errors": error_objects}
+        if not quiet:
+            result["Deleted"] = deleted_objects
         self.data["Action"] = "DeleteObjects"
-        return self.serialized(
-            ActionResult(
-                {
-                    "Deleted": deleted_objects,
-                    "Errors": error_objects,
-                }
-            )
-        )
+        return self.serialized(ActionResult(result))
 
     def _handle_range_header(
         self, request: Any, response_headers: dict[str, Any], response_content: Any
