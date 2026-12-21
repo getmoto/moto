@@ -1051,8 +1051,10 @@ class EC2ContainerServiceBackend(BaseBackend, TaggableResourcesMixin):
         return None
 
     def describe_capacity_providers(
-        self, names: list[str]
+        self, names: list[str] | None
     ) -> tuple[list[CapacityProvider], list[CapacityProviderFailure]]:
+        if not names:
+            return list(self.capacity_providers.values()), []
         providers = []
         failures = []
         for name in names:
