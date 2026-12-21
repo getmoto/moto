@@ -268,25 +268,30 @@ class S3Response(BaseResponse):
         prefix = self._get_param("prefix")
         bucket_region = self._get_param("bucket-region")
         max_buckets = self._get_param("max-buckets")
-        all_buckets = self.backend.list_buckets(
-            prefix=prefix, bucket_region=bucket_region, max_buckets=max_buckets
+        continuation_token = self._get_param("continuation-token")
+        if continuation_token == "":
+            raise InvalidContinuationToken()
+        all_buckets, next_token = self.backend.list_buckets(
+            prefix=prefix,
+            bucket_region=bucket_region,
+            max_buckets=int(max_buckets) if max_buckets else None,
+            continuation_token=continuation_token,
         )
         buckets = [
             {"Name": bucket.name, "CreationDate": bucket.creation_date_ISO8601}
             for bucket in all_buckets
         ]
         self.data["Action"] = "ListBuckets"
-        return self.serialized(
-            ActionResult(
-                {
-                    "Owner": {
-                        "ID": "bcaf1ffd86f41161ca5fb16fd081034f",
-                        "DisplayName": "webfile",
-                    },
-                    "Buckets": buckets,
-                }
-            )
-        )
+        result: dict[str, Any] = {
+            "Owner": {
+                "ID": "bcaf1ffd86f41161ca5fb16fd081034f",
+                "DisplayName": "webfile",
+            },
+            "Buckets": buckets,
+        }
+        if next_token:
+            result["ContinuationToken"] = next_token
+        return self.serialized(ActionResult(result))
 
     @staticmethod
     def subdomain_based_buckets(request: Any) -> bool:
