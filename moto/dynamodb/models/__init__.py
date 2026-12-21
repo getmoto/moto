@@ -608,7 +608,11 @@ class DynamoDBBackend(BaseBackend, TaggableResourcesMixin):
         for item in transact_items:
             _, op = next(iter(item.items()))
             table_name = op.get("TableName")
-            if table_name and table_name in self.tables:
+            if (
+                table_name
+                and table_name in self.tables
+                and table_name not in original_table_state
+            ):
                 original_table_state[table_name] = copy.deepcopy(
                     self.tables[table_name]
                 )

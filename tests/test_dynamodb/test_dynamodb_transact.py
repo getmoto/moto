@@ -664,6 +664,44 @@ def test_transact_write_items_fails_with_transaction_canceled_exception():
 
 
 @mock_aws
+def test_transact_write_items_failure_rolls_back_every_table():
+    table_schema = {
+        "KeySchema": [{"AttributeName": "id", "KeyType": "HASH"}],
+        "AttributeDefinitions": [{"AttributeName": "id", "AttributeType": "S"}],
+    }
+    dynamodb = boto3.client("dynamodb", region_name="us-east-1")
+    table_names = [f"T{uuid4()}", f"T{uuid4()}"]
+    for table_name in table_names:
+        dynamodb.create_table(
+            TableName=table_name, BillingMode="PAY_PER_REQUEST", **table_schema
+        )
+        dynamodb.put_item(TableName=table_name, Item={"id": {"S": "existing"}})
+
+    # Several writes to each table succeed, then the last one fails
+    transact_items = [
+        {"Put": {"Item": {"id": {"S": f"new{i}"}}, "TableName": table_name}}
+        for table_name in table_names
+        for i in range(3)
+    ]
+    transact_items.append(
+        {
+            "Put": {
+                "Item": {"id": {"S": "existing"}},
+                "TableName": table_names[1],
+                "ConditionExpression": "attribute_not_exists(id)",
+            }
+        }
+    )
+    with pytest.raises(ClientError) as ex:
+        dynamodb.transact_write_items(TransactItems=transact_items)
+    assert ex.value.response["Error"]["Code"] == "TransactionCanceledException"
+
+    for table_name in table_names:
+        items = dynamodb.scan(TableName=table_name)["Items"]
+        assert items == [{"id": {"S": "existing"}}]
+
+
+@mock_aws
 def test_transact_using_arns():
     table_schema = {
         "KeySchema": [{"AttributeName": "id", "KeyType": "HASH"}],
