@@ -255,6 +255,40 @@ def test_item_add_empty_string_hash_key_exception():
 
 
 @mock_aws
+def test_item_null_key_value_exception():
+    # https://github.com/getmoto/moto/issues/10725
+    # A null key value used to raise a bare StopIteration/IndexError
+    conn = boto3.client(
+        "dynamodb",
+        region_name="us-west-2",
+        config=Config(parameter_validation=False),
+    )
+    conn.create_table(
+        TableName="t",
+        KeySchema=[{"AttributeName": "id", "KeyType": "HASH"}],
+        AttributeDefinitions=[{"AttributeName": "id", "AttributeType": "S"}],
+        BillingMode="PAY_PER_REQUEST",
+    )
+
+    for operation, kwargs in [
+        ("get_item", {"Key": {"id": {"S": None}}}),
+        ("put_item", {"Item": {"id": {"S": None}}}),
+        ("delete_item", {"Key": {"id": {"S": None}}}),
+        (
+            "update_item",
+            {
+                "Key": {"id": {"S": None}},
+                "UpdateExpression": "SET x = :v",
+                "ExpressionAttributeValues": {":v": {"S": "1"}},
+            },
+        ),
+    ]:
+        with pytest.raises(ClientError) as ex:
+            getattr(conn, operation)(TableName="t", **kwargs)
+        assert ex.value.response["Error"]["Code"] == "ValidationException"
+
+
+@mock_aws
 def test_item_add_empty_string_range_key_exception():
     name = f"T{uuid4()}"
     conn = boto3.client(
