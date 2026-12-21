@@ -74,7 +74,6 @@ from .exceptions import (
     ReplicationConfigurationNotFoundError,
     S3AclAndGrantError,
     S3ClientError,
-    ServerSideEncryptionConfigurationNotFoundError,
     VersioningNotEnabledForReplication,
 )
 from .models import (
@@ -1223,9 +1222,12 @@ class S3Response(BaseResponse):
         self.data["Action"] = "GetBucketEncryption"
         encryption = self.backend.get_bucket_encryption(self.bucket_name)
         if not encryption:
-            raise ServerSideEncryptionConfigurationNotFoundError(
-                bucket_name=self.bucket_name
-            )
+            # AWS encrypts every bucket with SSE-S3 unless configured otherwise
+            encryption = {
+                "Rule": {
+                    "ApplyServerSideEncryptionByDefault": {"SSEAlgorithm": "AES256"}
+                }
+            }
         rule = encryption["Rule"]
         result_rule: dict[str, Any] = {
             "ApplyServerSideEncryptionByDefault": rule[
