@@ -1,3 +1,4 @@
+from moto.core.request import Request
 from moto.core.responses import (
     ActionResult,
     BaseResponse,
@@ -14,13 +15,27 @@ from .models import (
     GlueBackend,
     glue_backends,
 )
-from .utils import Action, Predicate, validate_crawl_filters
+from .utils import (
+    Action,
+    Predicate,
+    validate_batch_stop_job_run,
+    validate_crawl_filters,
+)
 
 
 class GlueResponse(BaseResponse):
     def __init__(self) -> None:
         super().__init__(service_name="glue")
         self.automated_parameter_parsing = True
+
+    def parse_parameters(self, request: Request) -> None:
+        if self._get_action() != "BatchStopJobRun":
+            return super().parse_parameters(request)
+
+        # Preserve the JSON types for validation. The generic list parser iterates
+        # strings and maps, turning them into seemingly valid run IDs.
+        body = request.get_json(force=True, silent=True)
+        self.params = body if isinstance(body, dict) else {}
 
     @property
     def glue_backend(self) -> GlueBackend:
@@ -421,6 +436,13 @@ class GlueResponse(BaseResponse):
             previous_job_run_id,
         )
         return ActionResult({"JobRunId": job_run_id})
+
+    def batch_stop_job_run(self) -> ActionResult:
+        job_name = self._get_param("JobName")
+        run_ids = self._get_param("JobRunIds")
+        validate_batch_stop_job_run(job_name, run_ids)
+        submissions, errors = self.glue_backend.batch_stop_job_run(job_name, run_ids)
+        return ActionResult({"SuccessfulSubmissions": submissions, "Errors": errors})
 
     def get_job_run(self) -> ActionResult:
         name = self._get_param("JobName")
