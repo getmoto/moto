@@ -1,4 +1,5 @@
 import json
+import tempfile
 from unittest.mock import patch
 
 import pytest
@@ -8,6 +9,7 @@ from moto.s3.utils import (
     bucket_name_from_url,
     bucket_policy_is_public,
     compute_checksum,
+    compute_checksum_stream,
     cors_matches_origin,
     parse_region_from_url,
 )
@@ -147,6 +149,18 @@ def test_checksum_crc64nvme():
     except:  # noqa: E722 Do not use bare except
         # Optional library Can't be found - just revert to CRC32
         assert compute_checksum(b"somedata", "CRC64NVME") == b"Uwy90A=="
+
+
+@pytest.mark.parametrize(
+    "algorithm", ["SHA1", "SHA256", "CRC32", "CRC32C", "CRC64NVME", "unknown"]
+)
+@pytest.mark.parametrize("body", [b"", b"somedata", b"x" * (1024 * 1024 + 1)])
+def test_streamed_checksum_matches_bytes(algorithm, body):
+    with tempfile.SpooledTemporaryFile(max_size=1024) as buffer:
+        buffer.write(body)
+        assert compute_checksum_stream(buffer, algorithm) == compute_checksum(
+            body, algorithm
+        )
 
 
 def test_cors_utils():

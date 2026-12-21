@@ -1,5 +1,6 @@
 import os
 import re
+import tracemalloc
 from functools import wraps
 from io import BytesIO
 from unittest import SkipTest
@@ -53,6 +54,41 @@ def reduced_min_part_size(func):
             s3model.S3_UPLOAD_PART_MIN_SIZE = orig_size
 
     return wrapped
+
+
+@mock_aws
+@reduced_min_part_size
+def test_completing_large_multipart_upload_uses_bounded_memory():
+    if not settings.TEST_DECORATOR_MODE:
+        return pytest.skip("Memory usage can only be measured in decorator mode")
+
+    backend = s3model.s3_backends[DEFAULT_ACCOUNT_ID]["global"]
+    backend.create_bucket("multipart-memory", "us-east-1")
+    multipart = backend.create_multipart_upload(
+        bucket_name="multipart-memory",
+        key_name="large-object",
+        metadata={},
+        storage_type="STANDARD",
+        tags={},
+        acl=None,
+        sse_encryption=None,
+        kms_key_id=None,
+    )
+    part_data = b"x" * (1024 * 1024)
+    parts = [
+        (number, multipart.set_part(number, part_data).etag) for number in range(1, 17)
+    ]
+
+    tracemalloc.start()
+    try:
+        key = backend.complete_multipart_upload("multipart-memory", multipart.id, parts)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    assert key is not None
+    assert key.size == 16 * len(part_data)
+    assert peak < 8 * 1024 * 1024
 
 
 @mock_aws

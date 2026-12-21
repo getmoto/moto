@@ -88,6 +88,7 @@ from .utils import (
     CaseInsensitiveDict,
     _VersionedKeyStore,
     compute_checksum,
+    compute_checksum_stream,
 )
 
 MAX_BUCKET_NAME_LENGTH = 63
@@ -122,7 +123,7 @@ class FakeKey(BaseModel, ManagedState):
     def __init__(
         self,
         name: str,
-        value: bytes,
+        value: bytes | tempfile.SpooledTemporaryFile,
         account_id: str,
         region_name: str,
         storage: str | None = "STANDARD",
@@ -170,9 +171,15 @@ class FakeKey(BaseModel, ManagedState):
         self._max_buffer_size = (
             max_buffer_size if max_buffer_size else get_s3_default_key_buffer_size()
         )
-        self._value_buffer = tempfile.SpooledTemporaryFile(self._max_buffer_size)
         self.disposed = False
-        self.value = value  # type: ignore
+        if isinstance(value, tempfile.SpooledTemporaryFile):
+            # Multipart completion transfers ownership of its assembled buffer.
+            self._value_buffer = value
+            self._value_buffer.seek(0, os.SEEK_END)
+            self.contentsize = self._value_buffer.tell()
+        else:
+            self._value_buffer = tempfile.SpooledTemporaryFile(self._max_buffer_size)
+            self.value = value  # type: ignore
         self.lock = threading.Lock()
 
         self.encryption = encryption
@@ -475,11 +482,11 @@ class FakeMultipart(BaseModel):
 
     def complete(
         self, body: Iterator[tuple[int, str]]
-    ) -> tuple[bytes, str, tuple[str, str, int] | None]:
+    ) -> tuple[tempfile.SpooledTemporaryFile, str, tuple[str, str, int] | None]:
         checksum_algo: str | None = self.metadata.get("x-amz-checksum-algorithm")
         checksum_type: str | None = self.metadata.get("x-amz-checksum-type")
         decode_hex = codecs.getdecoder("hex_codec")
-        total = bytearray()
+        total = tempfile.SpooledTemporaryFile(get_s3_default_key_buffer_size())
         md5s = bytearray()
 
         checksum_builder = MultipartChecksumBuilder(checksum_algo, checksum_type)
@@ -487,35 +494,40 @@ class FakeMultipart(BaseModel):
         last = None
         count = 0
         part_sizes = []
-        for pn, etag in body:
-            part = self.parts.get(pn)
-            part_etag = None
-            if part is not None:
-                part_etag = part.etag.replace('"', "")
-                etag = etag.replace('"', "")
-            if part is None or part_etag != etag:
-                raise InvalidPart()
-            if last is not None and last.contentsize < S3_UPLOAD_PART_MIN_SIZE:
-                raise EntityTooSmall()
-            md5s.extend(decode_hex(part_etag)[0])  # type: ignore
-            total.extend(part.value)
-            checksum_builder.addPart(part.value)
-            part_sizes.append(part.size)
-            last = part
-            count += 1
+        try:
+            for pn, etag in body:
+                part = self.parts.get(pn)
+                part_etag = None
+                if part is not None:
+                    part_etag = part.etag.replace('"', "")
+                    etag = etag.replace('"', "")
+                if part is None or part_etag != etag:
+                    raise InvalidPart()
+                if last is not None and last.contentsize < S3_UPLOAD_PART_MIN_SIZE:
+                    raise EntityTooSmall()
+                md5s.extend(decode_hex(part_etag)[0])  # type: ignore
+                part_value = part.value
+                total.write(part_value)
+                checksum_builder.addPart(part_value)
+                part_sizes.append(part.size)
+                last = part
+                count += 1
 
-        if count == 0:
-            raise MalformedXML
+            if count == 0:
+                raise MalformedXML
 
-        self.completed_part_sizes = part_sizes
+            self.completed_part_sizes = part_sizes
 
-        full_etag = md5_hash()
-        full_etag.update(bytes(md5s))
-        return (
-            bytes(total),
-            f"{full_etag.hexdigest()}-{count}",
-            checksum_builder.build(),
-        )
+            full_etag = md5_hash()
+            full_etag.update(md5s)
+            return (
+                total,
+                f"{full_etag.hexdigest()}-{count}",
+                checksum_builder.build(total),
+            )
+        except BaseException:
+            total.close()
+            raise
 
     def set_part(self, part_id: int, value: bytes) -> FakeKey:
         if part_id < 1:
@@ -565,7 +577,6 @@ class FakeMultipart(BaseModel):
 
 class MultipartChecksumBuilder:
     def __init__(self, checksum_algorithm: str | None, checksum_type: str | None):
-        self.complete_object = bytearray()
         self.checksum = bytearray()
 
         self.part_count = 0
@@ -585,12 +596,11 @@ class MultipartChecksumBuilder:
             self.checksum.extend(
                 compute_checksum(part, self.checksum_algorithm, encode_base64=False)
             )
-        else:
-            self.complete_object.extend(part)
-
         self.part_count += 1
 
-    def build(self) -> tuple[str, str, int] | None:
+    def build(
+        self, complete_object: tempfile.SpooledTemporaryFile
+    ) -> tuple[str, str, int] | None:
         if self.checksum_type == "COMPOSITE":
             return (
                 self.checksum_type,
@@ -602,9 +612,7 @@ class MultipartChecksumBuilder:
 
         return (
             self.checksum_type,
-            compute_checksum(
-                bytes(self.complete_object), self.checksum_algorithm
-            ).decode(),
+            compute_checksum_stream(complete_object, self.checksum_algorithm).decode(),
             1,
         )
 
@@ -2314,7 +2322,7 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         self,
         bucket_name: str,
         key_name: str,
-        value: bytes,
+        value: bytes | tempfile.SpooledTemporaryFile,
         storage: str | None = None,
         etag: str | None = None,
         multipart: FakeMultipart | None = None,
