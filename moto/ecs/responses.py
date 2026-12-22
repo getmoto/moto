@@ -180,10 +180,19 @@ class EC2ContainerServiceResponse(BaseResponse):
     def list_task_definitions(self) -> ActionResult:
         family_prefix = self._get_param("familyPrefix")
         status = self._get_param("status", "ACTIVE")
-        task_definition_arns = self.ecs_backend.list_task_definitions(
-            family_prefix, status
+        sort = self._get_param("sort", "ASC")
+        max_results = self._get_param("maxResults")
+        next_token = self._get_param("nextToken")
+        task_definition_arns, next_token = self.ecs_backend.list_task_definitions(
+            family_prefix=family_prefix,
+            status=status,
+            sort=sort,
+            max_results=max_results,
+            next_token=next_token,
         )
-        return ActionResult({"taskDefinitionArns": task_definition_arns})
+        return ActionResult(
+            {"taskDefinitionArns": task_definition_arns, "nextToken": next_token}
+        )
 
     def describe_task_definition(self) -> ActionResult:
         task_definition_str = self._get_param("taskDefinition")

@@ -506,6 +506,69 @@ def test_list_task_definitions_with_family_prefix():
     )
 
 
+def _register_task_definitions(client, family, count):
+    return [
+        client.register_task_definition(
+            family=family,
+            containerDefinitions=[
+                {"name": "hello_world", "image": "hello-world:latest", "memory": 400}
+            ],
+        )["taskDefinition"]["taskDefinitionArn"]
+        for _ in range(count)
+    ]
+
+
+@mock_aws
+def test_list_task_definitions_sort():
+    client = boto3.client("ecs", region_name=ECS_REGION)
+    # Register more than 10 revisions, to verify revisions are sorted numerically
+    b_arns = _register_task_definitions(client, "family_b", 11)
+    a_arns = _register_task_definitions(client, "family_a", 2)
+    expected = a_arns + b_arns
+
+    default = client.list_task_definitions()["taskDefinitionArns"]
+    assert default == expected
+
+    ascending = client.list_task_definitions(sort="ASC")["taskDefinitionArns"]
+    assert ascending == expected
+
+    descending = client.list_task_definitions(sort="DESC")["taskDefinitionArns"]
+    assert descending == expected[::-1]
+
+
+@mock_aws
+@pytest.mark.parametrize("sort", ["ASC", "DESC"])
+def test_list_task_definitions_pagination(sort):
+    client = boto3.client("ecs", region_name=ECS_REGION)
+    arns = _register_task_definitions(client, "app", 5)
+    _register_task_definitions(client, "other", 1)
+    if sort == "DESC":
+        arns.reverse()
+    kwargs = {"familyPrefix": "app", "sort": sort, "maxResults": 2}
+
+    page1 = client.list_task_definitions(**kwargs)
+    assert page1["taskDefinitionArns"] == arns[:2]
+
+    page2 = client.list_task_definitions(**kwargs, nextToken=page1["nextToken"])
+    assert page2["taskDefinitionArns"] == arns[2:4]
+
+    page3 = client.list_task_definitions(**kwargs, nextToken=page2["nextToken"])
+    assert page3["taskDefinitionArns"] == arns[4:]
+    assert "nextToken" not in page3
+
+
+@mock_aws
+def test_list_task_definitions_default_page_size():
+    client = boto3.client("ecs", region_name=ECS_REGION)
+    arns = _register_task_definitions(client, "app", 101)
+
+    page1 = client.list_task_definitions()
+    assert page1["taskDefinitionArns"] == arns[:100]
+
+    page2 = client.list_task_definitions(nextToken=page1["nextToken"])
+    assert page2["taskDefinitionArns"] == arns[100:]
+
+
 @mock_aws
 def test_list_task_definitions_with_status_filter():
     client = boto3.client("ecs", region_name=ECS_REGION)
