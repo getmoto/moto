@@ -64,6 +64,7 @@ from .exceptions import (
     UnknownLayerException,
     UnknownLayerVersionException,
     ValidationException,
+    VersionReferencedByAlias,
 )
 from .utils import (
     get_backend,
@@ -1829,6 +1830,19 @@ class LambdaStorage:
             if qualifier == "$LATEST":
                 self._functions[name]["latest"] = None
             else:
+                arn = self.split_function_arn(function.function_arn)[0]
+                aliases = [
+                    alias.name
+                    for alias in self._aliases.get(arn, {}).values()
+                    if qualifier == alias.function_version
+                    or (
+                        isinstance(alias.routing_config, dict)
+                        and qualifier
+                        in alias.routing_config.get("AdditionalVersionWeights", {})
+                    )
+                ]
+                if aliases:
+                    raise VersionReferencedByAlias(aliases)
                 self._functions[name]["versions"].remove(function)
 
             # If there are no functions left
