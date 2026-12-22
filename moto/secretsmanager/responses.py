@@ -174,7 +174,15 @@ class SecretsManagerResponse(BaseResponse):
 
     def list_secret_version_ids(self) -> ActionResult:
         secret_id = self._get_param("SecretId", if_none="")
-        result = self.backend.list_secret_version_ids(secret_id=secret_id)
+        include_deprecated = self._get_param("IncludeDeprecated", if_none=False)
+        max_results = self._get_int_param("MaxResults")
+        next_token = self._get_param("NextToken")
+        result = self.backend.list_secret_version_ids(
+            secret_id=secret_id,
+            include_deprecated=include_deprecated,
+            max_results=max_results,
+            next_token=next_token,
+        )
         return ActionResult(result)
 
     def list_secrets(self) -> ActionResult:

@@ -1012,11 +1012,20 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
             )
         }
 
-    def list_secret_version_ids(self, secret_id: str) -> dict[str, Any]:
+    def list_secret_version_ids(
+        self,
+        secret_id: str,
+        include_deprecated: bool = False,
+        max_results: int | None = None,
+        next_token: str | None = None,
+    ) -> dict[str, Any]:
         secret = self.secrets[secret_id]
 
         version_list = []
         for version_id, version in secret.versions.items():
+            # Versions without any staging labels are considered deprecated
+            if not version["version_stages"] and not include_deprecated:
+                continue
             version_list.append(
                 {
                     "CreatedDate": int(time.time()),
@@ -1026,11 +1035,15 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
                 }
             )
 
+        versions, new_next_token = self._get_secret_values_page_and_next_token(
+            version_list, max_results, next_token
+        )
+
         return {
             "ARN": secret.secret_id,
             "Name": secret.name,
-            "NextToken": "",
-            "Versions": version_list,
+            "NextToken": new_next_token,
+            "Versions": versions,
         }
 
     def list_secrets(
