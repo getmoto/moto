@@ -36,6 +36,14 @@ class SecretsManagerResponse(BaseResponse):
     def backend(self) -> SecretsManagerBackend:
         return secretsmanager_backends[self.current_account][self.region]
 
+    def _determine_resource(self) -> str:
+        secret_id = self._get_param("SecretId")
+        if secret_id:
+            secret = self.backend.secrets.get(secret_id)
+            if secret:
+                return secret.arn
+        return "*"
+
     def cancel_rotate_secret(self) -> ActionResult:
         secret_id = self._get_param("SecretId")
         result = self.backend.cancel_rotate_secret(secret_id=secret_id)
