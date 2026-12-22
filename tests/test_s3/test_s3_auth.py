@@ -260,3 +260,60 @@ def test_api_methods_whose_iam_action_name_differs():
         s3.head_object(Bucket=bucket_name, Key=obj_key)
         # IAM Action: s3:ListBucket
         s3.list_objects_v2(Bucket=bucket_name)
+
+
+@mock_aws
+@pytest.mark.parametrize(
+    "allowed_actions,is_allowed",
+    [
+        (["s3:GetBucketRequestPayment", "s3:PutBucketRequestPayment"], True),
+        (["s3:ListBucket", "s3:CreateBucket"], False),
+    ],
+)
+def test_bucket_request_payment_requires_request_payment_permissions(
+    allowed_actions, is_allowed
+):
+    bucket_name = str(uuid4())
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket=bucket_name)
+    iam = boto3.client("iam", region_name="us-east-1")
+    iam.create_user(UserName="user")
+    policy = {
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+                "Effect": "Allow",
+                "Action": allowed_actions,
+                "Resource": f"arn:aws:s3:::{bucket_name}",
+            }
+        ],
+    }
+    iam.put_user_policy(
+        UserName="user", PolicyName="s3", PolicyDocument=json.dumps(policy)
+    )
+    key = iam.create_access_key(UserName="user")["AccessKey"]
+    s3 = boto3.client(
+        "s3",
+        region_name="us-east-1",
+        aws_access_key_id=key["AccessKeyId"],
+        aws_secret_access_key=key["SecretAccessKey"],
+    )
+    with enable_iam_authentication():
+        if is_allowed:
+            s3.put_bucket_request_payment(
+                Bucket=bucket_name, RequestPaymentConfiguration={"Payer": "Requester"}
+            )
+            assert s3.get_bucket_request_payment(Bucket=bucket_name)["Payer"] == (
+                "Requester"
+            )
+        else:
+            for call in [
+                lambda: s3.get_bucket_request_payment(Bucket=bucket_name),
+                lambda: s3.put_bucket_request_payment(
+                    Bucket=bucket_name,
+                    RequestPaymentConfiguration={"Payer": "Requester"},
+                ),
+            ]:
+                with pytest.raises(ClientError) as exc:
+                    call()
+                assert exc.value.response["Error"]["Code"] == "AccessDenied"

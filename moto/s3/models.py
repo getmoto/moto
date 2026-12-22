@@ -2659,6 +2659,15 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
             raise InvalidRequest("PutBucketAccelerateConfiguration")
         bucket.set_accelerate_configuration(accelerate_configuration)
 
+    def get_bucket_request_payment(self, bucket_name: str) -> str:
+        return self.get_bucket(bucket_name).payer
+
+    def put_bucket_request_payment(self, bucket_name: str, payer: str) -> None:
+        bucket = self.get_bucket(bucket_name)
+        if payer not in ["BucketOwner", "Requester"]:
+            raise MalformedXML()
+        bucket.payer = payer
+
     def put_public_access_block(
         self, bucket_name: str, pub_block_config: dict[str, Any] | None
     ) -> None:

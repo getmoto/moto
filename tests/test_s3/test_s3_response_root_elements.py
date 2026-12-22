@@ -39,6 +39,10 @@ def _get_bucket_accelerate_configuration(client, bucket):
     client.get_bucket_accelerate_configuration(Bucket=bucket)
 
 
+def _get_bucket_request_payment(client, bucket):
+    client.get_bucket_request_payment(Bucket=bucket)
+
+
 def _get_bucket_versioning(client, bucket):
     client.put_bucket_versioning(
         Bucket=bucket, VersioningConfiguration={"Status": "Enabled"}
@@ -67,6 +71,11 @@ def _list_parts(client, bucket):
             "GetBucketAccelerateConfiguration",
             _get_bucket_accelerate_configuration,
             "AccelerateConfiguration",
+        ),
+        (
+            "GetBucketRequestPayment",
+            _get_bucket_request_payment,
+            "RequestPaymentConfiguration",
         ),
         ("GetBucketVersioning", _get_bucket_versioning, "VersioningConfiguration"),
         (

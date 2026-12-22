@@ -118,6 +118,7 @@ ACTION_MAP = {
             "cors": "GetBucketCORS",
             "notification": "GetBucketNotification",
             "accelerate": "GetAccelerateConfiguration",
+            "requestPayment": "GetBucketRequestPayment",
             "versions": "ListBucketVersions",
             "public_access_block": "GetPublicAccessBlock",
             "DEFAULT": "ListBucket",
@@ -133,6 +134,7 @@ ACTION_MAP = {
             "cors": "PutBucketCORS",
             "notification": "PutBucketNotification",
             "accelerate": "PutAccelerateConfiguration",
+            "requestPayment": "PutBucketRequestPayment",
             "public_access_block": "PutPublicAccessBlock",
             "DEFAULT": "CreateBucket",
         },
@@ -677,6 +679,8 @@ class S3Response(BaseResponse):
             return self.get_bucket_notification()
         elif "accelerate" in querystring:
             return self.get_bucket_accelerate_configuration()
+        elif "requestPayment" in querystring:
+            return self.get_bucket_request_payment()
         elif "publicAccessBlock" in querystring:
             return self.get_public_access_block()
         elif "inventory" in querystring:
@@ -1085,6 +1089,13 @@ class S3Response(BaseResponse):
                 return ""
             except KeyError:
                 raise MalformedXML()
+        elif "requestPayment" in querystring:
+            try:
+                payer = self._request_payment_config_from_body()
+                self.backend.put_bucket_request_payment(bucket_name, payer)
+                return ""
+            except KeyError:
+                raise MalformedXML()
 
         elif "publicAccessBlock" in querystring:
             pab_config = self._parse_pab_config()
@@ -1195,6 +1206,11 @@ class S3Response(BaseResponse):
         result = {"Status": accelerate_configuration}
         self.data["Action"] = "GetBucketAccelerateConfiguration"
         return self.serialized(ActionResult(result))
+
+    def get_bucket_request_payment(self) -> TYPE_RESPONSE:
+        payer = self.backend.get_bucket_request_payment(self.bucket_name)
+        self.data["Action"] = "GetBucketRequestPayment"
+        return self.serialized(ActionResult({"Payer": payer}))
 
     def get_bucket_acl(self) -> TYPE_RESPONSE:
         acl = self.backend.get_bucket_acl(self.bucket_name)
@@ -3156,6 +3172,11 @@ class S3Response(BaseResponse):
         parsed_xml = xmltodict.parse(self.body)
         config = parsed_xml["AccelerateConfiguration"]
         return config["Status"]
+
+    def _request_payment_config_from_body(self) -> str:
+        parsed_xml = xmltodict.parse(self.body)
+        config = parsed_xml["RequestPaymentConfiguration"]
+        return config["Payer"]
 
     def _replication_config_from_xml(self, xml: str) -> dict[str, Any]:
         parsed_xml = xmltodict.parse(xml, dict_constructor=dict)
