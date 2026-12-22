@@ -3745,3 +3745,139 @@ def test_invalid_range_request_on_presigned_url(bucket_name=None):
     assert "<Message>The requested range is not satisfiable</Message>" in resp.text
     assert "<RangeRequested>bytes=0-0</RangeRequested>" in resp.text
     assert "<ActualObjectSize>0</ActualObjectSize>" in resp.text
+
+
+@mock_aws
+def test_delete_object_in_suspended_bucket_adds_null_delete_marker():
+    s3_client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    s3_client.create_bucket(Bucket="mybucket")
+    enable_versioning("mybucket", s3_client)
+    version_id = s3_client.put_object(Bucket="mybucket", Key="k", Body=b"v1")[
+        "VersionId"
+    ]
+    s3_client.put_bucket_versioning(
+        Bucket="mybucket", VersioningConfiguration={"Status": "Suspended"}
+    )
+
+    resp = s3_client.delete_object(Bucket="mybucket", Key="k")
+
+    assert resp["DeleteMarker"] is True
+    assert resp["VersionId"] == "null"
+    versions = s3_client.list_object_versions(Bucket="mybucket")
+    assert [v["VersionId"] for v in versions["Versions"]] == [version_id]
+    assert [m["VersionId"] for m in versions["DeleteMarkers"]] == ["null"]
+    assert versions["DeleteMarkers"][0]["IsLatest"] is True
+    with pytest.raises(ClientError) as exc:
+        s3_client.get_object(Bucket="mybucket", Key="k")
+    assert exc.value.response["Error"]["Code"] == "NoSuchKey"
+
+
+@mock_aws
+def test_delete_object_with_version_id_in_suspended_bucket_removes_only_that_version():
+    s3_client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    s3_client.create_bucket(Bucket="mybucket")
+    enable_versioning("mybucket", s3_client)
+    ids = [
+        s3_client.put_object(Bucket="mybucket", Key="k", Body=b"v")["VersionId"]
+        for _ in range(2)
+    ]
+    s3_client.put_bucket_versioning(
+        Bucket="mybucket", VersioningConfiguration={"Status": "Suspended"}
+    )
+
+    s3_client.delete_object(Bucket="mybucket", Key="k", VersionId=ids[0])
+
+    versions = s3_client.list_object_versions(Bucket="mybucket")
+    assert [v["VersionId"] for v in versions["Versions"]] == [ids[1]]
+    assert "DeleteMarkers" not in versions
+
+
+@mock_aws
+def test_delete_objects_in_suspended_bucket_adds_null_delete_marker():
+    s3_client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    s3_client.create_bucket(Bucket="mybucket")
+    enable_versioning("mybucket", s3_client)
+    version_id = s3_client.put_object(Bucket="mybucket", Key="k", Body=b"v1")[
+        "VersionId"
+    ]
+    s3_client.put_bucket_versioning(
+        Bucket="mybucket", VersioningConfiguration={"Status": "Suspended"}
+    )
+
+    resp = s3_client.delete_objects(
+        Bucket="mybucket", Delete={"Objects": [{"Key": "k"}]}
+    )
+
+    assert resp["Deleted"][0]["DeleteMarker"] is True
+    assert resp["Deleted"][0]["DeleteMarkerVersionId"] == "null"
+    versions = s3_client.list_object_versions(Bucket="mybucket")
+    assert [v["VersionId"] for v in versions["Versions"]] == [version_id]
+
+
+@mock_aws
+def test_head_object_with_version_id_in_suspended_bucket():
+    s3_client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    s3_client.create_bucket(Bucket="mybucket")
+    s3_client.put_bucket_versioning(
+        Bucket="mybucket", VersioningConfiguration={"Status": "Suspended"}
+    )
+    s3_client.put_object(Bucket="mybucket", Key="k", Body=b"v1")
+
+    resp = s3_client.head_object(Bucket="mybucket", Key="k", VersionId="null")
+
+    assert resp["ResponseMetadata"]["HTTPStatusCode"] == 200
+
+
+@mock_aws
+def test_delete_object_removes_null_version_in_suspended_bucket():
+    s3_client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    s3_client.create_bucket(Bucket="mybucket")
+    s3_client.put_bucket_versioning(
+        Bucket="mybucket", VersioningConfiguration={"Status": "Suspended"}
+    )
+    s3_client.put_object(Bucket="mybucket", Key="k", Body=b"v1")
+
+    resp = s3_client.delete_object(Bucket="mybucket", Key="k")
+
+    assert resp["VersionId"] == "null"
+    versions = s3_client.list_object_versions(Bucket="mybucket")
+    assert "Versions" not in versions
+    assert [m["VersionId"] for m in versions["DeleteMarkers"]] == ["null"]
+
+
+@mock_aws
+@pytest.mark.parametrize(
+    "status,expected_id", [("Enabled", None), ("Suspended", "null")]
+)
+def test_delete_missing_key_in_versioned_bucket_adds_delete_marker(status, expected_id):
+    s3_client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    s3_client.create_bucket(Bucket="mybucket")
+    s3_client.put_bucket_versioning(
+        Bucket="mybucket", VersioningConfiguration={"Status": status}
+    )
+
+    resp = s3_client.delete_object(Bucket="mybucket", Key="missing")
+    bulk = s3_client.delete_objects(
+        Bucket="mybucket", Delete={"Objects": [{"Key": "missing2"}]}
+    )
+
+    assert resp["DeleteMarker"] is True
+    if expected_id:
+        assert resp["VersionId"] == expected_id
+    assert bulk["Deleted"][0]["DeleteMarker"] is True
+    markers = s3_client.list_object_versions(Bucket="mybucket")["DeleteMarkers"]
+    assert sorted(m["Key"] for m in markers) == ["missing", "missing2"]
+    assert all(m["IsLatest"] for m in markers)
+
+
+@mock_aws
+def test_head_object_with_null_version_id_on_never_versioned_bucket():
+    s3_client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    s3_client.create_bucket(Bucket="mybucket")
+    s3_client.put_object(Bucket="mybucket", Key="k", Body=b"v1")
+
+    get = s3_client.get_object(Bucket="mybucket", Key="k", VersionId="null")
+    head = s3_client.head_object(Bucket="mybucket", Key="k", VersionId="null")
+
+    assert get["ResponseMetadata"]["HTTPStatusCode"] == 200
+    assert head["ResponseMetadata"]["HTTPStatusCode"] == 200

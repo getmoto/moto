@@ -581,3 +581,169 @@ def test_put_object_lock_with_versions():
     time.sleep(seconds_lock)
     s3_client.delete_object(Bucket=bucket_name, Key=key_name, VersionId=version_id_1)
     s3_client.delete_bucket(Bucket=bucket_name)
+
+
+def _lock_bucket(s3_client, bucket_name="lock-bucket"):
+    s3_client.create_bucket(Bucket=bucket_name, ObjectLockEnabledForBucket=True)
+    return bucket_name
+
+
+@mock_aws
+@pytest.mark.parametrize("bypass", [False, None])
+def test_delete_object_version_with_governance_lock_requires_bypass_true(bypass):
+    s3_client = boto3.client("s3", DEFAULT_REGION_NAME)
+    bucket = _lock_bucket(s3_client)
+    until = utcnow() + datetime.timedelta(days=1)
+    version_id = s3_client.put_object(
+        Bucket=bucket,
+        Key="k",
+        Body=b"x",
+        ObjectLockMode="GOVERNANCE",
+        ObjectLockRetainUntilDate=until,
+    )["VersionId"]
+
+    kwargs = {} if bypass is None else {"BypassGovernanceRetention": bypass}
+    with pytest.raises(ClientError) as exc:
+        s3_client.delete_object(Bucket=bucket, Key="k", VersionId=version_id, **kwargs)
+    assert exc.value.response["Error"]["Code"] == "AccessDenied"
+
+    s3_client.delete_object(
+        Bucket=bucket, Key="k", VersionId=version_id, BypassGovernanceRetention=True
+    )
+
+
+@mock_aws
+def test_put_object_retention_compliance_cannot_be_shortened_or_downgraded():
+    s3_client = boto3.client("s3", DEFAULT_REGION_NAME)
+    bucket = _lock_bucket(s3_client)
+    until = utcnow() + datetime.timedelta(days=10)
+    version_id = s3_client.put_object(
+        Bucket=bucket,
+        Key="k",
+        Body=b"x",
+        ObjectLockMode="COMPLIANCE",
+        ObjectLockRetainUntilDate=until,
+    )["VersionId"]
+
+    attempts = [
+        {"Mode": "COMPLIANCE", "RetainUntilDate": until - datetime.timedelta(days=5)},
+        {"Mode": "GOVERNANCE", "RetainUntilDate": until + datetime.timedelta(days=5)},
+    ]
+    for retention in attempts:
+        with pytest.raises(ClientError) as exc:
+            s3_client.put_object_retention(
+                Bucket=bucket, Key="k", VersionId=version_id, Retention=retention
+            )
+        assert exc.value.response["Error"]["Code"] == "AccessDenied"
+        with pytest.raises(ClientError) as exc:
+            s3_client.put_object_retention(
+                Bucket=bucket,
+                Key="k",
+                VersionId=version_id,
+                Retention=retention,
+                BypassGovernanceRetention=True,
+            )
+        assert exc.value.response["Error"]["Code"] == "AccessDenied"
+
+    longer = until + datetime.timedelta(days=5)
+    s3_client.put_object_retention(
+        Bucket=bucket,
+        Key="k",
+        VersionId=version_id,
+        Retention={"Mode": "COMPLIANCE", "RetainUntilDate": longer},
+    )
+    resp = s3_client.head_object(Bucket=bucket, Key="k", VersionId=version_id)
+    assert resp["ObjectLockMode"] == "COMPLIANCE"
+
+    with pytest.raises(ClientError) as exc:
+        s3_client.delete_object(Bucket=bucket, Key="k", VersionId=version_id)
+    assert exc.value.response["Error"]["Code"] == "AccessDenied"
+
+
+@mock_aws
+def test_put_object_retention_governance_shortening_requires_bypass():
+    s3_client = boto3.client("s3", DEFAULT_REGION_NAME)
+    bucket = _lock_bucket(s3_client)
+    until = utcnow() + datetime.timedelta(days=10)
+    version_id = s3_client.put_object(
+        Bucket=bucket,
+        Key="k",
+        Body=b"x",
+        ObjectLockMode="GOVERNANCE",
+        ObjectLockRetainUntilDate=until,
+    )["VersionId"]
+    shorter = {
+        "Mode": "GOVERNANCE",
+        "RetainUntilDate": until - datetime.timedelta(days=5),
+    }
+
+    with pytest.raises(ClientError) as exc:
+        s3_client.put_object_retention(
+            Bucket=bucket, Key="k", VersionId=version_id, Retention=shorter
+        )
+    assert exc.value.response["Error"]["Code"] == "AccessDenied"
+
+    s3_client.put_object_retention(
+        Bucket=bucket,
+        Key="k",
+        VersionId=version_id,
+        Retention=shorter,
+        BypassGovernanceRetention=True,
+    )
+
+    longer = {"Mode": "GOVERNANCE", "RetainUntilDate": until + datetime.timedelta(1)}
+    s3_client.put_object_retention(
+        Bucket=bucket, Key="k", VersionId=version_id, Retention=longer
+    )
+
+
+@mock_aws
+def test_put_bucket_versioning_suspended_rejected_on_object_lock_bucket():
+    s3_client = boto3.client("s3", DEFAULT_REGION_NAME)
+    bucket = _lock_bucket(s3_client)
+
+    with pytest.raises(ClientError) as exc:
+        s3_client.put_bucket_versioning(
+            Bucket=bucket, VersioningConfiguration={"Status": "Suspended"}
+        )
+    assert exc.value.response["Error"]["Code"] == "InvalidBucketState"
+    assert s3_client.get_bucket_versioning(Bucket=bucket)["Status"] == "Enabled"
+
+    s3_client.put_bucket_versioning(
+        Bucket=bucket, VersioningConfiguration={"Status": "Enabled"}
+    )
+
+
+@mock_aws
+def test_put_object_with_legal_hold_still_gets_bucket_default_retention():
+    s3_client = boto3.client("s3", DEFAULT_REGION_NAME)
+    bucket = _lock_bucket(s3_client)
+    s3_client.put_object_lock_configuration(
+        Bucket=bucket,
+        ObjectLockConfiguration={
+            "ObjectLockEnabled": "Enabled",
+            "Rule": {"DefaultRetention": {"Mode": "GOVERNANCE", "Days": 1}},
+        },
+    )
+
+    s3_client.put_object(
+        Bucket=bucket, Key="k", Body=b"x", ObjectLockLegalHoldStatus="ON"
+    )
+
+    resp = s3_client.head_object(Bucket=bucket, Key="k")
+    assert resp["ObjectLockLegalHoldStatus"] == "ON"
+    assert resp["ObjectLockMode"] == "GOVERNANCE"
+    assert "ObjectLockRetainUntilDate" in resp
+
+
+@mock_aws
+def test_delete_version_with_lock_mode_but_no_retain_until_date():
+    s3_client = boto3.client("s3", DEFAULT_REGION_NAME)
+    bucket = _lock_bucket(s3_client)
+    version_id = s3_client.put_object(
+        Bucket=bucket, Key="k", Body=b"x", ObjectLockMode="GOVERNANCE"
+    )["VersionId"]
+
+    s3_client.delete_object(Bucket=bucket, Key="k", VersionId=version_id)
+
+    assert "Versions" not in s3_client.list_object_versions(Bucket=bucket)
