@@ -21,3 +21,13 @@ class QueryStillRunning(InvalidRequestException):
 
 class QueryExecutionNotFound(InvalidRequestException):
     message = "QueryExecution {exec_id} was not found"
+
+
+class NamedQueryNotFound(InvalidRequestException):
+    message = "NamedQuery: {query_id} does not exist"
+    AthenaErrorCode = "NAMED_QUERY_NOT_FOUND"
+
+
+class PreparedStatementNotFound(AthenaException):
+    code = "ResourceNotFoundException"
+    message = "No Prepared Statement with statement name {statement_name} exists in WorkGroup {work_group}"

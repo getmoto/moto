@@ -719,3 +719,34 @@ def test_stop_query_execution_unknown_id():
     err = exc.value.response["Error"]
     assert err["Code"] == "InvalidRequestException"
     assert err["Message"] == "QueryExecution 1 was not found"
+
+
+@mock_aws
+def test_get_named_query_unknown_id():
+    client = boto3.client("athena", region_name="us-east-1")
+
+    with pytest.raises(ClientError) as exc:
+        client.get_named_query(NamedQueryId="unknown-id")
+
+    err = exc.value.response["Error"]
+    assert err["Code"] == "InvalidRequestException"
+    assert err["Message"] == "NamedQuery: unknown-id does not exist"
+    assert exc.value.response["AthenaErrorCode"] == "NAMED_QUERY_NOT_FOUND"
+
+
+@mock_aws
+def test_get_prepared_statement_unknown_name():
+    client = boto3.client("athena", region_name="us-east-1")
+    create_basic_workgroup(client=client, name="athena_workgroup")
+
+    with pytest.raises(ClientError) as exc:
+        client.get_prepared_statement(
+            StatementName="unknown_stmt", WorkGroup="athena_workgroup"
+        )
+
+    err = exc.value.response["Error"]
+    assert err["Code"] == "ResourceNotFoundException"
+    assert (
+        err["Message"]
+        == "No Prepared Statement with statement name unknown_stmt exists in WorkGroup athena_workgroup"
+    )
