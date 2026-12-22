@@ -587,6 +587,21 @@ class AthenaBackend(BaseBackend, TaggableResourcesMixin):
         self.tagger.tag_resource(data_catalog.arn, tags)
         return data_catalog
 
+    def delete_data_catalog(
+        self, name: str, delete_catalog_only: bool
+    ) -> dict[str, str]:
+        catalog = self.data_catalogs.get(name)
+        details = self.get_data_catalog(name)
+        if catalog is None or details is None:
+            raise InvalidRequestException(f"DataCatalog {name} does not exist")
+        if delete_catalog_only and catalog.type != "FEDERATED":
+            raise InvalidRequestException(
+                "DeleteCatalogOnly is only supported for federated data catalogs"
+            )
+        del self.data_catalogs[name]
+        self.tagger.delete_all_tags_for_resource(catalog.arn)
+        return details
+
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_named_queries(self, work_group: str) -> list[str]:
         named_query_ids = [

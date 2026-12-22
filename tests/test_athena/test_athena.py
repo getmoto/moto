@@ -477,6 +477,34 @@ def test_create_and_get_data_catalog():
 
 
 @mock_aws
+def test_delete_data_catalog():
+    client = boto3.client("athena", region_name="us-east-1")
+    name = "test_catalog"
+    arn = f"arn:aws:athena:us-east-1:{DEFAULT_ACCOUNT_ID}:datacatalog/{name}"
+    client.create_data_catalog(
+        Name=name, Type="GLUE", Tags=[{"Key": "previous", "Value": "tag"}]
+    )
+    catalog = client.get_data_catalog(Name=name)["DataCatalog"]
+
+    with pytest.raises(ClientError) as exc:
+        client.delete_data_catalog(Name=name, DeleteCatalogOnly=True)
+    assert exc.value.response["Error"]["Code"] == "InvalidRequestException"
+
+    assert client.delete_data_catalog(Name=name)["DataCatalog"] == catalog
+    assert not any(
+        entry["CatalogName"] == name
+        for entry in client.list_data_catalogs()["DataCatalogsSummary"]
+    )
+    with pytest.raises(ClientError) as exc:
+        client.delete_data_catalog(Name=name)
+    assert exc.value.response["Error"]["Code"] == "InvalidRequestException"
+
+    new_tags = [{"Key": "current", "Value": "tag"}]
+    client.create_data_catalog(Name=name, Type="GLUE", Tags=new_tags)
+    assert client.list_tags_for_resource(ResourceARN=arn)["Tags"] == new_tags
+
+
+@mock_aws
 def test_get_query_results():
     client = boto3.client("athena", region_name="us-east-1")
 

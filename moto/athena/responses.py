@@ -206,6 +206,12 @@ class AthenaResponse(BaseResponse):
         name = self._get_param("Name")
         return ActionResult({"DataCatalog": self.athena_backend.get_data_catalog(name)})
 
+    def delete_data_catalog(self) -> ActionResult:
+        name = self._get_param("Name")
+        delete_catalog_only = self._get_param("DeleteCatalogOnly", False)
+        catalog = self.athena_backend.delete_data_catalog(name, delete_catalog_only)
+        return ActionResult({"DataCatalog": catalog})
+
     def get_database(self) -> ActionResult:
         catalog_name = self._get_param("CatalogName")
         database_name = self._get_param("DatabaseName")
