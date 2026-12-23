@@ -383,7 +383,7 @@ def _import_backend(
     return getattr(module, backends_name)
 
 
-@overload
+@overload  # type: ignore[performance-limit]
 def get_backend(
     name: "Literal['acm']",
 ) -> "BackendDict[AWSCertificateManagerBackend]": ...
