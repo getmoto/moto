@@ -80,7 +80,7 @@ The following attributes are not yet returned: DeleteMarker, RequestCharged, Obj
 
 - [X] get_object_legal_hold
 - [X] get_object_lock_configuration
-- [ ] get_object_retention
+- [X] get_object_retention
 - [X] get_object_tagging
 - [ ] get_object_torrent
 - [ ] get_part
