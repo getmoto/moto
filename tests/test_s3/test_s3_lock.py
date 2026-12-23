@@ -57,6 +57,229 @@ def test_put_object_lock_misconfiguration(bucket_name=None):
     assert err["Code"] == "MalformedXML"
 
 
+def _create_locked_bucket(s3_client, default_rule=None):
+    bucket_name = str(uuid4())
+    s3_client.create_bucket(Bucket=bucket_name, ObjectLockEnabledForBucket=True)
+    if default_rule:
+        s3_client.put_object_lock_configuration(
+            Bucket=bucket_name,
+            ObjectLockConfiguration={
+                "ObjectLockEnabled": "Enabled",
+                "Rule": {"DefaultRetention": default_rule},
+            },
+        )
+    return bucket_name
+
+
+def _multipart_upload(s3_client, bucket_name, **kwargs):
+    upload_id = s3_client.create_multipart_upload(
+        Bucket=bucket_name, Key="key", **kwargs
+    )["UploadId"]
+    etag = s3_client.upload_part(
+        Bucket=bucket_name, Key="key", UploadId=upload_id, PartNumber=1, Body=b"data"
+    )["ETag"]
+    s3_client.complete_multipart_upload(
+        Bucket=bucket_name,
+        Key="key",
+        UploadId=upload_id,
+        MultipartUpload={"Parts": [{"ETag": etag, "PartNumber": 1}]},
+    )
+    return s3_client.head_object(Bucket=bucket_name, Key="key")
+
+
+@mock_aws
+def test_multipart_upload_gets_default_retention():
+    s3_client = boto3.client("s3", DEFAULT_REGION_NAME)
+    bucket_name = _create_locked_bucket(s3_client, {"Mode": "COMPLIANCE", "Days": 1})
+
+    head = _multipart_upload(s3_client, bucket_name)
+
+    assert head["ObjectLockMode"] == "COMPLIANCE"
+    assert "ObjectLockRetainUntilDate" in head
+    with pytest.raises(ClientError) as exc:
+        s3_client.delete_object(
+            Bucket=bucket_name, Key="key", VersionId=head["VersionId"]
+        )
+    assert exc.value.response["Error"]["Code"] == "AccessDenied"
+
+
+@mock_aws
+def test_multipart_upload_keeps_object_lock_parameters():
+    s3_client = boto3.client("s3", DEFAULT_REGION_NAME)
+    bucket_name = _create_locked_bucket(s3_client, {"Mode": "GOVERNANCE", "Days": 1})
+    until = utcnow().replace(microsecond=0) + datetime.timedelta(days=5)
+
+    head = _multipart_upload(
+        s3_client,
+        bucket_name,
+        ObjectLockMode="COMPLIANCE",
+        ObjectLockRetainUntilDate=until,
+        ObjectLockLegalHoldStatus="ON",
+    )
+
+    assert head["ObjectLockMode"] == "COMPLIANCE"
+    assert head["ObjectLockRetainUntilDate"].replace(tzinfo=None) == until.replace(
+        tzinfo=None
+    )
+    assert head["ObjectLockLegalHoldStatus"] == "ON"
+
+
+@mock_aws
+def test_multipart_upload_with_legal_hold_locks_like_put_object():
+    s3_client = boto3.client("s3", DEFAULT_REGION_NAME)
+    bucket_name = _create_locked_bucket(s3_client, {"Mode": "GOVERNANCE", "Days": 1})
+    s3_client.put_object(
+        Bucket=bucket_name, Key="put", Body=b"data", ObjectLockLegalHoldStatus="ON"
+    )
+    put = s3_client.head_object(Bucket=bucket_name, Key="put")
+
+    head = _multipart_upload(s3_client, bucket_name, ObjectLockLegalHoldStatus="ON")
+
+    assert head["ObjectLockLegalHoldStatus"] == put["ObjectLockLegalHoldStatus"]
+    assert head.get("ObjectLockMode") == put.get("ObjectLockMode")
+
+
+@mock_aws
+def test_multipart_upload_with_object_lock_on_unlocked_bucket():
+    s3_client = boto3.client("s3", DEFAULT_REGION_NAME)
+    bucket_name = str(uuid4())
+    s3_client.create_bucket(Bucket=bucket_name)
+
+    with pytest.raises(ClientError) as exc:
+        s3_client.create_multipart_upload(
+            Bucket=bucket_name, Key="key", ObjectLockLegalHoldStatus="ON"
+        )
+    assert exc.value.response["Error"]["Code"] == "InvalidRequest"
+
+
+@mock_aws
+@pytest.mark.parametrize("explicit", [True, False], ids=["explicit", "default"])
+def test_copy_object_into_locked_bucket(explicit):
+    s3_client = boto3.client("s3", DEFAULT_REGION_NAME)
+    rule = None if explicit else {"Mode": "GOVERNANCE", "Days": 1}
+    bucket_name = _create_locked_bucket(s3_client, rule)
+    source = str(uuid4())
+    s3_client.create_bucket(Bucket=source)
+    s3_client.put_object(Bucket=source, Key="key", Body=b"data")
+    kwargs = {}
+    if explicit:
+        kwargs["ObjectLockMode"] = "GOVERNANCE"
+        kwargs["ObjectLockRetainUntilDate"] = utcnow() + datetime.timedelta(days=1)
+
+    s3_client.copy_object(
+        Bucket=bucket_name,
+        Key="key",
+        CopySource={"Bucket": source, "Key": "key"},
+        **kwargs,
+    )
+
+    head = s3_client.head_object(Bucket=bucket_name, Key="key")
+    assert head["ObjectLockMode"] == "GOVERNANCE"
+    assert "ObjectLockRetainUntilDate" in head
+
+
+@mock_aws
+def test_change_default_retention_on_bucket_with_objects():
+    s3_client = boto3.client("s3", DEFAULT_REGION_NAME)
+    bucket_name = _create_locked_bucket(s3_client)
+    s3_client.put_object(Bucket=bucket_name, Key="key", Body=b"data")
+
+    s3_client.put_object_lock_configuration(
+        Bucket=bucket_name,
+        ObjectLockConfiguration={
+            "ObjectLockEnabled": "Enabled",
+            "Rule": {"DefaultRetention": {"Mode": "GOVERNANCE", "Days": 1}},
+        },
+    )
+
+    config = s3_client.get_object_lock_configuration(Bucket=bucket_name)
+    rule = config["ObjectLockConfiguration"]["Rule"]["DefaultRetention"]
+    assert rule["Mode"] == "GOVERNANCE"
+
+
+@mock_aws
+def test_enable_object_lock_on_bucket_with_objects():
+    s3_client = boto3.client("s3", DEFAULT_REGION_NAME)
+    bucket_name = str(uuid4())
+    s3_client.create_bucket(Bucket=bucket_name)
+    enable_versioning(bucket_name, s3_client)
+    s3_client.put_object(Bucket=bucket_name, Key="key", Body=b"data")
+
+    s3_client.put_object_lock_configuration(
+        Bucket=bucket_name,
+        ObjectLockConfiguration={"ObjectLockEnabled": "Enabled"},
+    )
+
+    config = s3_client.get_object_lock_configuration(Bucket=bucket_name)
+    assert config["ObjectLockConfiguration"]["ObjectLockEnabled"] == "Enabled"
+
+
+@mock_aws
+@pytest.mark.parametrize(
+    "operation,kwargs",
+    [
+        (
+            "put_object_retention",
+            {
+                "Retention": {
+                    "Mode": "GOVERNANCE",
+                    "RetainUntilDate": datetime.datetime(2100, 1, 1),
+                }
+            },
+        ),
+        ("put_object_legal_hold", {"LegalHold": {"Status": "ON"}}),
+        ("delete_object_tagging", {}),
+    ],
+)
+def test_object_subresource_on_missing_object(operation, kwargs):
+    s3_client = boto3.client("s3", DEFAULT_REGION_NAME)
+    bucket_name = _create_locked_bucket(s3_client)
+    call = getattr(s3_client, operation)
+
+    with pytest.raises(ClientError) as exc:
+        call(Bucket=bucket_name, Key="key", **kwargs)
+    assert exc.value.response["Error"]["Code"] == "NoSuchKey"
+
+    s3_client.put_object(Bucket=bucket_name, Key="key", Body=b"data")
+    with pytest.raises(ClientError) as exc:
+        call(Bucket=bucket_name, Key="key", VersionId="unknown", **kwargs)
+    assert exc.value.response["Error"]["Code"] == "NoSuchVersion"
+
+    s3_client.delete_object(Bucket=bucket_name, Key="key")
+    with pytest.raises(ClientError) as exc:
+        call(Bucket=bucket_name, Key="key", **kwargs)
+    assert exc.value.response["Error"]["Code"] == "MethodNotAllowed"
+
+
+@mock_aws
+@pytest.mark.parametrize(
+    "default_rule",
+    [
+        {"Mode": "BOGUS", "Days": 1},
+        {"Mode": "GOVERNANCE"},
+    ],
+    ids=["unknown-mode", "no-period"],
+)
+def test_invalid_default_retention(default_rule):
+    s3_client = boto3.client("s3", DEFAULT_REGION_NAME)
+
+    with pytest.raises(ClientError) as exc:
+        _create_locked_bucket(s3_client, default_rule)
+    assert exc.value.response["Error"]["Code"] == "MalformedXML"
+
+
+@mock_aws
+@pytest.mark.parametrize("unit", ["Days", "Years"])
+def test_get_default_retention_returns_only_the_configured_period(unit):
+    s3_client = boto3.client("s3", DEFAULT_REGION_NAME)
+    default_rule = {"Mode": "GOVERNANCE", unit: 1}
+    bucket_name = _create_locked_bucket(s3_client, default_rule)
+
+    config = s3_client.get_object_lock_configuration(Bucket=bucket_name)
+
+    assert config["ObjectLockConfiguration"]["Rule"]["DefaultRetention"] == default_rule
+
+
 @s3_aws_verified
 @pytest.mark.aws_verified
 @pytest.mark.parametrize(

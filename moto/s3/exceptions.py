@@ -447,11 +447,6 @@ class MissingUploadObjectWithObjectLockHeaders(S3ClientError):
         )
 
 
-class BucketNeedsToBeNew(S3ClientError):
-    def __init__(self) -> None:
-        super().__init__("InvalidBucket", "Bucket needs to be empty")
-
-
 class CopyObjectMustChangeSomething(S3ClientError):
     def __init__(self) -> None:
         super().__init__(
