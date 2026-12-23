@@ -412,6 +412,79 @@ def test_bucket_policy_principal():
     )
 
 
+LOG_BUCKET = "my-log-bucket"
+ALLOW_LOG_DELIVERY = {
+    "Effect": "Allow",
+    "Principal": {"Service": "logging.s3.amazonaws.com"},
+    "Action": "s3:PutObject",
+    "Resource": f"arn:aws:s3:::{LOG_BUCKET}/logs/*",
+}
+DENY_INSECURE_TRANSPORT = {
+    "Effect": "Deny",
+    "Principal": "*",
+    "Action": "s3:*",
+    "Resource": [f"arn:aws:s3:::{LOG_BUCKET}", f"arn:aws:s3:::{LOG_BUCKET}/*"],
+    "Condition": {"Bool": {"aws:SecureTransport": "false"}},
+}
+
+
+@pytest.mark.parametrize(
+    "statement,allowed",
+    [
+        pytest.param(
+            [DENY_INSECURE_TRANSPORT, ALLOW_LOG_DELIVERY], True, id="star-principal"
+        ),
+        pytest.param([DENY_INSECURE_TRANSPORT], False, id="only-star-principal"),
+        pytest.param(
+            [{**ALLOW_LOG_DELIVERY, "Resource": [ALLOW_LOG_DELIVERY["Resource"]]}],
+            True,
+            id="resource-list",
+        ),
+        pytest.param(
+            [{**ALLOW_LOG_DELIVERY, "Resource": ["arn:aws:s3:::other/*"]}],
+            False,
+            id="resource-list-without-match",
+        ),
+        pytest.param(
+            [
+                {
+                    **ALLOW_LOG_DELIVERY,
+                    "Principal": {"Service": ["logging.s3.amazonaws.com"]},
+                }
+            ],
+            True,
+            id="service-list",
+        ),
+        pytest.param(ALLOW_LOG_DELIVERY, True, id="single-statement"),
+    ],
+)
+@mock_aws
+def test_put_bucket_logging_with_valid_policy_forms(statement, allowed):
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    client.create_bucket(Bucket="my-src-bucket")
+    client.create_bucket(Bucket=LOG_BUCKET)
+    client.put_bucket_policy(
+        Bucket=LOG_BUCKET,
+        Policy=json.dumps({"Version": "2012-10-17", "Statement": statement}),
+    )
+    logging_status = {
+        "LoggingEnabled": {"TargetBucket": LOG_BUCKET, "TargetPrefix": "logs/"}
+    }
+
+    if allowed:
+        client.put_bucket_logging(
+            Bucket="my-src-bucket", BucketLoggingStatus=logging_status
+        )
+        result = client.get_bucket_logging(Bucket="my-src-bucket")
+        assert result["LoggingEnabled"]["TargetBucket"] == LOG_BUCKET
+    else:
+        with pytest.raises(ClientError) as err:
+            client.put_bucket_logging(
+                Bucket="my-src-bucket", BucketLoggingStatus=logging_status
+            )
+        assert err.value.response["Error"]["Code"] == "InvalidTargetBucketForLogging"
+
+
 @mock_aws
 def test_bucket_policy_effect():
     if not settings.TEST_DECORATOR_MODE:
