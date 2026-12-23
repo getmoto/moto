@@ -64,6 +64,41 @@ class AgentsforBedrockResponse(BaseResponse):
         )
         return ActionResult({"agentId": agent_id, "agentStatus": agent_status})
 
+    def update_agent(self) -> ActionResult:
+        agent_id = self._get_param("agentId")
+        agent_name = self._get_param("agentName")
+        agent_resource_role_arn = self._get_param("agentResourceRoleArn")
+        foundation_model = self._get_param("foundationModel")
+        instruction = self._get_param("instruction")
+        description = self._get_param("description")
+        idle_session_ttl_in_seconds = self._get_param("idleSessionTTLInSeconds")
+        customer_encryption_key_arn = self._get_param("customerEncryptionKeyArn")
+        prompt_override_configuration = self._get_param("promptOverrideConfiguration")
+        agent = self.bedrockagent_backend.update_agent(
+            agent_id=agent_id,
+            agent_name=agent_name,
+            agent_resource_role_arn=agent_resource_role_arn,
+            foundation_model=foundation_model,
+            instruction=instruction,
+            description=description,
+            idle_session_ttl_in_seconds=idle_session_ttl_in_seconds,
+            customer_encryption_key_arn=customer_encryption_key_arn,
+            prompt_override_configuration=prompt_override_configuration,
+        )
+        return ActionResult({"agent": agent})
+
+    def prepare_agent(self) -> ActionResult:
+        agent_id = self._get_param("agentId")
+        agent = self.bedrockagent_backend.prepare_agent(agent_id=agent_id)
+        return ActionResult(
+            {
+                "agentId": agent.agent_id,
+                "agentStatus": agent.agent_status,
+                "agentVersion": agent.agent_version,
+                "preparedAt": agent.prepared_at,
+            }
+        )
+
     def create_knowledge_base(self) -> ActionResult:
         client_token = self._get_param("clientToken")
         name = self._get_param("name")
