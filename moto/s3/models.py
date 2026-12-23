@@ -1386,24 +1386,29 @@ class FakeBucket(CloudFormationModel):
         target_bucket_policy = target_bucket.policy
         if target_bucket_policy:
             target_bucket_policy_json = json.loads(target_bucket_policy.decode())
-            for stmt in target_bucket_policy_json["Statement"]:
-                if (
-                    stmt.get("Principal", {}).get("Service")
-                    != LOGGING_SERVICE_PRINCIPAL
-                ):
+            bucket_arn = f"arn:{target_bucket.partition}:s3:::{target_bucket.name}"
+            allowed_resources = {
+                f"{bucket_arn}/{target_prefix if target_prefix else ''}*",
+                f"{bucket_arn}/*",
+                bucket_arn,
+            }
+
+            # Policy elements can be a single value or a list of values
+            def as_list(value: Any) -> list[Any]:
+                return value if isinstance(value, list) else [value]
+
+            for stmt in as_list(target_bucket_policy_json["Statement"]):
+                principal = stmt.get("Principal")
+                # Principal can also be the string "*"
+                if not isinstance(principal, dict):
+                    continue
+                if LOGGING_SERVICE_PRINCIPAL not in as_list(principal.get("Service")):
                     continue
                 if stmt.get("Effect", "") != "Allow":
                     continue
                 if "s3:PutObject" not in stmt.get("Action", []):
                     continue
-                if (
-                    stmt.get("Resource")
-                    != f"arn:{target_bucket.partition}:s3:::{target_bucket.name}/{target_prefix if target_prefix else ''}*"
-                    and stmt.get("Resource")
-                    != f"arn:{target_bucket.partition}:s3:::{target_bucket.name}/*"
-                    and stmt.get("Resource")
-                    != f"arn:{target_bucket.partition}:s3:::{target_bucket.name}"
-                ):
+                if allowed_resources.isdisjoint(as_list(stmt.get("Resource"))):
                     continue
                 return True
 
