@@ -131,6 +131,9 @@ if TYPE_CHECKING:
     from moto.resourcegroupstaggingapi.models import ResourceGroupsTaggingAPIBackend
     from moto.route53.models import Route53Backend
     from moto.route53domains.models import Route53DomainsBackend
+    from moto.route53recoverycontrolconfig.models import (
+        Route53RecoveryControlConfigBackend,
+    )
     from moto.route53resolver.models import Route53ResolverBackend
     from moto.s3.models import S3Backend
     from moto.s3control.models import S3ControlBackend
@@ -330,6 +333,7 @@ SERVICE_NAMES = Union[
     "Literal['resource-groups']",
     "Literal['resourcegroupstaggingapi']",
     "Literal['route53']",
+    "Literal['route53-recovery-control-config']",
     "Literal['route53resolver']",
     "Literal['route53domains']",
     "Literal['s3']",
@@ -728,6 +732,10 @@ def get_backend(
 ) -> "BackendDict[ResourceGroupsTaggingAPIBackend]": ...
 @overload
 def get_backend(name: "Literal['route53']") -> "BackendDict[Route53Backend]": ...
+@overload
+def get_backend(
+    name: "Literal['route53-recovery-control-config']",
+) -> "BackendDict[Route53RecoveryControlConfigBackend]": ...
 @overload
 def get_backend(
     name: "Literal['route53resolver']",
