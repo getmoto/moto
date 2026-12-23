@@ -1513,13 +1513,12 @@ class S3Response(BaseResponse):
             "ObjectLockEnabled": "Enabled" if lock_enabled else "Disabled",
         }
         if mode:
-            config["Rule"] = {
-                "DefaultRetention": {
-                    "Mode": mode,
-                    "Days": days,
-                    "Years": years,
-                },
-            }
+            retention: dict[str, Any] = {"Mode": mode}
+            if days:
+                retention["Days"] = days
+            if years:
+                retention["Years"] = years
+            config["Rule"] = {"DefaultRetention": retention}
         self.data["Action"] = "GetObjectLockConfiguration"
         return self.serialized(ActionResult({"ObjectLockConfiguration": config}))
 
@@ -2305,19 +2304,21 @@ class S3Response(BaseResponse):
         lock_mode = self.headers.get("x-amz-object-lock-mode")
         lock_until = self.headers.get("x-amz-object-lock-retain-until-date", None)
         legal_hold = self.headers.get("x-amz-object-lock-legal-hold")
+        # CopyObject has no request body, so there is nothing to checksum
+        missing_checksum = not (
+            "x-amz-copy-source" in self.headers
+            or self.headers.get("Content-Md5")
+            or self.headers.get("x-amz-sdk-checksum-algorithm")
+        )
 
         if lock_mode or lock_until or legal_hold == "ON":
-            if not self.headers.get("Content-Md5") and not self.headers.get(
-                "x-amz-sdk-checksum-algorithm"
-            ):
+            if missing_checksum:
                 raise MissingUploadObjectWithObjectLockHeaders
             if not lock_enabled:
                 raise LockNotEnabled
 
         elif lock_enabled and bucket.has_default_lock:
-            if not self.headers.get("Content-Md5") and not self.headers.get(
-                "x-amz-sdk-checksum-algorithm"
-            ):
+            if missing_checksum:
                 raise MissingUploadObjectWithObjectLockHeaders
 
         if "retention" in query:
@@ -2568,19 +2569,25 @@ class S3Response(BaseResponse):
             lock_mode = bucket.default_lock_mode
         return legal_hold, lock_mode, lock_until
 
-    def put_object_tagging(self) -> TYPE_RESPONSE:
-        key_name = self.parse_key_name()
-        version_id = self._get_param("versionId")
-        key_to_tag = self.backend.get_object(
+    def _get_existing_key(
+        self, key_name: str, version_id: str | None, method: str
+    ) -> FakeKey:
+        key = self.backend.get_object(
             self.bucket_name, key_name, version_id=version_id, return_delete_marker=True
         )
 
-        if isinstance(key_to_tag, FakeDeleteMarker):
-            raise MethodNotAllowed(method="PUT", resource_type="DeleteMarker")
-        elif key_to_tag is None and version_id is None:
+        if isinstance(key, FakeDeleteMarker):
+            raise MethodNotAllowed(method=method, resource_type="DeleteMarker")
+        elif key is None and version_id is None:
             raise MissingKey(key=key_name)
-        elif key_to_tag is None:
+        elif key is None:
             raise MissingVersion(key=key_name, version_id=version_id)
+        return key
+
+    def put_object_tagging(self) -> TYPE_RESPONSE:
+        key_name = self.parse_key_name()
+        version_id = self._get_param("versionId")
+        key_to_tag = self._get_existing_key(key_name, version_id, method="PUT")
 
         tagging = self._tagging_from_xml()
         self.backend.put_object_tagging(key=key_to_tag, tags=tagging)
@@ -2609,6 +2616,7 @@ class S3Response(BaseResponse):
 
         if not lock_enabled:
             raise LockNotEnabled
+        self._get_existing_key(key_name, version_id, method="PUT")
         legal_hold_status = self._legal_hold_status_from_xml(self.body)
         self.backend.put_object_legal_hold(
             self.bucket_name, key_name, version_id, legal_hold_status
@@ -2626,6 +2634,7 @@ class S3Response(BaseResponse):
 
         if not lock_enabled:
             raise LockNotEnabled
+        self._get_existing_key(key_name, version_id, method="PUT")
         retention = self._mode_until_from_body()
         self.backend.put_object_retention(
             self.bucket_name, key_name, version_id=version_id, retention=retention
@@ -2838,10 +2847,15 @@ class S3Response(BaseResponse):
         if default_retention:
             default_retention = default_retention.get("DefaultRetention")
             mode = default_retention["Mode"]
+            if mode not in ("GOVERNANCE", "COMPLIANCE"):
+                raise MalformedXML
             days = int(default_retention.get("Days", 0))
             years = int(default_retention.get("Years", 0))
 
             if days and years:
+                raise MalformedXML
+            periods = ("Days", "Years")
+            if not any(period in default_retention for period in periods):
                 raise MalformedXML
             response_dict["mode"] = mode
             response_dict["days"] = days
@@ -3227,6 +3241,7 @@ class S3Response(BaseResponse):
     def delete_object_tagging(self) -> TYPE_RESPONSE:
         key_name = self.parse_key_name()
         version_id = self._get_param("versionId")
+        self._get_existing_key(key_name, version_id, method="DELETE")
         self.backend.delete_object_tagging(
             self.bucket_name, key_name, version_id=version_id
         )
@@ -3276,6 +3291,13 @@ class S3Response(BaseResponse):
             tagging = self._tagging_from_headers(request.headers)
             storage_type = request.headers.get("x-amz-storage-class", "STANDARD")
             acl = self._acl_from_headers(request.headers)
+            bucket = self.backend.get_bucket(bucket_name)
+            lock_enabled = bucket.object_lock_enabled
+            legal_hold, lock_mode, lock_until = self._get_lock_details(
+                bucket, lock_enabled
+            )
+            if (lock_mode or lock_until or legal_hold == "ON") and not lock_enabled:
+                raise LockNotEnabled
 
             multipart = self.backend.create_multipart_upload(
                 bucket_name,
@@ -3286,6 +3308,9 @@ class S3Response(BaseResponse):
                 acl,
                 encryption,
                 kms_key_id,
+                lock_mode=lock_mode,
+                lock_legal_status=legal_hold,
+                lock_until=lock_until,
             )
             if encryption:
                 response_headers["x-amz-server-side-encryption"] = encryption
