@@ -757,9 +757,7 @@ class S3Response(BaseResponse):
         if prefix and isinstance(prefix, bytes):
             prefix = prefix.decode("utf-8")
         delimiter = self.querystring.get("delimiter", [None])[0]
-        max_keys = int(
-            self.querystring.get("max-keys", [settings.get_s3_default_max_keys()])[0]
-        )
+        max_keys, page_size = self._get_max_keys()
         marker = self.querystring.get("marker", [None])[0]
         encoding_type = self.querystring.get("encoding-type", [None])[0]
 
@@ -773,7 +771,7 @@ class S3Response(BaseResponse):
             prefix=prefix,
             delimiter=delimiter,
             marker=marker,
-            max_keys=max_keys,
+            max_keys=page_size,
         )
 
         contents = [
@@ -810,6 +808,17 @@ class S3Response(BaseResponse):
         self.data["Action"] = "ListObjects"
         return self.serialized(ActionResult(result))
 
+    def _get_max_keys(self) -> tuple[int, int]:
+        """Return the MaxKeys value to echo and the page size to apply."""
+        requested = self.querystring.get("max-keys", [None])[0]
+        if requested is None:
+            default = settings.get_s3_default_max_keys()
+            return default, default
+        max_keys = int(requested)
+        if max_keys < 0:
+            raise InvalidMaxPartArgument("max-keys", 0, 2147483647)
+        return max_keys, min(max_keys, 1000)
+
     def list_objects_v2(self) -> TYPE_RESPONSE:
         bucket = self.backend.get_bucket(self.bucket_name)
 
@@ -824,9 +833,7 @@ class S3Response(BaseResponse):
         delimiter = self.querystring.get("delimiter", [None])[0]
 
         fetch_owner = self.querystring.get("fetch-owner", [False])[0]
-        max_keys = int(
-            self.querystring.get("max-keys", [settings.get_s3_default_max_keys()])[0]
-        )
+        max_keys, page_size = self._get_max_keys()
         start_after = self.querystring.get("start-after", [None])[0]
         encoding_type = self.querystring.get("encoding-type", [None])[0]
 
@@ -840,7 +847,7 @@ class S3Response(BaseResponse):
             delimiter=delimiter,
             continuation_token=continuation_token,
             start_after=start_after,
-            max_keys=max_keys,
+            max_keys=page_size,
         )
 
         result_keys, result_folders = self._split_truncated_keys(truncated_keys)
@@ -893,9 +900,7 @@ class S3Response(BaseResponse):
     def list_object_versions(self) -> TYPE_RESPONSE:
         delimiter = self.querystring.get("delimiter", [None])[0]
         key_marker = self.querystring.get("key-marker", [None])[0]
-        max_keys = int(
-            self.querystring.get("max-keys", [settings.get_s3_default_max_keys()])[0]
-        )
+        max_keys, page_size = self._get_max_keys()
         querystring = self._get_querystring(self.request, self.uri)
         prefix = querystring.get("prefix", [""])[0]
         version_id_marker = self.querystring.get("version-id-marker", [None])[0]
@@ -911,7 +916,7 @@ class S3Response(BaseResponse):
             self.bucket_name,
             delimiter=delimiter,
             key_marker=key_marker,
-            max_keys=max_keys,
+            max_keys=page_size,
             prefix=prefix,
             version_id_marker=version_id_marker,
         )

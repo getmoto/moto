@@ -50,6 +50,7 @@ from moto.s3.exceptions import (
     HeadOnDeleteMarker,
     InvalidBucketName,
     InvalidBucketState,
+    InvalidContinuationToken,
     InvalidNotificationDestination,
     InvalidNotificationEvent,
     InvalidObjectState,
@@ -2896,6 +2897,8 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
                 if continuation_token
                 else start_after
             )
+            if limit is None:
+                raise InvalidContinuationToken
             all_keys = self._get_results_from_token(all_keys, limit)
 
         truncated_keys, is_truncated, next_continuation_token = self._truncate_result(
