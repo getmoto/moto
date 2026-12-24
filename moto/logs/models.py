@@ -661,6 +661,48 @@ class LogGroup(CloudFormationModel):
         self.subscription_filters.pop(filter_name)
 
 
+class QueryDefinition(BaseModel):
+    def __init__(
+        self,
+        name: str,
+        query_string: str,
+        log_group_names: list[str] | None,
+        query_language: str | None,
+        parameters: list[dict[str, str]] | None,
+    ):
+        self.query_definition_id = str(mock_random.uuid4())
+        self.update(name, query_string, log_group_names, query_language, parameters)
+
+    def update(
+        self,
+        name: str,
+        query_string: str,
+        log_group_names: list[str] | None,
+        query_language: str | None,
+        parameters: list[dict[str, str]] | None,
+    ) -> None:
+        # AWS does not retain any of the existing values when updating
+        self.name = name
+        self.query_string = query_string
+        self.log_group_names = log_group_names or []
+        self.query_language = query_language or "CWLI"
+        self.parameters = parameters or []
+        self.last_modified = int(unix_time_millis())
+
+    def to_json(self) -> dict[str, Any]:
+        result: dict[str, Any] = {
+            "queryLanguage": self.query_language,
+            "queryDefinitionId": self.query_definition_id,
+            "name": self.name,
+            "queryString": self.query_string,
+            "lastModified": self.last_modified,
+            "logGroupNames": self.log_group_names,
+        }
+        if self.parameters:
+            result["parameters"] = self.parameters
+        return result
+
+
 class LogResourcePolicy(CloudFormationModel):
     def __init__(self, policy_name: str, policy_document: str):
         self.policy_name = policy_name
@@ -935,6 +977,7 @@ class LogsBackend(BaseBackend, TaggableResourcesMixin):
         self.groups: dict[str, LogGroup] = {}
         self.filters = MetricFilters()
         self.queries: dict[str, LogQuery] = {}
+        self.query_definitions: dict[str, QueryDefinition] = {}
         self.resource_policies: dict[str, LogResourcePolicy] = {}
         self.destinations: dict[str, Destination] = {}
         self.tagger = TaggingService()
@@ -1478,6 +1521,56 @@ class LogsBackend(BaseBackend, TaggableResourcesMixin):
         Not all query commands are implemented yet. Please raise an issue if you encounter unexpected results.
         """
         return self.queries[query_id]
+
+    def put_query_definition(
+        self,
+        query_definition_id: str | None,
+        name: str,
+        query_string: str,
+        log_group_names: list[str] | None,
+        query_language: str | None,
+        parameters: list[dict[str, str]] | None,
+    ) -> QueryDefinition:
+        """
+        The ClientToken-parameter is not yet implemented
+        """
+        if query_definition_id:
+            query_definition = self._get_query_definition(query_definition_id)
+            query_definition.update(
+                name, query_string, log_group_names, query_language, parameters
+            )
+        else:
+            query_definition = QueryDefinition(
+                name, query_string, log_group_names, query_language, parameters
+            )
+            self.query_definitions[query_definition.query_definition_id] = (
+                query_definition
+            )
+        return query_definition
+
+    @paginate(pagination_model=PAGINATION_MODEL)
+    def describe_query_definitions(
+        self, name_prefix: str | None, query_language: str | None
+    ) -> list[QueryDefinition]:
+        return [
+            query_definition
+            for query_definition in self.query_definitions.values()
+            if query_definition.name.startswith(name_prefix or "")
+            and (
+                not query_language or query_definition.query_language == query_language
+            )
+        ]
+
+    def delete_query_definition(self, query_definition_id: str) -> None:
+        self._get_query_definition(query_definition_id)
+        del self.query_definitions[query_definition_id]
+
+    def _get_query_definition(self, query_definition_id: str) -> QueryDefinition:
+        if query_definition_id not in self.query_definitions:
+            raise ResourceNotFoundException(
+                "The specified query definition does not exist."
+            )
+        return self.query_definitions[query_definition_id]
 
     def cancel_export_task(self, task_id: str) -> None:
         task = self.export_tasks.get(task_id)

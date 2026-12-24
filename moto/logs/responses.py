@@ -456,6 +456,35 @@ class LogsResponse(BaseResponse):
         query = self.logs_backend.get_query_results(query_id)
         return json.dumps(query.to_result_json())
 
+    def put_query_definition(self) -> ActionResult:
+        query_definition = self.logs_backend.put_query_definition(
+            query_definition_id=self._get_param("queryDefinitionId"),
+            name=self._get_param("name"),
+            query_string=self._get_param("queryString"),
+            log_group_names=self._get_param("logGroupNames"),
+            query_language=self._get_param("queryLanguage"),
+            parameters=self._get_param("parameters"),
+        )
+        return ActionResult({"queryDefinitionId": query_definition.query_definition_id})
+
+    def describe_query_definitions(self) -> ActionResult:
+        query_definitions, next_token = self.logs_backend.describe_query_definitions(
+            name_prefix=self._get_param("queryDefinitionNamePrefix"),
+            query_language=self._get_param("queryLanguage"),
+            next_token=self._get_param("nextToken"),
+            max_results=self._get_param("maxResults"),
+        )
+        return ActionResult(
+            {
+                "queryDefinitions": [q.to_json() for q in query_definitions],
+                "nextToken": next_token,
+            }
+        )
+
+    def delete_query_definition(self) -> ActionResult:
+        self.logs_backend.delete_query_definition(self._get_param("queryDefinitionId"))
+        return ActionResult({"success": True})
+
     def cancel_export_task(self) -> str:
         task_id = self._get_param("taskId")
         self.logs_backend.cancel_export_task(task_id)
