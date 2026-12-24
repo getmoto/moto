@@ -149,6 +149,19 @@ class CloudWatchResponse(BaseResponse):
         result = {"MetricAlarms": metric_alarms, "CompositeAlarms": composite_alarms}
         return ActionResult(result)
 
+    def describe_alarm_history(self) -> ActionResult:
+        items, next_token = self.cloudwatch_backend.describe_alarm_history(
+            alarm_name=self._get_param("AlarmName"),
+            alarm_types=self._get_param("AlarmTypes"),
+            history_item_type=self._get_param("HistoryItemType"),
+            start_date=self._get_param("StartDate"),
+            end_date=self._get_param("EndDate"),
+            scan_by=self._get_param("ScanBy"),
+            next_token=self._get_param("NextToken"),
+            max_records=self._get_param("MaxRecords"),
+        )
+        return ActionResult({"AlarmHistoryItems": items, "NextToken": next_token})
+
     def delete_alarms(self) -> ActionResult:
         alarm_names = self._get_param("AlarmNames", [])
         self.cloudwatch_backend.delete_alarms(alarm_names)
