@@ -7610,7 +7610,7 @@
 
 ## logs
 <details>
-<summary>44% implemented</summary>
+<summary>46% implemented</summary>
 
 - [ ] associate_kms_key
 - [ ] associate_source_to_s3_table_integration
@@ -7638,7 +7638,7 @@
 - [X] delete_log_stream
 - [ ] delete_lookup_table
 - [X] delete_metric_filter
-- [ ] delete_query_definition
+- [X] delete_query_definition
 - [X] delete_resource_policy
 - [X] delete_retention_policy
 - [ ] delete_scheduled_query
@@ -7661,7 +7661,7 @@
 - [ ] describe_lookup_tables
 - [X] describe_metric_filters
 - [X] describe_queries
-- [ ] describe_query_definitions
+- [X] describe_query_definitions
 - [X] describe_resource_policies
 - [X] describe_subscription_filters
 - [ ] disassociate_kms_key
@@ -7709,7 +7709,7 @@
 - [X] put_log_events
 - [ ] put_log_group_deletion_protection
 - [X] put_metric_filter
-- [ ] put_query_definition
+- [X] put_query_definition
 - [X] put_resource_policy
 - [X] put_retention_policy
 - [ ] put_storage_tier_policy
