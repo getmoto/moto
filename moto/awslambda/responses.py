@@ -345,6 +345,47 @@ class LambdaResponse(BaseResponse):
 
         return 200, {}, json.dumps({"ReservedConcurrentExecutions": resp})
 
+    def put_provisioned_concurrency_config(self) -> TYPE_RESPONSE:
+        function_name = unquote(self.path.rsplit("/", 2)[-2])
+        config = self.backend.put_provisioned_concurrency_config(
+            function_name=function_name,
+            qualifier=self.querystring["Qualifier"][0],
+            provisioned_concurrency=self.json_body["ProvisionedConcurrentExecutions"],
+        )
+        return 202, {"status": 202}, json.dumps(config.to_json(status="IN_PROGRESS"))
+
+    def get_provisioned_concurrency_config(self) -> str:
+        function_name = unquote(self.path.rsplit("/", 2)[-2])
+        config = self.backend.get_provisioned_concurrency_config(
+            function_name=function_name, qualifier=self.querystring["Qualifier"][0]
+        )
+        return json.dumps(config.to_json())
+
+    def delete_provisioned_concurrency_config(self) -> TYPE_RESPONSE:
+        function_name = unquote(self.path.rsplit("/", 2)[-2])
+        self.backend.delete_provisioned_concurrency_config(
+            function_name=function_name, qualifier=self.querystring["Qualifier"][0]
+        )
+        return 204, {"status": 204}, ""
+
+    def list_provisioned_concurrency_configs(self) -> str:
+        function_name = unquote(self.path.rsplit("/", 2)[-2])
+        max_items = self.querystring.get("MaxItems", [None])[0]
+        configs, marker = self.backend.list_provisioned_concurrency_configs(
+            function_name=function_name,
+            marker=self.querystring.get("Marker", [None])[0],
+            max_items=int(max_items) if max_items else None,
+        )
+        response: dict[str, Any] = {
+            "ProvisionedConcurrencyConfigs": [
+                {"FunctionArn": config.function_arn, **config.to_json()}
+                for config in configs
+            ]
+        }
+        if marker:
+            response["NextMarker"] = marker
+        return json.dumps(response)
+
     def list_layers(self) -> str:
         layers = self.backend.list_layers()
         return json.dumps({"Layers": layers})
