@@ -156,16 +156,83 @@ jobs:
     needs: buildserver
     uses: ./.github/workflows/tests_terraform_examples.yml
 
+  # Test impact: the unit tests a pull request can affect, picked by Auryn
+  # (https://github.com/FalkorDB/auryn-test-impact) from the code each test ran on master,
+  # as recorded by test_impact.yml. This job only parses the change and never runs its code.
+  # Every test runs when it can't tell (a dependency or build file change, no recording yet,
+  # or it fails); server mode also when the change touches moto/core or the server itself.
+  # Off for one pull request with [all tests] in the commit message, for all with the
+  # repository variable TEST_IMPACT=off.
+  test-impact:
+    name: Test impact
+    if: github.event_name == 'pull_request' && vars.TEST_IMPACT != 'off'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write # replaces the pull request's cache entry instead of piling them up
+    outputs:
+      run-all: ${{ steps.auryn.outputs.run-all || 'true' }}
+      server-run-all: ${{ steps.server.outputs.run-all || 'true' }}
+      selected: ${{ steps.auryn.outputs.selected }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # the pull request's merge commit and both its parents
+      - name: Check the commit message
+        id: message
+        run: |
+          if grep -qF '[all tests]' <<< "$(git log -1 --format=%B HEAD^2)"; then
+            echo "all=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Select tests
+        id: auryn
+        if: steps.message.outputs.all != 'true'
+        uses: FalkorDB/auryn-test-impact@633e0ab147922af0d9d6790ba70dddad46fb0271 # v1.10.0
+        continue-on-error: true
+        with:
+          auryn-version: 1.9.6
+          comment: false
+      - name: Select tests for server mode
+        id: server
+        if: steps.auryn.outputs.run-all == 'false'
+        run: |
+          # server mode runs moto inside a container, where the recording can't see: run every test
+          # when the change touches code that runs differently there
+          if grep -qE '^(moto/(core|moto_server|moto_api|moto_proxy)/|moto/server\.py|scripts/|Dockerfile)' <<< "$(git diff --name-only HEAD^1 HEAD)"; then
+            echo "run-all=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run-all=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Keep the list for the test jobs
+        if: steps.auryn.outputs.run-all == 'false'
+        env:
+          TESTS_FILE: ${{ steps.auryn.outputs.tests-file }}
+        run: cp "$TESTS_FILE" tests.txt
+      - name: Upload the list
+        if: steps.auryn.outputs.run-all == 'false'
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-impact
+          path: tests.txt
+          retention-days: 7
+
   test:
-    needs: [lint]
-    if: "!contains(github.event.pull_request.labels.*.name, 'java')"
+    needs: [lint, test-impact]
+    # also when test-impact is skipped (pushes) or fails: every test runs then
+    if: ${{ !cancelled() && needs.lint.result == 'success' && !contains(github.event.pull_request.labels.*.name, 'java') }}
     uses: ./.github/workflows/tests_decoratormode.yml
+    with:
+      run-all: ${{ needs.test-impact.outputs.run-all != 'false' }}
+      selected: ${{ needs.test-impact.outputs.selected || '' }}
     secrets: inherit
 
   testserver:
-    needs: [lint]
-    if: "!contains(github.event.pull_request.labels.*.name, 'java')"
+    needs: [lint, test-impact]
+    if: ${{ !cancelled() && needs.lint.result == 'success' && !contains(github.event.pull_request.labels.*.name, 'java') }}
     uses: ./.github/workflows/tests_servermode.yml
+    with:
+      run-all: ${{ needs.test-impact.outputs.server-run-all != 'false' }}
+      selected: ${{ needs.test-impact.outputs.selected || '' }}
     secrets: inherit
 
   testproxy:
