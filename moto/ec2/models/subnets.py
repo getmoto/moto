@@ -4,7 +4,7 @@ import ipaddress
 import itertools
 from collections import defaultdict
 from collections.abc import Iterator
-from functools import cache
+from functools import cached_property
 from typing import TYPE_CHECKING, Any, Literal, cast
 
 from moto.core.common_models import CloudFormationModel
@@ -354,7 +354,7 @@ class Subnet(TaggedEC2Resource, CloudFormationModel):
 
         return reservation
 
-    @cache
+    @cached_property
     def _base_avail_ip_iterator(
         self,
     ) -> (
@@ -365,11 +365,17 @@ class Subnet(TaggedEC2Resource, CloudFormationModel):
     ):
         return self.cidr.hosts()
 
+    def __getstate__(self) -> dict[str, Any]:
+        # Generators cannot be copied, and RDS deep-copies clusters that refer to a Subnet
+        state = self.__dict__.copy()
+        state.pop("_base_avail_ip_iterator", None)
+        return state
+
     @property
     def _subnet_ip_generator(
         self,
     ) -> Iterator[ipaddress.IPv4Address | ipaddress.IPv6Address]:
-        for host in self._base_avail_ip_iterator():
+        for host in self._base_avail_ip_iterator:
             # Skip any reserved ips
             if host in self._reserved_ips:
                 continue

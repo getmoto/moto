@@ -687,6 +687,22 @@ def test_stop_db_cluster(client):
 
 
 @mock_aws
+def test_stop_db_cluster_with_subnet_group(client):
+    ec2 = boto3.client("ec2", region_name=DEFAULT_REGION)
+    subnets = ec2.describe_subnets()["Subnets"]
+    client.create_db_subnet_group(
+        DBSubnetGroupName="db_subnet",
+        DBSubnetGroupDescription="my db subnet",
+        SubnetIds=[subnet["SubnetId"] for subnet in subnets],
+    )
+    db_cluster_identifier = create_db_cluster(DBSubnetGroupName="db_subnet")
+
+    client.stop_db_cluster(DBClusterIdentifier=db_cluster_identifier)
+    cluster = client.describe_db_clusters()["DBClusters"][0]
+    assert cluster["Status"] == "stopped"
+
+
+@mock_aws
 def test_stop_db_cluster_already_stopped(client):
     db_cluster_identifier = create_db_cluster()
     client.stop_db_cluster(DBClusterIdentifier=db_cluster_identifier)
