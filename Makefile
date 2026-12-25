@@ -5,12 +5,16 @@ TEST_NAMES = "*"
 
 ifeq ($(TEST_SERVER_MODE), true)
 	# Exclude parallel tests
-	TEST_EXCLUDE := --ignore tests/test_acm --ignore tests/test_amp --ignore tests/test_awslambda --ignore tests/test_batch --ignore tests/test_dynamodb --ignore tests/test_ec2 --ignore tests/test_s3/ --ignore tests/test_sqs
+	SERIAL_TESTS := ./tests/ --ignore tests/test_acm --ignore tests/test_amp --ignore tests/test_awslambda --ignore tests/test_batch --ignore tests/test_dynamodb --ignore tests/test_ec2 --ignore tests/test_s3/ --ignore tests/test_sqs
 	# Parallel tests will be run separate
 	PARALLEL_TESTS := ./tests/test_acm/ ./tests/test_acmpca/ ./tests/test_amp/ ./tests/test_awslambda ./tests/test_batch ./tests/test_dynamodb ./tests/test_ec2 ./tests/test_s3/ ./tests/test_sqs
 else
-	TEST_EXCLUDE := --ignore tests/test_batch --ignore tests/test_dynamodb --ignore tests/test_ec2 --ignore tests/test_s3/ --ignore tests/test_sqs
-	PARALLEL_TESTS := ./tests/test_batch ./tests/test_dynamodb ./tests/test_ec2 tests/test_s3/ ./tests/test_sqs
+	# In decorator mode every pytest-xdist worker is a separate process with its own in-memory state,
+	# so all services can run in parallel. Only these stay serial:
+	#  - test_core: asserts on process-global state (e.g. no model instances tracked yet), which other tests in the same worker leave behind
+	#  - test_xray: aws-xray-sdk patches botocore/requests process-wide; keep it (and its coverage) in the serial run, as before
+	SERIAL_TESTS := ./tests/test_core ./tests/test_xray
+	PARALLEL_TESTS := ./tests/ $(addprefix --ignore ,$(SERIAL_TESTS))
 endif
 
 init:
@@ -31,7 +35,7 @@ format:
 test-only:
 	rm -f .coverage
 	rm -rf cover
-	pytest -sv -rs --cov=moto --cov-report xml ./tests/ $(TEST_EXCLUDE)
+	pytest -sv -rs --cov=moto --cov-report xml $(SERIAL_TESTS)
 	# https://github.com/aws/aws-xray-sdk-python/issues/196 - Run these tests separately without Coverage enabled
 	pytest -sv -rs ./tests/test_xray
 	# Run tests that require a clean slate
