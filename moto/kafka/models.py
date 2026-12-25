@@ -76,6 +76,53 @@ class FakeKafkaCluster(BaseModel):
         partition = get_partition(self.region_name)
         return f"arn:{partition}:kafka:{self.region_name}:{self.account_id}:{resource_type}/{self.cluster_id}"
 
+    def get_bootstrap_brokers(self) -> dict[str, str]:
+        """
+        Connection strings for the listeners that are enabled on this cluster.
+        Clusters without any authentication method accept unauthenticated clients.
+        """
+        unique_id = self.cluster_id.replace("-", "")
+        domain = f"{self.region_name}.amazonaws.com"
+
+        if self.cluster_type == "SERVERLESS":
+            # Serverless clusters always use IAM, and have a single endpoint
+            host = f"boot-{unique_id[:8]}.c1.kafka-serverless.{domain}"
+            return {"bootstrapBrokerStringSaslIam": f"{host}:9098"}
+
+        def is_enabled(settings: dict[str, Any] | None) -> bool:
+            return bool((settings or {}).get("enabled"))
+
+        auth = self.client_authentication or {}
+        sasl = auth.get("sasl") or {}
+        scram = is_enabled(sasl.get("scram"))
+        iam = is_enabled(sasl.get("iam"))
+        mutual_tls = is_enabled(auth.get("tls"))
+        unauthenticated = is_enabled(auth.get("unauthenticated")) or not (
+            scram or iam or mutual_tls
+        )
+        in_transit = (self.encryption_info or {}).get("encryptionInTransit") or {}
+        client_broker = in_transit.get("clientBroker") or "TLS"
+
+        ports = {}
+        if unauthenticated and "PLAINTEXT" in client_broker:
+            ports["bootstrapBrokerString"] = 9092
+        if mutual_tls or (unauthenticated and "TLS" in client_broker):
+            ports["bootstrapBrokerStringTls"] = 9094
+        if scram:
+            ports["bootstrapBrokerStringSaslScram"] = 9096
+        if iam:
+            ports["bootstrapBrokerStringSaslIam"] = 9098
+
+        # AWS returns at most three brokers, even if the cluster has more
+        hosts = [
+            f"b-{i}.{self.cluster_name.lower()}.{unique_id[:6]}.c1.kafka.{domain}"
+            for i in range(1, min(self.number_of_broker_nodes or 1, 3) + 1)
+        ]
+        return {
+            key: ",".join(f"{host}:{port}" for host in hosts)
+            for key, port in ports.items()
+        }
+
 
 class KafkaBackend(BaseBackend, TaggableResourcesMixin):
     """Implementation of Kafka APIs."""
@@ -102,6 +149,15 @@ class KafkaBackend(BaseBackend, TaggableResourcesMixin):
             number_of_broker_nodes = int(provisioned.get("numberOfBrokerNodes", 1))
             storage_mode = provisioned.get("storageMode", "LOCAL")
             serverless_config = None
+            settings: dict[str, Any] = {
+                "client_authentication": provisioned.get("clientAuthentication"),
+                "configuration_info": provisioned.get("configurationInfo"),
+                "encryption_info": provisioned.get("encryptionInfo"),
+                "enhanced_monitoring": provisioned.get("enhancedMonitoring")
+                or "DEFAULT",
+                "logging_info": provisioned.get("loggingInfo"),
+                "open_monitoring": provisioned.get("openMonitoring"),
+            }
         elif serverless:
             cluster_type = "SERVERLESS"
             broker_node_group_info = None
@@ -109,6 +165,7 @@ class KafkaBackend(BaseBackend, TaggableResourcesMixin):
             number_of_broker_nodes = None
             storage_mode = None
             serverless_config = serverless
+            settings = {}
 
         new_cluster = FakeKafkaCluster(
             cluster_name=cluster_name,
@@ -123,6 +180,7 @@ class KafkaBackend(BaseBackend, TaggableResourcesMixin):
             state="CREATING",
             storage_mode=storage_mode if storage_mode else "LOCAL",
             current_version="1.0",
+            **settings,
         )
 
         self.clusters[new_cluster.arn] = new_cluster
@@ -322,6 +380,11 @@ class KafkaBackend(BaseBackend, TaggableResourcesMixin):
     def delete_cluster(self, cluster_arn: str, current_version: str) -> tuple[str, str]:
         cluster = self.clusters.pop(cluster_arn)
         return cluster_arn, cluster.state
+
+    def get_bootstrap_brokers(self, cluster_arn: str) -> dict[str, str]:
+        if cluster_arn not in self.clusters:
+            raise BadRequestException(f"Resource not found: {cluster_arn}")
+        return self.clusters[cluster_arn].get_bootstrap_brokers()
 
     def put_cluster_policy(
         self,
