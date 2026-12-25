@@ -17,6 +17,27 @@ else
 	PARALLEL_TESTS := ./tests/ $(addprefix --ignore ,$(SERIAL_TESTS))
 endif
 
+TESTS := ./tests/
+XRAY_TESTS := ./tests/test_xray
+ifdef TESTS_FILE
+	# `make test-only TESTS_FILE=tests.txt` runs only the tests listed in the file (pytest ids, one per line),
+	# each in the same run as below. A run that gets none of them is skipped. CI uses it for test impact.
+	# The ids under the paths of a run, minus those under its --ignore paths:
+	spec = $(subst --ignore ,!,$(1))
+	paths_re = ^($(subst $() ,|,$(strip $(patsubst %/,%,$(patsubst ./%,%,$(1))))))/
+	select = grep -E '$(call paths_re,$(filter-out !%,$(call spec,$(1))))' $(TESTS_FILE) \
+		$(if $(filter !%,$(call spec,$(1))),| grep -vE '$(call paths_re,$(patsubst !%,%,$(filter !%,$(call spec,$(1)))))') > $(2) || true
+	SPLIT_TESTS := $(call select,$(SERIAL_TESTS),$(TESTS_FILE).serial); \
+		$(call select,$(XRAY_TESTS),$(TESTS_FILE).xray); \
+		$(call select,$(PARALLEL_TESTS),$(TESTS_FILE).parallel)
+	TESTS := @$(TESTS_FILE)
+	SERIAL_TESTS := @$(TESTS_FILE).serial
+	XRAY_TESTS := @$(TESTS_FILE).xray
+	PARALLEL_TESTS := @$(TESTS_FILE).parallel
+	if_any = [ ! -s $(patsubst @%,%,$(1)) ] ||
+	none_left_ok := || [ $$? -eq 5 ]
+endif
+
 init:
 	@pip install -e .
 	@pip install -r requirements-dev.txt
@@ -35,18 +56,19 @@ format:
 test-only:
 	rm -f .coverage
 	rm -rf cover
-	pytest -sv -rs --cov=moto --cov-report xml $(SERIAL_TESTS)
+	$(SPLIT_TESTS)
+	$(call if_any,$(SERIAL_TESTS)) pytest -sv -rs --cov=moto --cov-report xml $(SERIAL_TESTS)
 	# https://github.com/aws/aws-xray-sdk-python/issues/196 - Run these tests separately without Coverage enabled
-	pytest -sv -rs ./tests/test_xray
+	$(call if_any,$(XRAY_TESTS)) pytest -sv -rs $(XRAY_TESTS)
 ifeq ($(TEST_SERVER_MODE), true)
 	# Run tests that require a clean slate
-	pytest -sv --cov=moto --cov-report xml --cov-append ./tests/ -m requires_clean_slate
+	$(call if_any,$(TESTS)) pytest -sv --cov=moto --cov-report xml --cov-append $(TESTS) -m requires_clean_slate $(none_left_ok)
 	# Run parallel tests - except those that require a clean slate
-	MOTO_CALL_RESET_API=false pytest -sv --cov=moto --cov-report xml --cov-append -n 4 $(PARALLEL_TESTS) --dist loadscope -m "not requires_clean_slate"
+	$(call if_any,$(PARALLEL_TESTS)) MOTO_CALL_RESET_API=false pytest -sv --cov=moto --cov-report xml --cov-append -n 4 $(PARALLEL_TESTS) --dist loadscope -m "not requires_clean_slate" $(none_left_ok)
 else
 	# Run parallel tests - including those that require a clean slate:
 	# that is only needed against a shared MotoServer. In decorator mode, every test starts with fresh in-process backends
-	MOTO_CALL_RESET_API=false pytest -sv --cov=moto --cov-report xml --cov-append -n 4 $(PARALLEL_TESTS) --dist loadscope
+	$(call if_any,$(PARALLEL_TESTS)) MOTO_CALL_RESET_API=false pytest -sv --cov=moto --cov-report xml --cov-append -n 4 $(PARALLEL_TESTS) --dist loadscope
 endif
 
 test: lint test-only
