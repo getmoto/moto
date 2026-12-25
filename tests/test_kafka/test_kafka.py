@@ -507,3 +507,180 @@ def test_list_clusters_without_a_filter_returns_everything():
     clusters = client.list_clusters()
 
     assert len(clusters["ClusterInfoList"]) == 2
+
+
+def _create_cluster_with(client, name="Events", brokers=3, **settings):
+    return client.create_cluster_v2(
+        ClusterName=name,
+        Provisioned={
+            "BrokerNodeGroupInfo": {
+                "InstanceType": "kafka.m5.large",
+                "ClientSubnets": ["subnet-0123456789abcdef0"],
+            },
+            "KafkaVersion": "3.6.0",
+            "NumberOfBrokerNodes": brokers,
+            **settings,
+        },
+    )["ClusterArn"]
+
+
+def _ports(response):
+    """Map each connection string to the ports it uses."""
+    return {
+        key: {int(broker.rsplit(":", 1)[1]) for broker in value.split(",")}
+        for key, value in response.items()
+        if key != "ResponseMetadata"
+    }
+
+
+@mock_aws
+def test_get_bootstrap_brokers_defaults_to_tls():
+    client = boto3.client("kafka", region_name="eu-west-1")
+    arn = _create_cluster_with(client, brokers=2)
+
+    resp = client.get_bootstrap_brokers(ClusterArn=arn)
+
+    assert _ports(resp) == {"BootstrapBrokerStringTls": {9094}}
+    hosts = resp["BootstrapBrokerStringTls"].split(",")
+    assert len(hosts) == 2
+    assert hosts[0].startswith("b-1.events.")
+    assert hosts[1].startswith("b-2.events.")
+    assert hosts[0].endswith(".kafka.eu-west-1.amazonaws.com:9094")
+    # The same cluster always returns the same brokers
+    again = client.get_bootstrap_brokers(ClusterArn=arn)
+    assert again["BootstrapBrokerStringTls"] == resp["BootstrapBrokerStringTls"]
+
+
+@pytest.mark.parametrize(
+    "client_broker,expected",
+    [
+        ("TLS", {"BootstrapBrokerStringTls": {9094}}),
+        ("PLAINTEXT", {"BootstrapBrokerString": {9092}}),
+        (
+            "TLS_PLAINTEXT",
+            {"BootstrapBrokerString": {9092}, "BootstrapBrokerStringTls": {9094}},
+        ),
+    ],
+)
+@mock_aws
+def test_get_bootstrap_brokers_follows_encryption_in_transit(client_broker, expected):
+    client = boto3.client("kafka", region_name="eu-west-1")
+    arn = _create_cluster_with(
+        client,
+        EncryptionInfo={"EncryptionInTransit": {"ClientBroker": client_broker}},
+    )
+
+    assert _ports(client.get_bootstrap_brokers(ClusterArn=arn)) == expected
+
+
+@pytest.mark.parametrize(
+    "authentication,expected",
+    [
+        (
+            {"Sasl": {"Iam": {"Enabled": True}}},
+            {"BootstrapBrokerStringSaslIam": {9098}},
+        ),
+        (
+            {"Sasl": {"Scram": {"Enabled": True}, "Iam": {"Enabled": False}}},
+            {"BootstrapBrokerStringSaslScram": {9096}},
+        ),
+        (
+            {"Tls": {"Enabled": True, "CertificateAuthorityArnList": []}},
+            {"BootstrapBrokerStringTls": {9094}},
+        ),
+        (
+            {
+                "Sasl": {"Iam": {"Enabled": True}},
+                "Unauthenticated": {"Enabled": True},
+            },
+            {
+                "BootstrapBrokerStringSaslIam": {9098},
+                "BootstrapBrokerStringTls": {9094},
+            },
+        ),
+    ],
+)
+@mock_aws
+def test_get_bootstrap_brokers_follows_client_authentication(authentication, expected):
+    client = boto3.client("kafka", region_name="eu-west-1")
+    arn = _create_cluster_with(client, ClientAuthentication=authentication)
+
+    assert _ports(client.get_bootstrap_brokers(ClusterArn=arn)) == expected
+
+
+@mock_aws
+def test_get_bootstrap_brokers_returns_three_brokers_at_most():
+    client = boto3.client("kafka", region_name="eu-west-1")
+    arn = _create_cluster_with(client, brokers=6)
+
+    resp = client.get_bootstrap_brokers(ClusterArn=arn)
+
+    assert len(resp["BootstrapBrokerStringTls"].split(",")) == 3
+
+
+@mock_aws
+def test_get_bootstrap_brokers_for_a_cluster_created_with_v1():
+    client = boto3.client("kafka", region_name="eu-west-1")
+    arn = client.create_cluster(
+        ClusterName="legacy",
+        BrokerNodeGroupInfo={
+            "InstanceType": "kafka.m5.large",
+            "ClientSubnets": ["subnet-0123456789abcdef0"],
+        },
+        KafkaVersion="3.6.0",
+        NumberOfBrokerNodes=3,
+        ClientAuthentication={"Sasl": {"Scram": {"Enabled": True}}},
+    )["ClusterArn"]
+
+    resp = client.get_bootstrap_brokers(ClusterArn=arn)
+
+    assert _ports(resp) == {"BootstrapBrokerStringSaslScram": {9096}}
+
+
+@mock_aws
+def test_get_bootstrap_brokers_serverless():
+    client = boto3.client("kafka", region_name="eu-west-1")
+    arn = _create_serverless_cluster(client, "stream")["ClusterArn"]
+
+    resp = client.get_bootstrap_brokers(ClusterArn=arn)
+
+    assert _ports(resp) == {"BootstrapBrokerStringSaslIam": {9098}}
+    assert ".kafka-serverless.eu-west-1." in resp["BootstrapBrokerStringSaslIam"]
+
+
+@mock_aws
+def test_get_bootstrap_brokers_unknown_cluster():
+    client = boto3.client("kafka", region_name="eu-west-1")
+    with pytest.raises(ClientError) as exc:
+        client.get_bootstrap_brokers(ClusterArn="INVALID_ARN")
+    assert exc.value.response["Error"]["Code"] == "BadRequestException"
+
+
+@mock_aws
+def test_create_cluster_v2_keeps_the_provisioned_settings():
+    client = boto3.client("kafka", region_name="eu-west-1")
+    settings = {
+        "ClientAuthentication": {"Sasl": {"Iam": {"Enabled": True}}},
+        "EncryptionInfo": {
+            "EncryptionInTransit": {"ClientBroker": "TLS", "InCluster": True}
+        },
+        "EnhancedMonitoring": "PER_BROKER",
+        "LoggingInfo": {
+            "BrokerLogs": {"CloudWatchLogs": {"Enabled": True, "LogGroup": "msk"}}
+        },
+        "OpenMonitoring": {
+            "Prometheus": {"JmxExporter": {"EnabledInBroker": True}},
+        },
+    }
+    configuration = {
+        "Arn": "arn:aws:kafka:eu-west-1:123456789012:configuration/c/1",
+        "Revision": 2,
+    }
+    arn = _create_cluster_with(client, ConfigurationInfo=configuration, **settings)
+
+    cluster = client.describe_cluster_v2(ClusterArn=arn)["ClusterInfo"]["Provisioned"]
+
+    assert {key: cluster[key] for key in settings} == settings
+    software = cluster["CurrentBrokerSoftwareInfo"]
+    assert software["ConfigurationArn"] == configuration["Arn"]
+    assert software["ConfigurationRevision"] == configuration["Revision"]
