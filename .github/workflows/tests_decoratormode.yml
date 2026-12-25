@@ -42,6 +42,11 @@ jobs:
       run: |
         docker pull mlupin/docker-lambda:python3.11
     - name: Test with pytest
+      env:
+        # sys.monitoring-based measurement is much cheaper than the C tracer.
+        # It is already the default on 3.14+; on 3.12/3.13 it has to be asked for. Not usable on <3.12.
+        # Only for line coverage without dynamic contexts: do not set it for per-test-context (test impact) runs.
+        COVERAGE_CORE: ${{ (matrix.python-version == '3.12' || matrix.python-version == '3.13') && 'sysmon' || '' }}
       run: |
         make test-only
     - name: "Upload coverage to Codecov"
