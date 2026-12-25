@@ -38,10 +38,16 @@ test-only:
 	pytest -sv -rs --cov=moto --cov-report xml $(SERIAL_TESTS)
 	# https://github.com/aws/aws-xray-sdk-python/issues/196 - Run these tests separately without Coverage enabled
 	pytest -sv -rs ./tests/test_xray
+ifeq ($(TEST_SERVER_MODE), true)
 	# Run tests that require a clean slate
 	pytest -sv --cov=moto --cov-report xml --cov-append ./tests/ -m requires_clean_slate
 	# Run parallel tests - except those that require a clean slate
 	MOTO_CALL_RESET_API=false pytest -sv --cov=moto --cov-report xml --cov-append -n 4 $(PARALLEL_TESTS) --dist loadscope -m "not requires_clean_slate"
+else
+	# Run parallel tests - including those that require a clean slate:
+	# that is only needed against a shared MotoServer. In decorator mode, every test starts with fresh in-process backends
+	MOTO_CALL_RESET_API=false pytest -sv --cov=moto --cov-report xml --cov-append -n 4 $(PARALLEL_TESTS) --dist loadscope
+endif
 
 test: lint test-only
 
