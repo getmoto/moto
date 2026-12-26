@@ -2055,6 +2055,17 @@ class S3Response(BaseResponse):
             response_headers["x-amz-checksum-type"] = key.checksum_type
         return part_value
 
+    @staticmethod
+    def _set_checksum_headers(key: FakeKey, response_headers: dict[str, Any]) -> None:
+        if not key.checksum_algorithm:
+            return
+        checksum = key.checksum_value
+        if key.checksum_type == "COMPOSITE":
+            checksum = f"{checksum}-{key.checksum_parts}"
+        response_headers[f"x-amz-checksum-{key.checksum_algorithm.lower()}"] = checksum
+        if key.checksum_type:
+            response_headers["x-amz-checksum-type"] = key.checksum_type
+
     def get_object(self) -> TYPE_RESPONSE:
         key, not_modified = self._get_key()
         response_headers = self._get_cors_headers_other()
@@ -2072,20 +2083,8 @@ class S3Response(BaseResponse):
             return 304, response_headers, "Not Modified"
 
         # set the checksum after not_modified has been checked
-        if (
-            self.headers.get("x-amz-checksum-mode") == "ENABLED"
-            and key.checksum_algorithm
-        ):
-            qualified_checksum = key.checksum_value
-            if key.checksum_type == "COMPOSITE":
-                qualified_checksum = f"{key.checksum_value}-{key.checksum_parts}"
-
-            response_headers[f"x-amz-checksum-{key.checksum_algorithm.lower()}"] = (
-                qualified_checksum
-            )
-
-            if key.checksum_type:
-                response_headers["x-amz-checksum-type"] = key.checksum_type
+        if self.headers.get("x-amz-checksum-mode") == "ENABLED":
+            self._set_checksum_headers(key, response_headers)
 
         response_headers.update(key.metadata)
         response_headers.update({"Accept-Ranges": "bytes"})
@@ -2791,10 +2790,8 @@ class S3Response(BaseResponse):
             if if_none_match and key.etag == if_none_match:
                 return 304, response_headers, "Not Modified"
 
-            if checksum_mode and key.checksum_algorithm:
-                response_headers[f"x-amz-checksum-{key.checksum_algorithm.lower()}"] = (
-                    key.checksum_value
-                )
+            if checksum_mode:
+                self._set_checksum_headers(key, response_headers)
 
             if part_number:
                 if key.multipart:
