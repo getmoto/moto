@@ -5,6 +5,7 @@ from typing import Any
 from moto.core.base_backend import BackendDict, BaseBackend
 from moto.core.common_models import BaseModel
 from moto.core.exceptions import JsonRESTError
+from moto.core.utils import utcnow
 from moto.utilities.utils import get_partition, md5_hash
 
 from .utils import get_job_id
@@ -12,7 +13,7 @@ from .utils import get_job_id
 
 class Job(BaseModel):
     def __init__(self, tier: str):
-        self.st = datetime.datetime.now()
+        self.st = utcnow()
 
         if tier.lower() == "expedited":
             self.et = self.st + datetime.timedelta(seconds=2)
@@ -53,7 +54,7 @@ class ArchiveJob(Job):
             "VaultARN": self.arn,
             "Tier": self.tier,
         }
-        if datetime.datetime.now() > self.et:
+        if utcnow() > self.et:
             d["Completed"] = True
             d["CompletionDate"] = self.et.strftime("%Y-%m-%dT%H:%M:%S.000Z")
             d["InventorySizeInBytes"] = 10000
@@ -85,7 +86,7 @@ class InventoryJob(Job):
             "VaultARN": self.arn,
             "Tier": self.tier,
         }
-        if datetime.datetime.now() > self.et:
+        if utcnow() > self.et:
             d["Completed"] = True
             d["CompletionDate"] = self.et.strftime("%Y-%m-%dT%H:%M:%S.000Z")
             d["InventorySizeInBytes"] = 10000
@@ -95,7 +96,7 @@ class InventoryJob(Job):
 
 class Vault(BaseModel):
     def __init__(self, vault_name: str, account_id: str, region: str):
-        self.st = datetime.datetime.now()
+        self.st = utcnow()
         self.vault_name = vault_name
         self.region = region
         self.archives: dict[str, dict[str, Any]] = {}
@@ -123,7 +124,7 @@ class Vault(BaseModel):
         self.archives[archive_id]["body"] = body
         self.archives[archive_id]["size"] = len(body)
         self.archives[archive_id]["sha256"] = hashlib.sha256(body).hexdigest()
-        self.archives[archive_id]["creation_date"] = datetime.datetime.now().strftime(
+        self.archives[archive_id]["creation_date"] = utcnow().strftime(
             "%Y-%m-%dT%H:%M:%S.000Z"
         )
         self.archives[archive_id]["description"] = description

@@ -3,7 +3,7 @@ from typing import Any
 
 from moto.core.base_backend import BackendDict, BaseBackend
 from moto.core.common_models import BaseModel
-from moto.core.utils import unix_time
+from moto.core.utils import unix_time, utcnow
 from moto.utilities.tagging_service import TaggingService
 from moto.utilities.utils import get_partition
 
@@ -90,14 +90,14 @@ class OpenSearchDomain(BaseModel):
         elasticsearch_cluster_config: str | None,
     ):
         # Add creation_date attribute
-        self.creation_date = unix_time(datetime.datetime.now())
+        self.creation_date = unix_time()
 
         self.domain_id = f"{account_id}/{domain_name}"
         self.domain_name = domain_name
         self.arn = (
             f"arn:{get_partition(region)}:es:{region}:{account_id}:domain/{domain_name}"
         )
-        self.engine_version = EngineVersion(engine_version, datetime.datetime.now())
+        self.engine_version = EngineVersion(engine_version, utcnow())
         self.cluster_config = cluster_config or {}
         self.ebs_options = ebs_options or {"EBSEnabled": False}
         self.access_policies = access_policies or ""
@@ -328,7 +328,7 @@ class OpenSearchDomain(BaseModel):
         self.software_update_options = (
             software_update_options or self.software_update_options
         )
-        self.engine_version.update_time = unix_time(datetime.datetime.now())
+        self.engine_version.update_time = unix_time()
 
 
 class OpenSearchServiceBackend(BaseBackend):
