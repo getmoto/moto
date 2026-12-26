@@ -710,6 +710,12 @@ def test_multipart_checksums(
     assert get_response[f"Checksum{checksum_algorithm}"] == expected_checksum_qualified
     assert get_response["ChecksumType"] == expected_type
 
+    head_response = client.head_object(
+        Bucket=bucketName, Key=keyName, ChecksumMode="ENABLED"
+    )
+    assert head_response[f"Checksum{checksum_algorithm}"] == expected_checksum_qualified
+    assert head_response["ChecksumType"] == expected_type
+
 
 @mock_aws
 @reduced_min_part_size
