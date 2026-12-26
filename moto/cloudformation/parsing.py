@@ -32,6 +32,7 @@ from moto.datapipeline import models as data_models  # noqa
 from moto.dynamodb import models as ddb_models  # noqa
 from moto.ec2 import models as ec2_models
 from moto.ec2.models.core import TaggedEC2Resource
+from moto.ec2.models.launch_templates import LaunchTemplate
 from moto.ecr import models as ecr_models  # noqa
 from moto.ecs import models as ecs_models  # noqa
 from moto.efs import models as efs_models  # noqa
@@ -756,7 +757,12 @@ class ResourceMap(collections_abc.Mapping):  # type: ignore[type-arg]
         all_resources_ready = True
         for resource in self.__get_resources_in_dependency_order():
             instance = self[resource]
-            if isinstance(instance, TaggedEC2Resource):
+            # LaunchTemplate's CFN schema exposes tags via TagSpecifications
+            # (nested under LaunchTemplateData), not a top-level Tags property,
+            # so CloudFormation does not auto-propagate the stack tags to it.
+            if isinstance(instance, TaggedEC2Resource) and not isinstance(
+                instance, LaunchTemplate
+            ):
                 self.tags["aws:cloudformation:logical-id"] = resource
                 backend = ec2_models.ec2_backends[self._account_id][self._region_name]
                 backend.create_tags([instance.physical_resource_id], self.tags)
@@ -777,8 +783,17 @@ class ResourceMap(collections_abc.Mapping):  # type: ignore[type-arg]
         other_template: dict[str, Any],
         parameters: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        old = self._resource_json_map
-        new = other_template["Resources"]
+        # parse_resource() adds empty Properties to the stored resources that have
+        # none, so for the sake of comparison we have to do the same here or those
+        # resources will be incorrectly marked as modified.
+        old = {
+            name: {"Properties": {}, **resource}
+            for name, resource in self._resource_json_map.items()
+        }
+        new = {
+            name: {"Properties": {}, **resource}
+            for name, resource in other_template["Resources"].items()
+        }
 
         resource_names_by_action = {
             "Add": [name for name in new if name not in old],

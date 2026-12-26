@@ -47,8 +47,10 @@ import argparse
 import json
 import sys
 
-from lxml import html
+import marko
 import requests
+from marko.block import Document, Heading, Paragraph, List, ListItem
+from marko.inline import Link, Literal, StrongEmphasis, RawText
 
 MANAGED_RULES_OUTPUT_FILENAME = "../moto/config/resources/aws_managed_rules.json"
 
@@ -56,66 +58,10 @@ AWS_CONFIG_MANAGED_RULES_URL_START = (
     "https://docs.aws.amazon.com/config/latest/developerguide/"
 )
 
-LIST_OF_RULES_URL = "managed-rules-by-aws-config.html"
+LIST_OF_RULES_URL = "managed-rules-by-aws-config.md"
 
 
-def extract_param_info(page_content, rule_name):
-    """Return dict containing parameter info extracted from page.
-
-    The info for all (not each) parameters is contained within a "dl" tag,
-    with "dt" tags providing the details.  A "dt" tag without a colon
-    provides the parameter name and indicates that the "dt" tags that follow
-    provide details for that parameter up until the next "dt" tag without a
-    colon or the end of the "dl" tag.
-    """
-    dl_tags = page_content.xpath('//div[@class="variablelist"]//dl')
-    if len(dl_tags) > 1:
-        print(
-            f"ERROR: '{rule_name}' has {len(dl_tags)} 'dl' tags for "
-            "rule parameters; only expecting one.",
-            file=sys.stderr,
-        )
-        sys.exit(1)
-
-    dt_tags = dl_tags[0].xpath(".//dt")
-    if len(dt_tags) < 1:
-        print(f"ERROR: '{rule_name}' has no rule parameters.", file=sys.stderr)
-        sys.exit(1)
-
-    all_params = []
-    param_details = {}
-    for dt_tag in dt_tags:
-        text = dt_tag.text_content()
-        if not text or text == "None":
-            continue
-
-        # If a colon is NOT present, this is the parameter name and not
-        # a key, value pair.
-        if ": " not in text:
-            # If parameter info has been collected, save it and start a
-            # collection for this new parameter.
-            if param_details:
-                all_params.append(param_details)
-                param_details = {}
-            if "Optional" in text:
-                text = text.split()[0]
-                param_details["Optional"] = True
-            else:
-                param_details["Optional"] = False
-            param_details["Name"] = text
-            continue
-
-        key, value = text.split(": ")
-        param_details[key] = value
-
-    # Collect the last parameter found.
-    if param_details:
-        all_params.append(param_details)
-
-    return all_params
-
-
-def extract_managed_rule_info(page_content, rule_name):
+def extract_managed_rule_info(page_content: Document, rule_name: str):
     """Return dict of qualifiers/rules extracted from web page.
 
     An example of the html that's being processed:
@@ -145,29 +91,68 @@ def extract_managed_rule_info(page_content, rule_name):
     </div>
     """
     rule_info = {}
-    paragraphs = page_content.xpath('//div[@id="main-content"]/descendant::p')
-    if len(paragraphs) < 1:
-        print(
-            f"ERROR: '{rule_name}' has no managed rule details (i.e., "
-            "Identifier, AWS Region).",
-            file=sys.stderr,
-        )
-        sys.exit(1)
+    parameters = []
 
-    for paragraph in paragraphs:
-        text = paragraph.text_content()
-        if ": " not in text:
-            continue
+    # skip everything that comes before the identifier
+    found_identifier = False
+    found_parameters = False
 
-        parts = text.split(": ")
-        if len(parts) > 2:
-            continue
+    for child in page_content.children:
+        if isinstance(child, Paragraph):
+            if isinstance(child.children[0], StrongEmphasis):
+                title = child.children[0]
+                if isinstance(title.children[0], RawText) and title.children[0].children == "Identifier:":
+                    found_identifier = True
+                if not found_identifier:
+                    continue
 
-        if parts[0] in ["Identifier", "Trigger type", "AWS Region", "Resource Types"]:
-            rule_info[parts[0]] = parts[1]
+                # Process the regular attributes
+                value = ""
+                for child_value in child.children[1:]:
+                    if isinstance(child_value, (Literal, RawText)):
+                        value += child_value.children
+                    else:
+                        # Most paragraph end in an empty line, we can ignore that
+                        pass
+                # Strip the trailing ':'
+                rule_info[title.children[0].children.rstrip(":")] = value.strip()
 
-    # The parameters are in their own "div", so handle them separately.
-    rule_info["Parameters"] = extract_param_info(page_content, rule_name)
+                # Process the parameters
+                if isinstance(title.children[0], RawText) and title.children[0].children == "Parameters:":
+                    found_parameters = True
+                    continue
+
+            if found_parameters:
+                parameter = {}
+                # Example values:
+                #   maxAccessKeyAgeType: intDefault: 90
+                #   MasterAccountId (Optional)Type: String
+                text = child.children[0].children
+                name = text.split()[0]
+
+                if "Optional" in text:
+                    parameter["Optional"] = True
+                else:
+                    # Remove 'Type:'
+                    name = name[:-5]
+                    parameter["Optional"] = False
+
+                parameter["Name"] = name
+
+                if "Default: " in text:
+                    parameter["Default"] = text.split("Default: ")[-1]
+                if "Type: " in text:
+                    parameter["Type"] = text.split("Default: ")[0].split("Type: ")[-1]
+
+                if parameter["Name"]:
+                    parameters.append(parameter)
+
+        if isinstance(child, Heading):
+            # We've overshot - there is no usable information after the next heading
+            found_identifier = False
+            found_parameters = False
+
+    rule_info["Parameters"] = parameters
     return rule_info
 
 
@@ -191,10 +176,20 @@ def main():
 
     # Get the list of links for all the services.
     page = requests.get(AWS_CONFIG_MANAGED_RULES_URL_START + LIST_OF_RULES_URL)
-    tree = html.fromstring(page.content)
-    links = [
-        x.lstrip("./") for x in tree.xpath('//div[@class="highlights"]//ul//a/@href')
-    ]
+    document = marko.parse(page.text)
+
+    links: list[Link] = []
+
+    for child in document.children:
+        if isinstance(child, List):
+            for list_item in child.children:
+                if isinstance(list_item, ListItem) and len(list_item.children) == 1:
+                    if isinstance(list_item.children[0], Paragraph):
+                        paragraph: Paragraph = list_item.children[0]
+                        for link in paragraph.children:
+                            if isinstance(link, Link):
+                                links.append(link)
+
     if len(links) < 300:
         print(
             f"ERROR: Found {len(links)} links to managed rules, expected "
@@ -208,10 +203,10 @@ def main():
     managed_rules = {"ManagedRules": {}}
     for link in links:
         if args.verbose:
-            print(f"Extracting from {link} ...")
-        page = requests.get(AWS_CONFIG_MANAGED_RULES_URL_START + link)
-        rule_name = link.rstrip(".html")
-        rules = extract_managed_rule_info(html.fromstring(page.content), rule_name)
+            print(f"Extracting from {link.children[0].children} ...")
+        page = requests.get(AWS_CONFIG_MANAGED_RULES_URL_START + link.dest)
+        rule_name = link.children[0].children
+        rules = extract_managed_rule_info(marko.parse(page.text), rule_name)
 
         rule_id = rules.pop("Identifier")
         managed_rules["ManagedRules"][rule_id] = rules

@@ -12,6 +12,7 @@ from tests.test_awslambda.utilities import (
     get_test_zip_file_print_event,
     wait_for_log_msg,
 )
+from tests.test_s3 import s3_aws_verified
 
 REGION_NAME = "us-east-1"
 
@@ -201,6 +202,84 @@ def test_object_copy__sends_to_queue():
     assert records[0]["s3"]["object"]["eTag"] == "61ea96c3c8d2c76fc5a42bfccb6affd9"
     assert records[0]["s3"]["object"]["key"] == "key%21"
     assert records[0]["s3"]["object"]["size"] == 15
+
+
+def _receive_s3_records(sqs_client, queue_url):
+    # Delivery is asynchronous in AWS, and the queue may also contain the s3:TestEvent
+    for _ in range(10):
+        messages = sqs_client.receive_message(
+            QueueUrl=queue_url, MaxNumberOfMessages=10, WaitTimeSeconds=5
+        ).get("Messages", [])
+        for message in messages:
+            sqs_client.delete_message(
+                QueueUrl=queue_url, ReceiptHandle=message["ReceiptHandle"]
+            )
+            body = json.loads(message["Body"])
+            if "Records" in body:
+                return body["Records"]
+    raise AssertionError("No S3 event notification received")
+
+
+@s3_aws_verified
+@pytest.mark.aws_verified
+def test_object_put__versioned_bucket__sends_version_id_to_queue(bucket_name=None):
+    s3_client = boto3.client("s3", region_name=REGION_NAME)
+    sqs_client = boto3.client("sqs", region_name=REGION_NAME)
+
+    queue_url = sqs_client.create_queue(QueueName=f"q-{str(uuid4())[0:6]}")["QueueUrl"]
+    try:
+        queue_arn = sqs_client.get_queue_attributes(
+            QueueUrl=queue_url, AttributeNames=["QueueArn"]
+        )["Attributes"]["QueueArn"]
+        policy = {
+            "Version": "2012-10-17",
+            "Statement": [
+                {
+                    "Effect": "Allow",
+                    "Principal": {"Service": "s3.amazonaws.com"},
+                    "Action": "sqs:SendMessage",
+                    "Resource": queue_arn,
+                    "Condition": {
+                        "ArnLike": {"aws:SourceArn": f"arn:aws:s3:::{bucket_name}"}
+                    },
+                }
+            ],
+        }
+        sqs_client.set_queue_attributes(
+            QueueUrl=queue_url, Attributes={"Policy": json.dumps(policy)}
+        )
+
+        s3_client.put_bucket_notification_configuration(
+            Bucket=bucket_name,
+            NotificationConfiguration={
+                "QueueConfigurations": [
+                    {"QueueArn": queue_arn, "Events": ["s3:ObjectCreated:Put"]}
+                ]
+            },
+        )
+
+        # Unversioned bucket - no versionId in the event
+        s3_client.put_object(Bucket=bucket_name, Key="unversioned", Body=b"x")
+        records = _receive_s3_records(sqs_client, queue_url)
+        assert len(records) == 1
+        assert records[0]["eventName"] == "ObjectCreated:Put"
+        assert records[0]["s3"]["object"]["key"] == "unversioned"
+        assert "versionId" not in records[0]["s3"]["object"]
+
+        # Versioned bucket - versionId matches the created version
+        s3_client.put_bucket_versioning(
+            Bucket=bucket_name, VersioningConfiguration={"Status": "Enabled"}
+        )
+        version_id = s3_client.put_object(
+            Bucket=bucket_name, Key="versioned", Body=b"x"
+        )["VersionId"]
+        records = _receive_s3_records(sqs_client, queue_url)
+        assert len(records) == 1
+        assert records[0]["eventName"] == "ObjectCreated:Put"
+        assert records[0]["s3"]["object"]["key"] == "versioned"
+        assert records[0]["s3"]["object"]["versionId"] == version_id
+    finally:
+        sqs_client.delete_queue(QueueUrl=queue_url)
 
 
 @mock_aws

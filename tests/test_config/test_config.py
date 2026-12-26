@@ -1,7 +1,7 @@
 import json
 import os
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from unittest import SkipTest
 
 import boto3
@@ -11,7 +11,6 @@ from botocore.exceptions import ClientError
 
 from moto import mock_aws, settings
 from moto.core import DEFAULT_ACCOUNT_ID as ACCOUNT_ID
-from moto.core.utils import utcnow
 
 
 @mock_aws
@@ -1213,13 +1212,11 @@ def test_start_configuration_recorder():
     result = client.describe_configuration_recorder_status()[
         "ConfigurationRecordersStatus"
     ]
-    lower_bound = utcnow() - timedelta(minutes=5)
+    lower_bound = datetime.now(timezone.utc) - timedelta(minutes=5)
     assert result[0]["recording"]
     assert result[0]["lastStatus"] == "PENDING"
-    assert lower_bound < result[0]["lastStartTime"].replace(tzinfo=None) <= utcnow()
-    assert (
-        lower_bound < result[0]["lastStatusChangeTime"].replace(tzinfo=None) <= utcnow()
-    )
+    assert lower_bound < result[0]["lastStartTime"] <= datetime.now(timezone.utc)
+    assert lower_bound < result[0]["lastStatusChangeTime"] <= datetime.now(timezone.utc)
 
 
 @mock_aws
@@ -1257,14 +1254,12 @@ def test_stop_configuration_recorder():
     result = client.describe_configuration_recorder_status()[
         "ConfigurationRecordersStatus"
     ]
-    lower_bound = utcnow() - timedelta(minutes=5)
+    lower_bound = datetime.now(timezone.utc) - timedelta(minutes=5)
     assert not result[0]["recording"]
     assert result[0]["lastStatus"] == "PENDING"
-    assert lower_bound < result[0]["lastStartTime"].replace(tzinfo=None) <= utcnow()
-    assert lower_bound < result[0]["lastStopTime"].replace(tzinfo=None) <= utcnow()
-    assert (
-        lower_bound < result[0]["lastStatusChangeTime"].replace(tzinfo=None) <= utcnow()
-    )
+    assert lower_bound < result[0]["lastStartTime"] <= datetime.now(timezone.utc)
+    assert lower_bound < result[0]["lastStopTime"] <= datetime.now(timezone.utc)
+    assert lower_bound < result[0]["lastStatusChangeTime"] <= datetime.now(timezone.utc)
 
 
 @mock_aws
@@ -2584,7 +2579,7 @@ def test_select_resource_config_with_query_results_queue():
     )
 
     assert "Results" in response
-    assert response["Results"] == example_results
+    assert [json.loads(r) for r in response["Results"]] == example_results
     assert len(response["QueryInfo"]["SelectFields"]) == 2
     assert {"Name": "resourceId"} in response["QueryInfo"]["SelectFields"]
     assert {"Name": "resourceType"} in response["QueryInfo"]["SelectFields"]
@@ -2625,7 +2620,7 @@ def test_select_resource_config_with_expression_results():
     response = config_client.select_resource_config(Expression=expression)
 
     assert "Results" in response
-    assert response["Results"] == predefined_results
+    assert [json.loads(r) for r in response["Results"]] == predefined_results
     assert len(response["QueryInfo"]["SelectFields"]) == 2
     assert {"Name": "resourceId"} in response["QueryInfo"]["SelectFields"]
     assert {"Name": "resourceType"} in response["QueryInfo"]["SelectFields"]

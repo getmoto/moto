@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import datetime
 import ipaddress
 import json
 import re
@@ -18,17 +19,15 @@ import requests
 from moto import settings
 from moto.core.base_backend import BackendDict, BaseBackend
 from moto.core.common_models import BaseModel, CloudFormationModel
-from moto.core.exceptions import JsonRESTError
 from moto.core.resource_tagging import TaggableResourcesMixin, TaggedResource
 from moto.core.utils import (
-    iso_8601_datetime_without_milliseconds,
-    unix_time,
     unix_time_millis,
-    utcfromtimestamp,
+    utcnow,
 )
 from moto.events.exceptions import (
     IllegalStatusException,
     InvalidEventPatternException,
+    InvalidParameterValue,
     ResourceAlreadyExistsException,
     ResourceNotFoundException,
     ValidationException,
@@ -48,6 +47,7 @@ from .utils import (
     PAGINATION_MODEL,
     EventMessageType,
     EventTemplateParser,
+    JSONEventSerializer,
 )
 
 if TYPE_CHECKING:
@@ -204,13 +204,13 @@ class Rule(CloudFormationModel):
     def _send_to_cw_log_group(self, name: str, event: dict[str, Any]) -> None:
         from moto.logs import logs_backends
 
-        if "time" in event:
-            event["time"] = iso_8601_datetime_without_milliseconds(
-                utcfromtimestamp(event["time"])
-            )
-
         log_stream_name = str(random.uuid4())
-        log_events = [{"timestamp": unix_time_millis(), "message": json.dumps(event)}]
+        log_events = [
+            {
+                "timestamp": unix_time_millis(),
+                "message": json.dumps(event, cls=JSONEventSerializer),
+            }
+        ]
 
         log_backend = logs_backends[self.account_id][self.region_name]
         log_backend.create_log_stream(name, log_stream_name)
@@ -236,11 +236,6 @@ class Rule(CloudFormationModel):
     ) -> None:
         from moto.sqs import sqs_backends
 
-        if "time" in event:
-            event["time"] = iso_8601_datetime_without_milliseconds(
-                utcfromtimestamp(float(event["time"]))  # type: ignore[arg-type]
-            )
-
         if group_id:
             queue_attr = sqs_backends[self.account_id][
                 self.region_name
@@ -256,7 +251,7 @@ class Rule(CloudFormationModel):
 
         sqs_backends[self.account_id][self.region_name].send_message(
             queue_name=resource_id,
-            message_body=json.dumps(event),
+            message_body=json.dumps(event, cls=JSONEventSerializer),
             group_id=group_id,
         )
 
@@ -396,7 +391,7 @@ class EventBus(CloudFormationModel):
         self.kms_key_identifier = kms_key_identifier
         self.dead_letter_config = dead_letter_config
 
-        self.creation_time = unix_time()
+        self.creation_time = utcnow()
         self.last_modified_time = self.creation_time
 
         self._statements: dict[str, EventBusPolicyStatement] = {}
@@ -611,7 +606,7 @@ class Archive(CloudFormationModel):
         self.retention = retention if retention else 0
 
         self.arn = f"arn:{get_partition(region_name)}:events:{region_name}:{account_id}:archive/{name}"
-        self.creation_time = unix_time()
+        self.creation_time = utcnow()
         self.state = "ENABLED"
         self.uuid = str(random.uuid4())
 
@@ -750,8 +745,8 @@ class Replay(BaseModel):
         name: str,
         description: str,
         source_arn: str,
-        start_time: str,
-        end_time: str,
+        start_time: datetime.datetime,
+        end_time: datetime.datetime,
         destination: dict[str, Any],
     ):
         self.account_id = account_id
@@ -765,8 +760,8 @@ class Replay(BaseModel):
 
         self.arn = f"arn:{get_partition(region_name)}:events:{region_name}:{account_id}:replay/{name}"
         self.state = ReplayState.STARTING
-        self.start_time = unix_time()
-        self.end_time: float | None = None
+        self.start_time = utcnow()
+        self.end_time: datetime.datetime | None = None
 
     def describe_short(self) -> dict[str, Any]:
         return {
@@ -806,7 +801,7 @@ class Replay(BaseModel):
                 )
 
         self.state = ReplayState.COMPLETED
-        self.end_time = unix_time()
+        self.end_time = utcnow()
 
 
 class Connection(BaseModel):
@@ -825,7 +820,7 @@ class Connection(BaseModel):
         self.description = description
         self.authorization_type = authorization_type
         self.auth_parameters = auth_parameters
-        self.creation_time = unix_time()
+        self.creation_time = utcnow()
         self.state = "AUTHORIZED"
 
         connection_id = f"{self.name}/{self.uuid}"
@@ -919,7 +914,7 @@ class Destination(BaseModel):
         self.connection_arn = connection_arn
         self.invocation_endpoint = invocation_endpoint
         self.invocation_rate_limit_per_second = invocation_rate_limit_per_second
-        self.creation_time = unix_time()
+        self.creation_time = utcnow()
         self.http_method = http_method
         self.state = "ACTIVE"
         self.arn = f"arn:{get_partition(region_name)}:events:{region_name}:{account_id}:api-destination/{name}/{self.uuid}"
@@ -958,7 +953,7 @@ class EventPattern:
     def matches_event(self, event: EventMessageType) -> bool:
         if not self._pattern:
             return True
-        event = json.loads(json.dumps(event))
+        event = json.loads(json.dumps(event, cls=JSONEventSerializer))
         event_flat = self._flatten_dict(event)
         return self._does_event_match(event_flat, self._pattern)
 
@@ -1167,7 +1162,7 @@ class PartnerEventSource(BaseModel):
     def __init__(self, region: str, name: str):
         self.name = name
         self.arn = f"arn:{get_partition(region)}:events:{region}::event-source/aws.partner/{name}"
-        self.created_on = unix_time()
+        self.created_on = utcnow()
         self.accounts: list[str] = []
         self.state = "ACTIVE"
 
@@ -1257,8 +1252,7 @@ class EventsBackend(BaseBackend, TaggableResourcesMixin):
         event_bus_name = self._normalize_event_bus_arn(event_bus_arn)
 
         if not event_pattern and not scheduled_expression:
-            raise JsonRESTError(
-                "ValidationException",
+            raise ValidationException(
                 "Parameter(s) EventPattern or ScheduleExpression must be specified.",
             )
 
@@ -1328,23 +1322,19 @@ class EventsBackend(BaseBackend, TaggableResourcesMixin):
             raise ResourceNotFoundException(f"Rule {name} does not exist.")
         return rule
 
-    def disable_rule(self, name: str, event_bus_arn: str | None) -> bool:
+    def disable_rule(self, name: str, event_bus_arn: str | None) -> None:
         event_bus_name = self._normalize_event_bus_arn(event_bus_arn)
         event_bus = self._get_event_bus(event_bus_name)
-        if name in event_bus.rules:
-            event_bus.rules[name].disable()
-            return True
+        if name not in event_bus.rules:
+            raise ResourceNotFoundException(f"Rule {name} does not exist.")
+        event_bus.rules[name].disable()
 
-        return False
-
-    def enable_rule(self, name: str, event_bus_arn: str | None) -> bool:
+    def enable_rule(self, name: str, event_bus_arn: str | None) -> None:
         event_bus_name = self._normalize_event_bus_arn(event_bus_arn)
         event_bus = self._get_event_bus(event_bus_name)
-        if name in event_bus.rules:
-            event_bus.rules[name].enable()
-            return True
-
-        return False
+        if name not in event_bus.rules:
+            raise ResourceNotFoundException(f"Rule {name} does not exist.")
+        event_bus.rules[name].enable()
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_rule_names_by_target(
@@ -1384,11 +1374,11 @@ class EventsBackend(BaseBackend, TaggableResourcesMixin):
     def list_targets_by_rule(  # type: ignore[misc]
         self, rule_id: str, event_bus_arn: str | None
     ) -> list[dict[str, Any]]:
-        # We'll let a KeyError exception be thrown for response to handle if
-        # rule doesn't exist.
         event_bus_name = self._normalize_event_bus_arn(event_bus_arn)
         event_bus = self._get_event_bus(event_bus_name)
-        rule = event_bus.rules[rule_id]
+        rule = event_bus.rules.get(rule_id)
+        if not rule:
+            raise ResourceNotFoundException(f"Rule {rule_id} does not exist.")
         return rule.targets
 
     def put_targets(
@@ -1506,11 +1496,11 @@ class EventsBackend(BaseBackend, TaggableResourcesMixin):
                     event_msg["detail-type"] = event["DetailType"]
                     event_msg["source"] = event["Source"]
                     event_msg["account"] = self.account_id
-                    event_msg["time"] = event.get("Time", unix_time())
+                    event_msg["time"] = event.get("Time") or utcnow()
                     event_msg["region"] = self.region_name
                     event_msg["resources"] = event.get("Resources", [])
                     event_msg["detail"] = json.loads(event["Detail"])
-                    event_msg["ingestion-time"] = unix_time()
+                    event_msg["ingestion-time"] = utcnow()
                     rule.send_to_targets(event_msg)
 
         return entries
@@ -1538,9 +1528,7 @@ class EventsBackend(BaseBackend, TaggableResourcesMixin):
             policy_doc = json.loads(policy)
             event_bus.add_policy(policy_doc)
         except JSONDecodeError:
-            raise JsonRESTError(
-                "ValidationException", "This policy contains invalid Json"
-            )
+            raise ValidationException("This policy contains invalid Json")
 
     @staticmethod
     def _condition_param_to_stmt_condition(  # type: ignore[misc]
@@ -1562,33 +1550,26 @@ class EventsBackend(BaseBackend, TaggableResourcesMixin):
         condition: dict[str, str],
     ) -> None:
         if principal is None:
-            raise JsonRESTError(
-                "ValidationException", "Parameter Principal must be specified."
-            )
+            raise ValidationException("Parameter Principal must be specified.")
 
         if condition and principal != "*":
-            raise JsonRESTError(
-                "InvalidParameterValue",
+            raise InvalidParameterValue(
                 "Value of the parameter 'principal' must be '*' when the parameter 'condition' is set.",
             )
 
         if not condition and self.ACCOUNT_ID.match(principal) is None:
-            raise JsonRESTError(
-                "InvalidParameterValue",
+            raise InvalidParameterValue(
                 f"Value {principal} at 'principal' failed to satisfy constraint: "
                 r"Member must satisfy regular expression pattern: (\d{12}|\*)",
             )
 
         if action is None or action != "events:PutEvents":
-            raise JsonRESTError(
-                "ValidationException",
+            raise ValidationException(
                 "Provided value in parameter 'action' is not supported.",
             )
 
         if statement_id is None or self.STATEMENT_ID.match(statement_id) is None:
-            raise JsonRESTError(
-                "InvalidParameterValue", r"StatementId must match ^[a-zA-Z0-9-_]{1,64}$"
-            )
+            raise InvalidParameterValue(r"StatementId must match ^[a-zA-Z0-9-_]{1,64}$")
 
         principal_arn = {
             "AWS": f"arn:{get_partition(self.region_name)}:iam::{principal}:root"
@@ -1632,14 +1613,11 @@ class EventsBackend(BaseBackend, TaggableResourcesMixin):
             event_bus.remove_statements()
         else:
             if not event_bus.has_permissions():
-                raise JsonRESTError(
-                    "ResourceNotFoundException", "EventBus does not have a policy."
-                )
+                raise ResourceNotFoundException("EventBus does not have a policy.")
 
             statement = event_bus.remove_statement(statement_id)
             if not statement:
-                raise JsonRESTError(
-                    "ResourceNotFoundException",
+                raise ResourceNotFoundException(
                     "Statement with the provided id does not exist.",
                 )
 
@@ -1661,18 +1639,13 @@ class EventsBackend(BaseBackend, TaggableResourcesMixin):
         tags: list[dict[str, str]] | None = None,
     ) -> EventBus:
         if name in self.event_buses:
-            raise JsonRESTError(
-                "ResourceAlreadyExistsException", f"Event bus {name} already exists."
-            )
+            raise ResourceAlreadyExistsException(f"Event bus {name} already exists.")
 
         if not event_source_name and "/" in name:
-            raise JsonRESTError(
-                "ValidationException", "Event bus name must not contain '/'."
-            )
+            raise ValidationException("Event bus name must not contain '/'.")
 
         if event_source_name and event_source_name not in self.event_sources:
-            raise JsonRESTError(
-                "ResourceNotFoundException",
+            raise ResourceNotFoundException(
                 f"Event source {event_source_name} does not exist.",
             )
 
@@ -1704,9 +1677,7 @@ class EventsBackend(BaseBackend, TaggableResourcesMixin):
 
     def delete_event_bus(self, name: str) -> None:
         if name == "default":
-            raise JsonRESTError(
-                "ValidationException", "Cannot delete event bus default."
-            )
+            raise ValidationException("Cannot delete event bus default.")
         event_bus = self.event_buses.pop(name, None)
         if event_bus:
             self.tagger.delete_all_tags_for_resource(event_bus.arn)
@@ -1854,8 +1825,8 @@ class EventsBackend(BaseBackend, TaggableResourcesMixin):
         name: str,
         description: str,
         source_arn: str,
-        start_time: str,
-        end_time: str,
+        start_time: datetime.datetime,
+        end_time: datetime.datetime,
         destination: dict[str, Any],
     ) -> dict[str, Any]:
         event_bus_arn = destination["Arn"]

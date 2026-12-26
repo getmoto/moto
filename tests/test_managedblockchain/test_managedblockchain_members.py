@@ -1,9 +1,12 @@
+from datetime import datetime, timedelta
+
 import boto3
 import pytest
 from botocore.config import Config
 from botocore.exceptions import ClientError
 
 from moto import mock_aws
+from moto.core import DEFAULT_ACCOUNT_ID as ACCOUNT_ID
 
 from . import helpers
 
@@ -45,9 +48,21 @@ def test_create_another_member():
 
     # Get the invitation
     response = conn.list_invitations()
-    assert response["Invitations"][0]["NetworkSummary"]["Id"] == network_id
-    assert response["Invitations"][0]["Status"] == "PENDING"
-    invitation_id = response["Invitations"][0]["InvitationId"]
+    invitation = response["Invitations"][0]
+    assert invitation["NetworkSummary"]["Id"] == network_id
+    assert invitation["NetworkSummary"]["Description"] == "Test Network 1"
+    assert invitation["NetworkSummary"]["FrameworkVersion"] == "1.2"
+    assert invitation["NetworkSummary"]["Arn"] == (
+        f"arn:aws:managedblockchain:us-east-1::networks/{network_id}"
+    )
+    assert invitation["Status"] == "PENDING"
+    invitation_id = invitation["InvitationId"]
+    assert invitation["Arn"] == (
+        f"arn:aws:managedblockchain:us-east-1:{ACCOUNT_ID}:invitations/{invitation_id}"
+    )
+    assert invitation["ExpirationDate"] - invitation["CreationDate"] == timedelta(
+        days=7
+    )
 
     # Create the member
     member_id2 = conn.create_member(
@@ -71,6 +86,12 @@ def test_create_another_member():
     # Get member 2 details
     member = conn.get_member(NetworkId=network_id, MemberId=member_id2)["Member"]
     assert member["Name"] == "testmember2"
+    assert member["Status"] == "AVAILABLE"
+    assert member["Arn"] == (
+        f"arn:aws:managedblockchain:us-east-1:{ACCOUNT_ID}:members/{member_id2}"
+    )
+    assert isinstance(member["CreationDate"], datetime)
+    assert all(m["IsOwned"] for m in members)
     assert member["FrameworkAttributes"] == {
         "Fabric": {
             "AdminUsername": "admin",

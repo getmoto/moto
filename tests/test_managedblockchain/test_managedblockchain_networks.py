@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import boto3
 import pytest
 from botocore.exceptions import ClientError
@@ -43,6 +45,16 @@ def test_create_network():
         }
     }
     assert get_network["VotingPolicy"] == helpers.default_votingpolicy
+    assert get_network["Status"] == "AVAILABLE"
+    assert get_network["Arn"] == (
+        f"arn:aws:managedblockchain:us-east-1::networks/{network_id}"
+    )
+    assert get_network["VpcEndpointServiceName"] == (
+        f"com.amazonaws.us-east-1.managedblockchain.{network_id.lower()}"
+    )
+    assert isinstance(get_network["CreationDate"], datetime)
+    assert mbcnetworks[0]["Status"] == "AVAILABLE"
+    assert mbcnetworks[0]["Arn"] == get_network["Arn"]
 
 
 @mock_aws

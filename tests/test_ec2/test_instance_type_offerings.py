@@ -64,7 +64,7 @@ def test_describe_instance_type_offering_filter_by_zone():
     assert len(offerings) > 500
     assert all(o["LocationType"] == "availability-zone" for o in offerings)
     assert all(o["Location"] == "us-east-1c" for o in offerings)
-    assert any(o["InstanceType"] == "a1.2xlarge" for o in offerings)
+    assert any(o["InstanceType"] == "c5.2xlarge" for o in offerings)
 
 
 @mock_aws

@@ -8,5 +8,6 @@ url_bases = [
 
 
 url_paths = {
-    "{0}/$": ServiceQuotasResponse.dispatch,
+    "{0}/$": ServiceQuotasResponse.dispatch,  # json protocol
+    "{0}/.*": ServiceQuotasResponse.dispatch,  # cbor protocol
 }

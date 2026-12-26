@@ -1,5 +1,4 @@
 import datetime
-import json
 import re
 from collections import OrderedDict
 from typing import Any
@@ -17,7 +16,7 @@ class CognitoIdentityPool(BaseModel):
         self.identity_pool_name = identity_pool_name
 
         if not re.fullmatch(r"[\w\s+=,.@-]+", identity_pool_name):
-            raise InvalidNameException(identity_pool_name)
+            raise InvalidNameException(name=identity_pool_name)
 
         self.allow_unauthenticated_identities = kwargs.get(
             "allow_unauthenticated_identities", ""
@@ -35,20 +34,18 @@ class CognitoIdentityPool(BaseModel):
 
         self.tags = kwargs.get("tags") or {}
 
-    def to_json(self) -> str:
-        return json.dumps(
-            {
-                "IdentityPoolId": self.identity_pool_id,
-                "IdentityPoolName": self.identity_pool_name,
-                "AllowUnauthenticatedIdentities": self.allow_unauthenticated_identities,
-                "SupportedLoginProviders": self.supported_login_providers,
-                "DeveloperProviderName": self.developer_provider_name,
-                "OpenIdConnectProviderARNs": self.open_id_connect_provider_arns,
-                "CognitoIdentityProviders": self.cognito_identity_providers,
-                "SamlProviderARNs": self.saml_provider_arns,
-                "IdentityPoolTags": self.tags,
-            }
-        )
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "IdentityPoolId": self.identity_pool_id,
+            "IdentityPoolName": self.identity_pool_name,
+            "AllowUnauthenticatedIdentities": self.allow_unauthenticated_identities,
+            "SupportedLoginProviders": self.supported_login_providers,
+            "DeveloperProviderName": self.developer_provider_name,
+            "OpenIdConnectProviderARNs": self.open_id_connect_provider_arns,
+            "CognitoIdentityProviders": self.cognito_identity_providers,
+            "SamlProviderARNs": self.saml_provider_arns,
+            "IdentityPoolTags": self.tags,
+        }
 
 
 class CognitoIdentityBackend(BaseBackend):
@@ -57,13 +54,13 @@ class CognitoIdentityBackend(BaseBackend):
         self.identity_pools: dict[str, CognitoIdentityPool] = OrderedDict()
         self.pools_identities: dict[str, dict[str, Any]] = {}
 
-    def describe_identity_pool(self, identity_pool_id: str) -> str:
+    def describe_identity_pool(self, identity_pool_id: str) -> dict[str, Any]:
         identity_pool = self.identity_pools.get(identity_pool_id, None)
 
         if not identity_pool:
             raise ResourceNotFoundError(identity_pool_id)
 
-        return identity_pool.to_json()
+        return identity_pool.to_dict()
 
     def create_identity_pool(
         self,
@@ -75,7 +72,7 @@ class CognitoIdentityBackend(BaseBackend):
         cognito_identity_providers: list[dict[str, Any]],
         saml_provider_arns: list[str],
         tags: dict[str, str],
-    ) -> str:
+    ) -> dict[str, Any]:
         new_identity = CognitoIdentityPool(
             self.region_name,
             identity_pool_name,
@@ -96,7 +93,7 @@ class CognitoIdentityBackend(BaseBackend):
                 }
             }
         )
-        return new_identity.to_json()
+        return new_identity.to_dict()
 
     def update_identity_pool(
         self,
@@ -109,7 +106,7 @@ class CognitoIdentityBackend(BaseBackend):
         identity_providers: list[dict[str, Any]] | None,
         saml_providers: list[str] | None,
         tags: dict[str, str] | None,
-    ) -> str:
+    ) -> dict[str, Any]:
         """
         The AllowClassic-parameter has not yet been implemented
         """
@@ -130,9 +127,9 @@ class CognitoIdentityBackend(BaseBackend):
         if tags:
             pool.tags = tags
 
-        return pool.to_json()
+        return pool.to_dict()
 
-    def get_id(self, identity_pool_id: str) -> str:
+    def get_id(self, identity_pool_id: str) -> dict[str, Any]:
         # This call does not have to be authenticated, which means we do not know to which region it was sent originally
         # But the identity_pool_id is always prefixed with the region, so we just that to determine the right region
         #
@@ -147,57 +144,49 @@ class CognitoIdentityBackend(BaseBackend):
 
         identity_id = {"IdentityId": get_random_identity_id(self.region_name)}
         backend.pools_identities[identity_pool_id]["Identities"].append(identity_id)
-        return json.dumps(identity_id)
+        return identity_id
 
-    def get_credentials_for_identity(self, identity_id: str) -> str:
+    def get_credentials_for_identity(self, identity_id: str) -> dict[str, Any]:
         duration = 90
         now = utcnow()
         expiration = now + datetime.timedelta(seconds=duration)
-        return json.dumps(
-            {
-                "Credentials": {
-                    "AccessKeyId": "TESTACCESSKEY12345",
-                    "Expiration": expiration.timestamp(),
-                    "SecretKey": "ABCSECRETKEY",
-                    "SessionToken": "ABC12345",
-                },
-                "IdentityId": identity_id,
-            }
-        )
+        return {
+            "Credentials": {
+                "AccessKeyId": "TESTACCESSKEY12345",
+                "Expiration": expiration,
+                "SecretKey": "ABCSECRETKEY",
+                "SessionToken": "ABC12345",
+            },
+            "IdentityId": identity_id,
+        }
 
-    def get_open_id_token_for_developer_identity(self, identity_id: str) -> str:
-        return json.dumps(
-            {
-                "IdentityId": identity_id,
-                "Token": get_random_identity_id(self.region_name),
-            }
-        )
+    def get_open_id_token_for_developer_identity(
+        self, identity_id: str
+    ) -> dict[str, Any]:
+        return {
+            "IdentityId": identity_id,
+            "Token": get_random_identity_id(self.region_name),
+        }
 
-    def get_open_id_token(self, identity_id: str) -> str:
-        return json.dumps(
-            {
-                "IdentityId": identity_id,
-                "Token": get_random_identity_id(self.region_name),
-            }
-        )
+    def get_open_id_token(self, identity_id: str) -> dict[str, Any]:
+        return {
+            "IdentityId": identity_id,
+            "Token": get_random_identity_id(self.region_name),
+        }
 
-    def list_identities(self, identity_pool_id: str) -> str:
+    def list_identities(self, identity_pool_id: str) -> dict[str, Any]:
         """
         The MaxResults-parameter has not yet been implemented
         """
-        return json.dumps(self.pools_identities[identity_pool_id])
+        return self.pools_identities[identity_pool_id]
 
-    def list_identity_pools(self) -> str:
+    def list_identity_pools(self) -> dict[str, Any]:
         """
         The MaxResults-parameter has not yet been implemented
         """
-        return json.dumps(
-            {
-                "IdentityPools": [
-                    json.loads(pool.to_json()) for pool in self.identity_pools.values()
-                ]
-            }
-        )
+        return {
+            "IdentityPools": [pool.to_dict() for pool in self.identity_pools.values()]
+        }
 
     def delete_identity_pool(self, identity_pool_id: str) -> None:
         self.describe_identity_pool(identity_pool_id)

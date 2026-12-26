@@ -2,7 +2,6 @@
 
 import json
 import re
-import time
 from datetime import datetime
 from typing import Any
 
@@ -88,10 +87,6 @@ MANAGED_RULES = load_resource("config/resources/aws_managed_rules.json")
 MANAGED_RULES_CONSTRAINTS = MANAGED_RULES["ManagedRules"]
 
 DEFAULT_RETENTION_PERIOD = 30
-
-
-def datetime2int(date: datetime) -> int:
-    return int(time.mktime(date.timetuple()))
 
 
 def snake_to_camels(original: str, cap_start: bool, cap_arn: bool) -> str:
@@ -231,23 +226,23 @@ class ConfigRecorderStatus(ConfigEmptyDictable):
 
         self.name = name
         self.recording = False
-        self.last_start_time: int | None = None
-        self.last_stop_time: int | None = None
+        self.last_start_time: datetime | None = None
+        self.last_stop_time: datetime | None = None
         self.last_status: str | None = None
         self.last_error_code: str | None = None
         self.last_error_message: str | None = None
-        self.last_status_change_time: int | None = None
+        self.last_status_change_time: datetime | None = None
 
     def start(self) -> None:
         self.recording = True
         self.last_status = "PENDING"
-        self.last_start_time = datetime2int(utcnow())
-        self.last_status_change_time = datetime2int(utcnow())
+        self.last_start_time = utcnow()
+        self.last_status_change_time = utcnow()
 
     def stop(self) -> None:
         self.recording = False
-        self.last_stop_time = datetime2int(utcnow())
-        self.last_status_change_time = datetime2int(utcnow())
+        self.last_stop_time = utcnow()
+        self.last_status_change_time = utcnow()
 
 
 class ConfigDeliverySnapshotProperties(ConfigEmptyDictable):
@@ -407,8 +402,8 @@ class ConfigAggregator(ConfigEmptyDictable):
         self.configuration_aggregator_arn = f"arn:{get_partition(region)}:config:{region}:{account_id}:config-aggregator/config-aggregator-{random_string()}"
         self.account_aggregation_sources = account_sources
         self.organization_aggregation_source = org_source
-        self.creation_time = datetime2int(utcnow())
-        self.last_updated_time = datetime2int(utcnow())
+        self.creation_time = utcnow()
+        self.last_updated_time = utcnow()
 
         # Tags are listed in the list_tags_for_resource API call.
         self.tags = tags or {}
@@ -445,7 +440,7 @@ class ConfigAggregationAuthorization(ConfigEmptyDictable):
         self.aggregation_authorization_arn = f"arn:{get_partition(current_region)}:config:{current_region}:{account_id}:aggregation-authorization/{authorized_account_id}/{authorized_aws_region}"
         self.authorized_account_id = authorized_account_id
         self.authorized_aws_region = authorized_aws_region
-        self.creation_time = datetime2int(utcnow())
+        self.creation_time = utcnow()
 
         # Tags are listed in the list_tags_for_resource API call.
         self.tags = tags or {}
@@ -471,7 +466,7 @@ class OrganizationConformancePack(ConfigEmptyDictable):
         self.delivery_s3_bucket = delivery_s3_bucket
         self.delivery_s3_key_prefix = delivery_s3_key_prefix
         self.excluded_accounts = excluded_accounts or []
-        self.last_update_time = datetime2int(utcnow())
+        self.last_update_time = utcnow()
         self.organization_conformance_pack_arn = f"arn:{get_partition(region)}:config:{region}:{account_id}:organization-conformance-pack/{self._unique_pack_name}"
         self.organization_conformance_pack_name = name
 
@@ -488,7 +483,7 @@ class OrganizationConformancePack(ConfigEmptyDictable):
         self.delivery_s3_bucket = delivery_s3_bucket
         self.delivery_s3_key_prefix = delivery_s3_key_prefix
         self.excluded_accounts = excluded_accounts
-        self.last_update_time = datetime2int(utcnow())
+        self.last_update_time = utcnow()
 
 
 class Scope(ConfigEmptyDictable):
@@ -835,7 +830,7 @@ class ConfigRule(ConfigEmptyDictable):
                 "CreatedBy field"
             )
 
-        self.last_updated_time = datetime2int(utcnow())
+        self.last_updated_time = utcnow()
         self.tags = tags
 
     def validate_managed_rule(self) -> None:
@@ -1027,7 +1022,7 @@ class ConfigBackend(BaseBackend):
             aggregator.tags = tags
             aggregator.account_aggregation_sources = account_sources
             aggregator.organization_aggregation_source = org_source
-            aggregator.last_updated_time = datetime2int(utcnow())
+            aggregator.last_updated_time = utcnow()
 
         return aggregator.to_dict()
 
@@ -1913,7 +1908,7 @@ class ConfigBackend(BaseBackend):
                 "AccountId": self.account_id,
                 "ConformancePackName": f"OrgConformsPack-{pack._unique_pack_name}",
                 "Status": pack._status,
-                "LastUpdateTime": datetime2int(utcnow()),
+                "LastUpdateTime": utcnow(),
             }
         ]
 
