@@ -7,13 +7,14 @@ from typing import Any
 from moto.core.base_backend import BackendDict, BaseBackend
 from moto.core.common_models import BaseModel
 from moto.core.utils import unix_time
+from moto.utilities.tagging_service import TaggingService
 from moto.utilities.utils import PARTITION_NAMES
 
 from .exceptions import BudgetMissingLimit, DuplicateRecordException, NotFoundException
 
 
 class Notification(BaseModel):
-    def __init__(self, details: dict[str, Any], subscribers: dict[str, Any]):
+    def __init__(self, details: dict[str, Any], subscribers: list[dict[str, Any]]):
         self.details = details
         self.subscribers = subscribers
 
@@ -62,7 +63,7 @@ class Budget(BaseModel):
         return cp
 
     def add_notification(
-        self, details: dict[str, Any], subscribers: dict[str, Any]
+        self, details: dict[str, Any], subscribers: list[dict[str, Any]]
     ) -> None:
         self.notifications.append(Notification(details, subscribers))
 
@@ -72,6 +73,14 @@ class Budget(BaseModel):
     def get_notifications(self) -> Iterable[dict[str, Any]]:
         return [n.details for n in self.notifications]
 
+    def get_subscribers(self, details: dict[str, Any]) -> list[dict[str, Any]]:
+        for notification in self.notifications:
+            if notification.details == details:
+                return notification.subscribers
+        raise NotFoundException(
+            "Unable to get subscribers - the notification doesn't exist."
+        )
+
 
 class BudgetsBackend(BaseBackend):
     """Implementation of Budgets APIs."""
@@ -79,12 +88,24 @@ class BudgetsBackend(BaseBackend):
     def __init__(self, region_name: str, account_id: str):
         super().__init__(region_name, account_id)
         self.budgets: dict[str, dict[str, Budget]] = defaultdict(dict)
+        self.tagger = TaggingService()
+
+    def _get_budget_arn(self, account_id: str, budget_name: str) -> str:
+        return f"arn:{self.partition}:budgets::{account_id}:budget/{budget_name}"
+
+    def _validate_resource_exists(self, resource_arn: str) -> None:
+        for account_id, budgets in self.budgets.items():
+            for budget_name in budgets:
+                if self._get_budget_arn(account_id, budget_name) == resource_arn:
+                    return
+        raise NotFoundException(f"Unable to find resource: {resource_arn}")
 
     def create_budget(
         self,
         account_id: str,
         budget: dict[str, Any],
         notifications: list[dict[str, Any]],
+        tags: list[dict[str, str]] | None = None,
     ) -> None:
         budget_name = budget["BudgetName"]
         if budget_name in self.budgets[account_id]:
@@ -92,6 +113,7 @@ class BudgetsBackend(BaseBackend):
                 record_type="budget", record_name=budget_name
             )
         self.budgets[account_id][budget_name] = Budget(budget, notifications)
+        self.tagger.tag_resource(self._get_budget_arn(account_id, budget_name), tags)
 
     def describe_budget(self, account_id: str, budget_name: str) -> dict[str, Any]:
         if budget_name not in self.budgets[account_id]:
@@ -111,13 +133,16 @@ class BudgetsBackend(BaseBackend):
             msg = f"Unable to delete budget: {budget_name} - the budget doesn't exist. Try creating it first. "
             raise NotFoundException(msg)
         self.budgets[account_id].pop(budget_name)
+        self.tagger.delete_all_tags_for_resource(
+            self._get_budget_arn(account_id, budget_name)
+        )
 
     def create_notification(
         self,
         account_id: str,
         budget_name: str,
         notification: dict[str, Any],
-        subscribers: dict[str, Any],
+        subscribers: list[dict[str, Any]],
     ) -> None:
         if budget_name not in self.budgets[account_id]:
             raise NotFoundException(
@@ -143,6 +168,30 @@ class BudgetsBackend(BaseBackend):
         Pagination has not yet been implemented
         """
         return self.budgets[account_id][budget_name].get_notifications()
+
+    def describe_subscribers_for_notification(
+        self, account_id: str, budget_name: str, notification: dict[str, Any]
+    ) -> list[dict[str, Any]]:
+        """
+        Pagination has not yet been implemented
+        """
+        if budget_name not in self.budgets[account_id]:
+            raise NotFoundException(
+                "Unable to get subscribers - the budget doesn't exist."
+            )
+        return self.budgets[account_id][budget_name].get_subscribers(notification)
+
+    def list_tags_for_resource(self, resource_arn: str) -> list[dict[str, str]]:
+        self._validate_resource_exists(resource_arn)
+        return self.tagger.list_tags_for_resource(resource_arn)["Tags"]
+
+    def tag_resource(self, resource_arn: str, tags: list[dict[str, str]]) -> None:
+        self._validate_resource_exists(resource_arn)
+        self.tagger.tag_resource(resource_arn, tags)
+
+    def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
+        self._validate_resource_exists(resource_arn)
+        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
 
 
 budgets_backends = BackendDict(
