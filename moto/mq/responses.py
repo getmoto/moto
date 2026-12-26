@@ -100,7 +100,7 @@ class MQResponse(BaseResponse):
 
     def list_brokers(self) -> ActionResult:
         brokers = self.mq_backend.list_brokers()
-        return ActionResult({"BrokerSummaries": brokers})
+        return PaginatedResult({"BrokerSummaries": brokers})
 
     def create_user(self) -> ActionResult:
         broker_id = self._get_param("BrokerId")
@@ -139,10 +139,11 @@ class MQResponse(BaseResponse):
         broker_id = self._get_param("BrokerId")
         users = self.mq_backend.list_users(broker_id=broker_id)
         resp = {
-            "brokerId": broker_id,
-            "users": [{"username": u.username} for u in users],
+            "BrokerId": broker_id,
+            "MaxResults": self._get_int_param("MaxResults", 20),
+            "Users": [{"username": u.username} for u in users],
         }
-        return ActionResult(resp)
+        return PaginatedResult(resp)
 
     def create_configuration(self) -> ActionResult:
         name = self._get_param("Name")
@@ -164,8 +165,11 @@ class MQResponse(BaseResponse):
 
     def list_configurations(self) -> ActionResult:
         configs = self.mq_backend.list_configurations()
-        resp = {"Configurations": configs}
-        return ActionResult(resp)
+        resp = {
+            "Configurations": configs,
+            "MaxResults": self._get_int_param("MaxResults", 20),
+        }
+        return PaginatedResult(resp)
 
     def delete_configuration(self) -> ActionResult:
         config_id = self._get_param("ConfigurationId")

@@ -382,11 +382,8 @@ class MQBackend(BaseBackend):
     def reboot_broker(self, broker_id: str) -> None:
         self.brokers[broker_id].reboot()
 
-    def list_brokers(self) -> Iterable[Broker]:
-        """
-        Pagination is not yet implemented
-        """
-        return self.brokers.values()
+    def list_brokers(self) -> list[Broker]:
+        return list(self.brokers.values())
 
     def create_user(
         self, broker_id: str, username: str, console_access: bool, groups: list[str]
@@ -459,11 +456,8 @@ class MQBackend(BaseBackend):
             config.revisions.values(), key=lambda revision: int(revision.revision_id)
         )
 
-    def list_configurations(self) -> Iterable[Configuration]:
-        """
-        Pagination has not yet been implemented.
-        """
-        return self.configs.values()
+    def list_configurations(self) -> list[Configuration]:
+        return list(self.configs.values())
 
     def delete_configuration(self, config_id: str) -> None:
         """

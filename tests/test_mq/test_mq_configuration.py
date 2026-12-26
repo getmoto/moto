@@ -138,6 +138,45 @@ def test_list_configurations():
     assert config["EngineVersion"] == "active1"
 
 
+def _create_configurations(client, count):
+    return [
+        client.create_configuration(
+            EngineType="ACTIVEMQ", EngineVersion="active1", Name=f"myconfig{idx}"
+        )["Id"]
+        for idx in range(count)
+    ]
+
+
+@mock_aws
+def test_list_configurations_pagination():
+    client = boto3.client("mq", region_name="ap-southeast-1")
+    config_ids = _create_configurations(client, 25)
+
+    page1 = client.list_configurations(MaxResults=10)
+    page2 = client.list_configurations(MaxResults=10, NextToken=page1["NextToken"])
+    page3 = client.list_configurations(MaxResults=10, NextToken=page2["NextToken"])
+
+    pages = [page1, page2, page3]
+    assert [len(p["Configurations"]) for p in pages] == [10, 10, 5]
+    assert [c["Id"] for p in pages for c in p["Configurations"]] == config_ids
+    assert [p["MaxResults"] for p in pages] == [10, 10, 10]
+    assert "NextToken" not in page3
+
+
+@mock_aws
+def test_list_configurations_default_page_size():
+    client = boto3.client("mq", region_name="ap-southeast-1")
+    config_ids = _create_configurations(client, 25)
+
+    page1 = client.list_configurations()
+    assert [c["Id"] for c in page1["Configurations"]] == config_ids[:20]
+    assert page1["MaxResults"] == 20
+
+    page2 = client.list_configurations(NextToken=page1["NextToken"])
+    assert [c["Id"] for c in page2["Configurations"]] == config_ids[20:]
+    assert "NextToken" not in page2
+
+
 @mock_aws
 def test_update_configuration():
     client = boto3.client("mq", region_name="ap-southeast-1")
