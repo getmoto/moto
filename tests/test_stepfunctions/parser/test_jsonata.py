@@ -1,39 +1,19 @@
 import json
-from time import sleep
-from uuid import uuid4
+from unittest import SkipTest
 
-import boto3
+from moto import mock_aws, settings
 
-from moto import mock_aws
+from . import verify_execution_result
 
 
 @mock_aws(config={"stepfunctions": {"execute_state_machine": True}})
-def test_jsonata_pass_state():
-    sfn = boto3.client("stepfunctions", region_name="us-east-1")
-    definition = {
-        "QueryLanguage": "JSONata",
-        "StartAt": "Add",
-        "States": {
-            "Add": {
-                "Type": "Pass",
-                "Output": {"sum": "{% 1 + 1 %}"},
-                "End": True,
-            }
-        },
-    }
-    arn = sfn.create_state_machine(
-        name=f"jsonata-test-{str(uuid4())[:6]}",
-        definition=json.dumps(definition),
-        roleArn="arn:aws:iam::123456789012:role/sf",
-    )["stateMachineArn"]
+def test_jsonata_output():
+    if settings.TEST_SERVER_MODE:
+        raise SkipTest("Don't need to test this in ServerMode")
 
-    execution_arn = sfn.start_execution(stateMachineArn=arn)["executionArn"]
+    def _verify_result(client, execution, execution_arn):
+        assert json.loads(execution["output"]) == {"sum": 3}
 
-    for _ in range(30):
-        execution = sfn.describe_execution(executionArn=execution_arn)
-        if execution["status"] != "RUNNING":
-            break
-        sleep(0.1)
-
-    assert execution["status"] == "SUCCEEDED"
-    assert json.loads(execution["output"]) == {"sum": 2}
+    verify_execution_result(
+        _verify_result, "SUCCEEDED", "jsonata_output", exec_input='{"a": 2}'
+    )

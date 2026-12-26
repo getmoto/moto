@@ -1,0 +1,11 @@
+{
+  "QueryLanguage": "JSONata",
+  "StartAt": "Add",
+  "States": {
+    "Add": {
+      "Type": "Pass",
+      "Output": { "sum": "{% $states.input.a + 1 %}" },
+      "End": true
+    }
+  }
+}
