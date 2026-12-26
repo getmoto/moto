@@ -356,6 +356,53 @@ def test_list_brokers():
     assert "Users" not in summary
 
 
+def _create_brokers(client, count):
+    return [
+        client.create_broker(
+            AutoMinorVersionUpgrade=False,
+            BrokerName=f"testbroker{idx}",
+            DeploymentMode="dm",
+            EngineType="ACTIVEMQ",
+            EngineVersion="version",
+            HostInstanceType="hit",
+            PubliclyAccessible=True,
+            Users=[],
+        )["BrokerId"]
+        for idx in range(count)
+    ]
+
+
+@mock_aws
+def test_list_brokers_pagination():
+    client = boto3.client("mq", region_name="eu-west-1")
+    broker_ids = _create_brokers(client, 25)
+
+    page1 = client.list_brokers(MaxResults=10)
+    page2 = client.list_brokers(MaxResults=10, NextToken=page1["NextToken"])
+    page3 = client.list_brokers(MaxResults=10, NextToken=page2["NextToken"])
+
+    pages = [page1, page2, page3]
+    assert [len(p["BrokerSummaries"]) for p in pages] == [10, 10, 5]
+    assert [b["BrokerId"] for p in pages for b in p["BrokerSummaries"]] == broker_ids
+    assert "NextToken" not in page3
+    # AWS does not return MaxResults for this operation
+    assert all("MaxResults" not in p for p in pages)
+
+
+@mock_aws
+def test_list_brokers_default_page_size():
+    client = boto3.client("mq", region_name="eu-west-1")
+    broker_ids = _create_brokers(client, 25)
+
+    page1 = client.list_brokers()
+    assert [b["BrokerId"] for b in page1["BrokerSummaries"]] == broker_ids[:20]
+    assert "MaxResults" not in page1
+
+    page2 = client.list_brokers(NextToken=page1["NextToken"])
+    assert [b["BrokerId"] for b in page2["BrokerSummaries"]] == broker_ids[20:]
+    assert "NextToken" not in page2
+
+
 @mock_aws
 def test_update_broker_single_attribute():
     client = boto3.client("mq", region_name="ap-southeast-1")

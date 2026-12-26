@@ -124,6 +124,56 @@ def test_list_users():
     assert {"Username": "user1"} in resp["Users"]
 
 
+def _create_broker_with_users(client, usernames):
+    return client.create_broker(
+        AutoMinorVersionUpgrade=False,
+        BrokerName="testbroker",
+        DeploymentMode="dm",
+        EngineType="ACTIVEMQ",
+        EngineVersion="version",
+        HostInstanceType="hit",
+        PubliclyAccessible=True,
+        Users=[{"Username": name, "Password": "adm1n"} for name in usernames],
+    )["BrokerId"]
+
+
+@mock_aws
+def test_list_users_pagination():
+    client = boto3.client("mq", region_name="us-east-1")
+    usernames = [f"user{idx}" for idx in range(25)]
+    broker_id = _create_broker_with_users(client, usernames)
+
+    page1 = client.list_users(BrokerId=broker_id, MaxResults=10)
+    page2 = client.list_users(
+        BrokerId=broker_id, MaxResults=10, NextToken=page1["NextToken"]
+    )
+    page3 = client.list_users(
+        BrokerId=broker_id, MaxResults=10, NextToken=page2["NextToken"]
+    )
+
+    pages = [page1, page2, page3]
+    assert [len(p["Users"]) for p in pages] == [10, 10, 5]
+    assert [u["Username"] for p in pages for u in p["Users"]] == usernames
+    assert [p["MaxResults"] for p in pages] == [10, 10, 10]
+    assert all(p["BrokerId"] == broker_id for p in pages)
+    assert "NextToken" not in page3
+
+
+@mock_aws
+def test_list_users_default_page_size():
+    client = boto3.client("mq", region_name="us-east-1")
+    usernames = [f"user{idx}" for idx in range(25)]
+    broker_id = _create_broker_with_users(client, usernames)
+
+    page1 = client.list_users(BrokerId=broker_id)
+    assert [u["Username"] for u in page1["Users"]] == usernames[:20]
+    assert page1["MaxResults"] == 20
+
+    page2 = client.list_users(BrokerId=broker_id, NextToken=page1["NextToken"])
+    assert [u["Username"] for u in page2["Users"]] == usernames[20:]
+    assert "NextToken" not in page2
+
+
 @mock_aws
 def test_update_user():
     client = boto3.client("mq", region_name="us-east-2")
