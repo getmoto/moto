@@ -39,7 +39,7 @@ class LambdaResponse(BaseResponse):
     def remove_permission(self) -> TYPE_RESPONSE:
         function_name = unquote(self.path.split("/")[-3])
         statement_id = self.path.split("/")[-1].split("?")[0]
-        revision = self.querystring.get("RevisionId", "")
+        revision = self.querystring.get("RevisionId", [""])[0]
         if self.backend.get_function(function_name):
             self.backend.remove_permission(function_name, statement_id, revision)
             return 204, {"status": 204}, "{}"
@@ -128,7 +128,8 @@ class LambdaResponse(BaseResponse):
         function_name = path.split("/")[-2]
         result: dict[str, Any] = {"Aliases": []}
 
-        aliases = self.backend.list_aliases(function_name)
+        function_version = self._get_param("FunctionVersion")
+        aliases = self.backend.list_aliases(function_name, function_version)
         for alias in aliases:
             json_data = alias.to_json()
             result["Aliases"].append(json_data)
@@ -412,12 +413,14 @@ class LambdaResponse(BaseResponse):
         description = params.get("Description")
         function_version = params.get("FunctionVersion")
         routing_config = params.get("RoutingConfig")
+        revision_id = params.get("RevisionId")
         alias = self.backend.update_alias(
             name=alias_name,
             function_name=function_name,
             function_version=function_version,
             description=description,
             routing_config=routing_config,
+            revision_id=revision_id,
         )
         return 201, {"status": 201}, json.dumps(alias.to_json())
 
@@ -475,7 +478,7 @@ class LambdaResponse(BaseResponse):
         layer_name = self._get_param("LayerName")
         version_number = self._get_param("VersionNumber")
         statement_id = self.path.split("/")[-1].split("?")[0]
-        revision = self.querystring.get("RevisionId", "")
+        revision = self.querystring.get("RevisionId", [""])[0]
         if self.backend.get_layer_version(layer_name, version_number):
             self.backend.remove_layer_version_permission(
                 layer_name, version_number, statement_id, revision

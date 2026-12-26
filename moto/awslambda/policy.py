@@ -48,11 +48,7 @@ class Policy:
     def add_statement(self, raw: str, qualifier: str | None = None) -> tuple[Any, str]:
         policy = json.loads(raw, object_hook=self.decode_policy)
         if len(policy.revision) > 0 and self.revision != policy.revision:
-            raise PreconditionFailedException(
-                "The RevisionId provided does not match the latest RevisionId"
-                " for the Lambda function or alias. Call the GetFunction or the GetAlias API to retrieve"
-                " the latest RevisionId for your resource."
-            )
+            raise PreconditionFailedException()
         # Remove #LATEST from the Resource (Lambda ARN)
         if policy.statements[0].get("Resource", "").endswith("$LATEST"):
             policy.statements[0]["Resource"] = policy.statements[0]["Resource"][0:-8]
@@ -67,11 +63,7 @@ class Policy:
     # removes the statement that matches 'sid' from the policy
     def del_statement(self, sid: str, revision: str = "") -> None:
         if len(revision) > 0 and self.revision != revision:
-            raise PreconditionFailedException(
-                "The RevisionId provided does not match the latest RevisionId"
-                " for the Lambda function or alias. Call the GetFunction or the GetAlias API to retrieve"
-                " the latest RevisionId for your resource."
-            )
+            raise PreconditionFailedException()
         for statement in self.statements:
             if "Sid" in statement and statement["Sid"] == sid:
                 self.statements.remove(statement)

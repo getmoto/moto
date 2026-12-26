@@ -492,6 +492,7 @@ def test_remove_layer_version_permission():
         LayerName=layer_name,
         VersionNumber=layer_version,
         StatementId="xaccount",
+        RevisionId=resp["RevisionId"],
     )
     assert resp["ResponseMetadata"]["HTTPStatusCode"] == 204
     with pytest.raises(ClientError) as exc:
