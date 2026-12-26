@@ -190,3 +190,85 @@ def test_delete_notification_unknown_budget():
     err = exc.value.response["Error"]
     assert err["Code"] == "NotFoundException"
     assert err["Message"] == "Unable to delete notification - the budget doesn't exist."
+
+
+@mock_aws
+def test_describe_subscribers_for_notification():
+    client = boto3.client("budgets", region_name="us-east-1")
+    email_notification = {
+        "NotificationType": "ACTUAL",
+        "ComparisonOperator": "GREATER_THAN",
+        "Threshold": 50.0,
+        "ThresholdType": "PERCENTAGE",
+    }
+    sns_notification = {**email_notification, "Threshold": 100.0}
+    client.create_budget(
+        AccountId=ACCOUNT_ID,
+        Budget={
+            "BudgetLimit": {"Amount": "10", "Unit": "USD"},
+            "BudgetName": "testbudget",
+            "TimeUnit": "MONTHLY",
+            "BudgetType": "COST",
+        },
+        NotificationsWithSubscribers=[
+            {
+                "Notification": email_notification,
+                "Subscribers": [
+                    {"SubscriptionType": "EMAIL", "Address": "admin@moto.com"},
+                    {"SubscriptionType": "EMAIL", "Address": "dev@moto.com"},
+                ],
+            }
+        ],
+    )
+    client.create_notification(
+        AccountId=ACCOUNT_ID,
+        BudgetName="testbudget",
+        Notification=sns_notification,
+        Subscribers=[{"SubscriptionType": "SNS", "Address": "arn:sns:topic:mytopic"}],
+    )
+
+    res = client.describe_subscribers_for_notification(
+        AccountId=ACCOUNT_ID, BudgetName="testbudget", Notification=email_notification
+    )
+    assert res["Subscribers"] == [
+        {"SubscriptionType": "EMAIL", "Address": "admin@moto.com"},
+        {"SubscriptionType": "EMAIL", "Address": "dev@moto.com"},
+    ]
+
+    res = client.describe_subscribers_for_notification(
+        AccountId=ACCOUNT_ID, BudgetName="testbudget", Notification=sns_notification
+    )
+    assert res["Subscribers"] == [
+        {"SubscriptionType": "SNS", "Address": "arn:sns:topic:mytopic"}
+    ]
+
+
+@mock_aws
+def test_describe_subscribers_for_unknown_notification():
+    client = boto3.client("budgets", region_name="us-east-1")
+    notification = {
+        "NotificationType": "ACTUAL",
+        "ComparisonOperator": "EQUAL_TO",
+        "Threshold": 123.0,
+    }
+
+    with pytest.raises(ClientError) as exc:
+        client.describe_subscribers_for_notification(
+            AccountId=ACCOUNT_ID, BudgetName="unknown", Notification=notification
+        )
+    assert exc.value.response["Error"]["Code"] == "NotFoundException"
+
+    client.create_budget(
+        AccountId=ACCOUNT_ID,
+        Budget={
+            "BudgetLimit": {"Amount": "10", "Unit": "USD"},
+            "BudgetName": "testbudget",
+            "TimeUnit": "DAILY",
+            "BudgetType": "COST",
+        },
+    )
+    with pytest.raises(ClientError) as exc:
+        client.describe_subscribers_for_notification(
+            AccountId=ACCOUNT_ID, BudgetName="testbudget", Notification=notification
+        )
+    assert exc.value.response["Error"]["Code"] == "NotFoundException"
