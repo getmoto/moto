@@ -58,6 +58,7 @@ from .exceptions import (
     InvalidParameterValueException,
     InvalidRoleFormat,
     LambdaClientError,
+    PreconditionFailedException,
     UnknownAliasException,
     UnknownEventConfig,
     UnknownFunctionException,
@@ -582,6 +583,7 @@ class LambdaAlias(BaseModel):
             self.function_version = function_version
         if routing_config is not None:
             self.routing_config = routing_config
+        self.revision_id = str(random.uuid4())
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -1598,8 +1600,12 @@ class LambdaStorage:
         function_version: str,
         description: str,
         routing_config: str,
+        revision_id: str | None = None,
     ) -> LambdaAlias:
         alias = self.get_alias(name, function_name)
+
+        if revision_id and revision_id != alias.revision_id:
+            raise PreconditionFailedException()
 
         # errors if new function version doesn't exist
         self.get_function_by_name_or_arn_with_qualifier(function_name, function_version)
@@ -1676,9 +1682,15 @@ class LambdaStorage:
         latest.function_arn += ":$LATEST"
         return [latest] + self._functions[name]["versions"]
 
-    def list_aliases(self, function_name: str) -> Iterable[LambdaAlias]:
-        aliases = self._get_function_aliases(function_name)
-        return sorted(aliases.values(), key=lambda alias: alias.name)
+    def list_aliases(
+        self, function_name: str, function_version: str | None = None
+    ) -> Iterable[LambdaAlias]:
+        aliases = [
+            alias
+            for alias in self._get_function_aliases(function_name).values()
+            if function_version is None or alias.function_version == function_version
+        ]
+        return sorted(aliases, key=lambda alias: alias.name)
 
     def get_arn(self, arn: str) -> LambdaFunction | None:
         [arn_without_qualifier, _, _] = self.split_function_arn(arn)
@@ -2032,12 +2044,15 @@ class LambdaBackend(BaseBackend, TaggableResourcesMixin):
         function_version: str,
         description: str,
         routing_config: str,
+        revision_id: str | None = None,
     ) -> LambdaAlias:
-        """
-        The RevisionId parameter is not yet implemented
-        """
         return self._lambdas.update_alias(
-            name, function_name, function_version, description, routing_config
+            name,
+            function_name,
+            function_version,
+            description,
+            routing_config,
+            revision_id,
         )
 
     def create_function(self, spec: dict[str, Any]) -> LambdaFunction:
@@ -2205,8 +2220,13 @@ class LambdaBackend(BaseBackend, TaggableResourcesMixin):
     def list_versions_by_function(self, function_name: str) -> Iterable[LambdaFunction]:
         return self._lambdas.list_versions_by_function(function_name)
 
-    def list_aliases(self, function_name: str) -> Iterable[LambdaAlias]:
-        return self._lambdas.list_aliases(function_name)
+    def list_aliases(
+        self, function_name: str, function_version: str | None = None
+    ) -> Iterable[LambdaAlias]:
+        """
+        Pagination is not yet implemented
+        """
+        return self._lambdas.list_aliases(function_name, function_version)
 
     def get_event_source_mapping(self, uuid: str) -> EventSourceMapping | None:
         return self._event_source_mappings.get(uuid)

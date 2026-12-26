@@ -239,6 +239,39 @@ def test_remove_function_permission(key):
     assert err["Message"] == "The resource you requested does not exist."
 
 
+@mock_aws
+def test_remove_function_permission__with_revision_id():
+    conn = boto3.client("lambda", _lambda_region)
+    function_name = str(uuid4())[0:6]
+    conn.create_function(
+        FunctionName=function_name,
+        Runtime=PYTHON_VERSION,
+        Role=(get_role_name()),
+        Handler="lambda_function.handler",
+        Code={"ZipFile": get_test_zip_file1()},
+    )
+    conn.add_permission(
+        FunctionName=function_name,
+        StatementId="1",
+        Action="lambda:InvokeFunction",
+        Principal="432143214321",
+    )
+    revision_id = conn.get_policy(FunctionName=function_name)["RevisionId"]
+
+    with pytest.raises(ClientError) as exc:
+        conn.remove_permission(
+            FunctionName=function_name, StatementId="1", RevisionId=str(uuid4())
+        )
+    assert exc.value.response["Error"]["Code"] == "PreconditionFailedException"
+
+    conn.remove_permission(
+        FunctionName=function_name, StatementId="1", RevisionId=revision_id
+    )
+    with pytest.raises(ClientError) as exc:
+        conn.get_policy(FunctionName=function_name)
+    assert exc.value.response["Error"]["Code"] == "ResourceNotFoundException"
+
+
 @pytest.mark.parametrize("key", ["FunctionName", "FunctionArn"])
 @mock_aws
 def test_remove_function_permission__with_qualifier(key):
