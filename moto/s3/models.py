@@ -1363,7 +1363,8 @@ class FakeBucket(CloudFormationModel):
 
             for method in methods:
                 if method not in ["GET", "PUT", "HEAD", "POST", "DELETE"]:
-                    raise InvalidRequest(method)
+                    msg = f"Found unsupported HTTP method in CORS config. Unsupported method is {method}"
+                    raise InvalidRequest(msg)
 
             self.cors.append(
                 CorsRule(

@@ -133,11 +133,7 @@ class EntityTooSmall(S3ClientError):
 
 
 class InvalidRequest(S3ClientError):
-    def __init__(self, method: str):
-        super().__init__(
-            "InvalidRequest",
-            f"Found unsupported HTTP method in CORS config. Unsupported method is {method}",
-        )
+    code = "InvalidRequest"
 
 
 class ChecksumTypeMismatch(S3ClientError):
