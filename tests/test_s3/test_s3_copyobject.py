@@ -125,6 +125,85 @@ def test_copy_key_with_args__using_multipart(bucket_name=None):
     assert obj["WebsiteRedirectLocation"] == "http://getmoto.org/"
 
 
+@pytest.mark.aws_verified
+@s3_aws_verified
+def test_copy_object_of_multipart_object_gets_full_object_checksum(bucket_name=None):
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    upload = client.create_multipart_upload(
+        Bucket=bucket_name, Key="multi", ChecksumAlgorithm="CRC32"
+    )
+    parts = []
+    for part_number, body in [(1, b"a" * (5 * 1024 * 1024)), (2, b"b")]:
+        part = client.upload_part(
+            Bucket=bucket_name,
+            Key="multi",
+            UploadId=upload["UploadId"],
+            PartNumber=part_number,
+            Body=body,
+            ChecksumAlgorithm="CRC32",
+        )
+        parts.append(
+            {
+                "PartNumber": part_number,
+                "ETag": part["ETag"],
+                "ChecksumCRC32": part["ChecksumCRC32"],
+            }
+        )
+    completed = client.complete_multipart_upload(
+        Bucket=bucket_name,
+        Key="multi",
+        UploadId=upload["UploadId"],
+        MultipartUpload={"Parts": parts},
+    )
+    assert completed["ChecksumCRC32"] == "dYPmEQ==-2"
+    assert completed["ChecksumType"] == "COMPOSITE"
+
+    # The copy is a single object, with a full-object checksum of its content:
+    # in the algorithm of the source, unless another one is requested
+    cases = [
+        ({}, "ChecksumCRC32", "rBxv8Q=="),
+        ({"MetadataDirective": "REPLACE"}, "ChecksumCRC32", "rBxv8Q=="),
+        (
+            {"ChecksumAlgorithm": "SHA256"},
+            "ChecksumSHA256",
+            "qEjiacD+MVkLyrd35NmxtYkuaREC8+3HH204mPOFhN4=",
+        ),
+    ]
+    for kwargs, checksum_name, checksum in cases:
+        copied = client.copy_object(
+            Bucket=bucket_name,
+            Key="copy",
+            CopySource={"Bucket": bucket_name, "Key": "multi"},
+            **kwargs,
+        )
+        result = copied["CopyObjectResult"]
+        assert result["ETag"] == '"ad8356a4d8256639d7a35e4c221289ea"'
+        assert result[checksum_name] == checksum
+        assert result["ChecksumType"] == "FULL_OBJECT"
+        headers = copied["ResponseMetadata"]["HTTPHeaders"]
+        assert "x-amz-sdk-checksum-algorithm" not in headers
+
+        # botocore validates the returned checksum against the content
+        obj = client.get_object(Bucket=bucket_name, Key="copy", ChecksumMode="ENABLED")
+        obj["Body"].read()
+        assert obj[checksum_name] == checksum
+        assert obj["ChecksumType"] == "FULL_OBJECT"
+
+        head = client.head_object(
+            Bucket=bucket_name, Key="copy", ChecksumMode="ENABLED"
+        )
+        assert head[checksum_name] == checksum
+        assert head["ChecksumType"] == "FULL_OBJECT"
+
+        attributes = client.get_object_attributes(
+            Bucket=bucket_name, Key="copy", ObjectAttributes=["Checksum"]
+        )
+        assert attributes["Checksum"] == {
+            checksum_name: checksum,
+            "ChecksumType": "FULL_OBJECT",
+        }
+
+
 @mock_aws
 def test_copy_key_with_version():
     s3_resource = boto3.resource("s3", region_name=DEFAULT_REGION_NAME)

@@ -3083,6 +3083,7 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         lock_legal_status: str | None = None,
         lock_until: str | None = None,
         provided_version_id: str | None = None,
+        checksum_algorithm: str | None = None,
     ) -> None:
         bucket = self.get_bucket(dest_bucket_name)
         if src_key.name == dest_key_name and src_key.bucket_name == dest_bucket_name:
@@ -3131,9 +3132,16 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
             # Object copied from Glacier object should not have expiry
             new_key.set_expiry(None)
 
-        if src_key.checksum_value:
-            new_key.checksum_value = src_key.checksum_value
-            new_key.checksum_algorithm = src_key.checksum_algorithm
+        # The copy is a single object: it gets a full-object checksum of its content,
+        # even if the source has a composite checksum of its parts
+        checksum_algorithm = checksum_algorithm or src_key.checksum_algorithm
+        if checksum_algorithm:
+            new_key.checksum_algorithm = checksum_algorithm
+            new_key.checksum_value = compute_checksum(
+                new_key.value, algorithm=checksum_algorithm
+            ).decode("utf-8")
+            new_key.checksum_type = "FULL_OBJECT"
+            new_key.checksum_parts = None
 
         # Send notifications that an object was copied
         notifications.send_event(
