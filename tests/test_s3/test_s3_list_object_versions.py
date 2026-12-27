@@ -3,6 +3,7 @@ from uuid import uuid4
 
 import boto3
 import pytest
+from freezegun import freeze_time
 
 from moto import mock_aws, settings
 from moto.s3.responses import DEFAULT_REGION_NAME
@@ -685,3 +686,65 @@ def test_list_object_versions_is_latest_flag_is_correct_when_response_is_paginat
     )
     assert second_page["Versions"][0]["Key"] == "mongodb/object-761"
     assert second_page["Versions"][0]["IsLatest"] is False
+
+
+def _put_versions(s3_client, bucket_name, counts):
+    ids = {}
+    for key, count in counts.items():
+        ids[key] = [
+            s3_client.put_object(Bucket=bucket_name, Key=key, Body=b"x")["VersionId"]
+            for _ in range(count)
+        ]
+    return ids
+
+
+@mock_aws
+@pytest.mark.parametrize(
+    "key_marker,expected",
+    [("a", ["b", "b", "c"]), ("aa", ["b", "b", "c"]), ("b", ["c"])],
+)
+def test_list_object_versions_key_marker_without_version_id_marker(
+    key_marker, expected
+):
+    s3_client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    s3_client.create_bucket(Bucket="mybucket")
+    enable_versioning("mybucket", s3_client)
+    _put_versions(s3_client, "mybucket", {"a": 2, "b": 2, "c": 1})
+
+    resp = s3_client.list_object_versions(Bucket="mybucket", KeyMarker=key_marker)
+
+    assert [v["Key"] for v in resp["Versions"]] == expected
+
+
+@mock_aws
+def test_list_object_versions_orders_versions_newest_first_with_frozen_clock():
+    s3_client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    s3_client.create_bucket(Bucket="mybucket")
+    enable_versioning("mybucket", s3_client)
+
+    with freeze_time("2024-01-01 12:00:00"):
+        ids = _put_versions(s3_client, "mybucket", {"k": 3})["k"]
+        marker_id = s3_client.delete_object(Bucket="mybucket", Key="k")["VersionId"]
+
+        resp = s3_client.list_object_versions(Bucket="mybucket")
+
+    assert [v["VersionId"] for v in resp["Versions"]] == ids[::-1]
+    assert [m["VersionId"] for m in resp["DeleteMarkers"]] == [marker_id]
+    assert resp["DeleteMarkers"][0]["IsLatest"] is True
+    assert not any(v["IsLatest"] for v in resp["Versions"])
+
+
+@mock_aws
+def test_list_object_versions_is_latest_matches_get_object_with_frozen_clock():
+    s3_client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    s3_client.create_bucket(Bucket="mybucket")
+    enable_versioning("mybucket", s3_client)
+
+    with freeze_time("2024-01-01 12:00:00"):
+        ids = _put_versions(s3_client, "mybucket", {"k": 3})["k"]
+        resp = s3_client.list_object_versions(Bucket="mybucket")
+
+    latest = [v["VersionId"] for v in resp["Versions"] if v["IsLatest"]]
+    current = s3_client.head_object(Bucket="mybucket", Key="k")["VersionId"]
+    assert current == ids[-1]
+    assert latest == [current]

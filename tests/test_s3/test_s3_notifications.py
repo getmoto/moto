@@ -135,3 +135,38 @@ def test_send_event_bridge_message():
     assert event_detail["bucket"] == {"name": mocked_bucket.name}
     assert event_detail["object"]["key"] == mocked_key.name
     assert event_detail["reason"] == "ObjectCreated"
+
+
+@mock_aws
+def test_delete_object_in_suspended_bucket_sends_delete_marker_created_event():
+    s3_client = boto3.client("s3", region_name=REGION_NAME)
+    sqs_client = boto3.client("sqs", region_name=REGION_NAME)
+    queue_url = sqs_client.create_queue(QueueName=str(uuid4()))["QueueUrl"]
+    queue_arn = sqs_client.get_queue_attributes(
+        QueueUrl=queue_url, AttributeNames=["QueueArn"]
+    )["Attributes"]["QueueArn"]
+    bucket_name = str(uuid4())
+    s3_client.create_bucket(Bucket=bucket_name)
+    s3_client.put_bucket_notification_configuration(
+        Bucket=bucket_name,
+        NotificationConfiguration={
+            "QueueConfigurations": [
+                {"QueueArn": queue_arn, "Events": ["s3:ObjectRemoved:*"]}
+            ]
+        },
+    )
+    s3_client.put_object(Bucket=bucket_name, Key="k", Body=b"x")
+    s3_client.put_bucket_versioning(
+        Bucket=bucket_name, VersioningConfiguration={"Status": "Suspended"}
+    )
+    sqs_client.purge_queue(QueueUrl=queue_url)
+
+    s3_client.delete_object(Bucket=bucket_name, Key="k")
+
+    messages = sqs_client.receive_message(QueueUrl=queue_url, MaxNumberOfMessages=10)
+    names = [
+        record["eventName"]
+        for message in messages.get("Messages", [])
+        for record in json.loads(message["Body"]).get("Records", [])
+    ]
+    assert names == ["ObjectRemoved:DeleteMarkerCreated"]

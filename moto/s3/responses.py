@@ -2561,7 +2561,7 @@ class S3Response(BaseResponse):
         lock_mode = self.headers.get("x-amz-object-lock-mode")
         lock_until = self.headers.get("x-amz-object-lock-retain-until-date")
         legal_hold = self.headers.get("x-amz-object-lock-legal-hold")
-        if lock_mode or lock_until or legal_hold == "ON":
+        if lock_mode or lock_until:
             pass
         elif lock_enabled and bucket.has_default_lock:
             lock_until = bucket.default_retention()
@@ -2627,8 +2627,15 @@ class S3Response(BaseResponse):
         if not lock_enabled:
             raise LockNotEnabled
         retention = self._mode_until_from_body()
+        bypass = (
+            self.headers.get("x-amz-bypass-governance-retention", "").lower() == "true"
+        )
         self.backend.put_object_retention(
-            self.bucket_name, key_name, version_id=version_id, retention=retention
+            self.bucket_name,
+            key_name,
+            version_id=version_id,
+            retention=retention,
+            bypass=bypass,
         )
 
         response_headers = self._get_cors_headers_other()
@@ -2745,7 +2752,11 @@ class S3Response(BaseResponse):
 
         response_headers: dict[str, Any] = {}
         version_id = query.get("versionId", [None])[0]
-        if version_id and not self.backend.get_bucket(bucket_name).is_versioned:
+        if (
+            version_id
+            and version_id != "null"
+            and self.backend.get_bucket(bucket_name).versioning_status is None
+        ):
             return 400, response_headers, ""
 
         part_number = query.get("partNumber", [None])[0]
@@ -3204,7 +3215,9 @@ class S3Response(BaseResponse):
             raise PreconditionFailed(failed_condition)
 
     def delete_object(self) -> TYPE_RESPONSE:
-        bypass = self.headers.get("X-Amz-Bypass-Governance-Retention")
+        bypass = (
+            self.headers.get("X-Amz-Bypass-Governance-Retention", "").lower() == "true"
+        )
         key_name = self.parse_key_name()
         version_id = self._get_param("versionId")
         if_match = self.headers.get("If-Match")
