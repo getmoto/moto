@@ -65,6 +65,7 @@ from moto.s3.exceptions import (
     MissingBucket,
     MissingInventoryConfig,
     MissingKey,
+    NoSuchObjectLockConfiguration,
     NoSuchPublicAccessBlockConfiguration,
     NoSuchUpload,
     ObjectLockConfigurationNotFoundError,
@@ -2440,6 +2441,16 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         key = self.get_object(bucket_name, key_name, version_id=version_id)
         key.lock_mode = retention[0]  # type: ignore
         key.lock_until = retention[1]  # type: ignore
+
+    def get_object_retention(
+        self, bucket_name: str, key_name: str, version_id: str | None
+    ) -> tuple[str, str]:
+        key = self.get_object(bucket_name, key_name, version_id=version_id)
+        if key is None:
+            raise MissingKey(key=key_name)
+        if not key.lock_mode or not key.lock_until:
+            raise NoSuchObjectLockConfiguration
+        return key.lock_mode, key.lock_until
 
     def get_object_attributes(
         self,

@@ -581,3 +581,97 @@ def test_put_object_lock_with_versions():
     time.sleep(seconds_lock)
     s3_client.delete_object(Bucket=bucket_name, Key=key_name, VersionId=version_id_1)
     s3_client.delete_bucket(Bucket=bucket_name)
+
+
+@mock_aws
+def test_get_object_retention_set_on_put_object():
+    s3_client = boto3.client("s3", config=Config(region_name=DEFAULT_REGION_NAME))
+    bucket_name = str(uuid4())
+    key_name = "file.txt"
+    s3_client.create_bucket(Bucket=bucket_name, ObjectLockEnabledForBucket=True)
+
+    until = (utcnow() + datetime.timedelta(days=1)).replace(microsecond=0)
+    s3_client.put_object(
+        Bucket=bucket_name,
+        Key=key_name,
+        Body=b"test",
+        ObjectLockMode="COMPLIANCE",
+        ObjectLockRetainUntilDate=until,
+        ContentMD5=generate_content_md5(b"test"),
+    )
+
+    retention = s3_client.get_object_retention(Bucket=bucket_name, Key=key_name)[
+        "Retention"
+    ]
+    assert retention["Mode"] == "COMPLIANCE"
+    assert retention["RetainUntilDate"].replace(tzinfo=None) == until.replace(
+        tzinfo=None
+    )
+
+
+@mock_aws
+def test_get_object_retention_set_by_put_object_retention():
+    s3_client = boto3.client("s3", config=Config(region_name=DEFAULT_REGION_NAME))
+    bucket_name = str(uuid4())
+    key_name = "file.txt"
+    s3_client.create_bucket(Bucket=bucket_name, ObjectLockEnabledForBucket=True)
+
+    version_id = s3_client.put_object(Bucket=bucket_name, Key=key_name, Body=b"test")[
+        "VersionId"
+    ]
+    other_version_id = s3_client.put_object(
+        Bucket=bucket_name, Key=key_name, Body=b"test2"
+    )["VersionId"]
+
+    until = (utcnow() + datetime.timedelta(days=1)).replace(microsecond=0)
+    s3_client.put_object_retention(
+        Bucket=bucket_name,
+        Key=key_name,
+        VersionId=version_id,
+        Retention={"Mode": "GOVERNANCE", "RetainUntilDate": until},
+    )
+
+    retention = s3_client.get_object_retention(
+        Bucket=bucket_name, Key=key_name, VersionId=version_id
+    )["Retention"]
+    assert retention["Mode"] == "GOVERNANCE"
+    assert retention["RetainUntilDate"].replace(tzinfo=None) == until.replace(
+        tzinfo=None
+    )
+
+    # Retention is per version: the other version has none
+    with pytest.raises(ClientError) as exc:
+        s3_client.get_object_retention(
+            Bucket=bucket_name, Key=key_name, VersionId=other_version_id
+        )
+    assert exc.value.response["Error"]["Code"] == "NoSuchObjectLockConfiguration"
+
+
+@mock_aws
+def test_get_object_retention_without_retention():
+    s3_client = boto3.client("s3", config=Config(region_name=DEFAULT_REGION_NAME))
+    bucket_name = str(uuid4())
+    key_name = "file.txt"
+    s3_client.create_bucket(Bucket=bucket_name, ObjectLockEnabledForBucket=True)
+    s3_client.put_object(Bucket=bucket_name, Key=key_name, Body=b"test")
+
+    with pytest.raises(ClientError) as exc:
+        s3_client.get_object_retention(Bucket=bucket_name, Key=key_name)
+    err = exc.value.response
+    assert err["Error"]["Code"] == "NoSuchObjectLockConfiguration"
+    assert (
+        err["Error"]["Message"]
+        == "The specified object does not have a ObjectLock configuration"
+    )
+    assert err["ResponseMetadata"]["HTTPStatusCode"] == 404
+
+
+@mock_aws
+def test_get_object_retention_unknown_key():
+    s3_client = boto3.client("s3", config=Config(region_name=DEFAULT_REGION_NAME))
+    bucket_name = str(uuid4())
+    s3_client.create_bucket(Bucket=bucket_name, ObjectLockEnabledForBucket=True)
+
+    with pytest.raises(ClientError) as exc:
+        s3_client.get_object_retention(Bucket=bucket_name, Key="unknown")
+    assert exc.value.response["Error"]["Code"] == "NoSuchKey"

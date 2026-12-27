@@ -482,6 +482,15 @@ class ObjectLockConfigurationNotFoundError(S3ClientError):
         )
 
 
+class NoSuchObjectLockConfiguration(S3ClientError):
+    code = "NoSuchObjectLockConfiguration"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "The specified object does not have a ObjectLock configuration"
+        )
+
+
 class HeadOnDeleteMarker(Exception):
     """Marker to indicate that we've called `head_object()` on a FakeDeleteMarker"""
 

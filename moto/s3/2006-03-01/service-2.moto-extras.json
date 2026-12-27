@@ -406,6 +406,12 @@
         "error": {"httpStatusCode": 404},
         "exception": true
       },
+      "NoSuchObjectLockConfiguration": {
+        "type": "structure",
+        "members": {},
+        "error": {"httpStatusCode": 404},
+        "exception": true
+      },
       "NoSuchTagSet": {
         "type": "structure",
         "members": {

@@ -2018,6 +2018,8 @@ class S3Response(BaseResponse):
             return self.get_object_tagging()
         if "legal-hold" in query:
             return self.get_object_legal_hold()
+        if "retention" in query:
+            return self.get_object_retention()
         if "attributes" in query:
             return self.get_object_attributes()
 
@@ -2163,6 +2165,23 @@ class S3Response(BaseResponse):
             )
         )
         headers.update(response_headers)
+        return status, headers, body
+
+    def get_object_retention(self) -> TYPE_RESPONSE:
+        version_id = self._get_param("versionId")
+        key_name = self.parse_key_name()
+        mode, retain_until = self.backend.get_object_retention(
+            self.bucket_name, key_name, version_id
+        )
+        self.data["Action"] = "GetObjectRetention"
+        status, headers, body = self.serialized(
+            ActionResult(
+                {
+                    "Retention": {"Mode": mode, "RetainUntilDate": retain_until},
+                }
+            )
+        )
+        headers.update(self._get_cors_headers_other())
         return status, headers, body
 
     def get_object_tagging(self) -> TYPE_RESPONSE:
