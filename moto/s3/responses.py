@@ -91,6 +91,7 @@ from .models import (
 )
 from .utils import (
     ARCHIVE_STORAGE_CLASSES,
+    RestoreHeader,
     bucket_name_from_url,
     bucket_policy_is_public,
     compute_checksum,
@@ -2063,6 +2064,8 @@ class S3Response(BaseResponse):
             response_headers["x-amz-version-id"] = key.version_id
 
         response_headers.update(key.response_dict)
+        if key.expiry_date is not None:
+            response_headers["x-amz-restore"] = str(RestoreHeader.from_key(key))
 
         if not_modified:
             # Real S3 omits any content-* headers for a 304
@@ -2267,11 +2270,6 @@ class S3Response(BaseResponse):
             raise MissingKey(key=key_name)
         elif key is None:
             raise MissingVersion()
-        if validate_storage_class and key.storage_class in ARCHIVE_STORAGE_CLASSES:
-            if 'ongoing-request="false"' not in key.response_dict.get(
-                "x-amz-restore", ""
-            ):
-                raise InvalidObjectState(storage_class=key.storage_class)
         if if_unmodified_since:
             if_unmodified_since = str_to_rfc_1123_datetime(if_unmodified_since)
             if key.last_modified.replace(microsecond=0) > if_unmodified_since:
@@ -2285,6 +2283,14 @@ class S3Response(BaseResponse):
                 not_modified = True
         if if_none_match and key.etag in [if_none_match, f'"{if_none_match}"']:
             not_modified = True
+        # AWS evaluates the conditional headers before the storage class
+        if (
+            validate_storage_class
+            and not not_modified
+            and key.storage_class in ARCHIVE_STORAGE_CLASSES
+        ):
+            if not key.previously_restored or key.restore_in_progress:
+                raise InvalidObjectState(storage_class=key.storage_class)
         return key, not_modified
 
     def _key_response_put(self, query: dict[str, Any], key_name: str) -> TYPE_RESPONSE:
@@ -2471,10 +2477,9 @@ class S3Response(BaseResponse):
                     )
 
             if key_to_copy.storage_class in ARCHIVE_STORAGE_CLASSES:
-                if key_to_copy.response_dict.get(
-                    "x-amz-restore"
-                ) is None or 'ongoing-request="true"' in key_to_copy.response_dict.get(  # type: ignore
-                    "x-amz-restore"
+                if (
+                    not key_to_copy.previously_restored
+                    or key_to_copy.restore_in_progress
                 ):
                     raise ObjectNotInActiveTierError(key_to_copy)
 
@@ -2763,16 +2768,18 @@ class S3Response(BaseResponse):
                 headers["x-amz-version-id"] = exc.marker.version_id
                 return 404, headers, "Not Found"
         if key:
-            response_headers.update(key.metadata)
-            response_headers.update(key.response_dict)
-            response_headers.update({"Accept-Ranges": "bytes"})
-
             if if_unmodified_since:
                 if_unmodified_since = str_to_rfc_1123_datetime(if_unmodified_since)
                 if key.last_modified.replace(microsecond=0) > if_unmodified_since:
                     return 412, response_headers, ""
             if if_match and key.etag != if_match:
                 return 412, response_headers, ""
+
+            response_headers.update(key.metadata)
+            response_headers.update(key.response_dict)
+            response_headers.update({"Accept-Ranges": "bytes"})
+            if key.expiry_date is not None:
+                response_headers["x-amz-restore"] = str(RestoreHeader.from_key(key))
 
             if if_modified_since:
                 if_modified_since = str_to_rfc_1123_datetime(if_modified_since)

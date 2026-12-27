@@ -670,7 +670,7 @@ def test_restore_key():
         assert 'ongoing-request="false"' in key.restore
     elif settings.TEST_DECORATOR_MODE:
         assert key.restore == (
-            'ongoing-request="false", expiry-date="Mon, 02 Jan 2012 12:00:00 GMT"'
+            'ongoing-request="false", expiry-date="Tue, 03 Jan 2012 00:00:00 GMT"'
         )
 
     resp = key.restore_object(RestoreRequest={"Days": 2})
@@ -680,7 +680,7 @@ def test_restore_key():
         assert 'ongoing-request="false"' in key.restore
     elif settings.TEST_DECORATOR_MODE:
         assert key.restore == (
-            'ongoing-request="false", expiry-date="Tue, 03 Jan 2012 12:00:00 GMT"'
+            'ongoing-request="false", expiry-date="Wed, 04 Jan 2012 00:00:00 GMT"'
         )
 
 
@@ -703,7 +703,8 @@ def test_restore_key_transition():
     key.restore_object(RestoreRequest={"Days": 1})
 
     # first call: there should be an ongoing request
-    assert 'ongoing-request="true"' in key.restore
+    # The expiry date is only known once the request is done
+    assert key.restore == 'ongoing-request="true"'
 
     # second call: request should be done
     key.load()

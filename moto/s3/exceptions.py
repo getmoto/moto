@@ -413,6 +413,13 @@ class InvalidObjectState(S3ClientError):
         self.storage_class = storage_class
 
 
+class RestoreAlreadyInProgress(S3ClientError):
+    code = "RestoreAlreadyInProgress"
+
+    def __init__(self) -> None:
+        super().__init__("Object restore is already in progress")
+
+
 class LockNotEnabled(S3ClientError):
     def __init__(self) -> None:
         super().__init__("InvalidRequest", "Bucket is missing ObjectLockConfiguration")
