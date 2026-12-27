@@ -10276,7 +10276,7 @@
 
 ## s3
 <details>
-<summary>63% implemented</summary>
+<summary>66% implemented</summary>
 
 - [X] abort_multipart_upload
 - [X] complete_multipart_upload
@@ -10285,13 +10285,13 @@
 - [ ] create_bucket_metadata_configuration
 - [ ] create_bucket_metadata_table_configuration
 - [X] create_multipart_upload
-- [ ] create_session
+- [X] create_session
 - [X] delete_bucket
 - [ ] delete_bucket_analytics_configuration
 - [X] delete_bucket_cors
 - [X] delete_bucket_encryption
 - [ ] delete_bucket_intelligent_tiering_configuration
-- [ ] delete_bucket_inventory_configuration
+- [X] delete_bucket_inventory_configuration
 - [X] delete_bucket_lifecycle
 - [ ] delete_bucket_metadata_configuration
 - [ ] delete_bucket_metadata_table_configuration
@@ -10350,7 +10350,7 @@
 - [X] list_bucket_inventory_configurations
 - [ ] list_bucket_metrics_configurations
 - [X] list_buckets
-- [ ] list_directory_buckets
+- [X] list_directory_buckets
 - [X] list_multipart_uploads
 - [ ] list_object_annotations
 - [X] list_object_versions
@@ -10403,7 +10403,7 @@
 
 ## s3control
 <details>
-<summary>28% implemented</summary>
+<summary>29% implemented</summary>
 
 - [ ] associate_access_grants_identity_center
 - [ ] create_access_grant
@@ -10471,7 +10471,7 @@
 - [ ] list_access_grants_instances
 - [ ] list_access_grants_locations
 - [X] list_access_points
-- [ ] list_access_points_for_directory_buckets
+- [X] list_access_points_for_directory_buckets
 - [ ] list_access_points_for_object_lambda
 - [ ] list_caller_access_grants
 - [ ] list_jobs

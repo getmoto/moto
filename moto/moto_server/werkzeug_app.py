@@ -217,7 +217,7 @@ class DomainDispatcherApplication:
                 host = f"api.{service}.{region}.amazonaws.com"
         elif service == "timestream":
             host = f"ingest.{service}.{region}.amazonaws.com"
-        elif service == "s3" and (
+        elif service in ("s3", "s3express") and (
             path.startswith("/v20180820/") or "s3-control" in environ["HTTP_HOST"]
         ):
             host = "s3control"

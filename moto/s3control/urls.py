@@ -4,11 +4,14 @@ from .responses import S3ControlResponse
 
 url_bases = [
     r"https?://([0-9]+)\.s3-control\.(.+)\.amazonaws\.com",
+    # Directory buckets
+    r"https?://s3express-control[.-](.+)\.amazonaws\.com(?=/v20180820/)",
 ]
 
 
 url_paths = {
     r"{0}/v20180820/accesspoint$": S3ControlResponse.dispatch,
+    r"{0}/v20180820/accesspointfordirectory$": S3ControlResponse.dispatch,
     r"{0}/v20180820/configuration/publicAccessBlock$": S3ControlResponse.dispatch,
     r"{0}/v20180820/accesspoint/(?P<name>[\w_:%-]+)$": S3ControlResponse.dispatch,
     r"{0}/v20180820/accesspoint/(?P<name>[\w_:%-]+)/policy$": S3ControlResponse.dispatch,
@@ -20,6 +23,7 @@ url_paths = {
     "{0}/v20180820/storagelens$": S3ControlResponse.dispatch,
     r"{0}/v20180820/tags/(?P<arn>[\w_:%/-]+)$": S3ControlResponse.dispatch,
     "/v20180820/accesspoint": S3ControlResponse.dispatch,
+    "/v20180820/accesspointfordirectory": S3ControlResponse.dispatch,
     "/v20180820/configuration/publicAccessBlock": S3ControlResponse.dispatch,
     "/v20180820/accesspoint/<name>": S3ControlResponse.dispatch,
     "/v20180820/accesspoint/<name>/policy": S3ControlResponse.dispatch,

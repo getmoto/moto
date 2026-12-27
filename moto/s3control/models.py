@@ -42,6 +42,13 @@ PAGINATION_MODEL = {
         "unique_attribute": "name",
         "fail_on_invalid_token": InvalidNextTokenException,
     },
+    "list_access_points_for_directory_buckets": {
+        "input_token": "next_token",
+        "limit_key": "max_results",
+        "limit_default": 1000,
+        "unique_attribute": "name",
+        "fail_on_invalid_token": InvalidNextTokenException,
+    },
     "list_multi_region_access_points": {
         "input_token": "next_token",
         "limit_key": "max_results",
@@ -63,10 +70,15 @@ class AccessPoint(BaseModel):
         public_access_block_configuration: dict[str, Any],
     ):
         self.name = name
-        self.alias = f"{name}-{mock_random.get_random_hex(34)}-s3alias"
+        self.region_name = region_name
         self.bucket = bucket
         self.created = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")
-        self.arn = f"arn:{get_partition(region_name)}:s3:us-east-1:{account_id}:accesspoint/{name}"
+        if self.is_for_directory_bucket:
+            self.alias = name
+            self.arn = f"arn:{get_partition(region_name)}:s3express:{region_name}:{account_id}:accesspoint/{name}"
+        else:
+            self.alias = f"{name}-{mock_random.get_random_hex(34)}-s3alias"
+            self.arn = f"arn:{get_partition(region_name)}:s3:us-east-1:{account_id}:accesspoint/{name}"
         self.policy: str | None = None
         self.network_origin = "VPC" if vpc_configuration else "Internet"
         self.vpc_id = (vpc_configuration or {}).get("VpcId")
@@ -77,6 +89,10 @@ class AccessPoint(BaseModel):
             "BlockPublicPolicy": pubc.get("BlockPublicPolicy", "true"),
             "RestrictPublicBuckets": pubc.get("RestrictPublicBuckets", "true"),
         }
+
+    @property
+    def is_for_directory_bucket(self) -> bool:
+        return self.name.endswith("--xa-s3")
 
     def delete_policy(self) -> None:
         self.policy = None
@@ -257,10 +273,11 @@ class S3ControlBackend(BaseBackend):
         vpc_configuration: dict[str, Any],
         public_access_block_configuration: dict[str, Any],
         tags: list[dict[str, str]] | None = None,
+        region_name: str | None = None,
     ) -> AccessPoint:
         access_point = AccessPoint(
             account_id,
-            region_name=self.region_name,
+            region_name=region_name or self.region_name,
             name=name,
             bucket=bucket,
             vpc_configuration=vpc_configuration,
@@ -509,11 +526,32 @@ class S3ControlBackend(BaseBackend):
         next_token: str | None = None,
     ) -> list[AccessPoint]:
         account_access_points = self.access_points.get(account_id, {})
-        all_access_points = list(account_access_points.values())
+        all_access_points = [
+            ap
+            for ap in account_access_points.values()
+            if not ap.is_for_directory_bucket
+        ]
 
         if bucket:
             return [ap for ap in all_access_points if ap.bucket == bucket]
         return all_access_points
+
+    @paginate(pagination_model=PAGINATION_MODEL)
+    def list_access_points_for_directory_buckets(
+        self,
+        account_id: str,
+        region_name: str,
+        directory_bucket: str | None = None,
+        max_results: int | None = None,
+        next_token: str | None = None,
+    ) -> list[AccessPoint]:
+        return [
+            ap
+            for ap in self.access_points.get(account_id, {}).values()
+            if ap.is_for_directory_bucket
+            and ap.region_name == region_name
+            and directory_bucket in (None, ap.bucket)
+        ]
 
     def put_storage_lens_configuration_tagging(
         self, config_id: str, account_id: str, tags: dict[str, str]

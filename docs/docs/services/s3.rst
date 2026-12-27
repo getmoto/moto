@@ -23,13 +23,17 @@ s3
 - [ ] create_bucket_metadata_configuration
 - [ ] create_bucket_metadata_table_configuration
 - [X] create_multipart_upload
-- [ ] create_session
+- [X] create_session
+  
+The credentials that are returned are not validated when they are used.
+
+
 - [X] delete_bucket
 - [ ] delete_bucket_analytics_configuration
 - [X] delete_bucket_cors
 - [X] delete_bucket_encryption
 - [ ] delete_bucket_intelligent_tiering_configuration
-- [ ] delete_bucket_inventory_configuration
+- [X] delete_bucket_inventory_configuration
 - [X] delete_bucket_lifecycle
 - [ ] delete_bucket_metadata_configuration
 - [ ] delete_bucket_metadata_table_configuration
@@ -92,7 +96,7 @@ The following attributes are not yet returned: DeleteMarker, RequestCharged, Obj
 - [X] list_bucket_inventory_configurations
 - [ ] list_bucket_metrics_configurations
 - [X] list_buckets
-- [ ] list_directory_buckets
+- [X] list_directory_buckets
 - [X] list_multipart_uploads
   
 The delimiter and max-uploads parameters have not yet been implemented.
