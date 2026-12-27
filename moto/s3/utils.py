@@ -6,7 +6,7 @@ import logging
 import re
 import sys
 from collections.abc import Iterator
-from typing import Any
+from typing import Any, BinaryIO
 from urllib.parse import urlparse
 
 from requests.structures import CaseInsensitiveDict
@@ -227,6 +227,50 @@ def compute_checksum(body: bytes, algorithm: str, encode_base64: bool = True) ->
         return base64.b64encode(hashed_body)
     else:
         return hashed_body
+
+
+def compute_checksum_stream(body: BinaryIO, algorithm: str) -> bytes:
+    """Compute a full-object checksum without loading the object into memory."""
+    body.seek(0)
+    chunks = iter(lambda: body.read(1024 * 1024), b"")
+    if algorithm in ("SHA1", "SHA256"):
+        digest = (hashlib.sha1 if algorithm == "SHA1" else hashlib.sha256)(
+            usedforsecurity=False
+        )
+        for chunk in chunks:
+            digest.update(chunk)
+        hashed_body = digest.digest()
+    elif algorithm == "CRC32C":
+        try:
+            import crc32c
+
+            checksum = 0
+            for chunk in chunks:
+                checksum = crc32c.crc32c(chunk, checksum)
+        except:  # noqa: E722 Match compute_checksum's optional-library fallback
+            body.seek(0)
+            checksum = 0
+            for chunk in iter(lambda: body.read(1024 * 1024), b""):
+                checksum = binascii.crc32(chunk, checksum)
+        hashed_body = checksum.to_bytes(4, "big")
+    elif algorithm == "CRC64NVME" and HAS_CRT:
+        from awscrt import checksums
+
+        checksum = 0
+        for chunk in chunks:
+            checksum = checksums.crc64nvme(chunk, checksum)
+        hashed_body = checksum.to_bytes(8, "big")
+    elif algorithm in ("CRC32", "CRC64NVME"):
+        checksum = 0
+        for chunk in chunks:
+            checksum = binascii.crc32(chunk, checksum)
+        hashed_body = checksum.to_bytes(4, "big")
+    else:
+        digest = hashlib.sha256(usedforsecurity=False)
+        for chunk in chunks:
+            digest.update(chunk)
+        hashed_body = digest.digest()
+    return base64.b64encode(hashed_body)
 
 
 def _hash(fn: Any, args: Any) -> bytes:
