@@ -2499,6 +2499,7 @@ class S3Response(BaseResponse):
                 lock_legal_status=legal_hold,
                 lock_until=lock_until,
                 provided_version_id=src_version_id,
+                checksum_algorithm=self.headers.get("x-amz-checksum-algorithm"),
             )
         else:
             if src_version_id:
@@ -2521,20 +2522,6 @@ class S3Response(BaseResponse):
         if key_to_copy.version_id != "null":
             response_headers["x-amz-copy-source-version-id"] = key_to_copy.version_id
 
-        # checksum stuff, do we need to compute hash of the copied object
-        checksum_algorithm = self.headers.get("x-amz-checksum-algorithm")
-        if checksum_algorithm:
-            checksum_value = compute_checksum(
-                new_key.value, algorithm=checksum_algorithm
-            ).decode("utf-8")
-            response_headers.update(
-                {"Checksum": {f"Checksum{checksum_algorithm}": checksum_value}}
-            )
-            # By default, the checksum-details for the copy will be the same as the original
-            # But if another algorithm is provided during the copy-operation, we override the values
-            new_key.checksum_algorithm = checksum_algorithm
-            new_key.checksum_value = checksum_value
-
         copy_result: dict[str, Any] = {
             "ETag": new_key.etag,
             "LastModified": new_key.last_modified_ISO8601,
@@ -2543,6 +2530,7 @@ class S3Response(BaseResponse):
             copy_result[f"Checksum{new_key.checksum_algorithm}"] = (
                 new_key.checksum_value
             )
+            copy_result["ChecksumType"] = new_key.checksum_type
 
         self.data["Action"] = "CopyObject"
         status, headers, body = self.serialized(
@@ -2552,6 +2540,8 @@ class S3Response(BaseResponse):
         # TODO: Remove this in favor of setting the appropriate keys in the
         # result dict, e.g. "ServerSideEncryption": new_key.encryption
         headers.update(new_key.response_dict)
+        # x-amz-sdk-checksum-algorithm is a request header and should not be included in the response.
+        headers.pop("x-amz-sdk-checksum-algorithm", None)
         headers["content-length"] = str(len(body))
         return status, headers, body
 
@@ -2795,6 +2785,7 @@ class S3Response(BaseResponse):
                 response_headers[f"x-amz-checksum-{key.checksum_algorithm.lower()}"] = (
                     key.checksum_value
                 )
+                response_headers["x-amz-checksum-type"] = key.checksum_type
 
             if part_number:
                 if key.multipart:
