@@ -10,6 +10,7 @@ from werkzeug.serving import WSGIRequestHandler
 try:
     from flask import Flask
     from flask import Request as FlaskRequest
+    from flask import Response as FlaskResponse
     from flask_cors import CORS
 except ImportError:
     import warnings
@@ -30,6 +31,7 @@ from moto.core.request import (
     environ_key_for_header,
     should_preserve_original_header_name,
 )
+from moto.core.response import Response
 from moto.core.utils import convert_to_flask_response
 from moto.settings import DISABLE_GLOBAL_CORS
 
@@ -42,6 +44,10 @@ class BackendRequest(Request, FlaskRequest):
     """Set as the Moto Flask app's request class to ensure that server mode requests arrive already normalized."""
 
     from_wsgi_server = True
+
+
+class BackendResponse(Response, FlaskResponse):
+    """Set as the Moto Flask app's response class, so that responses get Moto's header handling."""
 
 
 class MotoRequestHandler(WSGIRequestHandler):
@@ -399,6 +405,7 @@ def create_backend_app(service: backends.SERVICE_NAMES) -> Flask:
     backend_app.service = service  # type: ignore[attr-defined]
 
     backend_app.request_class = BackendRequest
+    backend_app.response_class = BackendResponse
 
     if not DISABLE_GLOBAL_CORS:
         CORS(backend_app)
