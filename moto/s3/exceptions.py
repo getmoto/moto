@@ -19,7 +19,7 @@ class S3ClientError(ServiceException):
 class InvalidArgumentError(S3ClientError):
     code = "InvalidArgument"
 
-    def __init__(self, message: str, name: str, value: str):
+    def __init__(self, message: str, name: str, value: str | None = None):
         super().__init__("InvalidArgument", message)
         self.argument_name = name
         self.argument_value = value
