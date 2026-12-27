@@ -859,6 +859,23 @@ def test_describe_parameters_filter_type():
 
 
 @mock_aws
+def test_describe_parameters_with_parameter_filters_tier():
+    client = boto3.client("ssm", region_name=SSM_REGION)
+    client.put_parameter(Name="/a", Value="1", Type="String", Tier="Standard")
+    client.put_parameter(Name="/b", Value="2", Type="String", Tier="Advanced")
+    client.put_parameter(Name="/c", Value="3", Type="String")
+
+    def names(tiers):
+        response = client.describe_parameters(
+            ParameterFilters=[{"Key": "Tier", "Values": tiers}]
+        )
+        return sorted(p["Name"] for p in response["Parameters"])
+
+    assert names(["Standard"]) == ["/a", "/c"]
+    assert names(["Advanced"]) == ["/b"]
+    assert names(["Standard", "Advanced"]) == ["/a", "/b", "/c"]
+
+@mock_aws
 def test_describe_parameters_filter_keyid():
     client = boto3.client("ssm", region_name=SSM_REGION)
 
