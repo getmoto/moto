@@ -26,6 +26,15 @@ def test_load_unexisting_object_without_auth_should_return_403():
     obj = resource.Object(str(uuid4()), "myfakekey")
     with pytest.raises(ClientError) as ex:
         obj.load()
+    # Responses to HEAD requests never contain a body, even for errors,
+    # so Botocore uses the status code as the error code.
+    err = ex.value.response["Error"]
+    assert err["Code"] == "403"
+    assert err["Message"] == "Forbidden"
+
+    # The same request as a GET returns the error details.
+    with pytest.raises(ClientError) as ex:
+        obj.get()
     err = ex.value.response["Error"]
     assert err["Code"] == "InvalidAccessKeyId"
     assert err["Message"] == (
@@ -94,6 +103,21 @@ def test_head_bucket_with_incorrect_credentials():
             aws_access_key_id=iam_keys["AccessKeyId"],
             aws_secret_access_key="invalid",
         )
+    # Responses to HEAD requests never contain a body, even for errors,
+    # so Botocore uses the status code as the error code.
+    err = ex.value.response["Error"]
+    assert err["Code"] == "403"
+    assert err["Message"] == "Forbidden"
+
+    # A request with a body in its response returns the error details.
+    s3_client = boto3.client(
+        "s3",
+        aws_access_key_id=iam_keys["AccessKeyId"],
+        aws_secret_access_key="invalid",
+        region_name=DEFAULT_REGION_NAME,
+    )
+    with pytest.raises(ClientError) as ex:
+        s3_client.list_objects_v2(Bucket=bucket_name)
     err = ex.value.response["Error"]
     assert err["Code"] == "SignatureDoesNotMatch"
     assert err["Message"] == (
