@@ -3434,6 +3434,41 @@ def test_head_object_with_range_header(bucket_name=None):
         assert "Range Not Satisfiable" in err["Message"]
 
 
+def _get_or_head_object(client, operation, **kwargs):
+    """Call GetObject/HeadObject, reading the Body of a GetObject response."""
+    resp = getattr(client, operation)(**kwargs)
+    if "Body" in resp:
+        resp["Body"].read()
+    return resp
+
+
+@s3_aws_verified
+@pytest.mark.aws_verified
+def test_get_object_version_id_in_suspended_bucket(bucket_name=None):
+    # Versions created while versioning was enabled can still be retrieved
+    # once versioning is suspended
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    enable_versioning(bucket_name, client)
+    version_id = client.put_object(Bucket=bucket_name, Key="f1", Body=b"v1")[
+        "VersionId"
+    ]
+    client.put_bucket_versioning(
+        Bucket=bucket_name, VersioningConfiguration={"Status": "Suspended"}
+    )
+    client.put_object(Bucket=bucket_name, Key="f1", Body=b"v2")
+
+    for operation in ["get_object"]:
+        resp = _get_or_head_object(
+            client, operation, Bucket=bucket_name, Key="f1", VersionId=version_id
+        )
+        assert resp["ResponseMetadata"]["HTTPStatusCode"] == 200
+        assert resp["VersionId"] == version_id
+        assert resp["ContentLength"] == 2
+
+    resp = client.get_object(Bucket=bucket_name, Key="f1", VersionId=version_id)
+    assert resp["Body"].read() == b"v1"
+
+
 @mock_aws
 def test_prefix_encoding():
     bucket_name = "encoding-bucket"
