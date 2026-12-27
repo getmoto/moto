@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from werkzeug.exceptions import RequestedRangeNotSatisfiable
-
 from moto.core.exceptions import ServiceException
 
 from .notifications import S3NotificationEvent
@@ -393,11 +391,6 @@ class InvalidPartNumber(S3ClientError):
         super().__init__("The requested partnumber is not satisfiable")
         self.part_number_requested = part_number_requested
         self.actual_part_count = actual_part_count
-
-
-class RangeNotSatisfiable(RequestedRangeNotSatisfiable):
-    def __init__(self) -> None:
-        super().__init__(description="Requested Range Not Satisfiable")
 
 
 class InvalidContinuationToken(S3ClientError):

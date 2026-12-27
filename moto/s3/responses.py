@@ -49,6 +49,7 @@ from .exceptions import (
     InvalidNamespaceHeaderException,
     InvalidNotificationARN,
     InvalidObjectState,
+    InvalidPartNumber,
     InvalidPartOrder,
     InvalidRange,
     LockNotEnabled,
@@ -70,7 +71,6 @@ from .exceptions import (
     ObjectNotInActiveTierError,
     OwnershipControlsNotFoundError,
     PreconditionFailed,
-    RangeNotSatisfiable,
     ReplicationConfigurationNotFoundError,
     S3AclAndGrantError,
     S3ClientError,
@@ -2109,7 +2109,7 @@ class S3Response(BaseResponse):
                 return 206, response_headers, part_value
             else:
                 if part_number > 1:
-                    raise RangeNotSatisfiable
+                    raise InvalidPartNumber(part_number, 1)
                 response_headers["content-range"] = f"bytes 0-{key.size - 1}/{key.size}"
                 return 206, response_headers, key.value
         return 200, response_headers, key.value
@@ -2803,7 +2803,7 @@ class S3Response(BaseResponse):
                     )
                 else:
                     if part_number > 1:
-                        raise RangeNotSatisfiable
+                        raise InvalidPartNumber(part_number, 1)
                     response_headers["content-range"] = (
                         f"bytes 0-{key.size - 1}/{key.size}"
                     )
