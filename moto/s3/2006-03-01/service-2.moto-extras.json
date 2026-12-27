@@ -477,6 +477,12 @@
         "error": {"httpStatusCode": 404},
         "exception": true
       },
+      "RestoreAlreadyInProgress": {
+        "type": "structure",
+        "members": {},
+        "error": {"httpStatusCode": 409},
+        "exception": true
+      },
       "ServerSideEncryptionConfigurationNotFoundError": {
         "type": "structure",
         "members": {

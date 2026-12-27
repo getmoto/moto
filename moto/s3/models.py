@@ -68,6 +68,7 @@ from moto.s3.exceptions import (
     NoSuchPublicAccessBlockConfiguration,
     NoSuchUpload,
     ObjectLockConfigurationNotFoundError,
+    RestoreAlreadyInProgress,
 )
 from moto.utilities.tagging_service import TaggingService
 from moto.utilities.utils import PARTITION_NAMES, LowercaseDict, get_partition, md5_hash
@@ -267,7 +268,9 @@ class FakeKey(BaseModel, ManagedState):
         self.acl = acl
 
     def restore(self, days: int) -> None:
-        self._expiry = utcnow() + datetime.timedelta(days)
+        # AWS rounds the expiry date up to the next midnight UTC
+        expiry = utcnow() + datetime.timedelta(days=days + 1)
+        self._expiry = expiry.replace(hour=0, minute=0, second=0, microsecond=0)
         s3_backend = s3_backends[self.account_id][self.partition]
         bucket = s3_backend.get_bucket(self.bucket_name)  # type: ignore
         notifications.send_event(
@@ -324,12 +327,6 @@ class FakeKey(BaseModel, ManagedState):
             ).lower()
         if self._storage_class != "STANDARD":
             res["x-amz-storage-class"] = self._storage_class
-        if self._expiry is not None:
-            if self.status == "IN_PROGRESS":
-                header = 'ongoing-request="true"'
-            else:
-                header = f'ongoing-request="false", expiry-date="{self.expiry_date}"'
-            res["x-amz-restore"] = header
 
         if self._is_versioned:
             res["x-amz-version-id"] = str(self.version_id)
@@ -360,6 +357,14 @@ class FakeKey(BaseModel, ManagedState):
         return res
 
     @property
+    def previously_restored(self) -> bool:
+        return self.expiry_date is not None
+
+    @property
+    def restore_in_progress(self) -> bool:
+        return self.previously_restored and self.status != "RESTORED"
+
+    @property
     def size(self) -> int:
         return self.contentsize
 
@@ -368,10 +373,8 @@ class FakeKey(BaseModel, ManagedState):
         return self._storage_class
 
     @property
-    def expiry_date(self) -> str | None:
-        if self._expiry is not None:
-            return self._expiry.strftime("%a, %d %b %Y %H:%M:%S GMT")
-        return None
+    def expiry_date(self) -> datetime.datetime | None:
+        return self._expiry
 
     # Keys need to be pickleable due to some implementation details of boto3.
     # Since file objects aren't pickleable, we need to override the default
@@ -3264,6 +3267,8 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
 
         if key.storage_class not in ARCHIVE_STORAGE_CLASSES:
             raise InvalidObjectState(storage_class=key.storage_class)
+        if key.restore_in_progress:
+            raise RestoreAlreadyInProgress()
         had_expiry_date = key.expiry_date is not None
         if days:
             key.restore(int(days))
