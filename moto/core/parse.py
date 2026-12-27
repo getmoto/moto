@@ -316,8 +316,8 @@ class BaseJSONParser(RequestParser):
             for member_name in member_shapes:
                 member_shape = member_shapes[member_name]
                 json_name = member_shape.serialization.get("name", member_name)
-                raw_value = value.get(json_name)
-                if raw_value is not None:
+                raw_value = value.get(json_name, UNDEFINED)
+                if raw_value is not UNDEFINED:
                     final_parsed[member_name] = self._parse_shape(
                         member_shapes[member_name], raw_value
                     )
