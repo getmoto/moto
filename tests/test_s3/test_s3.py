@@ -3672,7 +3672,8 @@ def test_list_buckets():
     client.create_bucket(Bucket=bucket2)
 
     resp = client.list_buckets()
-    assert [b["Name"] for b in resp["Buckets"]] == [bucket, bucket2]
+    # Buckets are listed in name order
+    assert [b["Name"] for b in resp["Buckets"]] == sorted([bucket, bucket2])
 
 
 @mock_aws
@@ -3686,7 +3687,8 @@ def test_list_buckets_with_max_buckets():
     client.create_bucket(Bucket=bucket2)
 
     resp = client.list_buckets(MaxBuckets=1)
-    assert [b["Name"] for b in resp["Buckets"]] == [bucket]
+    assert [b["Name"] for b in resp["Buckets"]] == sorted([bucket, bucket2])[:1]
+    assert "ContinuationToken" in resp
 
 
 @mock_aws
@@ -3706,6 +3708,7 @@ def test_list_buckets_with_prefix():
 @mock_aws
 def test_list_buckets_with_bucket_region():
     client = boto3.client("s3", region_name="us-east-1")
+    us_east_2_client = boto3.client("s3", region_name="us-east-2")
     us_east_1_bucket = str(uuid.uuid4())
     us_east_2_bucket = str(uuid.uuid4())
 
@@ -3715,7 +3718,8 @@ def test_list_buckets_with_bucket_region():
         CreateBucketConfiguration={"LocationConstraint": "us-east-2"},
     )
 
-    resp = client.list_buckets(BucketRegion="us-east-2")
+    # BucketRegion requests must be made to the bucket region's endpoint
+    resp = us_east_2_client.list_buckets(BucketRegion="us-east-2")
 
     assert [b["Name"] for b in resp["Buckets"]] == [us_east_2_bucket]
 
@@ -3723,6 +3727,7 @@ def test_list_buckets_with_bucket_region():
 @mock_aws
 def test_list_buckets_with_prefix_and_bucket_region():
     client = boto3.client("s3", region_name="us-east-1")
+    us_east_2_client = boto3.client("s3", region_name="us-east-2")
     prefix = "prefix"
     us_east_1_prefixed_bucket = f"{prefix}-{uuid.uuid4()}"
     us_east_2_prefixed_bucket = f"{prefix}-{uuid.uuid4()}"
@@ -3733,9 +3738,119 @@ def test_list_buckets_with_prefix_and_bucket_region():
         CreateBucketConfiguration={"LocationConstraint": "us-east-2"},
     )
 
-    resp = client.list_buckets(Prefix=prefix, BucketRegion="us-east-2")
+    resp = us_east_2_client.list_buckets(Prefix=prefix, BucketRegion="us-east-2")
 
     assert [b["Name"] for b in resp["Buckets"]] == [us_east_2_prefixed_bucket]
+
+
+@aws_verified
+@pytest.mark.aws_verified
+def test_list_buckets_pagination():
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    # The prefix keeps other buckets in the account out of the listing
+    prefix = f"moto-test-{str(uuid.uuid4())[:8]}"
+    names = [f"{prefix}-c", f"{prefix}-a", f"{prefix}-b"]
+    try:
+        for name in names:
+            client.create_bucket(Bucket=name)
+
+        # Buckets are listed in name order, and the Prefix is returned
+        resp = client.list_buckets(Prefix=prefix)
+        assert [b["Name"] for b in resp["Buckets"]] == sorted(names)
+        assert resp["Prefix"] == prefix
+        assert "ContinuationToken" not in resp
+        bucket = resp["Buckets"][0]
+        assert bucket["BucketRegion"] == DEFAULT_REGION_NAME
+        assert bucket["BucketArn"] == f"arn:aws:s3:::{prefix}-a"
+        assert isinstance(bucket["CreationDate"], datetime.datetime)
+
+        page = client.list_buckets(Prefix=prefix, MaxBuckets=1)
+        assert [b["Name"] for b in page["Buckets"]] == [f"{prefix}-a"]
+        token = page["ContinuationToken"]
+
+        page = client.list_buckets(Prefix=prefix, MaxBuckets=1, ContinuationToken=token)
+        assert [b["Name"] for b in page["Buckets"]] == [f"{prefix}-b"]
+        assert "ContinuationToken" in page
+
+        # Without MaxBuckets, the rest of the buckets are listed
+        page = client.list_buckets(Prefix=prefix, ContinuationToken=token)
+        assert [b["Name"] for b in page["Buckets"]] == [f"{prefix}-b", f"{prefix}-c"]
+        assert "ContinuationToken" not in page
+
+        # The token isn't tied to the request's other parameters: it resumes
+        # the listing after the last bucket of the previous page
+        page = client.list_buckets(Prefix="zzz", MaxBuckets=1, ContinuationToken=token)
+        assert page["Buckets"] == []
+        assert page["Prefix"] == "zzz"
+
+        # No token when the last page is exactly full
+        page = client.list_buckets(Prefix=prefix, MaxBuckets=3)
+        assert len(page["Buckets"]) == 3
+        assert "ContinuationToken" not in page
+
+        paginator = client.get_paginator("list_buckets")
+        pages = paginator.paginate(Prefix=prefix, PaginationConfig={"PageSize": 1})
+        assert [b["Name"] for p in pages for b in p["Buckets"]] == sorted(names)
+    finally:
+        for name in names:
+            client.delete_bucket(Bucket=name)
+
+
+@aws_verified
+@pytest.mark.aws_verified
+def test_list_buckets_invalid_parameters():
+    client = boto3.client(
+        "s3",
+        region_name=DEFAULT_REGION_NAME,
+        config=Config(parameter_validation=False),
+    )
+    with pytest.raises(ClientError) as exc:
+        client.list_buckets(ContinuationToken="garbage")
+    err = exc.value.response["Error"]
+    assert err["Code"] == "InvalidArgument"
+    assert err["Message"] == "The continuation token provided is incorrect"
+    assert err["ArgumentName"] == "continuation-token"
+
+    for max_buckets in (0, -1, 10001):
+        with pytest.raises(ClientError) as exc:
+            client.list_buckets(MaxBuckets=max_buckets)
+        err = exc.value.response["Error"]
+        assert err["Code"] == "InvalidArgument"
+        assert err["Message"] == (
+            "Argument max-buckets must be an integer between 1 and 10000"
+        )
+        assert err["ArgumentName"] == "max-buckets"
+        assert err["ArgumentValue"] == str(max_buckets)
+
+    # An empty token is ignored
+    resp = client.list_buckets(ContinuationToken="")
+    assert "Buckets" in resp
+
+
+@aws_verified
+@pytest.mark.aws_verified
+@pytest.mark.parametrize(
+    "client_region,bucket_region",
+    [("us-west-2", "us-east-1"), ("us-east-1", "eu-west-1")],
+)
+def test_list_buckets_with_bucket_region_of_another_endpoint(
+    client_region, bucket_region
+):
+    client = boto3.client("s3", region_name=client_region)
+    with pytest.raises(ClientError) as exc:
+        client.list_buckets(BucketRegion=bucket_region)
+    err = exc.value.response["Error"]
+    assert err["Code"] == "InvalidArgument"
+    assert err["Message"] == (
+        "Requests with bucket-region specified must be made to the corresponding regional endpoint"
+    )
+    assert err["ArgumentName"] == "bucket-region"
+    assert "ArgumentValue" not in err
+
+    # The endpoint of the bucket region is fine
+    client = boto3.client("s3", region_name=bucket_region)
+    resp = client.list_buckets(BucketRegion=bucket_region, MaxBuckets=1)
+    assert "Buckets" in resp
 
 
 @aws_verified

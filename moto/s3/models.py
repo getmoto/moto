@@ -2018,28 +2018,16 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         return new_bucket
 
     def list_buckets(
-        self,
-        prefix: str | None,
-        bucket_region: str | None,
-        max_buckets: str | None,
+        self, prefix: str | None = None, bucket_region: str | None = None
     ) -> list[FakeBucket]:
-        buckets = self.buckets
+        buckets = sorted(self.buckets.values(), key=lambda bucket: bucket.name)
         if prefix:
-            buckets = {
-                name: bucket
-                for name, bucket in buckets.items()
-                if name.startswith(prefix)
-            }
+            buckets = [bucket for bucket in buckets if bucket.name.startswith(prefix)]
         if bucket_region:
-            buckets = {
-                name: bucket
-                for name, bucket in buckets.items()
-                if bucket.region_name == bucket_region
-            }
-        filtered_buckets = list(buckets.values())
-        if max_buckets:
-            return filtered_buckets[: int(max_buckets)]
-        return filtered_buckets
+            buckets = [
+                bucket for bucket in buckets if bucket.region_name == bucket_region
+            ]
+        return buckets
 
     def get_bucket(self, bucket_name: str) -> FakeBucket:
         if bucket_name in self.buckets:

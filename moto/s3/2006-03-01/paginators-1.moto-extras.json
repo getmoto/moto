@@ -1,0 +1,19 @@
+{
+  "version": 1.0,
+  "merge": {
+    "pagination": {
+      "ListBuckets": {
+        "limit_default": 10000,
+        "unique_attribute": "Name",
+        "token_strategy": "marker",
+        "marker_match": "ordered",
+        "token_encoding": "opaque",
+        "invalid_token_error": {
+          "code": "InvalidArgument",
+          "message": "The continuation token provided is incorrect",
+          "ArgumentName": "continuation-token"
+        }
+      }
+    }
+  }
+}
