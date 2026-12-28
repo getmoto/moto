@@ -1,5 +1,6 @@
 import os
 from functools import wraps
+from time import sleep
 from uuid import uuid4
 
 import boto3
@@ -53,11 +54,24 @@ def s3_aws_verified(func):
             ### CLEANUP ###
 
             empty_bucket(client, bucket_name)
-            client.delete_bucket(Bucket=bucket_name)
+            delete_bucket(client, bucket_name)
 
         return resp
 
     return pagination_wrapper
+
+
+def delete_bucket(client, bucket_name):
+    # AWS may still be processing an earlier operation against this bucket
+    for _ in range(10):
+        try:
+            client.delete_bucket(Bucket=bucket_name)
+            return
+        except ClientError as exc:
+            if exc.response["Error"]["Code"] != "OperationAborted":
+                raise
+            sleep(3)
+    client.delete_bucket(Bucket=bucket_name)
 
 
 def empty_bucket(client, bucket_name):
