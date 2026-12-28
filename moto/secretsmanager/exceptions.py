@@ -44,6 +44,10 @@ class SecretStageVersionMismatchException(InvalidRequestException):
     )
 
 
+class MalformedPolicyDocumentException(SecretsManagerClientError):
+    code = "MalformedPolicyDocumentException"
+
+
 class ValidationException(SecretsManagerClientError):
     code = "ValidationException"
 
