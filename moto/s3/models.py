@@ -47,7 +47,6 @@ from moto.s3.exceptions import (
     CopyObjectMustChangeSomething,
     CrossLocationLoggingProhibited,
     EntityTooSmall,
-    HeadOnDeleteMarker,
     InvalidBucketName,
     InvalidBucketState,
     InvalidNotificationDestination,
@@ -2491,19 +2490,6 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
                 return key  # type: ignore
             return None
 
-    def head_object(
-        self,
-        bucket_name: str,
-        key_name: str,
-        version_id: str | None = None,
-    ) -> FakeKey | None:
-        obj = self.get_object(
-            bucket_name, key_name, version_id, return_delete_marker=True
-        )
-        if isinstance(obj, FakeDeleteMarker):
-            raise HeadOnDeleteMarker(obj)
-        return obj
-
     def get_object_acl(self, key: FakeKey) -> FakeAcl | None:
         return key.acl
 
@@ -2747,6 +2733,9 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
             kms_key_id=multipart.kms_key_id,
         )
         key.set_metadata(multipart.metadata)
+        key.website_redirect_location = multipart.metadata.get(
+            "x-amz-website-redirect-location"
+        )
 
         if checksum_details:
             key.checksum_algorithm = multipart.metadata.get("x-amz-checksum-algorithm")

@@ -231,7 +231,9 @@
       }
     },
     "shapes": {
+      "_AdditionalMessage": {"type":"string"},
       "_Condition": {"type":"string"},
+      "_Header": {"type":"string"},
       "_ResourceType": {"type":"string"},
       "AccessDenied": {
         "type": "structure",
@@ -273,6 +275,16 @@
         },
         "error": {"httpStatusCode": 409},
         "exception": true
+      },
+      "CopyObjectOutput": {
+        "members": {
+          "StorageClass": {
+            "shape": "StorageClass",
+            "location": "header",
+            "locationName": "x-amz-storage-class",
+            "documentation": "Although not in the Smithy API docs, real AWS does return this header for non-STANDARD storage classes on a CopyObject response."
+          }
+        }
       },
       "CrossLocationLoggingProhibited": {
         "type": "structure",
@@ -437,6 +449,15 @@
           "BucketName": {"shape": "BucketName"}
         },
         "error": {"httpStatusCode": 404},
+        "exception": true
+      },
+      "NotImplemented": {
+        "type": "structure",
+        "members": {
+          "Header": {"shape": "_Header"},
+          "additionalMessage": {"shape": "_AdditionalMessage"}
+        },
+        "error": {"httpStatusCode": 501},
         "exception": true
       },
       "ObjectLockConfigurationNotFoundError": {

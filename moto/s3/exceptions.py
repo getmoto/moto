@@ -1,13 +1,10 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from moto.core.exceptions import ServiceException
 
 from .notifications import S3NotificationEvent
-
-if TYPE_CHECKING:
-    from moto.s3.models import FakeDeleteMarker
 
 
 class S3ClientError(ServiceException):
@@ -375,6 +372,17 @@ class PreconditionFailed(S3ClientError):
         self.condition = failed_condition
 
 
+class HeaderNotImplemented(S3ClientError):
+    code = "NotImplemented"
+
+    def __init__(self, header: str, additional_message: str):
+        super().__init__(
+            "A header you provided implies functionality that is not implemented"
+        )
+        self.header = header
+        self.additional_message = additional_message
+
+
 class InvalidRange(S3ClientError):
     code = "InvalidRange"
 
@@ -476,13 +484,6 @@ class ObjectLockConfigurationNotFoundError(S3ClientError):
             "ObjectLockConfigurationNotFoundError",
             "Object Lock configuration does not exist for this bucket",
         )
-
-
-class HeadOnDeleteMarker(Exception):
-    """Marker to indicate that we've called `head_object()` on a FakeDeleteMarker"""
-
-    def __init__(self, marker: FakeDeleteMarker):
-        self.marker = marker
 
 
 class MethodNotAllowed(S3ClientError):
