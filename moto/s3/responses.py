@@ -13,7 +13,13 @@ from moto import settings
 from moto.core.common_types import TYPE_RESPONSE
 from moto.core.mime_types import APP_XML
 from moto.core.request import Request
-from moto.core.responses import ActionResult, BaseResponse, EmptyResult
+from moto.core.responses import (
+    ActionContext,
+    ActionResult,
+    BaseResponse,
+    EmptyResult,
+    PaginatedResult,
+)
 from moto.core.utils import (
     ALT_DOMAIN_SUFFIXES,
     ensure_boolean,
@@ -42,6 +48,7 @@ from .exceptions import (
     HeadOnDeleteMarker,
     IllegalLocationConstraintException,
     IncompatibleLocationConstraintException,
+    InvalidArgumentError,
     InvalidContinuationToken,
     InvalidLocationConstraintException,
     InvalidMaxPartArgument,
@@ -235,6 +242,42 @@ class S3Response(BaseResponse):
                 self.raw_body, int(request.headers["x-amz-decoded-content-length"])
             )
 
+    def _authenticate_and_authorize_normal_action(self, resource: str = "*") -> None:
+        # This is overridden for methods that flow through BaseResponse.call_action()
+        api_to_iam = {
+            "CopyObject": "PutObject",
+            "HeadObject": "GetObject",
+            "ListBuckets": "ListAllMyBuckets",
+        }
+        api_action = self._get_action()
+        self.data["Action"] = api_to_iam.get(api_action, api_action)
+        # The Bucket parameter may name an access point: bucket_name has the resolved name.
+        self._authenticate_and_authorize_s3_action(
+            self.bucket_name, self._get_param("Key")
+        )
+
+    def call_action(self) -> TYPE_RESPONSE:
+        self.automated_parameter_parsing = True
+        self.parse_parameters(self.request)
+        try:
+            status, headers, body = super().call_action()
+            # BaseResponse adds a "status" header containing the status code.
+            # TODO: We probably need to get rid of this for all responses,
+            # but it's definitely not returned with any S3 responses.
+            headers.pop("status", None)
+            # CORS headers are not part of the models and need to be added manually.
+            headers.update(self._get_cors_headers_other())
+            # S3 returns the Content-Length of a successful response.
+            # If it's a member of the output shape (e.g. GetObject), it's already set.
+            if int(status) < 400 and not any(
+                name.lower() == "content-length" for name in headers
+            ):
+                length = len(body.encode() if isinstance(body, str) else body)
+                headers["content-length"] = str(length)
+            return status, headers, body
+        finally:
+            self.automated_parameter_parsing = False
+
     def _get_iam_action(self) -> str:
         # data["Action"] is actually the IAM action required to execute a
         # particular API method, and in S3 the two names don't always match,
@@ -261,33 +304,40 @@ class S3Response(BaseResponse):
         self.backend.abort_multipart_upload(self.bucket_name, upload_id)
         return 204, {}, ""
 
-    def all_buckets(self) -> TYPE_RESPONSE:
-        self.data["Action"] = "ListAllMyBuckets"
-        self._authenticate_and_authorize_s3_action()
-
-        # No bucket specified. Listing all buckets
-        prefix = self._get_param("prefix")
-        bucket_region = self._get_param("bucket-region")
-        max_buckets = self._get_param("max-buckets")
-        all_buckets = self.backend.list_buckets(
-            prefix=prefix, bucket_region=bucket_region, max_buckets=max_buckets
-        )
-        buckets = [
-            {"Name": bucket.name, "CreationDate": bucket.creation_date_ISO8601}
-            for bucket in all_buckets
-        ]
-        self.data["Action"] = "ListBuckets"
-        return self.serialized(
-            ActionResult(
-                {
-                    "Owner": {
-                        "ID": "bcaf1ffd86f41161ca5fb16fd081034f",
-                        "DisplayName": "webfile",
-                    },
-                    "Buckets": buckets,
-                }
+    def list_buckets(self) -> ActionResult:
+        max_buckets = self._get_param("MaxBuckets")
+        if max_buckets is not None and not 1 <= max_buckets <= 10000:
+            raise InvalidArgumentError(
+                "Argument max-buckets must be an integer between 1 and 10000",
+                "max-buckets",
+                str(max_buckets),
             )
-        )
+        bucket_region = self._get_param("BucketRegion")
+        # The global endpoint is in us-east-1
+        if bucket_region and bucket_region != self.region:
+            raise InvalidArgumentError(
+                "Requests with bucket-region specified must be made to the corresponding regional endpoint",
+                "bucket-region",
+            )
+        prefix = self._get_param("Prefix")
+        buckets = self.backend.list_buckets(prefix=prefix, bucket_region=bucket_region)
+        result = {
+            "Buckets": [
+                {
+                    "Name": bucket.name,
+                    "CreationDate": bucket.creation_date,
+                    "BucketRegion": bucket.region_name,
+                    "BucketArn": bucket.arn,
+                }
+                for bucket in buckets
+            ],
+            "Owner": {
+                "ID": "bcaf1ffd86f41161ca5fb16fd081034f",
+                "DisplayName": "webfile",
+            },
+            "Prefix": prefix,
+        }
+        return PaginatedResult(result)
 
     @staticmethod
     def subdomain_based_buckets(request: Any) -> bool:
@@ -452,7 +502,7 @@ class S3Response(BaseResponse):
                     resource_type="BUCKET",
                 )
             # If no bucket specified, list all buckets
-            return self.all_buckets()
+            return self.call_action()
 
         self.data["BucketName"] = bucket_name
 
