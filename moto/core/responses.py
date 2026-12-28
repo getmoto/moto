@@ -130,6 +130,27 @@ class PaginatedResult(ActionResult):
                 )
         return write_path, marker_attribute
 
+    @staticmethod
+    def _invalid_token_exception(
+        error: str | dict[str, str], exc: InvalidToken
+    ) -> ServiceException:
+        """Build the error for an invalid token from the ``invalid_token_error`` config.
+
+        This is either an error code, or a dict with the ``code``, an optional
+        ``message`` and any other members of the error shape, e.g.::
+
+            {"code": "InvalidArgument", "message": "...", "ArgumentName": "..."}
+        """
+        if isinstance(error, str):
+            return ServiceException(error, exc.message)
+        details = dict(error)
+        code = details.pop("code")
+        message = details.pop("message", exc.message)
+        service_exception = ServiceException(code, message)
+        for member, value in details.items():
+            setattr(service_exception, member, value)
+        return service_exception
+
     def execute_result(self, context: ActionContext) -> TYPE_RESPONSE:
         service_name = str(context.service_model.service_name)
         operation_name = str(context.operation_model.name)
@@ -170,7 +191,7 @@ class PaginatedResult(ActionResult):
             except InvalidToken as exc:
                 if invalid_token_error is None:
                     raise
-                raise ServiceException(invalid_token_error, exc.message) from exc
+                raise self._invalid_token_exception(invalid_token_error, exc) from exc
             set_value(self._result, result_key, paginated_results)
         if token_write_path:
             set_value(self._result, token_write_path, next_token)
