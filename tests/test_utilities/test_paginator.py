@@ -446,3 +446,75 @@ def test_paginator__invalid_marker_config():
         Paginator(max_results=2, unique_attribute="id", token_position="unknown")
     with pytest.raises(ValueError):
         Paginator(max_results=2, unique_attribute=["a", "b"], token_strategy="marker")
+    with pytest.raises(ValueError):
+        Paginator(max_results=2, unique_attribute="id", marker_match="unknown")
+    with pytest.raises(ValueError):
+        Paginator(max_results=2, unique_attribute="id", token_encoding="unknown")
+
+
+unordered_results = [{"id": name} for name in ("c", "a", "e", "b", "d")]
+
+
+def test_paginator__ordered_marker():
+    def ordered(**kwargs):
+        return Paginator(
+            unique_attribute="id",
+            token_strategy="marker",
+            marker_match="ordered",
+            **kwargs,
+        )
+
+    # Items are paginated in the order of their unique attribute
+    page, token = ordered(max_results=2).paginate(unordered_results)
+    assert page == [{"id": "a"}, {"id": "b"}]
+    assert token == "b"
+
+    page, token = ordered(max_results=2, starting_token=token).paginate(
+        unordered_results
+    )
+    assert page == [{"id": "c"}, {"id": "d"}]
+    assert token == "d"
+
+    # The marker is a position, so it needn't match an item
+    page, token = ordered(max_results=2, starting_token="bb").paginate(
+        unordered_results
+    )
+    assert page == [{"id": "c"}, {"id": "d"}]
+    page, token = ordered(max_results=2, starting_token="z").paginate(unordered_results)
+    assert (page, token) == ([], None)
+
+    page, token = ordered(
+        max_results=2, starting_token="c", token_position="at_next"
+    ).paginate(unordered_results)
+    assert page == [{"id": "c"}, {"id": "d"}]
+    assert token == "e"
+
+
+def test_paginator__opaque_marker():
+    def opaque(**kwargs):
+        return Paginator(
+            max_results=2,
+            unique_attribute="id",
+            token_strategy="marker",
+            marker_match="ordered",
+            token_encoding="opaque",
+            **kwargs,
+        )
+
+    page, token = opaque().paginate(unordered_results)
+    assert page == [{"id": "a"}, {"id": "b"}]
+    assert token != "b"
+
+    page, _ = opaque(starting_token=token).paginate(unordered_results)
+    assert page == [{"id": "c"}, {"id": "d"}]
+
+    # The token isn't bound to the other request parameters
+    page, _ = opaque(starting_token=token, param_values_to_check={"x": 1}).paginate(
+        unordered_results
+    )
+    assert page == [{"id": "c"}, {"id": "d"}]
+
+    # A token that can't be decoded is invalid, even with an ordered marker
+    for invalid in ("b", "garbage", "eyJmb28iOiAiYmFyIn0="):
+        with pytest.raises(InvalidToken):
+            opaque(starting_token=invalid).paginate(unordered_results)
