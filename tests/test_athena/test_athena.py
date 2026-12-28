@@ -78,6 +78,7 @@ def test_get_primary_workgroup():
             "EffectiveEngineVersion": "Athena engine version 3",
         },
         "EnableMinimumEncryptionConfiguration": False,
+        "SystemTableStatuses": [{"TableName": "QUERY_EXECUTIONS", "Enabled": False}],
     }
 
 
@@ -105,6 +106,9 @@ def test_create_and_get_workgroup():
                     "EffectiveEngineVersion": "Athena engine version 3",
                 },
                 "EnableMinimumEncryptionConfiguration": False,
+                "SystemTableStatuses": [
+                    {"TableName": "QUERY_EXECUTIONS", "Enabled": False}
+                ],
             },
             "Description": "Test work group",
         }
@@ -329,6 +333,7 @@ def test_create_workgroup_with_default_configuration():
     resp = client.get_work_group(WorkGroup=wg_name)
     default_configuration = {
         "EnableMinimumEncryptionConfiguration": False,
+        "SystemTableStatuses": [{"TableName": "QUERY_EXECUTIONS", "Enabled": False}],
         "EnforceWorkGroupConfiguration": True,
         "EngineVersion": {
             "EffectiveEngineVersion": "Athena engine version 3",
