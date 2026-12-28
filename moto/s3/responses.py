@@ -14,7 +14,6 @@ from moto.core.common_types import TYPE_RESPONSE
 from moto.core.mime_types import APP_XML
 from moto.core.request import Request
 from moto.core.responses import (
-    ActionContext,
     ActionResult,
     BaseResponse,
     EmptyResult,
@@ -245,8 +244,6 @@ class S3Response(BaseResponse):
     def _authenticate_and_authorize_normal_action(self, resource: str = "*") -> None:
         # This is overridden for methods that flow through BaseResponse.call_action()
         api_to_iam = {
-            "CopyObject": "PutObject",
-            "HeadObject": "GetObject",
             "ListBuckets": "ListAllMyBuckets",
         }
         api_action = self._get_action()
