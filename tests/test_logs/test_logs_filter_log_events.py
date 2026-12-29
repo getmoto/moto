@@ -2,6 +2,8 @@ from datetime import timedelta
 from unittest import TestCase
 
 import boto3
+import pytest
+from botocore.exceptions import ClientError
 
 from moto import mock_aws
 from moto.core.utils import unix_time_millis, utcnow
@@ -76,6 +78,34 @@ class TestLogFilterParameters(TestLogFilter):
         assert "Message 0" in messages
         assert "Message 1" in messages
         assert "Message 2" not in messages
+
+    def test_filter_logs_by_log_stream_name_prefix(self):
+        timestamp = int(unix_time_millis())
+        for stream_name in ["app-1", "app-2", "worker-1"]:
+            self.conn.create_log_stream(
+                logGroupName=self.log_group_name, logStreamName=stream_name
+            )
+            self.conn.put_log_events(
+                logGroupName=self.log_group_name,
+                logStreamName=stream_name,
+                logEvents=[{"timestamp": timestamp, "message": f"from {stream_name}"}],
+            )
+
+        events = self.conn.filter_log_events(
+            logGroupName=self.log_group_name, logStreamNamePrefix="app"
+        )["events"]
+
+        assert sorted(event["logStreamName"] for event in events) == ["app-1", "app-2"]
+
+    def test_filter_logs_rejects_names_and_prefix_together(self):
+        with pytest.raises(ClientError) as exc:
+            self.conn.filter_log_events(
+                logGroupName=self.log_group_name,
+                logStreamNames=[self.log_stream_name],
+                logStreamNamePrefix="stream",
+            )
+
+        assert exc.value.response["Error"]["Code"] == "InvalidParameterException"
 
     def test_filter_logs_paging(self):
         timestamp = int(unix_time_millis())
