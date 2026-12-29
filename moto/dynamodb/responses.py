@@ -314,18 +314,6 @@ class DynamoHandler(BaseResponse):
         super().__init__(service_name="dynamodb")
         self.automated_parameter_parsing = True
 
-    def get_endpoint_name(self, headers: Any) -> str | None:
-        """Parses request headers and extracts part od the X-Amz-Target
-        that corresponds to a method of DynamoHandler
-
-        ie: X-Amz-Target: DynamoDB_20111205.ListTables -> ListTables
-        """
-        # Headers are case-insensitive. Probably a better way to do this.
-        match = headers.get("x-amz-target") or headers.get("X-Amz-Target")
-        if match:
-            return match.split(".")[1]
-        return None
-
     @property
     def dynamodb_backend(self) -> DynamoDBBackend:
         """

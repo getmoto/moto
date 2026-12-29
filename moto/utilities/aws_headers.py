@@ -1,19 +1,7 @@
-from collections.abc import Callable
-from functools import wraps
-from typing import TYPE_CHECKING, Any, TypeVar
-
-if TYPE_CHECKING:
-    from typing_extensions import Protocol
-else:
-    Protocol = object
-
 import binascii
+from typing import Any
 
-TypeDec = TypeVar("TypeDec", bound=Callable[..., Any])
-
-
-class GenericFunction(Protocol):
-    def __call__(self, *args: Any, **kwargs: Any) -> Any: ...
+# TypeDec = TypeVar("TypeDec", bound=Callable[..., Any])
 
 
 def gen_amz_crc32(response: Any, headerdict: dict[str, Any] | None = None) -> int:
@@ -37,31 +25,3 @@ def gen_amzn_requestid_long(headerdict: dict[str, Any] | None = None) -> str:
         headerdict.update({"x-amzn-requestid": req_id})
 
     return req_id
-
-
-def amz_crc32(f: TypeDec) -> GenericFunction:
-    @wraps(f)
-    def _wrapper(*args: Any, **kwargs: Any) -> Any:  # type: ignore[misc]
-        response = f(*args, **kwargs)
-
-        headers = {}
-        status = 200
-
-        if isinstance(response, str):
-            body = response
-        else:
-            if len(response) == 2:
-                body, new_headers = response
-                status = new_headers.get("status", status)
-            else:
-                status, new_headers, body = response
-            headers.update(new_headers)
-            # Cast status to string
-            if "status" in headers:
-                headers["status"] = str(headers["status"])
-
-        gen_amz_crc32(body, headers)
-
-        return status, headers, body
-
-    return _wrapper
