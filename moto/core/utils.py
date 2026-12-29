@@ -217,7 +217,7 @@ def unix_time_millis(dt: datetime.datetime | None = None) -> float:
     return unix_time(dt) * 1000.0
 
 
-def utcfromtimestamp(value: int) -> datetime.datetime:
+def utcfromtimestamp(value: float) -> datetime.datetime:
     """
     Return the UTC datetime corresponding to the POSIX timestamp, with tzinfo None. The resulting object is naive.
     """

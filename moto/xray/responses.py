@@ -1,166 +1,124 @@
-import datetime
-import json
 from typing import Any
 
-from moto.core.responses import BaseResponse
+from moto.core.responses import ActionResult, BaseResponse, EmptyResult
+from moto.core.utils import utcnow
 
-from .exceptions import BadSegmentException
+from .exceptions import BadSegmentException, MissingParameter
 from .models import XRayBackend, xray_backends
+
+
+def _duration(trace: dict[str, Any]) -> int:
+    return int((trace["end_date"] - trace["start_date"]).total_seconds())
 
 
 class XRayResponse(BaseResponse):
     def __init__(self) -> None:
         super().__init__(service_name="xray")
-
-    def _error(self, code: str, message: str) -> tuple[str, dict[str, int]]:
-        return json.dumps({"__type": code, "message": message}), {"status": 400}
+        self.automated_parameter_parsing = True
 
     @property
     def xray_backend(self) -> XRayBackend:
         return xray_backends[self.current_account][self.region]
 
-    @property
-    def request_params(self) -> Any:  # type: ignore[misc]
-        try:
-            return json.loads(self.body)
-        except ValueError:
-            return {}
+    def _get_required_param(self, param_name: str) -> Any:
+        value = self._get_param(param_name)
+        if value is None:
+            raise MissingParameter(f"Parameter {param_name} is missing")
+        return value
 
-    def _get_param(self, param_name: str, if_none: Any = None) -> Any:
-        return self.request_params.get(param_name, if_none)
+    def put_telemetry_records(self) -> ActionResult:
+        self.xray_backend.add_telemetry_records(
+            telemetry_records=self._get_param("TelemetryRecords"),
+            ec2_instance_id=self._get_param("EC2InstanceId"),
+            hostname=self._get_param("Hostname"),
+            resource_arn=self._get_param("ResourceARN"),
+        )
+        return EmptyResult()
 
-    def put_telemetry_records(self) -> str:
-        self.xray_backend.add_telemetry_records(self.request_params)
+    def put_trace_segments(self) -> ActionResult:
+        docs = self._get_required_param("TraceSegmentDocuments")
 
-        return ""
-
-    def put_trace_segments(self) -> str | tuple[str, dict[str, int]]:
-        docs = self._get_param("TraceSegmentDocuments")
-
-        if docs is None:
-            msg = "Parameter TraceSegmentDocuments is missing"
-            return (
-                json.dumps({"__type": "MissingParameter", "message": msg}),
-                {"status": 400},
-            )
-
-        # Raises an exception that contains info about a bad segment,
-        # the object also has a to_dict() method
         bad_segments = []
         for doc in docs:
             try:
                 self.xray_backend.process_segment(doc)
             except BadSegmentException as bad_seg:
                 bad_segments.append(bad_seg)
-            except Exception as err:
-                return (
-                    json.dumps({"__type": "InternalFailure", "message": str(err)}),
-                    {"status": 500},
-                )
 
-        result = {"UnprocessedTraceSegments": [x.to_dict() for x in bad_segments]}
-        return json.dumps(result)
+        result = {
+            "UnprocessedTraceSegments": [
+                {"Id": seg.id, "ErrorCode": seg.code, "Message": seg.message}
+                for seg in bad_segments
+            ]
+        }
+        return ActionResult(result)
 
-    def get_trace_summaries(self) -> str | tuple[str, dict[str, int]]:
-        start_time = self._get_param("StartTime")
-        end_time = self._get_param("EndTime")
-        if start_time is None:
-            msg = "Parameter StartTime is missing"
-            return (
-                json.dumps({"__type": "MissingParameter", "message": msg}),
-                {"status": 400},
-            )
-        if end_time is None:
-            msg = "Parameter EndTime is missing"
-            return (
-                json.dumps({"__type": "MissingParameter", "message": msg}),
-                {"status": 400},
-            )
-
+    def get_trace_summaries(self) -> ActionResult:
+        start_time = self._get_required_param("StartTime")
+        end_time = self._get_required_param("EndTime")
         filter_expression = self._get_param("FilterExpression")
 
-        try:
-            start_time = datetime.datetime.fromtimestamp(int(start_time))
-            end_time = datetime.datetime.fromtimestamp(int(end_time))
-        except ValueError:
-            msg = "start_time and end_time are not integers"
-            return (
-                json.dumps({"__type": "InvalidParameterValue", "message": msg}),
-                {"status": 400},
-            )
-        except Exception as err:
-            return (
-                json.dumps({"__type": "InternalFailure", "message": str(err)}),
-                {"status": 500},
-            )
+        traces = self.xray_backend.get_trace_summary(
+            start_time, end_time, filter_expression
+        )
 
-        try:
-            result = self.xray_backend.get_trace_summary(
-                start_time,  # type: ignore[arg-type]
-                end_time,  # type: ignore[arg-type]
-                filter_expression,
-            )
-        except Exception as err:
-            return (
-                json.dumps({"__type": "InternalFailure", "message": str(err)}),
-                {"status": 500},
+        summaries = []
+        for trace in traces:
+            segments = trace["segments"]
+            # Most of these values are guesses or not implemented yet
+            summaries.append(
+                {
+                    "Annotations": {},
+                    "Duration": _duration(trace),
+                    "HasError": any("error" in seg.misc for seg in segments),
+                    "HasFault": any("fault" in seg.misc for seg in segments),
+                    "HasThrottle": any("throttle" in seg.misc for seg in segments),
+                    "Http": {},
+                    "Id": trace["trace_id"],
+                    "IsPartial": False,
+                    "ResponseTime": 1,
+                    "ServiceIds": [],
+                    "Users": [],
+                }
             )
 
-        return json.dumps(result)
+        result = {
+            "ApproximateTime": utcnow(),
+            "TracesProcessedCount": len(summaries),
+            "TraceSummaries": summaries,
+        }
+        return ActionResult(result)
 
-    def batch_get_traces(self) -> str | tuple[str, dict[str, int]]:
-        trace_ids = self._get_param("TraceIds")
+    def batch_get_traces(self) -> ActionResult:
+        trace_ids = self._get_required_param("TraceIds")
 
-        if trace_ids is None:
-            msg = "Parameter TraceIds is missing"
-            return (
-                json.dumps({"__type": "MissingParameter", "message": msg}),
-                {"status": 400},
-            )
+        traces, unprocessed_ids = self.xray_backend.get_trace_ids(trace_ids)
 
-        try:
-            result = self.xray_backend.get_trace_ids(trace_ids)
-        except Exception as err:
-            return (
-                json.dumps({"__type": "InternalFailure", "message": str(err)}),
-                {"status": 500},
-            )
-
-        return json.dumps(result)
+        result = {
+            "Traces": [
+                {
+                    "Duration": _duration(trace),
+                    "Id": trace["trace_id"],
+                    "Segments": [
+                        {"Id": segment.id, "Document": segment.raw}
+                        for segment in trace["segments"]
+                    ],
+                }
+                for trace in traces
+            ],
+            "UnprocessedTraceIds": unprocessed_ids,
+        }
+        return ActionResult(result)
 
     # Just a dummy response for now
-    def get_service_graph(self) -> str | tuple[str, dict[str, int]]:
-        start_time = self._get_param("StartTime")
-        end_time = self._get_param("EndTime")
-        # next_token = self._get_param('NextToken')  # not implemented yet
-
-        if start_time is None:
-            msg = "Parameter StartTime is missing"
-            return (
-                json.dumps({"__type": "MissingParameter", "message": msg}),
-                {"status": 400},
-            )
-        if end_time is None:
-            msg = "Parameter EndTime is missing"
-            return (
-                json.dumps({"__type": "MissingParameter", "message": msg}),
-                {"status": 400},
-            )
+    def get_service_graph(self) -> ActionResult:
+        start_time = self._get_required_param("StartTime")
+        end_time = self._get_required_param("EndTime")
 
         result = {"StartTime": start_time, "EndTime": end_time, "Services": []}
-        return json.dumps(result)
+        return ActionResult(result)
 
     # Just a dummy response for now
-    def get_trace_graph(self) -> str | tuple[str, dict[str, int]]:
-        trace_ids = self._get_param("TraceIds")
-        # next_token = self._get_param('NextToken')  # not implemented yet
-
-        if trace_ids is None:
-            msg = "Parameter TraceIds is missing"
-            return (
-                json.dumps({"__type": "MissingParameter", "message": msg}),
-                {"status": 400},
-            )
-
-        result: dict[str, Any] = {"Services": []}
-        return json.dumps(result)
+    def get_trace_graph(self) -> ActionResult:
+        self._get_required_param("TraceIds")
+        return ActionResult({"Services": []})
