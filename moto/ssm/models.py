@@ -2005,6 +2005,8 @@ class SimpleSystemManagerBackend(BaseBackend, TaggableResourcesMixin):
                 values = ["/" + value.strip("/") for value in values]
             elif key == "Type":
                 what = parameter.parameter_type
+            elif key == "Tier":
+                what = parameter.tier
             elif key == "Label":
                 what = parameter.labels
                 # Label filter can only have option="Equals" (also valid implicitly)

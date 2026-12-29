@@ -32,11 +32,14 @@ moto_root = os.path.dirname(os.path.abspath(moto.__file__))
 
 
 class Loader(BotocoreLoader):
-    BUILTIN_EXTRAS_TYPES = ["moto"]
+    BUILTIN_EXTRAS_TYPES = BotocoreLoader.BUILTIN_EXTRAS_TYPES + ["moto"]
 
     def _find_extras(
         self, service_name: str, type_name: str, api_version: str
     ) -> Iterator[dict[str, Any]]:
+        # First check for Botocore extras (e.g `sdk`).
+        yield from super()._find_extras(service_name, type_name, api_version)  # type: ignore[misc]
+        # Now check for Moto extras, using our service name convention.
         moto_service_name = service_name.replace("-", "")
         yield from super()._find_extras(moto_service_name, type_name, api_version)  # type: ignore[misc]
 

@@ -442,3 +442,93 @@ def test_delete_objects_if_match_etag(bucket_name=None):
     # through an order-independent collection (a set).
     deleted_keys_set = {item["Key"] for item in deleted}
     assert deleted_keys_set == {"test_key", "test_key_nonexistent"}
+
+
+@s3_aws_verified
+@pytest.mark.aws_verified
+@pytest.mark.parametrize("operation", ["copy_object", "put_object"])
+def test_destination_conditions(operation, bucket_name=None):
+    client = boto3.client("s3", region_name="us-east-1")
+    # Enable this before reading any object: AWS can return a NoSuchKey for new
+    # objects if the bucket was read from shortly before versioning was enabled
+    enable_versioning(bucket_name, client)
+    client.put_object(Bucket=bucket_name, Key="src", Body=b"new")
+    etag = client.put_object(Bucket=bucket_name, Key="dst", Body=b"old")["ETag"]
+    unknown = '"d41d8cd98f00b204e9800998ecf8427e"'
+
+    if operation == "copy_object":
+        content = {"CopySource": {"Bucket": bucket_name, "Key": "src"}}
+    else:
+        content = {"Body": b"new"}
+
+    def write(key="dst", **conditions):
+        getattr(client, operation)(
+            Bucket=bucket_name, Key=key, **{**content, **conditions}
+        )
+
+    def write_error(status, key="dst", **conditions):
+        with pytest.raises(ClientError) as exc:
+            write(key, **conditions)
+        resp = exc.value.response
+        assert resp["ResponseMetadata"]["HTTPStatusCode"] == status
+        return resp["Error"]
+
+    def read(key="dst"):
+        return client.get_object(Bucket=bucket_name, Key=key)["Body"].read()
+
+    # The destination does not meet the condition
+    for conditions, header in [
+        ({"IfMatch": unknown}, "If-Match"),
+        ({"IfNoneMatch": "*"}, "If-None-Match"),
+    ]:
+        assert write_error(412, **conditions) == {
+            "Code": "PreconditionFailed",
+            "Message": "At least one of the pre-conditions you specified did not hold",
+            "Condition": header,
+        }
+
+    # Unsupported values are rejected, whether or not the destination exists
+    unsupported = "We don't accept the provided value of {} header for this API"
+    multiple = "Multiple conditional request headers present in the request"
+    for conditions, header, message in [
+        ({"IfMatch": "*"}, "If-Match", unsupported.format("If-Match")),
+        ({"IfNoneMatch": etag}, "If-None-Match", unsupported.format("If-None-Match")),
+        ({"IfMatch": etag, "IfNoneMatch": "*"}, "If-Match,If-None-Match", multiple),
+    ]:
+        for key in ["dst", "unknown"]:
+            assert write_error(501, key, **conditions) == {
+                "Code": "NotImplemented",
+                "Message": "A header you provided implies functionality that is not implemented",
+                "Header": header,
+                "additionalMessage": message,
+            }
+    assert read() == b"old"
+
+    if operation == "copy_object":
+        # Unsupported values, then the source, then the destination
+        source_condition = {"CopySourceIfMatch": unknown}
+        err = write_error(501, IfMatch="*", **source_condition)
+        assert err["Code"] == "NotImplemented"
+        err = write_error(412, IfMatch=unknown, **source_condition)
+        assert err["Condition"] == "x-amz-copy-source-If-Match"
+        missing_source = {"CopySource": {"Bucket": bucket_name, "Key": "gone"}}
+        err = write_error(404, IfMatch=unknown, **missing_source)
+        assert err["Key"] == "gone"
+
+    # The ETag can be given with or without the surrounding quotes
+    write(IfMatch=etag)
+    assert read() == b"new"
+    etag = client.put_object(Bucket=bucket_name, Key="dst", Body=b"old")["ETag"]
+    write(IfMatch=etag.strip('"'))
+    assert read() == b"new"
+
+    # The destination does not exist, or its current version is a delete marker
+    client.delete_object(Bucket=bucket_name, Key="dst")
+    for key in ["unknown", "dst"]:
+        assert write_error(404, key, IfMatch=etag) == {
+            "Code": "NoSuchKey",
+            "Message": "The specified key does not exist.",
+            "Key": key,
+        }
+        write(key, IfNoneMatch="*")
+        assert read(key) == b"new"

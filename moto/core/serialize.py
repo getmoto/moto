@@ -274,6 +274,9 @@ class ResponseSerializer:
             resp = self._serialize_event_stream_result(resp, result)
         else:
             resp = self._serialize_result(resp, result)
+        # Responses to HEAD requests must never contain a body.
+        if self.operation_model.http_trait.method == "HEAD":
+            resp["body"] = ""
         return resp
 
     def _serialize_error(

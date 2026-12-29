@@ -1458,6 +1458,46 @@
     ]
   },
   {
+    "description": "Don't parse body if no members in the body",
+    "metadata": {
+      "protocol": "rest-xml",
+      "apiVersion": "2014-01-01"
+    },
+    "shapes": {
+      "InputShape": {
+        "type": "structure",
+        "members": {
+          "foo": {
+            "location":"querystring",
+            "locationName":"param-name",
+            "shape": "Foo"
+          }
+        }
+      },
+      "Foo": {
+        "type": "string"
+      }
+    },
+    "cases": [
+      {
+        "given": {
+          "name": "OperationName",
+          "http": {
+            "method": "POST",
+            "requestUri": "/path"
+          },
+          "input": { "shape": "InputShape" }
+        },
+        "params": {},
+        "serialized": {
+          "method": "POST",
+          "body": "garbage&data%that$can't#be@parsed(as^xml",
+          "uri": "/path"
+        }
+      }
+    ]
+  },
+  {
     "description": "Recursive shapes",
     "metadata": {
       "protocol": "rest-xml",

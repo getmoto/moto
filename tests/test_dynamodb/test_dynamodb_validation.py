@@ -1,5 +1,11 @@
-import pytest
+import uuid
 
+import boto3
+import pytest
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+from moto import mock_aws
 from moto.dynamodb.exceptions import (
     AttributeDoesNotExist,
     AttributeIsReservedKeyword,
@@ -473,3 +479,22 @@ def test_validation_set_path_does_not_need_to_be_resolvable_but_must_be_creatabl
         raise AssertionError("Must raise exception")
     except InvalidUpdateExpressionInvalidDocumentPath:
         assert True
+
+
+@mock_aws
+def test_null_key_value_raises_validation_error():
+    ddb = boto3.client(
+        "dynamodb", region_name="us-east-1", config=Config(parameter_validation=False)
+    )
+    table_name = str(uuid.uuid4())
+    ddb.create_table(
+        TableName=table_name,
+        KeySchema=[{"AttributeName": "id", "KeyType": "HASH"}],
+        AttributeDefinitions=[{"AttributeName": "id", "AttributeType": "S"}],
+        BillingMode="PAY_PER_REQUEST",
+    )
+    with pytest.raises(ClientError) as exc:
+        ddb.get_item(TableName=table_name, Key={"id": {"S": None}})
+    error = exc.value.response["Error"]
+    assert error["Code"] == "ValidationException"
+    assert "key attribute cannot contain an empty string value" in error["Message"]

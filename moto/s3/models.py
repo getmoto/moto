@@ -47,7 +47,6 @@ from moto.s3.exceptions import (
     CopyObjectMustChangeSomething,
     CrossLocationLoggingProhibited,
     EntityTooSmall,
-    HeadOnDeleteMarker,
     InvalidBucketName,
     InvalidBucketState,
     InvalidNotificationDestination,
@@ -68,6 +67,7 @@ from moto.s3.exceptions import (
     NoSuchPublicAccessBlockConfiguration,
     NoSuchUpload,
     ObjectLockConfigurationNotFoundError,
+    RestoreAlreadyInProgress,
 )
 from moto.utilities.tagging_service import TaggingService
 from moto.utilities.utils import PARTITION_NAMES, LowercaseDict, get_partition, md5_hash
@@ -267,7 +267,9 @@ class FakeKey(BaseModel, ManagedState):
         self.acl = acl
 
     def restore(self, days: int) -> None:
-        self._expiry = utcnow() + datetime.timedelta(days)
+        # AWS rounds the expiry date up to the next midnight UTC
+        expiry = utcnow() + datetime.timedelta(days=days + 1)
+        self._expiry = expiry.replace(hour=0, minute=0, second=0, microsecond=0)
         s3_backend = s3_backends[self.account_id][self.partition]
         bucket = s3_backend.get_bucket(self.bucket_name)  # type: ignore
         notifications.send_event(
@@ -324,12 +326,6 @@ class FakeKey(BaseModel, ManagedState):
             ).lower()
         if self._storage_class != "STANDARD":
             res["x-amz-storage-class"] = self._storage_class
-        if self._expiry is not None:
-            if self.status == "IN_PROGRESS":
-                header = 'ongoing-request="true"'
-            else:
-                header = f'ongoing-request="false", expiry-date="{self.expiry_date}"'
-            res["x-amz-restore"] = header
 
         if self._is_versioned:
             res["x-amz-version-id"] = str(self.version_id)
@@ -360,6 +356,14 @@ class FakeKey(BaseModel, ManagedState):
         return res
 
     @property
+    def previously_restored(self) -> bool:
+        return self.expiry_date is not None
+
+    @property
+    def restore_in_progress(self) -> bool:
+        return self.previously_restored and self.status != "RESTORED"
+
+    @property
     def size(self) -> int:
         return self.contentsize
 
@@ -368,10 +372,8 @@ class FakeKey(BaseModel, ManagedState):
         return self._storage_class
 
     @property
-    def expiry_date(self) -> str | None:
-        if self._expiry is not None:
-            return self._expiry.strftime("%a, %d %b %Y %H:%M:%S GMT")
-        return None
+    def expiry_date(self) -> datetime.datetime | None:
+        return self._expiry
 
     # Keys need to be pickleable due to some implementation details of boto3.
     # Since file objects aren't pickleable, we need to override the default
@@ -1363,7 +1365,8 @@ class FakeBucket(CloudFormationModel):
 
             for method in methods:
                 if method not in ["GET", "PUT", "HEAD", "POST", "DELETE"]:
-                    raise InvalidRequest(method)
+                    msg = f"Found unsupported HTTP method in CORS config. Unsupported method is {method}"
+                    raise InvalidRequest(msg)
 
             self.cors.append(
                 CorsRule(
@@ -2014,28 +2017,16 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         return new_bucket
 
     def list_buckets(
-        self,
-        prefix: str | None,
-        bucket_region: str | None,
-        max_buckets: str | None,
+        self, prefix: str | None = None, bucket_region: str | None = None
     ) -> list[FakeBucket]:
-        buckets = self.buckets
+        buckets = sorted(self.buckets.values(), key=lambda bucket: bucket.name)
         if prefix:
-            buckets = {
-                name: bucket
-                for name, bucket in buckets.items()
-                if name.startswith(prefix)
-            }
+            buckets = [bucket for bucket in buckets if bucket.name.startswith(prefix)]
         if bucket_region:
-            buckets = {
-                name: bucket
-                for name, bucket in buckets.items()
-                if bucket.region_name == bucket_region
-            }
-        filtered_buckets = list(buckets.values())
-        if max_buckets:
-            return filtered_buckets[: int(max_buckets)]
-        return filtered_buckets
+            buckets = [
+                bucket for bucket in buckets if bucket.region_name == bucket_region
+            ]
+        return buckets
 
     def get_bucket(self, bucket_name: str) -> FakeBucket:
         if bucket_name in self.buckets:
@@ -2373,6 +2364,9 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         existing_keys = bucket.keys.getlist(key_name, [])
         if bucket.is_versioned:
             keys = existing_keys + [new_key]
+        elif bucket.versioning_status == "Suspended":
+            # Only the "null" version is replaced: earlier versions are kept
+            keys = [k for k in existing_keys if k.version_id != "null"] + [new_key]
         else:
             keys = [new_key]
         bucket.keys.setlist(key_name, keys)
@@ -2495,19 +2489,6 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
             if return_delete_marker and isinstance(key, FakeDeleteMarker):
                 return key  # type: ignore
             return None
-
-    def head_object(
-        self,
-        bucket_name: str,
-        key_name: str,
-        version_id: str | None = None,
-    ) -> FakeKey | None:
-        obj = self.get_object(
-            bucket_name, key_name, version_id, return_delete_marker=True
-        )
-        if isinstance(obj, FakeDeleteMarker):
-            raise HeadOnDeleteMarker(obj)
-        return obj
 
     def get_object_acl(self, key: FakeKey) -> FakeAcl | None:
         return key.acl
@@ -2752,6 +2733,9 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
             kms_key_id=multipart.kms_key_id,
         )
         key.set_metadata(multipart.metadata)
+        key.website_redirect_location = multipart.metadata.get(
+            "x-amz-website-redirect-location"
+        )
 
         if checksum_details:
             key.checksum_algorithm = multipart.metadata.get("x-amz-checksum-algorithm")
@@ -3079,6 +3063,7 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         lock_legal_status: str | None = None,
         lock_until: str | None = None,
         provided_version_id: str | None = None,
+        checksum_algorithm: str | None = None,
     ) -> None:
         bucket = self.get_bucket(dest_bucket_name)
         if src_key.name == dest_key_name and src_key.bucket_name == dest_bucket_name:
@@ -3127,9 +3112,16 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
             # Object copied from Glacier object should not have expiry
             new_key.set_expiry(None)
 
-        if src_key.checksum_value:
-            new_key.checksum_value = src_key.checksum_value
-            new_key.checksum_algorithm = src_key.checksum_algorithm
+        # The copy is a single object: it gets a full-object checksum of its content,
+        # even if the source has a composite checksum of its parts
+        checksum_algorithm = checksum_algorithm or src_key.checksum_algorithm
+        if checksum_algorithm:
+            new_key.checksum_algorithm = checksum_algorithm
+            new_key.checksum_value = compute_checksum(
+                new_key.value, algorithm=checksum_algorithm
+            ).decode("utf-8")
+            new_key.checksum_type = "FULL_OBJECT"
+            new_key.checksum_parts = None
 
         # Send notifications that an object was copied
         notifications.send_event(
@@ -3252,6 +3244,8 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
 
         if key.storage_class not in ARCHIVE_STORAGE_CLASSES:
             raise InvalidObjectState(storage_class=key.storage_class)
+        if key.restore_in_progress:
+            raise RestoreAlreadyInProgress()
         had_expiry_date = key.expiry_date is not None
         if days:
             key.restore(int(days))

@@ -10,7 +10,7 @@ from moto.s3.responses import DEFAULT_REGION_NAME
 from tests.test_s3 import generate_content_md5
 from tests.test_s3.test_s3 import enable_versioning
 
-from . import s3_aws_verified
+from . import empty_bucket, s3_aws_verified
 
 
 @pytest.mark.parametrize(
@@ -123,6 +123,85 @@ def test_copy_key_with_args__using_multipart(bucket_name=None):
 
     obj = client.get_object(Bucket=bucket_name, Key=new_key)
     assert obj["WebsiteRedirectLocation"] == "http://getmoto.org/"
+
+
+@pytest.mark.aws_verified
+@s3_aws_verified
+def test_copy_object_of_multipart_object_gets_full_object_checksum(bucket_name=None):
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    upload = client.create_multipart_upload(
+        Bucket=bucket_name, Key="multi", ChecksumAlgorithm="CRC32"
+    )
+    parts = []
+    for part_number, body in [(1, b"a" * (5 * 1024 * 1024)), (2, b"b")]:
+        part = client.upload_part(
+            Bucket=bucket_name,
+            Key="multi",
+            UploadId=upload["UploadId"],
+            PartNumber=part_number,
+            Body=body,
+            ChecksumAlgorithm="CRC32",
+        )
+        parts.append(
+            {
+                "PartNumber": part_number,
+                "ETag": part["ETag"],
+                "ChecksumCRC32": part["ChecksumCRC32"],
+            }
+        )
+    completed = client.complete_multipart_upload(
+        Bucket=bucket_name,
+        Key="multi",
+        UploadId=upload["UploadId"],
+        MultipartUpload={"Parts": parts},
+    )
+    assert completed["ChecksumCRC32"] == "dYPmEQ==-2"
+    assert completed["ChecksumType"] == "COMPOSITE"
+
+    # The copy is a single object, with a full-object checksum of its content:
+    # in the algorithm of the source, unless another one is requested
+    cases = [
+        ({}, "ChecksumCRC32", "rBxv8Q=="),
+        ({"MetadataDirective": "REPLACE"}, "ChecksumCRC32", "rBxv8Q=="),
+        (
+            {"ChecksumAlgorithm": "SHA256"},
+            "ChecksumSHA256",
+            "qEjiacD+MVkLyrd35NmxtYkuaREC8+3HH204mPOFhN4=",
+        ),
+    ]
+    for kwargs, checksum_name, checksum in cases:
+        copied = client.copy_object(
+            Bucket=bucket_name,
+            Key="copy",
+            CopySource={"Bucket": bucket_name, "Key": "multi"},
+            **kwargs,
+        )
+        result = copied["CopyObjectResult"]
+        assert result["ETag"] == '"ad8356a4d8256639d7a35e4c221289ea"'
+        assert result[checksum_name] == checksum
+        assert result["ChecksumType"] == "FULL_OBJECT"
+        headers = copied["ResponseMetadata"]["HTTPHeaders"]
+        assert "x-amz-sdk-checksum-algorithm" not in headers
+
+        # botocore validates the returned checksum against the content
+        obj = client.get_object(Bucket=bucket_name, Key="copy", ChecksumMode="ENABLED")
+        obj["Body"].read()
+        assert obj[checksum_name] == checksum
+        assert obj["ChecksumType"] == "FULL_OBJECT"
+
+        head = client.head_object(
+            Bucket=bucket_name, Key="copy", ChecksumMode="ENABLED"
+        )
+        assert head[checksum_name] == checksum
+        assert head["ChecksumType"] == "FULL_OBJECT"
+
+        attributes = client.get_object_attributes(
+            Bucket=bucket_name, Key="copy", ObjectAttributes=["Checksum"]
+        )
+        assert attributes["Checksum"] == {
+            checksum_name: checksum,
+            "ChecksumType": "FULL_OBJECT",
+        }
 
 
 @mock_aws
@@ -1036,3 +1115,243 @@ def test_copy_source_if_none_match(bucket_name=None):
     assert len(r) == 2
     assert r[0]["ETag"] == r[1]["ETag"] == etag
     assert r[0]["VersionId"] != r[1]["VersionId"]
+
+
+@s3_aws_verified
+@pytest.mark.aws_verified
+def test_copy_object_source_conditions(bucket_name=None):
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    etag = client.put_object(Bucket=bucket_name, Key="src", Body=b"hello")["ETag"]
+    last_modified = client.head_object(Bucket=bucket_name, Key="src")["LastModified"]
+    earlier = last_modified - datetime.timedelta(days=1)
+    future = datetime.datetime.now(tz=datetime.timezone.utc) + datetime.timedelta(
+        days=1
+    )
+
+    def copy(**kwargs):
+        try:
+            client.copy_object(
+                Bucket=bucket_name,
+                Key="dest",
+                CopySource={"Bucket": bucket_name, "Key": "src"},
+                **kwargs,
+            )
+        except ClientError as exc:
+            err = exc.response
+            assert err["ResponseMetadata"]["HTTPStatusCode"] == 412
+            assert err["Error"]["Code"] == "PreconditionFailed"
+            assert (
+                err["Error"]["Message"]
+                == "At least one of the pre-conditions you specified did not hold"
+            )
+            return err["Error"]["Condition"]
+        return None
+
+    # The ETag can be given with or without the surrounding quotes, or as a wildcard
+    assert copy(CopySourceIfMatch=etag) is None
+    assert copy(CopySourceIfMatch=etag.strip('"')) is None
+    assert copy(CopySourceIfMatch="*") is None
+    assert copy(CopySourceIfMatch='"nope"') == "x-amz-copy-source-If-Match"
+    assert copy(CopySourceIfNoneMatch='"nope"') is None
+    assert copy(CopySourceIfNoneMatch=etag) == "x-amz-copy-source-If-None-Match"
+    assert copy(CopySourceIfNoneMatch="*") == "x-amz-copy-source-If-None-Match"
+
+    assert copy(CopySourceIfUnmodifiedSince=last_modified) is None
+    assert copy(CopySourceIfUnmodifiedSince=future) is None
+    assert (
+        copy(CopySourceIfUnmodifiedSince=earlier)
+        == "x-amz-copy-source-If-Unmodified-Since"
+    )
+    assert copy(CopySourceIfModifiedSince=earlier) is None
+    assert (
+        copy(CopySourceIfModifiedSince=last_modified)
+        == "x-amz-copy-source-If-Modified-Since"
+    )
+    # A date in the future is ignored
+    assert copy(CopySourceIfModifiedSince=future) is None
+
+    # A matching If-Match overrides a failing If-Unmodified-Since...
+    assert copy(CopySourceIfMatch=etag, CopySourceIfUnmodifiedSince=earlier) is None
+    assert (
+        copy(CopySourceIfMatch='"nope"', CopySourceIfUnmodifiedSince=last_modified)
+        == "x-amz-copy-source-If-Match"
+    )
+    # ...and a non-matching If-None-Match overrides a failing If-Modified-Since
+    assert (
+        copy(CopySourceIfNoneMatch='"nope"', CopySourceIfModifiedSince=last_modified)
+        is None
+    )
+    assert (
+        copy(CopySourceIfNoneMatch=etag, CopySourceIfModifiedSince=earlier)
+        == "x-amz-copy-source-If-None-Match"
+    )
+    # If-Match and If-Unmodified-Since are evaluated first
+    assert (
+        copy(CopySourceIfMatch='"nope"', CopySourceIfNoneMatch=etag)
+        == "x-amz-copy-source-If-Match"
+    )
+    assert (
+        copy(CopySourceIfMatch=etag, CopySourceIfNoneMatch=etag)
+        == "x-amz-copy-source-If-None-Match"
+    )
+    assert (
+        copy(
+            CopySourceIfUnmodifiedSince=earlier,
+            CopySourceIfModifiedSince=last_modified,
+        )
+        == "x-amz-copy-source-If-Unmodified-Since"
+    )
+
+
+@s3_aws_verified
+@pytest.mark.aws_verified
+def test_copy_object_response_headers(bucket_name=None):
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    client.put_object(
+        Bucket=bucket_name,
+        Key="src",
+        Body=b"hello",
+        Tagging="t=1",
+        WebsiteRedirectLocation="/src",
+    )
+
+    resp = client.copy_object(
+        Bucket=bucket_name, Key="dest", CopySource=f"{bucket_name}/src"
+    )
+    headers = resp["ResponseMetadata"]["HTTPHeaders"]
+    assert headers["content-type"] == "application/xml"
+    assert int(headers["content-length"]) > 0
+    # The attributes of the new object are not returned as headers
+    for header in [
+        "etag",
+        "last-modified",
+        "x-amz-tagging-count",
+        "x-amz-website-redirect-location",
+        "x-amz-storage-class",
+        "x-amz-version-id",
+        "x-amz-copy-source-version-id",
+        "x-amz-sdk-checksum-algorithm",
+    ]:
+        assert header not in headers
+    assert resp["CopyObjectResult"]["ETag"] == '"5d41402abc4b2a76b9719d911017c592"'
+
+    # ...except for a storage class other than STANDARD
+    resp = client.copy_object(
+        Bucket=bucket_name,
+        Key="dest",
+        CopySource=f"{bucket_name}/src",
+        StorageClass="STANDARD_IA",
+        WebsiteRedirectLocation="/dest",
+    )
+    headers = resp["ResponseMetadata"]["HTTPHeaders"]
+    assert headers["x-amz-storage-class"] == "STANDARD_IA"
+    assert "x-amz-website-redirect-location" not in headers
+    head = client.head_object(Bucket=bucket_name, Key="dest")
+    assert head["StorageClass"] == "STANDARD_IA"
+    assert head["WebsiteRedirectLocation"] == "/dest"
+
+
+@s3_aws_verified
+@pytest.mark.aws_verified
+def test_copy_object_metadata_and_tagging_directives(bucket_name=None):
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    client.put_object(
+        Bucket=bucket_name,
+        Key="src",
+        Body=b"hello",
+        ContentType="text/plain",
+        CacheControl="max-age=1",
+        Metadata={"a": "1"},
+        Tagging="t=1",
+    )
+
+    def copied(key):
+        head = client.head_object(Bucket=bucket_name, Key=key)
+        tags = client.get_object_tagging(Bucket=bucket_name, Key=key)["TagSet"]
+        return (
+            head["ContentType"],
+            head.get("CacheControl"),
+            head.get("ExpiresString"),
+            head["Metadata"],
+            sorted((tag["Key"], tag["Value"]) for tag in tags),
+        )
+
+    new_attributes = {
+        "ContentType": "application/json",
+        "Expires": datetime.datetime(2031, 1, 1),
+        "Metadata": {"b": "2"},
+        "Tagging": "x=y&z=",
+    }
+
+    # By default, the metadata and tags of the source are copied, and others ignored
+    client.copy_object(
+        Bucket=bucket_name,
+        Key="copy",
+        CopySource={"Bucket": bucket_name, "Key": "src"},
+        **new_attributes,
+    )
+    assert copied("copy") == (
+        "text/plain",
+        "max-age=1",
+        None,
+        {"a": "1"},
+        [("t", "1")],
+    )
+
+    client.copy_object(
+        Bucket=bucket_name,
+        Key="replace",
+        CopySource={"Bucket": bucket_name, "Key": "src"},
+        MetadataDirective="REPLACE",
+        TaggingDirective="REPLACE",
+        **new_attributes,
+    )
+    assert copied("replace") == (
+        "application/json",
+        None,
+        "Wed, 01 Jan 2031 00:00:00 GMT",
+        {"b": "2"},
+        [("x", "y"), ("z", "")],
+    )
+
+
+@s3_aws_verified
+@pytest.mark.aws_verified
+def test_copy_object_with_object_lock(bucket_name=None):
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    client.put_object(Bucket=bucket_name, Key="src", Body=b"hello")
+    retain_until = datetime.datetime.now(tz=datetime.timezone.utc).replace(
+        microsecond=0
+    ) + datetime.timedelta(days=1)
+    lock_params = {
+        "ObjectLockMode": "GOVERNANCE",
+        "ObjectLockRetainUntilDate": retain_until,
+    }
+
+    with pytest.raises(ClientError) as exc:
+        client.copy_object(
+            Bucket=bucket_name,
+            Key="dest",
+            CopySource={"Bucket": bucket_name, "Key": "src"},
+            **lock_params,
+        )
+    err = exc.value.response["Error"]
+    assert err["Code"] == "InvalidRequest"
+    assert err["Message"] == "Bucket is missing ObjectLockConfiguration"
+
+    locked_bucket = str(uuid4())
+    client.create_bucket(Bucket=locked_bucket, ObjectLockEnabledForBucket=True)
+    try:
+        # Unlike PutObject, CopyObject does not require a Content-MD5 or checksum
+        client.copy_object(
+            Bucket=locked_bucket,
+            Key="dest",
+            CopySource={"Bucket": bucket_name, "Key": "src"},
+            **lock_params,
+        )
+        head = client.head_object(Bucket=locked_bucket, Key="dest")
+        assert head["ObjectLockMode"] == "GOVERNANCE"
+        assert head["ObjectLockRetainUntilDate"] == retain_until
+    finally:
+        empty_bucket(client, locked_bucket)
+        client.delete_bucket(Bucket=locked_bucket)
