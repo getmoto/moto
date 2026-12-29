@@ -35,6 +35,25 @@ def test_create_hosted_zone():
 
 
 @mock_aws
+def test_create_hosted_zone_creates_ns_and_soa_records():
+    conn = boto3.client("route53", region_name="us-east-1")
+    zone = conn.create_hosted_zone(Name="example.org.", CallerReference="ref")
+    name_servers = zone["DelegationSet"]["NameServers"]
+
+    ns, soa = conn.list_resource_record_sets(HostedZoneId=zone["HostedZone"]["Id"])[
+        "ResourceRecordSets"
+    ]
+    assert ns["Type"] == "NS"
+    assert ns["ResourceRecords"] == [{"Value": server} for server in name_servers]
+    assert soa["Type"] == "SOA"
+    assert soa["ResourceRecords"] == [
+        {
+            "Value": f"{name_servers[0]}. hostmaster.example.com. 1 7200 900 1209600 86400"
+        }
+    ]
+
+
+@mock_aws
 def test_get_hosted_zone():
     conn = boto3.client("route53", region_name="us-east-1")
     name = "testdns.aws.com."
