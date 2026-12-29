@@ -1053,10 +1053,8 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
                 secret_list.append(secret.to_dict())
         if sort_by or sort_order:
             sort_key = LIST_SECRETS_SORT_KEYS[sort_by or "created-date"]
-            # Python's sort is stable, so secrets with equal sort values keep
-            # their creation order (reversed for descending order).
-            # Secrets without a value for the sort key (e.g. never accessed)
-            # sort before those with one.
+            # Secrets with equal sort values keep their creation order (reversed for desc).
+            # Secrets without a value for the sort key sort before those with one.
             secret_list.sort(
                 key=lambda s: (s.get(sort_key) is not None, s.get(sort_key) or 0)
             )
