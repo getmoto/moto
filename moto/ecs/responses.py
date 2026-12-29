@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from moto.core.responses import ActionResult, BaseResponse, EmptyResult
+from moto.core.responses import ActionResult, BaseResponse, EmptyResult, PaginatedResult
 from moto.core.utils import camelcase_to_underscores
 
 from .models import EC2ContainerServiceBackend, ecs_backends
@@ -71,7 +71,7 @@ class EC2ContainerServiceResponse(BaseResponse):
 
     def list_clusters(self) -> ActionResult:
         cluster_arns = self.ecs_backend.list_clusters()
-        return ActionResult({"clusterArns": cluster_arns})
+        return PaginatedResult({"clusterArns": cluster_arns})
 
     def update_cluster(self) -> ActionResult:
         cluster_name = self._get_param("cluster")
@@ -180,10 +180,11 @@ class EC2ContainerServiceResponse(BaseResponse):
     def list_task_definitions(self) -> ActionResult:
         family_prefix = self._get_param("familyPrefix")
         status = self._get_param("status", "ACTIVE")
+        sort = self._get_param("sort", "ASC")
         task_definition_arns = self.ecs_backend.list_task_definitions(
-            family_prefix, status
+            family_prefix, status, sort
         )
-        return ActionResult({"taskDefinitionArns": task_definition_arns})
+        return PaginatedResult({"taskDefinitionArns": task_definition_arns})
 
     def describe_task_definition(self) -> ActionResult:
         task_definition_str = self._get_param("taskDefinition")
@@ -276,7 +277,7 @@ class EC2ContainerServiceResponse(BaseResponse):
             service_name,
             desired_status,
         )
-        return ActionResult({"taskArns": [t.task_arn for t in tasks]})
+        return PaginatedResult({"taskArns": [t.task_arn for t in tasks]})
 
     def stop_task(self) -> ActionResult:
         cluster_str = self._get_param("cluster", "default")
@@ -325,7 +326,7 @@ class EC2ContainerServiceResponse(BaseResponse):
         service_arns = self.ecs_backend.list_services(
             cluster_str, scheduling_strategy, launch_type=launch_type
         )
-        return ActionResult({"serviceArns": service_arns})
+        return PaginatedResult({"serviceArns": service_arns})
 
     def describe_services(self) -> ActionResult:
         cluster_str = self._get_param("cluster", "default")

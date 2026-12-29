@@ -102,6 +102,20 @@ def test_list_clusters():
 
 
 @mock_aws
+def test_list_clusters_pagination():
+    client = boto3.client("ecs", region_name=ECS_REGION)
+    arns = [
+        client.create_cluster(clusterName=f"cluster{i}")["cluster"]["clusterArn"]
+        for i in range(3)
+    ]
+
+    paginator = client.get_paginator("list_clusters")
+    pages = list(paginator.paginate(PaginationConfig={"PageSize": 2}))
+    assert [len(page["clusterArns"]) for page in pages] == [2, 1]
+    assert [arn for page in pages for arn in page["clusterArns"]] == arns
+
+
+@mock_aws
 def test_create_cluster_with_tags():
     client = boto3.client("ecs", region_name=ECS_REGION)
     tag_list = [{"key": "tagName", "value": "TagValue"}]
@@ -504,6 +518,70 @@ def test_list_task_definitions_with_family_prefix():
         filtered_response["taskDefinitionArns"][1]
         == f"arn:aws:ecs:us-east-1:{ACCOUNT_ID}:task-definition/test_ecs_task_a:2"
     )
+
+
+def _register_task_definitions(client, family, count):
+    return [
+        client.register_task_definition(
+            family=family,
+            containerDefinitions=[
+                {"name": "hello_world", "image": "hello-world:latest", "memory": 400}
+            ],
+        )["taskDefinition"]["taskDefinitionArn"]
+        for _ in range(count)
+    ]
+
+
+@mock_aws
+def test_list_task_definitions_sort():
+    client = boto3.client("ecs", region_name=ECS_REGION)
+    # More than 10 revisions, to verify that revisions are sorted numerically
+    b_arns = _register_task_definitions(client, "family_b", 11)
+    a_arns = _register_task_definitions(client, "family_a", 2)
+    expected = a_arns + b_arns
+
+    resp = client.list_task_definitions()
+    assert resp["taskDefinitionArns"] == expected
+
+    resp = client.list_task_definitions(sort="ASC")
+    assert resp["taskDefinitionArns"] == expected
+
+    resp = client.list_task_definitions(sort="DESC")
+    assert resp["taskDefinitionArns"] == expected[::-1]
+
+
+@pytest.mark.parametrize("sort", ["ASC", "DESC"])
+@mock_aws
+def test_list_task_definitions_pagination(sort):
+    client = boto3.client("ecs", region_name=ECS_REGION)
+    arns = _register_task_definitions(client, "app", 5)
+    _register_task_definitions(client, "other", 1)
+    if sort == "DESC":
+        arns.reverse()
+    kwargs = {"familyPrefix": "app", "sort": sort, "maxResults": 2}
+
+    page1 = client.list_task_definitions(**kwargs)
+    assert page1["taskDefinitionArns"] == arns[:2]
+
+    page2 = client.list_task_definitions(**kwargs, nextToken=page1["nextToken"])
+    assert page2["taskDefinitionArns"] == arns[2:4]
+
+    page3 = client.list_task_definitions(**kwargs, nextToken=page2["nextToken"])
+    assert page3["taskDefinitionArns"] == arns[4:]
+    assert "nextToken" not in page3
+
+
+@mock_aws
+def test_list_task_definitions_default_page_size():
+    client = boto3.client("ecs", region_name=ECS_REGION)
+    arns = _register_task_definitions(client, "app", 101)
+
+    page1 = client.list_task_definitions()
+    assert page1["taskDefinitionArns"] == arns[:100]
+
+    page2 = client.list_task_definitions(nextToken=page1["nextToken"])
+    assert page2["taskDefinitionArns"] == arns[100:]
+    assert "nextToken" not in page2
 
 
 @mock_aws
@@ -1097,6 +1175,29 @@ def test_list_services():
     )
     assert len(cluster1_fargate_services["serviceArns"]) == 1
     assert cluster1_fargate_services["serviceArns"][0] == test_ecs_service2_arn
+
+
+@mock_aws
+def test_list_services_pagination():
+    client = boto3.client("ecs", region_name=ECS_REGION)
+    client.create_cluster(clusterName="test_ecs_cluster")
+    _register_task_definitions(client, "test_ecs_task", 1)
+    arns = [
+        client.create_service(
+            cluster="test_ecs_cluster",
+            serviceName=f"service{i}",
+            taskDefinition="test_ecs_task",
+            desiredCount=0,
+        )["service"]["serviceArn"]
+        for i in range(3)
+    ]
+
+    paginator = client.get_paginator("list_services")
+    pages = list(
+        paginator.paginate(cluster="test_ecs_cluster", PaginationConfig={"PageSize": 2})
+    )
+    assert [len(page["serviceArns"]) for page in pages] == [2, 1]
+    assert [arn for page in pages for arn in page["serviceArns"]] == arns
 
 
 @mock_aws
@@ -2892,6 +2993,23 @@ def test_list_tasks():
 
     assert len(client.list_tasks()["taskArns"]) == 2
     assert len(client.list_tasks(startedBy="foo")["taskArns"]) == 1
+
+
+@mock_aws
+def test_list_tasks_pagination():
+    client = boto3.client("ecs", region_name=ECS_REGION)
+    setup_ecs_cluster_with_ec2_instance(client, "test_ecs_cluster")
+    tasks = client.run_task(
+        cluster="test_ecs_cluster", taskDefinition="test_ecs_task", count=3
+    )["tasks"]
+    arns = [task["taskArn"] for task in tasks]
+
+    paginator = client.get_paginator("list_tasks")
+    pages = list(
+        paginator.paginate(cluster="test_ecs_cluster", PaginationConfig={"PageSize": 2})
+    )
+    assert [len(page["taskArns"]) for page in pages] == [2, 1]
+    assert [arn for page in pages for arn in page["taskArns"]] == arns
 
 
 @mock_aws

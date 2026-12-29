@@ -1080,9 +1080,6 @@ class EC2ContainerServiceBackend(BaseBackend, TaggableResourcesMixin):
         return provider
 
     def list_clusters(self) -> list[str]:
-        """
-        maxSize and pagination not implemented
-        """
         return [cluster.arn for cluster in self.clusters.values()]
 
     def describe_clusters(
@@ -1208,21 +1205,20 @@ class EC2ContainerServiceBackend(BaseBackend, TaggableResourcesMixin):
                 raise TaskDefinitionMemoryError(cd["name"])
 
     def list_task_definitions(
-        self, family_prefix: str, status: str = "ACTIVE"
+        self, family_prefix: str | None, status: str = "ACTIVE", sort: str = "ASC"
     ) -> list[str]:
-        task_arns = []
-        for task_definition_list in self.task_definitions.values():
-            task_arns.extend(
-                [
-                    task_definition.arn
-                    for task_definition in task_definition_list.values()
-                    if (
-                        family_prefix is None or task_definition.family == family_prefix
-                    )
-                    and task_definition.status == status
-                ]
-            )
-        return task_arns
+        task_definitions = [
+            task_definition
+            for revisions in self.task_definitions.values()
+            for task_definition in revisions.values()
+            if (family_prefix is None or task_definition.family == family_prefix)
+            and task_definition.status == status
+        ]
+        # Sort on the numerical revision, so that app:2 comes before app:10
+        task_definitions.sort(
+            key=lambda td: (td.family, td.revision), reverse=sort == "DESC"
+        )
+        return [task_definition.arn for task_definition in task_definitions]
 
     def deregister_task_definition(self, task_definition_str: str) -> TaskDefinition:
         task_definition_name = task_definition_str.split("/")[-1]
