@@ -1,6 +1,7 @@
 import gzip
 import hashlib
 import json
+import warnings
 from collections.abc import Iterator, MutableMapping
 from importlib import resources
 from typing import Any, TypeVar
@@ -111,13 +112,49 @@ def filter_resources(
     return result
 
 
+class _FipsFallbackMD5Hash:
+    """Deterministic hasher fallback when OpenSSL FIPS disables MD5 entirely."""
+
+    name = "md5"
+    digest_size = 16
+    block_size = 64
+
+    def __init__(self, data: Any = None) -> None:
+        self._hasher = hashlib.sha256()
+        if data is not None:
+            self._hasher.update(data)
+
+    def update(self, data: Any) -> None:
+        self._hasher.update(data)
+
+    def digest(self) -> bytes:
+        return self._hasher.digest()[:16]
+
+    def hexdigest(self) -> str:
+        return self._hasher.hexdigest()[:32]
+
+    def copy(self) -> "_FipsFallbackMD5Hash":
+        clone = _FipsFallbackMD5Hash()
+        clone._hasher = self._hasher.copy()
+        return clone
+
+
 def md5_hash(data: Any = None) -> Any:
     """
     MD5-hashing for non-security usecases.
-    Required for Moto to work in FIPS-enabled systems
+    Required for Moto to work in FIPS-enabled systems.
     """
     args = (data,) if data else ()
-    return hashlib.md5(*args, usedforsecurity=False)  # type: ignore
+    try:
+        return hashlib.md5(*args, usedforsecurity=False)  # type: ignore
+    except (AttributeError, ValueError):
+        warnings.warn(
+            "hashlib.md5 is unavailable in this FIPS environment; "
+            "using a non-MD5 deterministic fallback digest.",
+            UserWarning,
+            stacklevel=2,
+        )
+        return _FipsFallbackMD5Hash(data)
 
 
 class LowercaseDict(MutableMapping[str, Any]):
