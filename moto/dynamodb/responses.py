@@ -5,7 +5,14 @@ from functools import wraps
 from typing import Any
 
 from moto.core.common_types import TYPE_RESPONSE
-from moto.core.responses import ActionResult, BaseResponse, EmptyResult
+from moto.core.responses import (
+    ActionContext,
+    ActionResult,
+    BaseResponse,
+)
+from moto.core.responses import (
+    EmptyResult as BaseEmptyResult,
+)
 from moto.dynamodb.comparisons import create_condition_expression_parser
 from moto.dynamodb.models import DynamoDBBackend, Table, dynamodb_backends
 from moto.dynamodb.models.table import (
@@ -24,8 +31,9 @@ from moto.dynamodb.parsing.key_condition_expression import (
 )
 from moto.dynamodb.parsing.reserved_keywords import ReservedKeywords
 from moto.dynamodb.utils import find_duplicates
-from moto.utilities.aws_headers import amz_crc32
+from moto.utilities.aws_headers import gen_amz_crc32
 
+from ..core.request import Request
 from .exceptions import (
     ExpressionAttributeValuesEmpty,
     InvalidProjectionExpression,
@@ -288,23 +296,23 @@ class DynamoResult(ActionResult):
         transformed_result = dynamo_to_dict(result)
         super().__init__(transformed_result)
 
+    def execute_result(self, context: ActionContext) -> TYPE_RESPONSE:
+        status, headers, body = super().execute_result(context)
+        gen_amz_crc32(body, headers)
+        return status, headers, body
+
+
+class EmptyResult(BaseEmptyResult):
+    def execute_result(self, context: ActionContext) -> TYPE_RESPONSE:
+        status, headers, body = super().execute_result(context)
+        gen_amz_crc32(body, headers)
+        return status, headers, body
+
 
 class DynamoHandler(BaseResponse):
     def __init__(self) -> None:
         super().__init__(service_name="dynamodb")
         self.automated_parameter_parsing = True
-
-    def get_endpoint_name(self, headers: Any) -> str | None:
-        """Parses request headers and extracts part od the X-Amz-Target
-        that corresponds to a method of DynamoHandler
-
-        ie: X-Amz-Target: DynamoDB_20111205.ListTables -> ListTables
-        """
-        # Headers are case-insensitive. Probably a better way to do this.
-        match = headers.get("x-amz-target") or headers.get("X-Amz-Target")
-        if match:
-            return match.split(".")[1]
-        return None
 
     @property
     def dynamodb_backend(self) -> DynamoDBBackend:
@@ -314,14 +322,19 @@ class DynamoHandler(BaseResponse):
         """
         return dynamodb_backends[self.current_account][self.region]
 
-    @amz_crc32
-    def call_action(self) -> TYPE_RESPONSE:
+    def setup_class(
+        self,
+        request: Request,
+        full_url: str | None = None,
+        headers: Any = None,
+        use_raw_body: bool | None = None,
+    ) -> None:
+        super().setup_class(request, full_url, headers, use_raw_body)
         # To ease the transition to the new parameter parsing, we're still utilizing
         # this self.body override, but now set to the automatically parsed parameters
         # instead of the original json.loads().
         # TODO: remove this in favor of self._get_param() calls in the action methods.
         self.body = getattr(self, "params", {})
-        return super().call_action()
 
     def list_tables(self) -> ActionResult:
         body = self.body
@@ -335,7 +348,7 @@ class DynamoHandler(BaseResponse):
         if last_eval:
             response["LastEvaluatedTableName"] = last_eval
 
-        return ActionResult(response)
+        return DynamoResult(response)
 
     def create_table(self) -> ActionResult:
         body = self.body
@@ -604,7 +617,7 @@ class DynamoHandler(BaseResponse):
 
     def describe_endpoints(self) -> ActionResult:
         response = {"Endpoints": self.dynamodb_backend.describe_endpoints()}
-        return ActionResult(response)
+        return DynamoResult(response)
 
     def tag_resource(self) -> ActionResult:
         table_arn = self.body["ResourceArn"]
@@ -636,7 +649,7 @@ class DynamoHandler(BaseResponse):
         response: dict[str, Any] = {"Tags": tags_resp}
         if next_marker:
             response["NextToken"] = next_marker
-        return ActionResult(response)
+        return DynamoResult(response)
 
     def update_table(self) -> ActionResult:
         name = self.body["TableName"]
@@ -775,7 +788,7 @@ class DynamoHandler(BaseResponse):
             "UnprocessedItems": {},
         }
 
-        return ActionResult(response)
+        return DynamoResult(response)
 
     @include_consumed_capacity(0.5)
     def get_item(self) -> ActionResult:
@@ -1388,7 +1401,7 @@ class DynamoHandler(BaseResponse):
                 return changed
 
     def describe_limits(self) -> ActionResult:
-        return ActionResult(
+        return DynamoResult(
             {
                 "AccountMaxReadCapacityUnits": 20000,
                 "TableMaxWriteCapacityUnits": 10000,
@@ -1403,14 +1416,14 @@ class DynamoHandler(BaseResponse):
 
         self.dynamodb_backend.update_time_to_live(name, ttl_spec)
 
-        return ActionResult({"TimeToLiveSpecification": ttl_spec})
+        return DynamoResult({"TimeToLiveSpecification": ttl_spec})
 
     def describe_time_to_live(self) -> ActionResult:
         name = self.body["TableName"]
 
         ttl_spec = self.dynamodb_backend.describe_time_to_live(name)
 
-        return ActionResult({"TimeToLiveDescription": ttl_spec})
+        return DynamoResult({"TimeToLiveDescription": ttl_spec})
 
     def transact_get_items(self) -> ActionResult:
         transact_items = self.body["TransactItems"]
@@ -1529,14 +1542,14 @@ class DynamoHandler(BaseResponse):
 
         self.dynamodb_backend.transact_write_items(transact_items)
         response: dict[str, Any] = {"ConsumedCapacity": [], "ItemCollectionMetrics": {}}
-        return ActionResult(response)
+        return DynamoResult(response)
 
     def describe_continuous_backups(self) -> ActionResult:
         name = self.body["TableName"]
 
         response = self.dynamodb_backend.describe_continuous_backups(name)
 
-        return ActionResult({"ContinuousBackupsDescription": response})
+        return DynamoResult({"ContinuousBackupsDescription": response})
 
     def update_continuous_backups(self) -> ActionResult:
         name = self.body["TableName"]
@@ -1546,7 +1559,7 @@ class DynamoHandler(BaseResponse):
             name, point_in_time_spec
         )
 
-        return ActionResult({"ContinuousBackupsDescription": response})
+        return DynamoResult({"ContinuousBackupsDescription": response})
 
     def list_backups(self) -> ActionResult:
         body = self.body
@@ -1651,12 +1664,12 @@ class DynamoHandler(BaseResponse):
             global_indexes=global_indexes,
             attrs=table_attrs,
         )
-        return ActionResult({"ImportTableDescription": import_table.response()})
+        return DynamoResult({"ImportTableDescription": import_table.response()})
 
     def describe_import(self) -> ActionResult:
         import_arn = self.body["ImportArn"]
         import_table = self.dynamodb_backend.describe_import(import_arn)
-        return ActionResult({"ImportTableDescription": import_table.response()})
+        return DynamoResult({"ImportTableDescription": import_table.response()})
 
     def export_table_to_point_in_time(self) -> ActionResult:
         table_arn = self.body["TableArn"]
@@ -1675,12 +1688,12 @@ class DynamoHandler(BaseResponse):
             s3_bucket_owner=s3_bucket_owner,
         )
 
-        return ActionResult({"ExportDescription": export_table.response()})
+        return DynamoResult({"ExportDescription": export_table.response()})
 
     def describe_export(self) -> ActionResult:
         export_arn = self.body["ExportArn"]
         export_table = self.dynamodb_backend.describe_export(export_arn)
-        return ActionResult({"ExportDescription": export_table.response()})
+        return DynamoResult({"ExportDescription": export_table.response()})
 
     def list_exports(self) -> ActionResult:
         table_arn = self.body["TableArn"]
@@ -1694,7 +1707,7 @@ class DynamoHandler(BaseResponse):
                     "ExportType": export_table.export_type,
                 }
             )
-        return ActionResult({"ExportSummaries": response})
+        return DynamoResult({"ExportSummaries": response})
 
     def put_resource_policy(self) -> ActionResult:
         policy = self.dynamodb_backend.put_resource_policy(
@@ -1702,13 +1715,13 @@ class DynamoHandler(BaseResponse):
             policy_doc=self.body.get("Policy"),
             expected_revision_id=self.body.get("ExpectedRevisionId"),
         )
-        return ActionResult({"RevisionId": policy.revision_id})
+        return DynamoResult({"RevisionId": policy.revision_id})
 
     def get_resource_policy(self) -> ActionResult:
         policy = self.dynamodb_backend.get_resource_policy(
             resource_arn=self.body.get("ResourceArn")
         )
-        return ActionResult(
+        return DynamoResult(
             {"Policy": policy.policy_doc, "RevisionId": policy.revision_id}
         )
 

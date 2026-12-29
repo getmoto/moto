@@ -115,7 +115,6 @@ class convert_to_flask_response:
         return f"{outer}.{self.callback.__name__}"
 
     def __call__(self, args: Any = None, **kwargs: Any) -> Any:
-        from flask import Response
         from flask import request as flask_request
 
         from moto.moto_api import recorder
@@ -135,10 +134,9 @@ class convert_to_flask_response:
         else:
             status, headers, content = 200, {}, result
 
-        response = Response(response=content, status=status, headers=headers)
-        if request.method == "HEAD" and "content-length" in headers:
-            response.headers["Content-Length"] = headers["content-length"]
-        return response
+        # Flask converts this tuple to a response, using the `response_class` of
+        # Moto's Flask app: a subclass of our Response. It does not accept a None body.
+        return (content if content is not None else ""), status, headers
 
 
 def iso_8601_datetime_with_milliseconds(
@@ -219,7 +217,7 @@ def unix_time_millis(dt: datetime.datetime | None = None) -> float:
     return unix_time(dt) * 1000.0
 
 
-def utcfromtimestamp(value: int) -> datetime.datetime:
+def utcfromtimestamp(value: float) -> datetime.datetime:
     """
     Return the UTC datetime corresponding to the POSIX timestamp, with tzinfo None. The resulting object is naive.
     """

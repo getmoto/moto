@@ -861,10 +861,9 @@ def test_can_list_secret_version_ids():
 
     returned_version_ids = [v["VersionId"] for v in versions_list["Versions"]]
 
-    assert [
-        first_secret_version_id,
-        second_secret_version_id,
-    ].sort() == returned_version_ids.sort()
+    assert sorted(returned_version_ids) == sorted(
+        [first_secret_version_id, second_secret_version_id]
+    )
 
 
 @mock_aws

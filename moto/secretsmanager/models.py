@@ -37,7 +37,12 @@ from .utils import (
     random_password,
 )
 
-MAX_RESULTS_DEFAULT = 100
+LIST_SECRETS_SORT_KEYS = {
+    "created-date": "CreatedDate",
+    "last-accessed-date": "LastAccessedDate",
+    "last-changed-date": "LastChangedDate",
+    "name": "Name",
+}
 
 
 def filter_primary_region(
@@ -505,8 +510,7 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
         secret_id_list: list[str] | None = None,
         filters: list[dict[str, Any]] | None = None,
         max_results: int | None = None,
-        next_token: str | None = None,
-    ) -> tuple[list[dict[str, Any]], list[Any], str | None]:
+    ) -> tuple[list[dict[str, Any]], list[Any]]:
         secret_list = []
         errors: list[Any] = []
         if secret_id_list and filters:
@@ -546,10 +550,7 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
                             self.get_secret_value(secret.source.secret_id, "", "")
                         )
 
-        secret_page, new_next_token = self._get_secret_values_page_and_next_token(
-            secret_list, max_results, next_token
-        )
-        return secret_page, errors, new_next_token
+        return secret_list, errors
 
     def update_secret(
         self,
@@ -1012,11 +1013,15 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
             )
         }
 
-    def list_secret_version_ids(self, secret_id: str) -> dict[str, Any]:
+    def list_secret_version_ids(
+        self, secret_id: str, include_deprecated: bool = False
+    ) -> dict[str, Any]:
         secret = self.secrets[secret_id]
 
         version_list = []
         for version_id, version in secret.versions.items():
+            if not version["version_stages"] and not include_deprecated:
+                continue
             version_list.append(
                 {
                     "CreatedDate": int(time.time()),
@@ -1029,17 +1034,16 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
         return {
             "ARN": secret.secret_id,
             "Name": secret.name,
-            "NextToken": "",
             "Versions": version_list,
         }
 
     def list_secrets(
         self,
         filters: list[dict[str, Any]],
-        max_results: int = MAX_RESULTS_DEFAULT,
-        next_token: str | None = None,
         include_planned_deletion: bool = False,
-    ) -> tuple[list[dict[str, Any]], str | None]:
+        sort_by: str | None = None,
+        sort_order: str | None = None,
+    ) -> list[dict[str, Any]]:
         secret_list: list[dict[str, Any]] = []
         for secret in self.secrets.values():
             if hasattr(secret, "deleted_date"):
@@ -1047,10 +1051,16 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
                     continue
             if _matches(secret, filters):
                 secret_list.append(secret.to_dict())
-
-        return self._get_secret_values_page_and_next_token(
-            secret_list, max_results, next_token
-        )
+        if sort_by or sort_order:
+            sort_key = LIST_SECRETS_SORT_KEYS[sort_by or "created-date"]
+            # Secrets with equal sort values keep their creation order (reversed for desc).
+            # Secrets without a value for the sort key sort before those with one.
+            secret_list.sort(
+                key=lambda s: (s.get(sort_key) is not None, s.get(sort_key) or 0)
+            )
+            if sort_order == "desc":
+                secret_list.reverse()
+        return secret_list
 
     def delete_secret(
         self,
@@ -1254,19 +1264,6 @@ class SecretsManagerBackend(BaseBackend, TaggableResourcesMixin):
 
         statuses = [replica.config for replica in secret.replicas]
         return secret_id, statuses
-
-    def _get_secret_values_page_and_next_token(
-        self,
-        secret_list: list[dict[str, Any]],
-        max_results: int | None,
-        next_token: str | None,
-    ) -> tuple[list[dict[str, Any]], str | None]:
-        starting_point = int(next_token or 0)
-        ending_point = starting_point + int(max_results or MAX_RESULTS_DEFAULT)
-        secret_page = secret_list[starting_point:ending_point]
-        new_next_token = str(ending_point) if ending_point < len(secret_list) else None
-
-        return secret_page, new_next_token
 
     # Resource Groups Tagging API (TaggableResourcesMixin method overrides)
     def iter_tagged_resources(self) -> Iterator[TaggedResource]:

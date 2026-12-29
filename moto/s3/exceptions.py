@@ -1,15 +1,10 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
-
-from werkzeug.exceptions import RequestedRangeNotSatisfiable
+from typing import Any
 
 from moto.core.exceptions import ServiceException
 
 from .notifications import S3NotificationEvent
-
-if TYPE_CHECKING:
-    from moto.s3.models import FakeDeleteMarker
 
 
 class S3ClientError(ServiceException):
@@ -19,7 +14,7 @@ class S3ClientError(ServiceException):
 class InvalidArgumentError(S3ClientError):
     code = "InvalidArgument"
 
-    def __init__(self, message: str, name: str, value: str):
+    def __init__(self, message: str, name: str, value: str | None = None):
         super().__init__("InvalidArgument", message)
         self.argument_name = name
         self.argument_value = value
@@ -133,11 +128,7 @@ class EntityTooSmall(S3ClientError):
 
 
 class InvalidRequest(S3ClientError):
-    def __init__(self, method: str):
-        super().__init__(
-            "InvalidRequest",
-            f"Found unsupported HTTP method in CORS config. Unsupported method is {method}",
-        )
+    code = "InvalidRequest"
 
 
 class ChecksumTypeMismatch(S3ClientError):
@@ -381,6 +372,17 @@ class PreconditionFailed(S3ClientError):
         self.condition = failed_condition
 
 
+class HeaderNotImplemented(S3ClientError):
+    code = "NotImplemented"
+
+    def __init__(self, header: str, additional_message: str):
+        super().__init__(
+            "A header you provided implies functionality that is not implemented"
+        )
+        self.header = header
+        self.additional_message = additional_message
+
+
 class InvalidRange(S3ClientError):
     code = "InvalidRange"
 
@@ -397,11 +399,6 @@ class InvalidPartNumber(S3ClientError):
         super().__init__("The requested partnumber is not satisfiable")
         self.part_number_requested = part_number_requested
         self.actual_part_count = actual_part_count
-
-
-class RangeNotSatisfiable(RequestedRangeNotSatisfiable):
-    def __init__(self) -> None:
-        super().__init__(description="Requested Range Not Satisfiable")
 
 
 class InvalidContinuationToken(S3ClientError):
@@ -422,6 +419,13 @@ class InvalidObjectState(S3ClientError):
     def __init__(self, storage_class: str | None):
         super().__init__("The operation is not valid for the object's storage class")
         self.storage_class = storage_class
+
+
+class RestoreAlreadyInProgress(S3ClientError):
+    code = "RestoreAlreadyInProgress"
+
+    def __init__(self) -> None:
+        super().__init__("Object restore is already in progress")
 
 
 class LockNotEnabled(S3ClientError):
@@ -480,13 +484,6 @@ class ObjectLockConfigurationNotFoundError(S3ClientError):
             "ObjectLockConfigurationNotFoundError",
             "Object Lock configuration does not exist for this bucket",
         )
-
-
-class HeadOnDeleteMarker(Exception):
-    """Marker to indicate that we've called `head_object()` on a FakeDeleteMarker"""
-
-    def __init__(self, marker: FakeDeleteMarker):
-        self.marker = marker
 
 
 class MethodNotAllowed(S3ClientError):

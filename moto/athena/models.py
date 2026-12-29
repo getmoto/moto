@@ -86,6 +86,10 @@ class WorkGroup(TaggableResourceMixin, BaseModel):
             self.configuration["PublishCloudWatchMetricsEnabled"] = False
         if "RequesterPaysEnabled" not in self.configuration:
             self.configuration["RequesterPaysEnabled"] = False
+        if "SystemTableStatuses" not in self.configuration:
+            self.configuration["SystemTableStatuses"] = [
+                {"TableName": "QUERY_EXECUTIONS", "Enabled": False}
+            ]
 
 
 class DataCatalog(TaggableResourceMixin, BaseModel):

@@ -22,7 +22,7 @@ from moto.core import cbor
 if TYPE_CHECKING:
     from werkzeug.datastructures import Headers, MultiDict
 
-    from moto.core.model import OperationModel
+    from moto.core.model import OperationModel, StructureShape
 
 
 class RequestParserError(Exception):
@@ -316,8 +316,8 @@ class BaseJSONParser(RequestParser):
             for member_name in member_shapes:
                 member_shape = member_shapes[member_name]
                 json_name = member_shape.serialization.get("name", member_name)
-                raw_value = value.get(json_name)
-                if raw_value is not None:
+                raw_value = value.get(json_name, UNDEFINED)
+                if raw_value is not UNDEFINED:
                     final_parsed[member_name] = self._parse_shape(
                         member_shapes[member_name], raw_value
                     )
@@ -458,7 +458,10 @@ class BaseRestParser(RequestParser):
                     response["body"] and value == {} and isinstance(self, RestXMLParser)
                 ):
                     final_parsed[payload_member_name] = value
-        else:
+        elif self.has_body_members(shape):
+            # Only parse the body if some member is located there: a request whose
+            # members are all in the URI, headers or querystring (e.g. S3 GetObject)
+            # may still carry a body, which the service ignores.
             original_parsed = self._initial_body_parse(response["body"])
             body_parsed = self._parse_shape(shape, original_parsed)
             final_parsed.update(body_parsed)
@@ -524,6 +527,14 @@ class BaseRestParser(RequestParser):
             # List in headers may be a comma separated string as per RFC7230
             node = [e.strip() for e in node.split(",")]
         return super()._parse_list(shape, node)
+
+    @staticmethod
+    def has_body_members(shape: StructureShape | None) -> bool:
+        if shape is not None:
+            for member in shape.members.values():
+                if "location" not in member.serialization:
+                    return True
+        return False
 
 
 class RestJSONParser(BaseRestParser, BaseJSONParser):

@@ -3,8 +3,8 @@ from typing import Any
 
 from moto.core.common_types import TYPE_RESPONSE
 from moto.core.responses import BaseResponse
-from moto.core.utils import camelcase_to_underscores
 
+from ..core.request import Request
 from .models import DynamoDBBackend, dynamo_json_dump, dynamodb_backends
 
 
@@ -12,35 +12,32 @@ class DynamoHandler(BaseResponse):
     def __init__(self) -> None:
         super().__init__(service_name="dynamodb")
 
-    def get_endpoint_name(self, headers: dict[str, str]) -> str | None:  # type: ignore[return]
+    def _get_action(self) -> str:
         """Parses request headers and extracts part od the X-Amz-Target
         that corresponds to a method of DynamoHandler
 
         ie: X-Amz-Target: DynamoDB_20111205.ListTables -> ListTables
         """
+        headers = self.normalized_request.headers
         # Headers are case-insensitive. Probably a better way to do this.
         match = headers.get("x-amz-target") or headers.get("X-Amz-Target")
         if match:
             return match.split(".")[1]
+        return ""
 
     def error(self, type_: str, status: int = 400) -> TYPE_RESPONSE:
+        self.response_headers["status"] = str(status)
         return status, self.response_headers, dynamo_json_dump({"__type": type_})
 
-    def call_action(self) -> TYPE_RESPONSE:
+    def setup_class(
+        self,
+        request: Request,
+        full_url: str | None = None,
+        headers: Any = None,
+        use_raw_body: bool | None = None,
+    ) -> None:
+        super().setup_class(request, full_url, headers, use_raw_body)
         self.body = json.loads(self.body or "{}")
-        endpoint = self.get_endpoint_name(self.headers)
-        if endpoint:
-            endpoint = camelcase_to_underscores(endpoint)
-            response = getattr(self, endpoint)()
-            if isinstance(response, str):
-                return 200, self.response_headers, response
-
-            else:
-                status_code, new_headers, response_content = response
-                self.response_headers.update(new_headers)
-                return status_code, self.response_headers, response_content
-        else:
-            return 404, self.response_headers, ""
 
     @property
     def backend(self) -> DynamoDBBackend:

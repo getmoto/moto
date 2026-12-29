@@ -6,6 +6,7 @@ from typing import Any
 
 from moto.core.base_backend import BackendDict, BaseBackend
 from moto.core.common_models import BaseModel
+from moto.core.utils import utcfromtimestamp
 
 from .exceptions import BadSegmentException
 
@@ -13,24 +14,15 @@ from .exceptions import BadSegmentException
 class TelemetryRecords(BaseModel):
     def __init__(
         self,
-        instance_id: str,
-        hostname: str,
-        resource_arn: str,
+        instance_id: str | None,
+        hostname: str | None,
+        resource_arn: str | None,
         records: list[dict[str, Any]],
     ):
         self.instance_id = instance_id
         self.hostname = hostname
         self.resource_arn = resource_arn
         self.records = records
-
-    @classmethod
-    def from_json(cls, src: dict[str, Any]) -> "TelemetryRecords":  # type: ignore[misc]
-        instance_id = src.get("EC2InstanceId", None)
-        hostname = src.get("Hostname")
-        resource_arn = src.get("ResourceARN")
-        telemetry_records = src["TelemetryRecords"]
-
-        return cls(instance_id, hostname, resource_arn, telemetry_records)  # type: ignore
 
 
 # https://docs.aws.amazon.com/xray/latest/devguide/xray-api-segmentdocuments.html
@@ -93,21 +85,19 @@ class TraceSegment(BaseModel):
     def request_start_date(self) -> datetime.datetime:
         if self._original_request_start_time is None:
             start_time = int(self.trace_id.split("-")[1], 16)
-            self._original_request_start_time = datetime.datetime.fromtimestamp(
-                start_time
-            )
+            self._original_request_start_time = utcfromtimestamp(start_time)
         return self._original_request_start_time
 
     @property
     def start_date(self) -> datetime.datetime:
         if self._start_date is None:
-            self._start_date = datetime.datetime.fromtimestamp(self.start_time)
+            self._start_date = utcfromtimestamp(self.start_time)
         return self._start_date
 
     @property
     def end_date(self) -> datetime.datetime:
         if self._end_date is None:
-            self._end_date = datetime.datetime.fromtimestamp(self.end_time)  # type: ignore
+            self._end_date = utcfromtimestamp(self.end_time)  # type: ignore[arg-type]
         return self._end_date
 
     @classmethod
@@ -170,56 +160,22 @@ class SegmentCollection:
             # not enough working knowledge of xray to do this
 
     def summary(
-        self, start_time: str, end_time: str, filter_expression: Any = None
-    ) -> dict[str, Any]:
-        # This beast https://docs.aws.amazon.com/xray/latest/api/API_GetTraceSummaries.html#API_GetTraceSummaries_ResponseSyntax
+        self,
+        start_time: datetime.datetime,
+        end_time: datetime.datetime,
+        filter_expression: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Return the finished traces that fall within the given time range."""
         if filter_expression is not None:
-            # Surfaced to the client as an InternalFailure by XRayResponse
             raise NotImplementedError("Not implemented yet - moto")
 
-        summaries = []
-
-        for tid, trace in self._traces.items():
-            if (
-                trace["finished"]
-                and start_time < trace["start_date"]
-                and trace["end_date"] < end_time
-            ):
-                duration = int(
-                    (trace["end_date"] - trace["start_date"]).total_seconds()
-                )
-                # this stuff is mostly guesses, refer to TODO above
-                has_error = any("error" in seg.misc for seg in trace["segments"])
-                has_fault = any("fault" in seg.misc for seg in trace["segments"])
-                has_throttle = any("throttle" in seg.misc for seg in trace["segments"])
-
-                # Apparently all of these options are optional
-                summary_part = {
-                    "Annotations": {},  # Not implemented yet
-                    "Duration": duration,
-                    "HasError": has_error,
-                    "HasFault": has_fault,
-                    "HasThrottle": has_throttle,
-                    "Http": {},  # Not implemented yet
-                    "Id": tid,
-                    "IsParital": False,  # needs lots more work to work on partials
-                    "ResponseTime": 1,  # definitely 1ms resposnetime
-                    "ServiceIds": [],  # Not implemented yet
-                    "Users": {},  # Not implemented yet
-                }
-                summaries.append(summary_part)
-
-        result = {
-            "ApproximateTime": int(
-                (
-                    datetime.datetime.now() - datetime.datetime(1970, 1, 1)
-                ).total_seconds()
-            ),
-            "TracesProcessedCount": len(summaries),
-            "TraceSummaries": summaries,
-        }
-
-        return result
+        return [
+            trace
+            for trace in self._traces.values()
+            if trace["finished"]
+            and start_time < trace["start_date"]
+            and trace["end_date"] < end_time
+        ]
 
     def get_trace_ids(
         self, trace_ids: list[str]
@@ -244,8 +200,16 @@ class XRayBackend(BaseBackend):
         self._telemetry_records: list[TelemetryRecords] = []
         self._segment_collection = SegmentCollection()
 
-    def add_telemetry_records(self, src: Any) -> None:
-        self._telemetry_records.append(TelemetryRecords.from_json(src))
+    def add_telemetry_records(
+        self,
+        telemetry_records: list[dict[str, Any]],
+        ec2_instance_id: str | None,
+        hostname: str | None,
+        resource_arn: str | None,
+    ) -> None:
+        self._telemetry_records.append(
+            TelemetryRecords(ec2_instance_id, hostname, resource_arn, telemetry_records)
+        )
 
     def process_segment(self, doc: Any) -> None:
         try:
@@ -268,31 +232,17 @@ class XRayBackend(BaseBackend):
             )
 
     def get_trace_summary(
-        self, start_time: str, end_time: str, filter_expression: Any
-    ) -> dict[str, Any]:
+        self,
+        start_time: datetime.datetime,
+        end_time: datetime.datetime,
+        filter_expression: str | None,
+    ) -> list[dict[str, Any]]:
         return self._segment_collection.summary(start_time, end_time, filter_expression)
 
-    def get_trace_ids(self, trace_ids: list[str]) -> dict[str, Any]:
-        traces, unprocessed_ids = self._segment_collection.get_trace_ids(trace_ids)
-
-        result: dict[str, Any] = {"Traces": [], "UnprocessedTraceIds": unprocessed_ids}
-
-        for trace in traces:
-            segments = []
-            for segment in trace["segments"]:
-                segments.append({"Id": segment.id, "Document": segment.raw})
-
-            result["Traces"].append(
-                {
-                    "Duration": int(
-                        (trace["end_date"] - trace["start_date"]).total_seconds()
-                    ),
-                    "Id": trace["trace_id"],
-                    "Segments": segments,
-                }
-            )
-
-        return result
+    def get_trace_ids(
+        self, trace_ids: list[str]
+    ) -> tuple[list[dict[str, Any]], list[str]]:
+        return self._segment_collection.get_trace_ids(trace_ids)
 
 
 xray_backends = BackendDict(XRayBackend, "xray")

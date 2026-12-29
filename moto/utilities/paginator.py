@@ -1,4 +1,5 @@
 import inspect
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable
 from copy import deepcopy
 from functools import wraps
@@ -59,6 +60,8 @@ def paginate(pagination_model: dict[str, Any]) -> GenericFunction:
                 fail_on_invalid_token=fail_on_invalid_token,
                 token_strategy=pagination_config.get("token_strategy", "opaque"),
                 token_position=pagination_config.get("token_position", "after_last"),
+                marker_match=pagination_config.get("marker_match", "exact"),
+                token_encoding=pagination_config.get("token_encoding", "raw"),
             )
 
             # Determine which parameters to pass
@@ -92,10 +95,22 @@ class Paginator:
       ``token_position`` says whether it is the last item returned
       (``after_last``, an exclusive start) or the first item of the next page
       (``at_next``, an inclusive start).
+
+    Marker tokens can be further configured:
+
+    - ``marker_match``: ``exact`` (default) requires the marker to match an
+      item.  ``ordered`` sorts the items by their unique attribute and treats
+      the marker as a position in that order, so it needn't match an item
+      (e.g. S3 ListBuckets, where the marker's bucket may have been deleted).
+    - ``token_encoding``: ``raw`` (default) returns the marker as is.
+      ``opaque`` encodes it, for APIs whose tokens don't reveal the marker.
+      A token that can't be decoded is invalid.
     """
 
     TOKEN_STRATEGIES = ("opaque", "marker")
     TOKEN_POSITIONS = ("after_last", "at_next")
+    MARKER_MATCHES = ("exact", "ordered")
+    TOKEN_ENCODINGS = ("raw", "opaque")
 
     def __init__(
         self,
@@ -107,11 +122,17 @@ class Paginator:
         fail_on_invalid_token: bool = True,
         token_strategy: str = "opaque",
         token_position: str = "after_last",
+        marker_match: str = "exact",
+        token_encoding: str = "raw",
     ):
         if token_strategy not in self.TOKEN_STRATEGIES:
             raise ValueError(f"Unknown token_strategy: {token_strategy}")
         if token_position not in self.TOKEN_POSITIONS:
             raise ValueError(f"Unknown token_position: {token_position}")
+        if marker_match not in self.MARKER_MATCHES:
+            raise ValueError(f"Unknown marker_match: {marker_match}")
+        if token_encoding not in self.TOKEN_ENCODINGS:
+            raise ValueError(f"Unknown token_encoding: {token_encoding}")
         self._max_results = max_results if max_results else max_results_default
         self._starting_token = starting_token
         self._unique_attributes = (
@@ -125,6 +146,8 @@ class Paginator:
         self._fail_on_invalid_token = fail_on_invalid_token
         self._token_strategy = token_strategy
         self._token_position = token_position
+        self._marker_match = marker_match
+        self._token_encoding = token_encoding
         self._token_encoder = TokenEncoder()
         self._token_decoder = TokenDecoder()
         self._param_checksum = self._calculate_parameter_checksum()
@@ -243,22 +266,33 @@ class Paginator:
 
     def _paginate_with_marker(self, results: list[Any]) -> tuple[list[Any], str | None]:
         attr = self._unique_attributes[0]
+        if self._marker_match == "ordered":
+            results = sorted(
+                results, key=lambda result: str(self._get_unique_value(result, attr))
+            )
         index_start = 0
         if self._starting_token:
-            marker = str(self._starting_token)
-            try:
-                marker_index = next(
-                    index
-                    for (index, result) in enumerate(results)
-                    if str(self._get_unique_value(result, attr)) == marker
-                )
-            except StopIteration:
-                if self._fail_on_invalid_token:
-                    raise InvalidToken("Resource not found!")
-                return [], None
-            index_start = marker_index
-            if self._token_position == "after_last":
-                index_start += 1
+            marker = self._decode_marker(str(self._starting_token))
+            if self._marker_match == "ordered":
+                markers = [str(self._get_unique_value(r, attr)) for r in results]
+                if self._token_position == "after_last":
+                    index_start = bisect_right(markers, marker)
+                else:
+                    index_start = bisect_left(markers, marker)
+            else:
+                try:
+                    marker_index = next(
+                        index
+                        for (index, result) in enumerate(results)
+                        if str(self._get_unique_value(result, attr)) == marker
+                    )
+                except StopIteration:
+                    if self._fail_on_invalid_token:
+                        raise InvalidToken("Resource not found!")
+                    return [], None
+                index_start = marker_index
+                if self._token_position == "after_last":
+                    index_start += 1
 
         index_end = min(index_start + self._max_results, len(results))
         results_page = results[index_start:index_end]
@@ -269,5 +303,23 @@ class Paginator:
                 marker_item = results_page[-1]
             else:
                 marker_item = results[index_end]
-            next_token = str(self._get_unique_value(marker_item, attr))
+            next_token = self._encode_marker(
+                str(self._get_unique_value(marker_item, attr))
+            )
         return results_page, next_token
+
+    def _encode_marker(self, marker: str) -> str:
+        if self._token_encoding == "opaque":
+            return self._token_encoder.encode({"marker": marker})
+        return marker
+
+    def _decode_marker(self, token: str) -> str:
+        if self._token_encoding == "raw":
+            return token
+        try:
+            decoded = self._token_decoder.decode(token)
+        except (ValueError, TypeError, UnicodeDecodeError):
+            decoded = None
+        if not isinstance(decoded, dict) or not isinstance(decoded.get("marker"), str):
+            raise InvalidToken("Invalid token")
+        return decoded["marker"]

@@ -687,6 +687,35 @@ def test_list_children():
 
 
 @mock_aws
+def test_list_children_pagination():
+    client = boto3.client("organizations", region_name="us-east-1")
+    client.create_organization(FeatureSet="ALL")
+    root_id = client.list_roots()["Roots"][0]["Id"]
+    ou_ids = [
+        client.create_organizational_unit(ParentId=root_id, Name=f"ou{i}")[
+            "OrganizationalUnit"
+        ]["Id"]
+        for i in range(3)
+    ]
+
+    response = client.list_children(
+        ParentId=root_id, ChildType="ORGANIZATIONAL_UNIT", MaxResults=2
+    )
+    assert len(response["Children"]) == 2
+    assert "NextToken" in response
+
+    paginator = client.get_paginator("list_children")
+    page_iterator = paginator.paginate(
+        ParentId=root_id, ChildType="ORGANIZATIONAL_UNIT", MaxResults=1
+    )
+    children = []
+    for page in page_iterator:
+        assert len(page["Children"]) == 1
+        children.extend(page["Children"])
+    assert [child["Id"] for child in children] == ou_ids
+
+
+@mock_aws
 def test_list_children_exception():
     client = boto3.client("organizations", region_name="us-east-1")
     _ = client.create_organization(FeatureSet="ALL")["Organization"]
@@ -2146,7 +2175,7 @@ def test__get_resource_for_tagging_non_existing_ou():
 def test__get_resource_for_tagging_existing_account():
     org = FakeOrganization(ACCOUNT_ID, region_name="us-east-1", feature_set="ALL")
     org_backend = OrganizationsBackend(region_name="N/A", account_id="N/A")
-    account = FakeAccount(org, AccountName="test", Email="test@test.test")
+    account = FakeAccount(org, account_name="test", email="test@test.test")
 
     org_backend.accounts.append(account)
     response = org_backend._get_resource_for_tagging(account.id)
@@ -2165,7 +2194,7 @@ def test__get_resource_for_tagging_non_existing_account():
 def test__get_resource_for_tagging_existing_policy():
     org = FakeOrganization(ACCOUNT_ID, region_name="us-east-1", feature_set="ALL")
     org_backend = OrganizationsBackend(region_name="N/A", account_id="N/A")
-    policy = FakePolicy(org, Type="SERVICE_CONTROL_POLICY")
+    policy = FakePolicy(org, policy_type="SERVICE_CONTROL_POLICY")
 
     org_backend.policies.append(policy)
     response = org_backend._get_resource_for_tagging(policy.id)

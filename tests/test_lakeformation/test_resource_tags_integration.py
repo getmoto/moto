@@ -1,9 +1,23 @@
+from time import sleep
 from uuid import uuid4
 
 import boto3
 import pytest
 
+from tests import allow_aws_request
+
 from . import lakeformation_aws_verified
+
+
+def wait_for_lf_tags(client, resource, key, expected):
+    # LakeFormation is eventually consistent - changes may not be visible immediately
+    for _ in range(15 if allow_aws_request() else 1):
+        actual = client.get_resource_lf_tags(Resource=resource).get(key)
+        if actual == expected:
+            return
+        if allow_aws_request():
+            sleep(2)
+    assert actual == expected
 
 
 @pytest.mark.aws_verified
@@ -47,19 +61,22 @@ def test_tag_lakeformation_database(
     account_id = sts.get_caller_identity()["Account"]
 
     tag_name = str(uuid4())[0:6]
+    resource = {"Database": {"Name": db_name}}
+
+    def check_tags(values):
+        expected = values and [
+            {"CatalogId": account_id, "TagKey": tag_name, "TagValues": values}
+        ]
+        wait_for_lf_tags(client, resource, "LFTagOnDatabase", expected)
+
     client.create_lf_tag(TagKey=tag_name, TagValues=["value1"])
     resp = client.add_lf_tags_to_resource(
-        Resource={"Database": {"Name": db_name}},
+        Resource=resource,
         LFTags=[{"TagKey": tag_name, "TagValues": ["value1"]}],
     )
     assert resp["Failures"] == []
 
-    tags = client.get_resource_lf_tags(Resource={"Database": {"Name": db_name}})[
-        "LFTagOnDatabase"
-    ]
-    assert tags == [
-        {"CatalogId": account_id, "TagKey": tag_name, "TagValues": ["value1"]}
-    ]
+    check_tags(["value1"])
 
     client.update_lf_tag(TagKey=tag_name, TagValuesToAdd=["value2"])
 
@@ -68,54 +85,35 @@ def test_tag_lakeformation_database(
     assert set(our_tag["TagValues"]) == {"value1", "value2"}
 
     # The value for this particular resource has not been updated
-    db_tags = client.get_resource_lf_tags(Resource={"Database": {"Name": db_name}})[
-        "LFTagOnDatabase"
-    ]
-    assert db_tags == [
-        {"CatalogId": account_id, "TagKey": tag_name, "TagValues": ["value1"]}
-    ]
+    check_tags(["value1"])
 
     # Update the existing tags for this resource
     client.add_lf_tags_to_resource(
-        Resource={"Database": {"Name": db_name}},
+        Resource=resource,
         LFTags=[{"TagKey": tag_name, "TagValues": ["value2"]}],
     )
 
-    db_tags = client.get_resource_lf_tags(Resource={"Database": {"Name": db_name}})[
-        "LFTagOnDatabase"
-    ]
-    assert db_tags == [
-        {"CatalogId": account_id, "TagKey": tag_name, "TagValues": ["value2"]}
-    ]
+    check_tags(["value2"])
 
     # Try remove and re-add
     client.remove_lf_tags_from_resource(
-        Resource={"Database": {"Name": db_name}},
+        Resource=resource,
         LFTags=[{"TagKey": tag_name, "TagValues": ["value2"]}],
     )
 
-    assert "LFTagOnDatabase" not in client.get_resource_lf_tags(
-        Resource={"Database": {"Name": db_name}}
-    )
+    check_tags(None)
 
     client.add_lf_tags_to_resource(
-        Resource={"Database": {"Name": db_name}},
+        Resource=resource,
         LFTags=[{"TagKey": tag_name, "TagValues": ["value1"]}],
     )
 
-    db_tags = client.get_resource_lf_tags(Resource={"Database": {"Name": db_name}})[
-        "LFTagOnDatabase"
-    ]
-    assert db_tags == [
-        {"CatalogId": account_id, "TagKey": tag_name, "TagValues": ["value1"]}
-    ]
+    check_tags(["value1"])
 
     # Deleting the tag automatically deletes it from any resource
     client.delete_lf_tag(TagKey=tag_name)
 
-    assert "LFTagOnDatabase" not in client.get_resource_lf_tags(
-        Resource={"Database": {"Name": db_name}}
-    )
+    check_tags(None)
 
 
 @pytest.mark.aws_verified
@@ -131,19 +129,22 @@ def test_tag_lakeformation_table(
     account_id = sts.get_caller_identity()["Account"]
 
     tag_name = str(uuid4())[0:6]
+    resource = {"Table": {"DatabaseName": db_name, "Name": table_name}}
+
+    def check_tags(values):
+        expected = values and [
+            {"CatalogId": account_id, "TagKey": tag_name, "TagValues": values}
+        ]
+        wait_for_lf_tags(client, resource, "LFTagsOnTable", expected)
+
     client.create_lf_tag(TagKey=tag_name, TagValues=["value1"])
     resp = client.add_lf_tags_to_resource(
-        Resource={"Table": {"DatabaseName": db_name, "Name": table_name}},
+        Resource=resource,
         LFTags=[{"TagKey": tag_name, "TagValues": ["value1"]}],
     )
     assert resp["Failures"] == []
 
-    tags = client.get_resource_lf_tags(
-        Resource={"Table": {"DatabaseName": db_name, "Name": table_name}},
-    )["LFTagsOnTable"]
-    assert tags == [
-        {"CatalogId": account_id, "TagKey": tag_name, "TagValues": ["value1"]}
-    ]
+    check_tags(["value1"])
 
     client.update_lf_tag(TagKey=tag_name, TagValuesToAdd=["value2"])
 
@@ -152,54 +153,35 @@ def test_tag_lakeformation_table(
     assert set(our_tag["TagValues"]) == {"value1", "value2"}
 
     # The value for this particular resource has not been updated
-    db_tags = client.get_resource_lf_tags(
-        Resource={"Table": {"DatabaseName": db_name, "Name": table_name}},
-    )["LFTagsOnTable"]
-    assert db_tags == [
-        {"CatalogId": account_id, "TagKey": tag_name, "TagValues": ["value1"]}
-    ]
+    check_tags(["value1"])
 
     # Update the existing tags for this resource
     client.add_lf_tags_to_resource(
-        Resource={"Table": {"DatabaseName": db_name, "Name": table_name}},
+        Resource=resource,
         LFTags=[{"TagKey": tag_name, "TagValues": ["value2"]}],
     )
 
-    db_tags = client.get_resource_lf_tags(
-        Resource={"Table": {"DatabaseName": db_name, "Name": table_name}}
-    )["LFTagsOnTable"]
-    assert db_tags == [
-        {"CatalogId": account_id, "TagKey": tag_name, "TagValues": ["value2"]}
-    ]
+    check_tags(["value2"])
 
     # Try remove and re-add
     client.remove_lf_tags_from_resource(
-        Resource={"Table": {"DatabaseName": db_name, "Name": table_name}},
+        Resource=resource,
         LFTags=[{"TagKey": tag_name, "TagValues": ["value2"]}],
     )
 
-    assert "LFTagsOnTable" not in client.get_resource_lf_tags(
-        Resource={"Table": {"DatabaseName": db_name, "Name": table_name}}
-    )
+    check_tags(None)
 
     client.add_lf_tags_to_resource(
-        Resource={"Table": {"DatabaseName": db_name, "Name": table_name}},
+        Resource=resource,
         LFTags=[{"TagKey": tag_name, "TagValues": ["value1"]}],
     )
 
-    db_tags = client.get_resource_lf_tags(
-        Resource={"Table": {"DatabaseName": db_name, "Name": table_name}}
-    )["LFTagsOnTable"]
-    assert db_tags == [
-        {"CatalogId": account_id, "TagKey": tag_name, "TagValues": ["value1"]}
-    ]
+    check_tags(["value1"])
 
     # Deleting the tag automatically deletes it from any resource
     client.delete_lf_tag(TagKey=tag_name)
 
-    assert "LFTagsOnTable" not in client.get_resource_lf_tags(
-        Resource={"Table": {"DatabaseName": db_name, "Name": table_name}}
-    )
+    check_tags(None)
 
 
 @pytest.mark.aws_verified
@@ -215,36 +197,27 @@ def test_tag_lakeformation_columns(
     account_id = sts.get_caller_identity()["Account"]
 
     tag_name = str(uuid4())[0:6]
+    resource = {
+        "TableWithColumns": {
+            "DatabaseName": db_name,
+            "Name": table_name,
+            "ColumnNames": [column_name],
+        }
+    }
+
+    def check_tags(values):
+        tag = {"CatalogId": account_id, "TagKey": tag_name, "TagValues": values}
+        expected = values and [{"Name": column_name, "LFTags": [tag]}]
+        wait_for_lf_tags(client, resource, "LFTagsOnColumns", expected)
+
     client.create_lf_tag(TagKey=tag_name, TagValues=["value1"])
     resp = client.add_lf_tags_to_resource(
-        Resource={
-            "TableWithColumns": {
-                "DatabaseName": db_name,
-                "Name": table_name,
-                "ColumnNames": [column_name],
-            }
-        },
+        Resource=resource,
         LFTags=[{"TagKey": tag_name, "TagValues": ["value1"]}],
     )
     assert resp["Failures"] == []
 
-    tags = client.get_resource_lf_tags(
-        Resource={
-            "TableWithColumns": {
-                "DatabaseName": db_name,
-                "Name": table_name,
-                "ColumnNames": [column_name],
-            }
-        },
-    )["LFTagsOnColumns"]
-    assert tags == [
-        {
-            "Name": column_name,
-            "LFTags": [
-                {"CatalogId": account_id, "TagKey": tag_name, "TagValues": ["value1"]}
-            ],
-        }
-    ]
+    check_tags(["value1"])
 
     client.update_lf_tag(TagKey=tag_name, TagValuesToAdd=["value2"])
 
@@ -253,117 +226,35 @@ def test_tag_lakeformation_columns(
     assert set(our_tag["TagValues"]) == {"value1", "value2"}
 
     # The value for this particular resource has not been updated
-    tags = client.get_resource_lf_tags(
-        Resource={
-            "TableWithColumns": {
-                "DatabaseName": db_name,
-                "Name": table_name,
-                "ColumnNames": [column_name],
-            }
-        },
-    )["LFTagsOnColumns"]
-    assert tags == [
-        {
-            "Name": column_name,
-            "LFTags": [
-                {"CatalogId": account_id, "TagKey": tag_name, "TagValues": ["value1"]}
-            ],
-        }
-    ]
+    check_tags(["value1"])
 
     # Update the existing tags for this resource
     client.add_lf_tags_to_resource(
-        Resource={
-            "TableWithColumns": {
-                "DatabaseName": db_name,
-                "Name": table_name,
-                "ColumnNames": [column_name],
-            }
-        },
+        Resource=resource,
         LFTags=[{"TagKey": tag_name, "TagValues": ["value2"]}],
     )
 
-    tags = client.get_resource_lf_tags(
-        Resource={
-            "TableWithColumns": {
-                "DatabaseName": db_name,
-                "Name": table_name,
-                "ColumnNames": [column_name],
-            }
-        }
-    )["LFTagsOnColumns"]
-    assert tags == [
-        {
-            "Name": column_name,
-            "LFTags": [
-                {"CatalogId": account_id, "TagKey": tag_name, "TagValues": ["value2"]}
-            ],
-        }
-    ]
+    check_tags(["value2"])
 
     # Try remove and re-add
     client.remove_lf_tags_from_resource(
-        Resource={
-            "TableWithColumns": {
-                "DatabaseName": db_name,
-                "Name": table_name,
-                "ColumnNames": [column_name],
-            }
-        },
+        Resource=resource,
         LFTags=[{"TagKey": tag_name, "TagValues": ["value2"]}],
     )
 
-    assert "LFTagsOnColumns" not in client.get_resource_lf_tags(
-        Resource={
-            "TableWithColumns": {
-                "DatabaseName": db_name,
-                "Name": table_name,
-                "ColumnNames": [column_name],
-            }
-        }
-    )
+    check_tags(None)
 
     client.add_lf_tags_to_resource(
-        Resource={
-            "TableWithColumns": {
-                "DatabaseName": db_name,
-                "Name": table_name,
-                "ColumnNames": [column_name],
-            }
-        },
+        Resource=resource,
         LFTags=[{"TagKey": tag_name, "TagValues": ["value1"]}],
     )
 
-    tags = client.get_resource_lf_tags(
-        Resource={
-            "TableWithColumns": {
-                "DatabaseName": db_name,
-                "Name": table_name,
-                "ColumnNames": [column_name],
-            }
-        }
-    )["LFTagsOnColumns"]
-    assert tags == [
-        {
-            "Name": column_name,
-            "LFTags": [
-                {"CatalogId": account_id, "TagKey": tag_name, "TagValues": ["value1"]}
-            ],
-        }
-    ]
+    check_tags(["value1"])
 
     # Deleting the tag automatically deletes it from any resource
     client.delete_lf_tag(TagKey=tag_name)
 
-    assert "LFTagsOnColumns" not in client.get_resource_lf_tags(
-        Resource={
-            "TableWithColumns": {
-                "DatabaseName": db_name,
-                "Name": table_name,
-                "ColumnNames": [column_name],
-            }
-        }
-    )
+    check_tags(None)
 
 
 @pytest.mark.aws_verified

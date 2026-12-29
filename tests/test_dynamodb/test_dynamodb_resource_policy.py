@@ -249,7 +249,7 @@ def test_delete_resource_policy(table_name=None):
     table_arn = ddb.describe_table(TableName=table_name)["Table"]["TableArn"]
     put_resource_policy(ddb, table_arn)
 
-    ddb.delete_resource_policy(ResourceArn=table_arn)
+    retry_when_throttled(ddb.delete_resource_policy, ResourceArn=table_arn)
     if allow_aws_request():
         # Wait for deletion to finish
         sleep(15)
@@ -267,8 +267,10 @@ def test_delete_resource_policy_with_revision(table_name=None):
     table_arn = ddb.describe_table(TableName=table_name)["Table"]["TableArn"]
     old_revision_id = put_resource_policy(ddb, table_arn)
 
-    ddb.delete_resource_policy(
-        ResourceArn=table_arn, ExpectedRevisionId=old_revision_id
+    retry_when_throttled(
+        ddb.delete_resource_policy,
+        ResourceArn=table_arn,
+        ExpectedRevisionId=old_revision_id,
     )
     if allow_aws_request():
         # Wait for deletion to finish
@@ -279,13 +281,25 @@ def test_delete_resource_policy_with_revision(table_name=None):
     assert exc.value.response["Error"]["Code"] == "PolicyNotFoundException"
 
 
+def retry_when_throttled(func, **kwargs):
+    # AWS only allows one policy modification per table every 15 seconds
+    for _ in range(10):
+        try:
+            return func(**kwargs)
+        except ClientError as exc:
+            if exc.response["Error"]["Code"] != "ThrottlingException":
+                raise
+            sleep(3)
+    return func(**kwargs)
+
+
 def put_resource_policy(ddb, table_arn, action="dynamodb:*", revision_id=None):
     kwargs = {}
     if revision_id:
         kwargs["ExpectedRevisionId"] = revision_id
     policy_doc = get_policy_doc(action)
-    revision_id = ddb.put_resource_policy(
-        ResourceArn=table_arn, Policy=policy_doc, **kwargs
+    revision_id = retry_when_throttled(
+        ddb.put_resource_policy, ResourceArn=table_arn, Policy=policy_doc, **kwargs
     )["RevisionId"]
     # Put Resource Policy is an async action
     # Periodically poll to see when the policy is ready

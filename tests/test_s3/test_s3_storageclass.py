@@ -1,11 +1,18 @@
+import re
+from datetime import datetime, timezone
+from time import sleep
+from unittest import SkipTest
 from uuid import uuid4
 
 import boto3
 import pytest
 from botocore.exceptions import ClientError
 
-from moto import mock_aws
+from moto import mock_aws, settings
+from moto.moto_api import state_manager
 from moto.s3.responses import DEFAULT_REGION_NAME
+
+from . import s3_aws_verified
 
 
 @mock_aws
@@ -304,3 +311,126 @@ def test_s3_get_object_from_glacierir():
     resp = s3_client.get_object(Bucket=bucket_name, Key="test.txt")
 
     assert resp["StorageClass"] == "GLACIER_IR"
+
+
+def _call(client, operation, **kwargs):
+    """Return the status code, error code and x-amz-restore header of a request."""
+    try:
+        resp = getattr(client, operation)(**kwargs)
+    except ClientError as exc:
+        resp = exc.response
+    metadata = resp["ResponseMetadata"]
+    return (
+        metadata["HTTPStatusCode"],
+        resp.get("Error", {}).get("Code"),
+        metadata["HTTPHeaders"].get("x-amz-restore"),
+    )
+
+
+def _verify_restore_header(client, obj, etag, header, is_readable):
+    """
+    Verify the x-amz-restore header of every kind of GetObject/HeadObject response.
+    `is_readable` indicates whether the content of the archived object is available.
+    """
+    not_readable = (403, "InvalidObjectState", None)
+    for kwargs, status in [
+        ({}, 200),
+        ({"PartNumber": 1}, 206),
+        ({"Range": "bytes=0-1"}, 206),
+    ]:
+        assert _call(client, "head_object", **obj, **kwargs) == (status, None, header)
+        assert _call(client, "get_object", **obj, **kwargs) == (
+            (status, None, header) if is_readable else not_readable
+        )
+
+    # Conditional headers are evaluated before the storage class,
+    # so GetObject does not fail for objects that are not readable
+    for operation in ["head_object", "get_object"]:
+        assert _call(client, operation, **obj, IfNoneMatch=etag) == (304, "304", header)
+
+        # The header is not part of an error response
+        error_code = "412" if operation == "head_object" else "PreconditionFailed"
+        for kwargs in [
+            {"IfMatch": '"unknown"'},
+            {"IfUnmodifiedSince": datetime(2020, 1, 1, tzinfo=timezone.utc)},
+        ]:
+            assert _call(client, operation, **obj, **kwargs) == (412, error_code, None)
+
+
+RESTORE_REQUEST = {"Days": 1, "GlacierJobParameters": {"Tier": "Expedited"}}
+
+
+@pytest.mark.aws_verified
+@s3_aws_verified
+def test_restore_header_in_get_and_head_object(bucket_name=None):
+    # Against AWS, an expedited restore typically takes 1-5 minutes
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    obj = {"Bucket": bucket_name, "Key": "archived"}
+    etag = client.put_object(**obj, Body=b"data", StorageClass="GLACIER")["ETag"]
+
+    # No header if a restore was never requested
+    _verify_restore_header(client, obj, etag, header=None, is_readable=False)
+
+    resp = client.restore_object(**obj, RestoreRequest=RESTORE_REQUEST)
+    assert resp["ResponseMetadata"]["HTTPStatusCode"] == 202
+
+    # By default, a restore completes immediately in Moto:
+    # see test_restore_header_while_restore_is_in_progress
+    in_progress = 'ongoing-request="true"'
+    header = client.head_object(**obj)["Restore"]
+    if header == in_progress:
+        _verify_restore_header(client, obj, etag, in_progress, is_readable=False)
+        _verify_restore_already_in_progress(client, obj)
+
+    for _ in range(60):
+        header = client.head_object(**obj)["Restore"]
+        if header != in_progress:
+            break
+        sleep(10)
+
+    # The expiry date is included once the restore is finished, and is always at midnight
+    assert re.fullmatch(
+        r'ongoing-request="false", '
+        r'expiry-date="\w{3}, \d{2} \w{3} \d{4} 00:00:00 GMT"',
+        header,
+    )
+    _verify_restore_header(client, obj, etag, header, is_readable=True)
+
+    # Restoring the object again only extends the expiry date
+    resp = client.restore_object(**obj, RestoreRequest={**RESTORE_REQUEST, "Days": 3})
+    assert resp["ResponseMetadata"]["HTTPStatusCode"] == 200
+    extended = client.head_object(**obj)["Restore"]
+    assert extended.startswith('ongoing-request="false"')
+    assert extended != header
+
+
+def _verify_restore_already_in_progress(client, obj):
+    with pytest.raises(ClientError) as exc:
+        client.restore_object(**obj, RestoreRequest=RESTORE_REQUEST)
+    assert exc.value.response["ResponseMetadata"]["HTTPStatusCode"] == 409
+    err = exc.value.response["Error"]
+    assert err["Code"] == "RestoreAlreadyInProgress"
+    assert err["Message"] == "Object restore is already in progress"
+
+
+@mock_aws
+def test_restore_header_while_restore_is_in_progress():
+    if not settings.TEST_DECORATOR_MODE:
+        raise SkipTest("Can't set transition directly in ServerMode")
+
+    client = boto3.client("s3", region_name=DEFAULT_REGION_NAME)
+    obj = {"Bucket": str(uuid4()), "Key": "archived"}
+    client.create_bucket(Bucket=obj["Bucket"])
+    etag = client.put_object(**obj, Body=b"data", StorageClass="GLACIER")["ETag"]
+
+    state_manager.set_transition(
+        model_name="s3::keyrestore", transition={"progression": "manual", "times": 100}
+    )
+    try:
+        client.restore_object(**obj, RestoreRequest=RESTORE_REQUEST)
+        _verify_restore_header(
+            client, obj, etag, header='ongoing-request="true"', is_readable=False
+        )
+        _verify_restore_already_in_progress(client, obj)
+    finally:
+        state_manager.unset_transition(model_name="s3::keyrestore")

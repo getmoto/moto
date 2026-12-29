@@ -1,0 +1,53 @@
+{
+  "version": 1.0,
+  "merge": {
+    "pagination": {
+      "ListAccounts": {
+        "unique_attribute": "Id"
+      },
+      "ListAccountsForParent": {
+        "limit_default": 20,
+        "unique_attribute": "Id"
+      },
+      "ListAWSServiceAccessForOrganization": {
+        "unique_attribute": "ServicePrincipal"
+      },
+      "ListChildren": {
+        "unique_attribute": "Id"
+      },
+      "ListCreateAccountStatus": {
+        "unique_attribute": "Id"
+      },
+      "ListDelegatedAdministrators": {
+        "unique_attribute": "Id"
+      },
+      "ListDelegatedServicesForAccount": {
+        "unique_attribute": "ServicePrincipal"
+      },
+      "ListOrganizationalUnitsForParent": {
+        "limit_default": 20,
+        "unique_attribute": "Id"
+      },
+      "ListParents": {
+        "unique_attribute": "Id"
+      },
+      "ListPolicies": {
+        "limit_default": 20,
+        "unique_attribute": "Id"
+      },
+      "ListPoliciesForTarget": {
+        "limit_default": 20,
+        "unique_attribute": "Id"
+      },
+      "ListRoots": {
+        "unique_attribute": "Id"
+      },
+      "ListTagsForResource": {
+        "unique_attribute": "Key"
+      },
+      "ListTargetsForPolicy": {
+        "unique_attribute": "TargetId"
+      }
+    }
+  }
+}

@@ -1,10 +1,11 @@
 import json
 import re
+from datetime import datetime
 from typing import Any
 
 from moto.core.base_backend import BackendDict, BaseBackend
 from moto.core.common_models import BaseModel
-from moto.core.utils import unix_time, utcnow
+from moto.core.utils import utcnow
 from moto.organizations import utils
 from moto.organizations.exceptions import (
     AccountAlreadyClosedException,
@@ -17,18 +18,17 @@ from moto.organizations.exceptions import (
     DuplicateOrganizationalUnitException,
     DuplicatePolicyException,
     InvalidInputException,
+    OrganizationalUnitNotFoundException,
     OrganizationNotEmptyException,
+    ParentNotFoundException,
+    PolicyInUseException,
     PolicyNotFoundException,
     PolicyTypeAlreadyEnabledException,
     PolicyTypeNotEnabledException,
     RootNotFoundException,
     TargetNotFoundException,
 )
-from moto.organizations.exceptions import OrganizationsClientError as RESTError
-from moto.utilities.paginator import paginate
 from moto.utilities.utils import PARTITION_NAMES, get_partition
-
-from .utils import PAGINATION_MODEL
 
 
 class FakeOrganization(BaseModel):
@@ -60,39 +60,39 @@ class FakeOrganization(BaseModel):
             partition, self.master_account_id, self.id
         )
 
-    def describe(self) -> dict[str, Any]:
-        return {
-            "Organization": {
-                "Id": self.id,
-                "Arn": self.arn,
-                "FeatureSet": self.feature_set,
-                "MasterAccountArn": self.master_account_arn,
-                "MasterAccountId": self.master_account_id,
-                "MasterAccountEmail": self.master_account_email,
-                "AvailablePolicyTypes": self.available_policy_types,
-            }
-        }
+
+def _tags_to_dict(tags: list[dict[str, str]] | None) -> dict[str, str]:
+    return {tag["Key"]: tag["Value"] for tag in tags or []}
 
 
 class FakeAccount(BaseModel):
-    def __init__(self, organization: FakeOrganization, **kwargs: Any):
+    def __init__(
+        self,
+        organization: FakeOrganization,
+        account_name: str,
+        email: str,
+        role_name: str | None = None,
+        tags: list[dict[str, str]] | None = None,
+    ):
         self.type = "ACCOUNT"
         self.region = organization.region
         self.organization_id = organization.id
         self.master_account_id = organization.master_account_id
         self.create_account_status_id = utils.make_random_create_account_status_id()
+        # Account creation completes immediately
+        self.create_account_state = "SUCCEEDED"
         self.id = utils.make_random_account_id()
-        self.name = kwargs["AccountName"]
-        self.email = kwargs["Email"]
+        self.name = account_name
+        self.email = email
         self.create_time = utcnow()
         self.status = "ACTIVE"
         self.state = "ACTIVE"
         self.joined_method = "CREATED"
         self.parent_id = organization.root_id
         self.attached_policies: list[FakePolicy] = []
-        self.tags = {tag["Key"]: tag["Value"] for tag in kwargs.get("Tags", [])}
+        self.tags = _tags_to_dict(tags)
 
-        role_name = kwargs.get("RoleName", "OrganizationAccountAccessRole")
+        role_name = role_name or "OrganizationAccountAccessRole"
 
         from moto.iam import iam_backends
         from moto.iam.exceptions import EntityAlreadyExists
@@ -128,31 +128,6 @@ class FakeAccount(BaseModel):
             partition, self.master_account_id, self.organization_id, self.id
         )
 
-    @property
-    def create_account_status(self) -> dict[str, Any]:  # type: ignore[misc]
-        return {
-            "CreateAccountStatus": {
-                "Id": self.create_account_status_id,
-                "AccountName": self.name,
-                "State": "SUCCEEDED",
-                "RequestedTimestamp": unix_time(self.create_time),
-                "CompletedTimestamp": unix_time(self.create_time),
-                "AccountId": self.id,
-            }
-        }
-
-    def describe(self) -> dict[str, Any]:
-        return {
-            "Id": self.id,
-            "Arn": self.arn,
-            "Email": self.email,
-            "Name": self.name,
-            "Status": self.status,
-            "State": self.state,
-            "JoinedMethod": self.joined_method,
-            "JoinedTimestamp": unix_time(self.create_time),
-        }
-
     def close(self) -> None:
         if self.status == "SUSPENDED":
             raise AccountAlreadyClosedException
@@ -163,17 +138,23 @@ class FakeAccount(BaseModel):
 
 
 class FakeOrganizationalUnit(BaseModel):
-    def __init__(self, organization: FakeOrganization, **kwargs: Any):
+    def __init__(
+        self,
+        organization: FakeOrganization,
+        name: str | None = None,
+        parent_id: str | None = None,
+        tags: list[dict[str, str]] | None = None,
+    ):
         self.type = "ORGANIZATIONAL_UNIT"
         self.region = organization.region
         self.organization_id = organization.id
         self.master_account_id = organization.master_account_id
         self.id = utils.make_random_ou_id(organization.root_id)
-        self.name = kwargs.get("Name")
-        self.parent_id = kwargs.get("ParentId")
+        self.name = name
+        self.parent_id = parent_id
         self._arn_format = utils.OU_ARN_FORMAT
         self.attached_policies: list[FakePolicy] = []
-        self.tags = {tag["Key"]: tag["Value"] for tag in kwargs.get("Tags", [])}
+        self.tags = _tags_to_dict(tags)
 
     @property
     def arn(self) -> str:
@@ -181,11 +162,6 @@ class FakeOrganizationalUnit(BaseModel):
         return self._arn_format.format(
             partition, self.master_account_id, self.organization_id, self.id
         )
-
-    def describe(self) -> dict[str, dict[str, Any]]:
-        return {
-            "OrganizationalUnit": {"Id": self.id, "Arn": self.arn, "Name": self.name}
-        }
 
 
 class FakeRoot(FakeOrganizationalUnit):
@@ -197,23 +173,13 @@ class FakeRoot(FakeOrganizationalUnit):
         "TAG_POLICY",
     ]
 
-    def __init__(self, organization: FakeOrganization, **kwargs: Any):
-        super().__init__(organization, **kwargs)
+    def __init__(self, organization: FakeOrganization):
+        super().__init__(organization)
         self.type = "ROOT"
         self.id = organization.root_id
         self.name = "Root"
         self.policy_types: list[dict[str, str]] = []
         self._arn_format = utils.ROOT_ARN_FORMAT
-        self.attached_policies = []
-        self.tags = {tag["Key"]: tag["Value"] for tag in kwargs.get("Tags", [])}
-
-    def describe(self) -> dict[str, Any]:
-        return {
-            "Id": self.id,
-            "Arn": self.arn,
-            "Name": self.name,
-            "PolicyTypes": self.policy_types,
-        }
 
     def add_policy_type(self, policy_type: str) -> None:
         if policy_type not in self.SUPPORTED_POLICY_TYPES:
@@ -243,18 +209,26 @@ class FakePolicy(BaseModel):
         "TAG_POLICY",
     ]
 
-    def __init__(self, organization: FakeOrganization, **kwargs: Any):
-        self.content = kwargs.get("Content")
-        self.description = kwargs.get("Description")
-        self.name = kwargs.get("Name")
-        self.type = kwargs.get("Type", "")
+    def __init__(
+        self,
+        organization: FakeOrganization,
+        policy_type: str,
+        name: str | None = None,
+        description: str | None = None,
+        content: str | None = None,
+        tags: list[dict[str, str]] | None = None,
+    ):
+        self.content = content
+        self.description = description
+        self.name = name
+        self.type = policy_type
         self.id = utils.make_random_policy_id()
         self.aws_managed = False
         self.region = organization.region
         self.organization_id = organization.id
         self.master_account_id = organization.master_account_id
         self.attachments: list[Any] = []
-        self.tags = {tag["Key"]: tag["Value"] for tag in kwargs.get("Tags", [])}
+        self.tags = _tags_to_dict(tags)
 
         if not FakePolicy.supported_policy_type(self.type):
             raise InvalidInputException("You specified an invalid value.")
@@ -277,21 +251,6 @@ class FakePolicy(BaseModel):
         return self._arn_format.format(
             partition, self.master_account_id, self.organization_id, self.id
         )
-
-    def describe(self) -> dict[str, Any]:
-        return {
-            "Policy": {
-                "PolicySummary": {
-                    "Id": self.id,
-                    "Arn": self.arn,
-                    "Name": self.name,
-                    "Description": self.description,
-                    "Type": self.type,
-                    "AwsManaged": self.aws_managed,
-                },
-                "Content": self.content,
-            }
-        }
 
     @staticmethod
     def supported_policy_type(policy_type: str) -> bool:
@@ -342,20 +301,14 @@ class FakeServiceAccess(BaseModel):
         "wellarchitected.amazonaws.com",  # AWS Well Architected Tool
     ]
 
-    def __init__(self, **kwargs: Any):
-        if not self.trusted_service(kwargs["ServicePrincipal"]):
+    def __init__(self, service_principal: str):
+        if not self.trusted_service(service_principal):
             raise InvalidInputException(
                 "You specified an unrecognized service principal."
             )
 
-        self.service_principal = kwargs["ServicePrincipal"]
+        self.service_principal = service_principal
         self.date_enabled = utcnow()
-
-    def describe(self) -> dict[str, Any]:
-        return {
-            "ServicePrincipal": self.service_principal,
-            "DateEnabled": unix_time(self.date_enabled),
-        }
 
     @staticmethod
     def trusted_service(service_principal: str) -> bool:
@@ -377,7 +330,8 @@ class FakeDelegatedAdministrator(BaseModel):
     def __init__(self, account: FakeAccount):
         self.account = account
         self.enabled_date = utcnow()
-        self.services: dict[str, Any] = {}
+        # Maps each service principal to the date its delegation was enabled
+        self.services: dict[str, datetime] = {}
 
     def add_service_principal(self, service_principal: str) -> None:
         if service_principal in self.services:
@@ -388,10 +342,7 @@ class FakeDelegatedAdministrator(BaseModel):
                 "You specified an unrecognized service principal."
             )
 
-        self.services[service_principal] = {
-            "ServicePrincipal": service_principal,
-            "DelegationEnabledDate": unix_time(),
-        }
+        self.services[service_principal] = utcnow()
 
     def remove_service_principal(self, service_principal: str) -> None:
         if service_principal not in self.services:
@@ -400,12 +351,6 @@ class FakeDelegatedAdministrator(BaseModel):
             )
 
         self.services.pop(service_principal)
-
-    def describe(self) -> dict[str, Any]:
-        admin = self.account.describe()
-        admin["DelegationEnabledDate"] = unix_time(self.enabled_date)
-
-        return admin
 
     @staticmethod
     def supported_service(service_principal: str) -> bool:
@@ -422,7 +367,7 @@ class OrganizationsBackend(BaseBackend):
         self.accounts: list[FakeAccount] = []
         self.ou: list[FakeOrganizationalUnit] = []
         self.policies: list[FakePolicy] = []
-        self.services: list[dict[str, Any]] = []
+        self.services: list[FakeServiceAccess] = []
         self.admins: list[FakeDelegatedAdministrator] = []
 
     def _get_root_by_id(self, root_id: str) -> FakeRoot:
@@ -432,28 +377,30 @@ class OrganizationsBackend(BaseBackend):
 
         return root  # type: ignore[return-value]
 
-    def create_organization(self, region: str, **kwargs: Any) -> dict[str, Any]:
+    def create_organization(
+        self, region: str, feature_set: str | None
+    ) -> FakeOrganization:
         if self.org or self.account_id in organizations_backends.master_accounts:
             raise AlreadyInOrganizationException
 
         self.org = FakeOrganization(
             self.account_id,
             region_name=region,
-            feature_set=kwargs.get("FeatureSet") or "ALL",
+            feature_set=feature_set or "ALL",
         )
         root_ou = FakeRoot(self.org)
         self.ou.append(root_ou)
         master_account = FakeAccount(
-            self.org, AccountName="master", Email=self.org.master_account_email
+            self.org, account_name="master", email=self.org.master_account_email
         )
         master_account.id = self.org.master_account_id
         self.accounts.append(master_account)
         default_scp = FakePolicy(
             self.org,
-            Name="FullAWSAccess",
-            Description="Allows access to every operation",
-            Type="SERVICE_CONTROL_POLICY",
-            Content=json.dumps(
+            name="FullAWSAccess",
+            description="Allows access to every operation",
+            policy_type="SERVICE_CONTROL_POLICY",
+            content=json.dumps(
                 {
                     "Version": "2012-10-17",
                     "Statement": [{"Effect": "Allow", "Action": "*", "Resource": "*"}],
@@ -463,15 +410,15 @@ class OrganizationsBackend(BaseBackend):
         default_scp.id = utils.DEFAULT_SCP_POLICY_ID
         default_scp.aws_managed = True
         self.policies.append(default_scp)
-        self.attach_policy(PolicyId=default_scp.id, TargetId=root_ou.id)
-        self.attach_policy(PolicyId=default_scp.id, TargetId=master_account.id)
+        self.attach_policy(policy_id=default_scp.id, target_id=root_ou.id)
+        self.attach_policy(policy_id=default_scp.id, target_id=master_account.id)
 
         default_rcp = FakePolicy(
             self.org,
-            Name="RCPFullAWSAccess",
-            Description="Allows access to every resource",
-            Type="RESOURCE_CONTROL_POLICY",
-            Content=json.dumps(
+            name="RCPFullAWSAccess",
+            description="Allows access to every resource",
+            policy_type="RESOURCE_CONTROL_POLICY",
+            content=json.dumps(
                 {
                     "Version": "2012-10-17",
                     "Statement": [
@@ -488,22 +435,22 @@ class OrganizationsBackend(BaseBackend):
         default_rcp.id = utils.DEFAULT_RCP_POLICY_ID
         default_rcp.aws_managed = True
         self.policies.append(default_rcp)
-        self.attach_policy(PolicyId=default_rcp.id, TargetId=root_ou.id)
-        self.attach_policy(PolicyId=default_rcp.id, TargetId=master_account.id)
+        self.attach_policy(policy_id=default_rcp.id, target_id=root_ou.id)
+        self.attach_policy(policy_id=default_rcp.id, target_id=master_account.id)
 
-        return self.org.describe()
+        return self.org
 
-    def describe_organization(self) -> dict[str, Any]:
+    def describe_organization(self) -> FakeOrganization:
         if self.org:
             # This is a master account
-            return self.org.describe()
+            return self.org
 
         if self.account_id in organizations_backends.master_accounts:
             # This is a member account
             master_account_id, partition = organizations_backends.master_accounts[
                 self.account_id
             ]
-            return organizations_backends[master_account_id][partition].org.describe()  # type: ignore[union-attr]
+            return organizations_backends[master_account_id][partition].org  # type: ignore[return-value]
 
         raise AWSOrganizationsNotInUseException
 
@@ -516,11 +463,9 @@ class OrganizationsBackend(BaseBackend):
 
         self._reset()
 
-    def list_roots(self) -> dict[str, Any]:
+    def list_roots(self) -> list[FakeRoot]:
         if self.org:
-            return {
-                "Roots": [ou.describe() for ou in self.ou if isinstance(ou, FakeRoot)]
-            }
+            return [ou for ou in self.ou if isinstance(ou, FakeRoot)]
 
         if self.account_id in organizations_backends.master_accounts:
             master_account_id, partition = organizations_backends.master_accounts[
@@ -530,79 +475,93 @@ class OrganizationsBackend(BaseBackend):
 
         raise AWSOrganizationsNotInUseException
 
-    def create_organizational_unit(self, **kwargs: Any) -> dict[str, Any]:
-        new_ou = FakeOrganizationalUnit(self.org, **kwargs)  # type: ignore
+    def create_organizational_unit(
+        self, parent_id: str, name: str, tags: list[dict[str, str]] | None
+    ) -> FakeOrganizationalUnit:
+        new_ou = FakeOrganizationalUnit(
+            self.org,  # type: ignore[arg-type]
+            name=name,
+            parent_id=parent_id,
+            tags=tags,
+        )
         self.ou.append(new_ou)
         for policy_id in (utils.DEFAULT_SCP_POLICY_ID, utils.DEFAULT_RCP_POLICY_ID):
-            self.attach_policy(PolicyId=policy_id, TargetId=new_ou.id)
-        return new_ou.describe()
+            self.attach_policy(policy_id=policy_id, target_id=new_ou.id)
+        return new_ou
 
-    def delete_organizational_unit(self, **kwargs: Any) -> None:
-        ou_to_delete = self.get_organizational_unit_by_id(
-            kwargs["OrganizationalUnitId"]
-        )
+    def delete_organizational_unit(self, organizational_unit_id: str) -> None:
+        ou_to_delete = self.get_organizational_unit_by_id(organizational_unit_id)
         self.ou.remove(ou_to_delete)
 
-    def update_organizational_unit(self, **kwargs: Any) -> dict[str, Any]:
+    def update_organizational_unit(
+        self, organizational_unit_id: str, name: str
+    ) -> FakeOrganizationalUnit:
         for ou in self.ou:
-            if ou.name == kwargs["Name"]:
+            if ou.name == name:
                 raise DuplicateOrganizationalUnitException
-        ou = self.get_organizational_unit_by_id(kwargs["OrganizationalUnitId"])
-        ou.name = kwargs["Name"]
-        return ou.describe()
+        ou = self.get_organizational_unit_by_id(organizational_unit_id)
+        ou.name = name
+        return ou
 
     def get_organizational_unit_by_id(self, ou_id: str) -> FakeOrganizationalUnit:
         ou = next((ou for ou in self.ou if ou.id == ou_id), None)
         if ou is None:
-            raise RESTError(
-                "OrganizationalUnitNotFoundException",
-                "You specified an organizational unit that doesn't exist.",
-            )
+            raise OrganizationalUnitNotFoundException
         return ou
 
     def validate_parent_id(self, parent_id: str) -> str:
         try:
             self.get_organizational_unit_by_id(parent_id)
-        except RESTError:
-            raise RESTError(
-                "ParentNotFoundException", "You specified parent that doesn't exist."
-            )
+        except OrganizationalUnitNotFoundException:
+            raise ParentNotFoundException
         return parent_id
 
-    def describe_organizational_unit(self, **kwargs: Any) -> dict[str, Any]:
-        ou = self.get_organizational_unit_by_id(kwargs["OrganizationalUnitId"])
-        return ou.describe()
+    def describe_organizational_unit(
+        self, organizational_unit_id: str
+    ) -> FakeOrganizationalUnit:
+        return self.get_organizational_unit_by_id(organizational_unit_id)
 
-    @paginate(pagination_model=PAGINATION_MODEL)
     def list_organizational_units_for_parent(
         self, parent_id: str
     ) -> list[FakeOrganizationalUnit]:
         parent_id = self.validate_parent_id(parent_id)
         return [ou for ou in self.ou if ou.parent_id == parent_id]
 
-    def create_account(self, **kwargs: Any) -> dict[str, Any]:
+    def create_account(
+        self,
+        account_name: str,
+        email: str,
+        role_name: str | None,
+        tags: list[dict[str, str]] | None,
+    ) -> FakeAccount:
         if self.org is None:
             raise AWSOrganizationsNotInUseException
 
-        new_account = FakeAccount(self.org, **kwargs)  # type: ignore
+        new_account = FakeAccount(
+            self.org,
+            account_name=account_name,
+            email=email,
+            role_name=role_name,
+            tags=tags,
+        )
         self.accounts.append(new_account)
         for policy_id in (utils.DEFAULT_SCP_POLICY_ID, utils.DEFAULT_RCP_POLICY_ID):
-            self.attach_policy(PolicyId=policy_id, TargetId=new_account.id)
+            self.attach_policy(policy_id=policy_id, target_id=new_account.id)
         organizations_backends.master_accounts[new_account.id] = (
             self.account_id,
             self.partition,
         )
-        return new_account.create_account_status
+        return new_account
 
-    def close_account(self, **kwargs: Any) -> None:
+    def close_account(self, account_id: str) -> None:
         if self.org is None:
             raise AWSOrganizationsNotInUseException
 
         for account in self.accounts:
-            if account.id == kwargs["AccountId"]:
+            if account.id == account_id:
                 account.close()
                 return
-        organizations_backends.master_accounts.pop(kwargs["AccountId"], None)
+        organizations_backends.master_accounts.pop(account_id, None)
         raise AccountNotFoundException
 
     def get_account_by_id(self, account_id: str) -> FakeAccount:
@@ -626,43 +585,27 @@ class OrganizationsBackend(BaseBackend):
             raise AccountNotFoundException
         return account
 
-    def describe_account(self, **kwargs: Any) -> dict[str, Any]:
-        account = self.get_account_by_id(kwargs["AccountId"])
-        return {"Account": account.describe()}
+    def describe_account(self, account_id: str) -> FakeAccount:
+        return self.get_account_by_id(account_id)
 
-    def describe_create_account_status(self, **kwargs: Any) -> dict[str, Any]:
-        account = self.get_account_by_attr(
-            "create_account_status_id", kwargs["CreateAccountRequestId"]
+    def describe_create_account_status(
+        self, create_account_request_id: str
+    ) -> FakeAccount:
+        return self.get_account_by_attr(
+            "create_account_status_id", create_account_request_id
         )
-        return account.create_account_status
 
-    def list_create_account_status(self, **kwargs: Any) -> dict[str, Any]:
-        requested_states = kwargs.get("States")
-        if not requested_states:
-            requested_states = ["IN_PROGRESS", "SUCCEEDED", "FAILED"]
-        accountStatuses = []
-        for account in self.accounts:
-            create_account_status = account.create_account_status["CreateAccountStatus"]
-            if create_account_status["State"] in requested_states:
-                accountStatuses.append(create_account_status)
-        token = kwargs.get("NextToken")
-        if token:
-            start = int(token)
-        else:
-            start = 0
-        max_results = int(kwargs.get("MaxResults", 123))
-        accounts_resp = accountStatuses[start : start + max_results]
-        next_token = None
-        if max_results and len(accountStatuses) > (start + max_results):
-            next_token = str(len(accounts_resp))
-        return {"CreateAccountStatuses": accounts_resp, "NextToken": next_token}
+    def list_create_account_status(self, states: list[str] | None) -> list[FakeAccount]:
+        requested_states = states or ["IN_PROGRESS", "SUCCEEDED", "FAILED"]
+        return [
+            account
+            for account in self.accounts
+            if account.create_account_state in requested_states
+        ]
 
-    @paginate(pagination_model=PAGINATION_MODEL)
     def list_accounts(self) -> list[FakeAccount]:
-        accounts = [account.describe() for account in self.accounts]
-        return sorted(accounts, key=lambda x: x["JoinedTimestamp"])  # type: ignore
+        return sorted(self.accounts, key=lambda x: x.create_time)
 
-    @paginate(pagination_model=PAGINATION_MODEL)
     def list_accounts_for_parent(self, parent_id: str) -> list[FakeAccount]:
         parent_id = self.validate_parent_id(parent_id)
         accounts = [
@@ -670,62 +613,64 @@ class OrganizationsBackend(BaseBackend):
         ]
         return sorted(accounts, key=lambda x: x.create_time)
 
-    def move_account(self, **kwargs: Any) -> None:
-        new_parent_id = self.validate_parent_id(kwargs["DestinationParentId"])
-        self.validate_parent_id(kwargs["SourceParentId"])
-        account = self.get_account_by_id(kwargs["AccountId"])
+    def move_account(
+        self, account_id: str, source_parent_id: str, destination_parent_id: str
+    ) -> None:
+        new_parent_id = self.validate_parent_id(destination_parent_id)
+        self.validate_parent_id(source_parent_id)
+        account = self.get_account_by_id(account_id)
         index = self.accounts.index(account)
         self.accounts[index].parent_id = new_parent_id
 
-    def list_parents(self, **kwargs: Any) -> dict[str, Any]:
-        if re.compile(r"[0-9]{12}").match(kwargs["ChildId"]):
-            child_object: Any = self.get_account_by_id(kwargs["ChildId"])
+    def list_parents(self, child_id: str) -> list[FakeOrganizationalUnit]:
+        if re.compile(r"[0-9]{12}").match(child_id):
+            child_object: Any = self.get_account_by_id(child_id)
         else:
-            child_object = self.get_organizational_unit_by_id(kwargs["ChildId"])
-        return {
-            "Parents": [
-                {"Id": ou.id, "Type": ou.type}
-                for ou in self.ou
-                if ou.id == child_object.parent_id
-            ]
-        }
+            child_object = self.get_organizational_unit_by_id(child_id)
+        return [ou for ou in self.ou if ou.id == child_object.parent_id]
 
-    def list_children(self, **kwargs: Any) -> dict[str, Any]:
-        parent_id = self.validate_parent_id(kwargs["ParentId"])
-        if kwargs["ChildType"] == "ACCOUNT":
+    def list_children(self, parent_id: str, child_type: str) -> list[Any]:
+        parent_id = self.validate_parent_id(parent_id)
+        if child_type == "ACCOUNT":
             obj_list: list[Any] = self.accounts
-        elif kwargs["ChildType"] == "ORGANIZATIONAL_UNIT":
+        elif child_type == "ORGANIZATIONAL_UNIT":
             obj_list = self.ou
         else:
             raise InvalidInputException("You specified an invalid value.")
-        return {
-            "Children": [
-                {"Id": obj.id, "Type": kwargs["ChildType"]}
-                for obj in obj_list
-                if obj.parent_id == parent_id
-            ]
-        }
+        return [obj for obj in obj_list if obj.parent_id == parent_id]
 
-    def create_policy(self, **kwargs: Any) -> dict[str, Any]:
-        new_policy = FakePolicy(self.org, **kwargs)  # type: ignore
+    def create_policy(
+        self,
+        content: str,
+        description: str,
+        name: str,
+        policy_type: str,
+        tags: list[dict[str, str]] | None,
+    ) -> FakePolicy:
+        new_policy = FakePolicy(
+            self.org,  # type: ignore[arg-type]
+            policy_type=policy_type,
+            name=name,
+            description=description,
+            content=content,
+            tags=tags,
+        )
         for policy in self.policies:
-            if kwargs["Name"] == policy.name:
+            if name == policy.name:
                 raise DuplicatePolicyException
         self.policies.append(new_policy)
-        return new_policy.describe()
+        return new_policy
 
-    def describe_policy(self, **kwargs: Any) -> dict[str, Any]:
-        if re.compile(utils.POLICY_ID_REGEX).match(kwargs["PolicyId"]):
-            policy = next(
-                (p for p in self.policies if p.id == kwargs["PolicyId"]), None
-            )
+    def describe_policy(self, policy_id: str) -> FakePolicy:
+        if re.compile(utils.POLICY_ID_REGEX).match(policy_id):
+            policy = next((p for p in self.policies if p.id == policy_id), None)
             if policy is None:
                 raise PolicyNotFoundException(
                     "You specified a policy that doesn't exist.",
                 )
         else:
             raise InvalidInputException("You specified an invalid value.")
-        return policy.describe()
+        return policy
 
     def get_policy_by_id(self, policy_id: str) -> FakePolicy:
         policy = next(
@@ -737,32 +682,36 @@ class OrganizationsBackend(BaseBackend):
             )
         return policy
 
-    def update_policy(self, **kwargs: Any) -> dict[str, Any]:
-        policy = self.get_policy_by_id(kwargs["PolicyId"])
-        policy.name = kwargs.get("Name", policy.name)
-        policy.description = kwargs.get("Description", policy.description)
-        policy.content = kwargs.get("Content", policy.content)
-        return policy.describe()
+    def update_policy(
+        self,
+        policy_id: str,
+        name: str | None,
+        description: str | None,
+        content: str | None,
+    ) -> FakePolicy:
+        policy = self.get_policy_by_id(policy_id)
+        if name is not None:
+            policy.name = name
+        if description is not None:
+            policy.description = description
+        if content is not None:
+            policy.content = content
+        return policy
 
-    def attach_policy(self, **kwargs: Any) -> None:
-        policy = self.get_policy_by_id(kwargs["PolicyId"])
-        if re.compile(utils.ROOT_ID_REGEX).match(kwargs["TargetId"]) or re.compile(
+    def attach_policy(self, policy_id: str, target_id: str) -> None:
+        policy = self.get_policy_by_id(policy_id)
+        if re.compile(utils.ROOT_ID_REGEX).match(target_id) or re.compile(
             utils.OU_ID_REGEX
-        ).match(kwargs["TargetId"]):
-            ou = next((ou for ou in self.ou if ou.id == kwargs["TargetId"]), None)
+        ).match(target_id):
+            ou = next((ou for ou in self.ou if ou.id == target_id), None)
             if ou is not None:
                 if policy not in ou.attached_policies:
                     ou.attached_policies.append(policy)
                     policy.attachments.append(ou)
             else:
-                raise RESTError(
-                    "OrganizationalUnitNotFoundException",
-                    "You specified an organizational unit that doesn't exist.",
-                )
-        elif re.compile(utils.ACCOUNT_ID_REGEX).match(kwargs["TargetId"]):
-            account = next(
-                (a for a in self.accounts if a.id == kwargs["TargetId"]), None
-            )
+                raise OrganizationalUnitNotFoundException
+        elif re.compile(utils.ACCOUNT_ID_REGEX).match(target_id):
+            account = next((a for a in self.accounts if a.id == target_id), None)
             if account is not None:
                 if policy not in account.attached_policies:
                     account.attached_policies.append(policy)
@@ -772,32 +721,23 @@ class OrganizationsBackend(BaseBackend):
         else:
             raise InvalidInputException("You specified an invalid value.")
 
-    @paginate(pagination_model=PAGINATION_MODEL)
     def list_policies(self, policy_type: str) -> list[FakePolicy]:
         if not FakePolicy.supported_policy_type(policy_type):
             raise InvalidInputException("You specified an invalid value.")
 
-        return [
-            p.describe()["Policy"]["PolicySummary"]
-            for p in self.policies
-            if p.type == policy_type
-        ]
+        return [p for p in self.policies if p.type == policy_type]
 
-    def delete_policy(self, **kwargs: Any) -> None:
+    def delete_policy(self, policy_id: str) -> None:
         for idx, policy in enumerate(self.policies):
-            if policy.id == kwargs["PolicyId"]:
-                if self.list_targets_for_policy(PolicyId=policy.id)["Targets"]:
-                    raise RESTError(
-                        "PolicyInUseException",
-                        "The policy is attached to one or more entities. You must detach it from all roots, OUs, and accounts before performing this operation.",
-                    )
+            if policy.id == policy_id:
+                if self.list_targets_for_policy(policy_id=policy.id):
+                    raise PolicyInUseException
                 del self.policies[idx]
                 return
         raise PolicyNotFoundException(
             "We can't find a policy with the PolicyId that you specified.",
         )
 
-    @paginate(pagination_model=PAGINATION_MODEL)
     def list_policies_for_target(
         self, target_id: str, policy_type: str
     ) -> list[FakePolicy]:
@@ -808,10 +748,7 @@ class OrganizationsBackend(BaseBackend):
         elif re.compile(utils.OU_ID_REGEX).match(target_id):
             obj = next((ou for ou in self.ou if ou.id == target_id), None)
             if obj is None:
-                raise RESTError(
-                    "OrganizationalUnitNotFoundException",
-                    "You specified an organizational unit that doesn't exist.",
-                )
+                raise OrganizationalUnitNotFoundException
         elif re.compile(utils.ACCOUNT_ID_REGEX).match(target_id):
             obj = next((a for a in self.accounts if a.id == target_id), None)
             if obj is None:
@@ -822,11 +759,7 @@ class OrganizationsBackend(BaseBackend):
         if not FakePolicy.supported_policy_type(policy_type):
             raise InvalidInputException("You specified an invalid value.")
 
-        return [
-            p.describe()["Policy"]["PolicySummary"]
-            for p in obj.attached_policies
-            if p.type == policy_type
-        ]
+        return [p for p in obj.attached_policies if p.type == policy_type]
 
     def _get_resource_for_tagging(self, resource_id: str) -> Any:
         if utils.fullmatch(
@@ -847,74 +780,65 @@ class OrganizationsBackend(BaseBackend):
 
         return resource
 
-    def list_targets_for_policy(self, **kwargs: Any) -> dict[str, Any]:
-        if re.compile(utils.POLICY_ID_REGEX).match(kwargs["PolicyId"]):
-            policy = next(
-                (p for p in self.policies if p.id == kwargs["PolicyId"]), None
-            )
+    def list_targets_for_policy(self, policy_id: str) -> list[Any]:
+        if re.compile(utils.POLICY_ID_REGEX).match(policy_id):
+            policy = next((p for p in self.policies if p.id == policy_id), None)
             if policy is None:
                 raise PolicyNotFoundException(
                     "You specified a policy that doesn't exist.",
                 )
         else:
             raise InvalidInputException("You specified an invalid value.")
-        objects = [
-            {"TargetId": obj.id, "Arn": obj.arn, "Name": obj.name, "Type": obj.type}
-            for obj in policy.attachments
-        ]
-        return {"Targets": objects}
+        return policy.attachments
 
-    def tag_resource(self, **kwargs: Any) -> None:
-        resource = self._get_resource_for_tagging(kwargs["ResourceId"])
-        new_tags = {tag["Key"]: tag["Value"] for tag in kwargs["Tags"]}
-        resource.tags.update(new_tags)
+    def tag_resource(self, resource_id: str, tags: list[dict[str, str]]) -> None:
+        resource = self._get_resource_for_tagging(resource_id)
+        resource.tags.update(_tags_to_dict(tags))
 
-    def list_tags_for_resource(self, **kwargs: str) -> dict[str, Any]:
-        resource = self._get_resource_for_tagging(kwargs["ResourceId"])
-        tags = [{"Key": key, "Value": value} for key, value in resource.tags.items()]
-        return {"Tags": tags}
+    def list_tags_for_resource(self, resource_id: str) -> dict[str, str]:
+        resource = self._get_resource_for_tagging(resource_id)
+        return resource.tags
 
-    def untag_resource(self, **kwargs: Any) -> None:
-        resource = self._get_resource_for_tagging(kwargs["ResourceId"])
-        for key in kwargs["TagKeys"]:
+    def untag_resource(self, resource_id: str, tag_keys: list[str]) -> None:
+        resource = self._get_resource_for_tagging(resource_id)
+        for key in tag_keys:
             resource.tags.pop(key, None)
 
-    def enable_aws_service_access(self, **kwargs: str) -> None:
-        service = FakeServiceAccess(**kwargs)
+    def enable_aws_service_access(self, service_principal: str) -> None:
+        service = FakeServiceAccess(service_principal)
 
         # enabling an existing service results in no changes
         if any(
-            service["ServicePrincipal"] == kwargs["ServicePrincipal"]
-            for service in self.services
+            service.service_principal == service_principal for service in self.services
         ):
             return
 
-        self.services.append(service.describe())
+        self.services.append(service)
 
-    def list_aws_service_access_for_organization(self) -> dict[str, Any]:
-        return {"EnabledServicePrincipals": self.services}
+    def list_aws_service_access_for_organization(self) -> list[FakeServiceAccess]:
+        return self.services
 
-    def disable_aws_service_access(self, **kwargs: str) -> None:
-        if not FakeServiceAccess.trusted_service(kwargs["ServicePrincipal"]):
+    def disable_aws_service_access(self, service_principal: str) -> None:
+        if not FakeServiceAccess.trusted_service(service_principal):
             raise InvalidInputException(
                 "You specified an unrecognized service principal."
             )
 
-        service_principal = next(
+        service = next(
             (
                 service
                 for service in self.services
-                if service["ServicePrincipal"] == kwargs["ServicePrincipal"]
+                if service.service_principal == service_principal
             ),
             None,
         )
 
-        if service_principal:
-            self.services.remove(service_principal)
+        if service:
+            self.services.remove(service)
 
-    def register_delegated_administrator(self, **kwargs: str) -> None:
-        account_id = kwargs["AccountId"]
-
+    def register_delegated_administrator(
+        self, account_id: str, service_principal: str
+    ) -> None:
         if account_id == self.account_id:
             raise ConstraintViolationException(
                 "You cannot register master account/yourself as delegated administrator for your organization."
@@ -929,36 +853,33 @@ class OrganizationsBackend(BaseBackend):
             admin = FakeDelegatedAdministrator(account)
             self.admins.append(admin)
 
-        admin.add_service_principal(kwargs["ServicePrincipal"])
+        admin.add_service_principal(service_principal)
 
-    def list_delegated_administrators(self, **kwargs: str) -> dict[str, Any]:
+    def list_delegated_administrators(
+        self, service_principal: str | None
+    ) -> list[FakeDelegatedAdministrator]:
         admins = self.admins
-        service = kwargs.get("ServicePrincipal")
 
-        if service:
-            if not FakeDelegatedAdministrator.supported_service(service):
+        if service_principal:
+            if not FakeDelegatedAdministrator.supported_service(service_principal):
                 raise InvalidInputException(
                     "You specified an unrecognized service principal."
                 )
 
-            admins = [admin for admin in admins if service in admin.services]
+            admins = [admin for admin in admins if service_principal in admin.services]
 
-        delegated_admins = [admin.describe() for admin in admins]
+        return admins
 
-        return {"DelegatedAdministrators": delegated_admins}
-
-    def list_delegated_services_for_account(self, **kwargs: str) -> dict[str, Any]:
+    def list_delegated_services_for_account(
+        self, account_id: str
+    ) -> dict[str, datetime]:
         admin = next(
-            (admin for admin in self.admins if admin.account.id == kwargs["AccountId"]),
+            (admin for admin in self.admins if admin.account.id == account_id),
             None,
         )
         if admin is None:
             account = next(
-                (
-                    account
-                    for account in self.accounts
-                    if account.id == kwargs["AccountId"]
-                ),
+                (account for account in self.accounts if account.id == account_id),
                 None,
             )
             if account:
@@ -966,14 +887,11 @@ class OrganizationsBackend(BaseBackend):
 
             raise AWSOrganizationsNotInUseException
 
-        services = list(admin.services.values())
+        return admin.services
 
-        return {"DelegatedServices": services}
-
-    def deregister_delegated_administrator(self, **kwargs: str) -> None:
-        account_id = kwargs["AccountId"]
-        service = kwargs["ServicePrincipal"]
-
+    def deregister_delegated_administrator(
+        self, account_id: str, service_principal: str
+    ) -> None:
         if account_id == self.account_id:
             raise ConstraintViolationException(
                 "You cannot register master account/yourself as delegated administrator for your organization."
@@ -984,11 +902,7 @@ class OrganizationsBackend(BaseBackend):
         )
         if admin is None:
             account = next(
-                (
-                    account
-                    for account in self.accounts
-                    if account.id == kwargs["AccountId"]
-                ),
+                (account for account in self.accounts if account.id == account_id),
                 None,
             )
             if account:
@@ -996,32 +910,27 @@ class OrganizationsBackend(BaseBackend):
 
             raise AccountNotFoundException
 
-        admin.remove_service_principal(service)
+        admin.remove_service_principal(service_principal)
 
         # remove account, when no services attached
         if not admin.services:
             self.admins.remove(admin)
 
-    def enable_policy_type(self, **kwargs: str) -> dict[str, Any]:
-        root = self._get_root_by_id(kwargs["RootId"])
+    def enable_policy_type(self, root_id: str, policy_type: str) -> FakeRoot:
+        root = self._get_root_by_id(root_id)
+        root.add_policy_type(policy_type)
+        return root
 
-        root.add_policy_type(kwargs["PolicyType"])
+    def disable_policy_type(self, root_id: str, policy_type: str) -> FakeRoot:
+        root = self._get_root_by_id(root_id)
+        root.remove_policy_type(policy_type)
+        return root
 
-        return {"Root": root.describe()}
-
-    def disable_policy_type(self, **kwargs: str) -> dict[str, Any]:
-        root = self._get_root_by_id(kwargs["RootId"])
-
-        root.remove_policy_type(kwargs["PolicyType"])
-
-        return {"Root": root.describe()}
-
-    def detach_policy(self, **kwargs: str) -> None:
-        policy = self.get_policy_by_id(kwargs["PolicyId"])
+    def detach_policy(self, policy_id: str, target_id: str) -> None:
+        policy = self.get_policy_by_id(policy_id)
         root_id_regex = utils.ROOT_ID_REGEX
         ou_id_regex = utils.OU_ID_REGEX
         account_id_regex = utils.ACCOUNT_ID_REGEX
-        target_id = kwargs["TargetId"]
 
         if re.match(root_id_regex, target_id) or re.match(ou_id_regex, target_id):
             ou = next((ou for ou in self.ou if ou.id == target_id), None)
@@ -1030,10 +939,7 @@ class OrganizationsBackend(BaseBackend):
                     ou.attached_policies.remove(policy)
                     policy.attachments.remove(ou)
             else:
-                raise RESTError(
-                    "OrganizationalUnitNotFoundException",
-                    "You specified an organizational unit that doesn't exist.",
-                )
+                raise OrganizationalUnitNotFoundException
         elif re.match(account_id_regex, target_id):
             account = next(
                 (account for account in self.accounts if account.id == target_id), None
@@ -1047,8 +953,7 @@ class OrganizationsBackend(BaseBackend):
         else:
             raise InvalidInputException("You specified an invalid value.")
 
-    def remove_account_from_organization(self, **kwargs: str) -> None:
-        account_id = kwargs["AccountId"]
+    def remove_account_from_organization(self, account_id: str) -> None:
         if account_id not in organizations_backends.master_accounts:
             raise AWSOrganizationsNotInUseException
         organizations_backends.master_accounts.pop(account_id, None)

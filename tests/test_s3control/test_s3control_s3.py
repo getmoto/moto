@@ -126,3 +126,5 @@ if not settings.TEST_SERVER_MODE:
             == content
         )
         assert s3_client.get_object(Bucket=bucket, Key=key)["Body"].read() == content
+        head = s3_client.head_object(Bucket=read_ap["AccessPointArn"], Key=key)
+        assert head["ContentLength"] == len(content)
