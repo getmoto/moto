@@ -1,4 +1,3 @@
-from moto.core.common_types import TYPE_RESPONSE
 from moto.core.responses import (
     ActionResult,
     BaseResponse,
@@ -6,7 +5,6 @@ from moto.core.responses import (
     PaginatedResult,
 )
 from moto.ec2.utils import parse_user_data
-from moto.utilities.aws_headers import amz_crc32
 
 from .models import AutoScalingBackend, autoscaling_backends
 
@@ -19,10 +17,6 @@ class AutoScalingResponse(BaseResponse):
     @property
     def autoscaling_backend(self) -> AutoScalingBackend:
         return autoscaling_backends[self.current_account][self.region]
-
-    @amz_crc32
-    def call_action(self) -> TYPE_RESPONSE:
-        return super().call_action()
 
     def create_launch_configuration(self) -> ActionResult:
         params = self._get_params()
