@@ -1,0 +1,15 @@
+{
+  "version": 1.0,
+  "merge": {
+    "pagination": {
+      "ListHostedZonesByVPC": {
+        "input_token": "NextToken",
+        "limit_key": "MaxItems",
+        "output_token": "NextToken",
+        "result_key": "HostedZoneSummaries",
+        "unique_attribute": "HostedZoneId",
+        "invalid_token_error": "InvalidPaginationToken"
+      }
+    }
+  }
+}

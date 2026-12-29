@@ -3,6 +3,11 @@
   "merge": {
     "metadata": {
       "xmlNamespace": "https://route53.amazonaws.com/doc/2013-04-01/"
+    },
+    "shapes": {
+      "PageMaxItems": {
+        "type": "integer"
+      }
     }
   }
 }

@@ -783,23 +783,23 @@ class Route53Backend(BaseBackend):
         return dnsname, zones
 
     def list_hosted_zones_by_vpc(self, vpc_id: str) -> list[dict[str, Any]]:
-        """
-        Pagination is not yet implemented
-        """
         zone_list = []
-        for zone in self.zones.values():
-            if zone.private_zone is True:
-                this_zone = self.get_hosted_zone(zone.id)
-                for vpc in this_zone.vpcs:
-                    if vpc["vpc_id"] == vpc_id:
-                        zone_list.append(
-                            {
-                                "HostedZoneId": zone.resource_id,
-                                "Name": zone.name,
-                                "Owner": {"OwningAccount": self.account_id},
-                            }
-                        )
-
+        # Zones are returned regardless of which account owns them
+        for account_id, account_backends in list(route53_backends.items()):
+            backend = account_backends.get(self.partition)
+            if backend is None:
+                continue
+            for zone in backend.zones.values():
+                if zone.private_zone and any(
+                    vpc.get("vpc_id") == vpc_id for vpc in zone.vpcs
+                ):
+                    zone_list.append(
+                        {
+                            "HostedZoneId": zone.resource_id,
+                            "Name": zone.name,
+                            "Owner": {"OwningAccount": account_id},
+                        }
+                    )
         return zone_list
 
     def get_hosted_zone(self, id_: str) -> FakeZone:
