@@ -276,6 +276,27 @@ def test_batch_get_secret_value_with_filters():
 
 
 @mock_aws
+def test_batch_get_secret_value_with_filters_pagination():
+    conn = boto3.client("secretsmanager", region_name="us-west-2")
+    arns = [
+        conn.create_secret(Name=f"test-secret-{i}", SecretString="secret")["ARN"]
+        for i in range(5)
+    ]
+    filters = [{"Key": "name", "Values": ["test-secret"]}]
+
+    resp = conn.batch_get_secret_value(Filters=filters, MaxResults=2)
+    assert len(resp["SecretValues"]) == 2
+    returned = [s["ARN"] for s in resp["SecretValues"]]
+    while "NextToken" in resp:
+        resp = conn.batch_get_secret_value(
+            Filters=filters, MaxResults=2, NextToken=resp["NextToken"]
+        )
+        assert len(resp["SecretValues"]) <= 2
+        returned.extend(s["ARN"] for s in resp["SecretValues"])
+    assert returned == arns
+
+
+@mock_aws
 def test_batch_get_secret_value_with_both_secret_id_list_and_filters():
     conn = boto3.client("secretsmanager", region_name="us-west-2")
 
@@ -1649,7 +1670,71 @@ def test_can_list_secret_version_ids():
 
     returned_version_ids = [v["VersionId"] for v in versions_list["Versions"]]
 
-    assert [first_version_id, second_version_id].sort() == returned_version_ids.sort()
+    assert sorted(returned_version_ids) == sorted([first_version_id, second_version_id])
+
+
+@mock_aws
+def test_list_secret_version_ids_include_deprecated():
+    conn = boto3.client("secretsmanager", region_name="us-east-1")
+    first_version_id = conn.create_secret(Name="s", SecretString="v1")["VersionId"]
+    second_version_id = conn.put_secret_value(SecretId="s", SecretString="v2")[
+        "VersionId"
+    ]
+    third_version_id = conn.put_secret_value(SecretId="s", SecretString="v3")[
+        "VersionId"
+    ]
+
+    # The first version has lost all its staging labels, so is deprecated
+    for kwargs in ({}, {"IncludeDeprecated": False}):
+        versions = conn.list_secret_version_ids(SecretId="s", **kwargs)["Versions"]
+        assert {v["VersionId"]: v["VersionStages"] for v in versions} == {
+            second_version_id: ["AWSPREVIOUS"],
+            third_version_id: ["AWSCURRENT"],
+        }
+
+    versions = conn.list_secret_version_ids(SecretId="s", IncludeDeprecated=True)[
+        "Versions"
+    ]
+    assert {v["VersionId"]: v["VersionStages"] for v in versions} == {
+        first_version_id: [],
+        second_version_id: ["AWSPREVIOUS"],
+        third_version_id: ["AWSCURRENT"],
+    }
+
+
+@mock_aws
+def test_list_secret_version_ids_pagination():
+    conn = boto3.client("secretsmanager", region_name="us-east-1")
+    version_ids = [conn.create_secret(Name="s", SecretString="v0")["VersionId"]]
+    for i in range(1, 5):
+        version_ids.append(
+            conn.put_secret_value(SecretId="s", SecretString=f"v{i}")["VersionId"]
+        )
+
+    resp = conn.list_secret_version_ids(
+        SecretId="s", MaxResults=2, IncludeDeprecated=True
+    )
+    assert len(resp["Versions"]) == 2
+    assert "NextToken" in resp
+    returned = [v["VersionId"] for v in resp["Versions"]]
+    while "NextToken" in resp:
+        resp = conn.list_secret_version_ids(
+            SecretId="s",
+            MaxResults=2,
+            IncludeDeprecated=True,
+            NextToken=resp["NextToken"],
+        )
+        returned.extend(v["VersionId"] for v in resp["Versions"])
+    assert returned == version_ids
+
+    # Without IncludeDeprecated, only AWSCURRENT and AWSPREVIOUS remain
+    resp = conn.list_secret_version_ids(SecretId="s", MaxResults=1)
+    assert resp["Versions"][0]["VersionId"] == version_ids[3]
+    resp = conn.list_secret_version_ids(
+        SecretId="s", MaxResults=1, NextToken=resp["NextToken"]
+    )
+    assert resp["Versions"][0]["VersionId"] == version_ids[4]
+    assert "NextToken" not in resp
 
 
 @aws_verified

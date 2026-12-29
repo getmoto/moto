@@ -1,11 +1,13 @@
 from datetime import datetime, timezone
+from unittest import SkipTest
 from uuid import uuid4
 
 import boto3
 import pytest
 from botocore.exceptions import ClientError
+from freezegun import freeze_time
 
-from moto import mock_aws
+from moto import mock_aws, settings
 from moto.secretsmanager.list_secrets.filters import split_words
 from tests import aws_verified
 
@@ -21,6 +23,102 @@ def test_empty():
     secrets = conn.list_secrets()
 
     assert secrets["SecretList"] == []
+
+
+@mock_aws
+def test_list_secrets_pagination():
+    conn = boto_client()
+    arns = [
+        conn.create_secret(Name=f"secret-{i}", SecretString="s")["ARN"]
+        for i in range(5)
+    ]
+
+    resp = conn.list_secrets(MaxResults=2)
+    assert len(resp["SecretList"]) == 2
+    returned = [s["ARN"] for s in resp["SecretList"]]
+    while "NextToken" in resp:
+        resp = conn.list_secrets(MaxResults=2, NextToken=resp["NextToken"])
+        assert len(resp["SecretList"]) <= 2
+        returned.extend(s["ARN"] for s in resp["SecretList"])
+    assert returned == arns
+
+    paginator = conn.get_paginator("list_secrets")
+    pages = list(paginator.paginate(PaginationConfig={"PageSize": 3}))
+    assert [len(p["SecretList"]) for p in pages] == [3, 2]
+
+
+@mock_aws
+@pytest.mark.parametrize(
+    "sort_by,sort_order,expected",
+    [
+        (None, None, ["b", "c", "a"]),
+        ("name", None, ["a", "b", "c"]),
+        ("name", "asc", ["a", "b", "c"]),
+        ("name", "desc", ["c", "b", "a"]),
+        ("created-date", "asc", ["b", "c", "a"]),
+        ("created-date", "desc", ["a", "c", "b"]),
+        (None, "desc", ["a", "c", "b"]),
+        ("last-changed-date", "asc", ["c", "a", "b"]),
+        ("last-changed-date", "desc", ["b", "a", "c"]),
+    ],
+)
+def test_list_secrets_sorting(sort_by, sort_order, expected):
+    if settings.TEST_SERVER_MODE:
+        raise SkipTest("Can't manipulate time in ServerMode")
+    conn = boto_client()
+    # Creation order: b, c, a.  Last-changed order: c, a, b.
+    for day, name in enumerate(["b", "c", "a"], start=1):
+        with freeze_time(f"2025-01-0{day}"):
+            conn.create_secret(Name=name, SecretString="s")
+    for day, name in enumerate(["c", "a", "b"], start=4):
+        with freeze_time(f"2025-01-0{day}"):
+            conn.update_secret(SecretId=name, Description="changed")
+
+    kwargs = {}
+    if sort_by:
+        kwargs["SortBy"] = sort_by
+    if sort_order:
+        kwargs["SortOrder"] = sort_order
+    secrets = conn.list_secrets(**kwargs)["SecretList"]
+    assert [s["Name"] for s in secrets] == expected
+
+
+@mock_aws
+def test_list_secrets_sorting_with_pagination():
+    conn = boto_client()
+    for name in ["d", "b", "e", "a", "c"]:
+        conn.create_secret(Name=name, SecretString="s")
+
+    paginator = conn.get_paginator("list_secrets")
+    pages = paginator.paginate(
+        SortBy="name", SortOrder="desc", PaginationConfig={"PageSize": 2}
+    )
+    names = [s["Name"] for page in pages for s in page["SecretList"]]
+    assert names == ["e", "d", "c", "b", "a"]
+
+
+@mock_aws
+@pytest.mark.parametrize(
+    "kwargs,field,allowed",
+    [
+        (
+            {"SortBy": "bogus"},
+            "sortBy",
+            "created-date, last-accessed-date, last-changed-date, name",
+        ),
+        ({"SortOrder": "bogus"}, "sortOrder", "asc, desc"),
+    ],
+)
+def test_list_secrets_sorting_invalid_values(kwargs, field, allowed):
+    conn = boto_client()
+    with pytest.raises(ClientError) as exc:
+        conn.list_secrets(**kwargs)
+    err = exc.value.response["Error"]
+    assert err["Code"] == "ValidationException"
+    assert err["Message"] == (
+        f"1 validation error detected: Value 'bogus' at '{field}' failed to satisfy "
+        f"constraint: Member must satisfy enum value set: [{allowed}]"
+    )
 
 
 @mock_aws

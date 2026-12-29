@@ -1,13 +1,23 @@
 from typing import Any
 
-from moto.core.responses import ActionResult, BaseResponse, EmptyResult
+from moto.core.responses import (
+    ActionResult,
+    BaseResponse,
+    EmptyResult,
+    PaginatedResult,
+)
 from moto.secretsmanager.exceptions import (
     InvalidParameterException,
     InvalidRequestException,
     ValidationException,
 )
 
-from .models import SecretsManagerBackend, filter_keys, secretsmanager_backends
+from .models import (
+    LIST_SECRETS_SORT_KEYS,
+    SecretsManagerBackend,
+    filter_keys,
+    secretsmanager_backends,
+)
 
 
 def _validate_filters(filters: list[dict[str, Any]]) -> None:
@@ -25,6 +35,14 @@ def _validate_filters(filters: list[dict[str, Any]]) -> None:
             raise InvalidParameterException(
                 f"Invalid filter values for key: {filter_key}"
             )
+
+
+def _validate_enum(value: str | None, field: str, allowed: list[str]) -> None:
+    if value is not None and value not in allowed:
+        raise ValidationException(
+            f"1 validation error detected: Value '{value}' at '{field}' failed to satisfy constraint: "
+            f"Member must satisfy enum value set: [{', '.join(allowed)}]"
+        )
 
 
 class SecretsManagerResponse(BaseResponse):
@@ -54,17 +72,12 @@ class SecretsManagerResponse(BaseResponse):
         secret_id_list = self._get_param("SecretIdList", if_none=[])
         filters = self._get_param("Filters", if_none=[])
         max_results = self._get_int_param("MaxResults")
-        next_token = self._get_param("NextToken")
-
-        secret_values, errors, next_token = self.backend.batch_get_secret_value(
+        secret_values, errors = self.backend.batch_get_secret_value(
             secret_id_list=secret_id_list,
             filters=filters,
             max_results=max_results,
-            next_token=next_token,
         )
-        return ActionResult(
-            {"SecretValues": secret_values, "Errors": errors, "NextToken": next_token}
-        )
+        return PaginatedResult({"SecretValues": secret_values, "Errors": errors})
 
     def create_secret(self) -> ActionResult:
         name = self._get_param("Name")
@@ -174,24 +187,27 @@ class SecretsManagerResponse(BaseResponse):
 
     def list_secret_version_ids(self) -> ActionResult:
         secret_id = self._get_param("SecretId", if_none="")
-        result = self.backend.list_secret_version_ids(secret_id=secret_id)
-        return ActionResult(result)
+        include_deprecated = self._get_bool_param("IncludeDeprecated", False)
+        result = self.backend.list_secret_version_ids(secret_id, include_deprecated)
+        return PaginatedResult(result)
 
     def list_secrets(self) -> ActionResult:
         filters = self._get_param("Filters", if_none=[])
         _validate_filters(filters)
-        max_results = self._get_int_param("MaxResults")
-        next_token = self._get_param("NextToken")
         include_planned_deletion = self._get_param(
             "IncludePlannedDeletion", if_none=False
         )
-        secret_list, next_token = self.backend.list_secrets(
+        sort_by = self._get_param("SortBy")
+        sort_order = self._get_param("SortOrder")
+        _validate_enum(sort_by, "sortBy", list(LIST_SECRETS_SORT_KEYS))
+        _validate_enum(sort_order, "sortOrder", ["asc", "desc"])
+        secret_list = self.backend.list_secrets(
             filters=filters,
-            max_results=max_results,
-            next_token=next_token,
             include_planned_deletion=include_planned_deletion,
+            sort_by=sort_by,
+            sort_order=sort_order,
         )
-        return ActionResult({"SecretList": secret_list, "NextToken": next_token})
+        return PaginatedResult({"SecretList": secret_list})
 
     def delete_secret(self) -> ActionResult:
         secret_id = self._get_param("SecretId")
