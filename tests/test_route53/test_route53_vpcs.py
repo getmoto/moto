@@ -3,6 +3,7 @@ import pytest
 from botocore.exceptions import ClientError
 
 from moto import mock_aws
+from moto.core import DEFAULT_ACCOUNT_ID as ACCOUNT_ID
 
 
 @mock_aws
@@ -115,6 +116,87 @@ def test_list_hosted_zones_by_vpc():
     returned_zone = response["HostedZoneSummaries"][0]
     assert returned_zone["HostedZoneId"] == zone_id
     assert returned_zone["Name"] == zone_b["HostedZone"]["Name"]
+
+
+def _create_private_zone(client, name, vpc_id):
+    return client.create_hosted_zone(
+        Name=name,
+        CallerReference=name,
+        HostedZoneConfig={"PrivateZone": True},
+        VPC={"VPCRegion": "us-east-1", "VPCId": vpc_id},
+    )["HostedZone"]["Id"].split("/")[-1]
+
+
+@mock_aws
+def test_list_hosted_zones_by_vpc_includes_zones_from_other_accounts():
+    region = "us-east-1"
+    ec2 = boto3.client("ec2", region_name=region)
+    vpc_id = ec2.create_vpc(CidrBlock="10.0.0.0/16")["Vpc"]["VpcId"]
+    other_vpc_id = ec2.create_vpc(CidrBlock="10.1.0.0/16")["Vpc"]["VpcId"]
+    conn = boto3.client("route53", region_name=region)
+    creds = boto3.client("sts", region_name=region).assume_role(
+        RoleArn="arn:aws:iam::222233334444:role/other", RoleSessionName="other"
+    )["Credentials"]
+    other = boto3.client(
+        "route53",
+        region_name=region,
+        aws_access_key_id=creds["AccessKeyId"],
+        aws_secret_access_key=creds["SecretAccessKey"],
+        aws_session_token=creds["SessionToken"],
+    )
+    own_id = _create_private_zone(conn, "own.example.", vpc_id)
+    other_id = _create_private_zone(other, "other.example.", vpc_id)
+    _create_private_zone(other, "unrelated.example.", other_vpc_id)
+
+    # Both accounts see the same zones, with the correct owner
+    for client in (conn, other):
+        resp = client.list_hosted_zones_by_vpc(VPCId=vpc_id, VPCRegion=region)
+        owners = {
+            zone["HostedZoneId"]: zone["Owner"]["OwningAccount"]
+            for zone in resp["HostedZoneSummaries"]
+        }
+        assert owners == {own_id: ACCOUNT_ID, other_id: "222233334444"}
+
+
+@mock_aws
+def test_list_hosted_zones_by_vpc_pagination():
+    region = "us-east-1"
+    ec2 = boto3.client("ec2", region_name=region)
+    vpc_id = ec2.create_vpc(CidrBlock="10.0.0.0/16")["Vpc"]["VpcId"]
+    conn = boto3.client("route53", region_name=region)
+    zone_ids = [
+        _create_private_zone(conn, f"zone{i}.example.", vpc_id) for i in range(3)
+    ]
+
+    kwargs = {"VPCId": vpc_id, "VPCRegion": region}
+    page1 = conn.list_hosted_zones_by_vpc(**kwargs, MaxItems="2")
+    assert len(page1["HostedZoneSummaries"]) == 2
+    assert page1["MaxItems"] == "2"
+
+    page2 = conn.list_hosted_zones_by_vpc(
+        **kwargs, MaxItems="2", NextToken=page1["NextToken"]
+    )
+    assert len(page2["HostedZoneSummaries"]) == 1
+    assert "NextToken" not in page2
+
+    summaries = page1["HostedZoneSummaries"] + page2["HostedZoneSummaries"]
+    assert [zone["HostedZoneId"] for zone in summaries] == zone_ids
+
+    # Without MaxItems, the default page size applies
+    resp = conn.list_hosted_zones_by_vpc(**kwargs)
+    assert len(resp["HostedZoneSummaries"]) == 3
+    assert resp["MaxItems"] == "100"
+    assert "NextToken" not in resp
+
+
+@mock_aws
+def test_list_hosted_zones_by_vpc_invalid_token():
+    conn = boto3.client("route53", region_name="us-east-1")
+    with pytest.raises(ClientError) as exc:
+        conn.list_hosted_zones_by_vpc(
+            VPCId="vpc-12345678", VPCRegion="us-east-1", NextToken="invalid"
+        )
+    assert exc.value.response["Error"]["Code"] == "InvalidPaginationToken"
 
 
 @mock_aws
