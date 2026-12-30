@@ -73,11 +73,6 @@ def camelcase_to_pascal(argument: str) -> str:
     return argument[0].upper() + argument[1:]
 
 
-def method_names_from_class(clazz: object) -> list[str]:
-    predicate = inspect.isfunction
-    return [x[0] for x in inspect.getmembers(clazz, predicate=predicate)]
-
-
 def convert_regex_to_flask_path(url_path: str) -> str:
     """
     Converts a regex matching url to one that can be used with flask
