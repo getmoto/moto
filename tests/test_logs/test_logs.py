@@ -1892,3 +1892,33 @@ def test_start_live_tail_backend_rejects_empty_stream_names_with_multiple_groups
         "logStreamNames and logStreamNamePrefixes can only be used with a single log group."
         in str(exc.value)
     )
+
+
+@mock_aws
+def test_filter_log_events_honors_log_stream_name_prefix():
+    logs = boto3.client("logs", region_name=TEST_REGION)
+    logs.create_log_group(logGroupName="prefix-group")
+    now = int(utcnow().timestamp() * 1000)
+    for stream in ("app-1", "app-2", "worker-1"):
+        logs.create_log_stream(logGroupName="prefix-group", logStreamName=stream)
+        logs.put_log_events(
+            logGroupName="prefix-group",
+            logStreamName=stream,
+            logEvents=[{"timestamp": now, "message": f"from {stream}"}],
+        )
+
+    events = logs.filter_log_events(
+        logGroupName="prefix-group", logStreamNamePrefix="app"
+    )["events"]
+    assert sorted(e["logStreamName"] for e in events) == ["app-1", "app-2"]
+
+    events = logs.filter_log_events(logGroupName="prefix-group")["events"]
+    assert len(events) == 3
+
+    with pytest.raises(ClientError) as exc:
+        logs.filter_log_events(
+            logGroupName="prefix-group",
+            logStreamNames=["app-1"],
+            logStreamNamePrefix="app",
+        )
+    assert exc.value.response["Error"]["Code"] == "InvalidParameterException"
