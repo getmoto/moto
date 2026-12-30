@@ -1,24 +1,27 @@
 from uuid import uuid4
 
 import boto3
-import pytest
-from botocore.exceptions import ClientError
 
 from moto import mock_aws
 
+DEFAULT_ENCRYPTION = {
+    "Rules": [
+        {
+            "ApplyServerSideEncryptionByDefault": {"SSEAlgorithm": "AES256"},
+            "BucketKeyEnabled": False,
+        }
+    ]
+}
+
 
 @mock_aws
-def test_encryption_on_new_bucket_fails():
+def test_encryption_on_new_bucket_defaults_to_sse_s3():
     conn = boto3.client("s3", region_name="us-east-1")
     bucket_name = str(uuid4())
     conn.create_bucket(Bucket=bucket_name)
 
-    with pytest.raises(ClientError) as exc:
-        conn.get_bucket_encryption(Bucket=bucket_name)
-    err = exc.value.response["Error"]
-    assert err["Code"] == "ServerSideEncryptionConfigurationNotFoundError"
-    assert err["Message"] == "The server side encryption configuration was not found"
-    assert err["BucketName"] == bucket_name
+    resp = conn.get_bucket_encryption(Bucket=bucket_name)
+    assert resp["ServerSideEncryptionConfiguration"] == DEFAULT_ENCRYPTION
 
 
 @mock_aws
@@ -73,15 +76,9 @@ def test_delete_and_get_encryption():
     )
 
     conn.delete_bucket_encryption(Bucket=bucket_name)
-    # GET now fails, after deleting it, as it no longer exists
-    with pytest.raises(ClientError) as exc:
-        conn.get_bucket_encryption(Bucket=bucket_name)
-    metadata = exc.value.response["ResponseMetadata"]
-    assert metadata["HTTPStatusCode"] == 404
-    err = exc.value.response["Error"]
-    assert err["Code"] == "ServerSideEncryptionConfigurationNotFoundError"
-    assert err["Message"] == "The server side encryption configuration was not found"
-    assert err["BucketName"] == bucket_name  # type: ignore
+    # deleting resets the configuration to the default
+    resp = conn.get_bucket_encryption(Bucket=bucket_name)
+    assert resp["ServerSideEncryptionConfiguration"] == DEFAULT_ENCRYPTION
 
 
 @mock_aws
