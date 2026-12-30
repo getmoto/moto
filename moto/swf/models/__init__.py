@@ -74,11 +74,9 @@ class SWFBackend(BaseBackend, TaggableResourcesMixin):
         ]
 
         if tag_filter:
-            for open_wfe in open_wfes:
-                if tag_filter["tag"] not in open_wfe.tag_list:
-                    open_wfes.remove(open_wfe)
+            open_wfes = [wfe for wfe in open_wfes if tag_filter["tag"] in wfe.tag_list]
         if reverse_order:
-            open_wfes = reversed(open_wfes)  # type: ignore[assignment]
+            open_wfes.reverse()
         return open_wfes[0:maximum_page_size]
 
     def list_closed_workflow_executions(
@@ -99,15 +97,17 @@ class SWFBackend(BaseBackend, TaggableResourcesMixin):
             if wfe.execution_status == "CLOSED"
         ]
         if tag_filter:
-            for closed_wfe in closed_wfes:
-                if tag_filter["tag"] not in closed_wfe.tag_list:
-                    closed_wfes.remove(closed_wfe)
+            closed_wfes = [
+                wfe for wfe in closed_wfes if tag_filter["tag"] in wfe.tag_list
+            ]
         if close_status_filter:
-            for closed_wfe in closed_wfes:
-                if close_status_filter != closed_wfe.close_status:  # type: ignore
-                    closed_wfes.remove(closed_wfe)
+            closed_wfes = [
+                wfe
+                for wfe in closed_wfes
+                if wfe.close_status == close_status_filter["status"]
+            ]
         if reverse_order:
-            closed_wfes = reversed(closed_wfes)  # type: ignore[assignment]
+            closed_wfes.reverse()
         return closed_wfes[0:maximum_page_size]
 
     def register_domain(
