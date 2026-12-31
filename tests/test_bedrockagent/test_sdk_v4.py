@@ -82,3 +82,53 @@ def test_support_agent_with_knowledge_base():
 
         deleted_kb = client.delete_knowledge_base(knowledge_base_id=kb_id)
         assert deleted_kb.status == "DELETING"
+
+
+@mock_aws
+def test_agent_action_group_with_function_schema():
+    from aws_sdk_bedrock_agent.models import (
+        ActionGroupExecutorCustomControl,
+        Function,
+        FunctionSchemaFunctions,
+    )
+
+    config = BedrockAgentConfig.resolve(region="us-east-1")
+    with BedrockAgentClient(config=config) as client:
+        agent = client.create_agent(
+            agent_name=f"lookup-{str(uuid4())[:8]}",
+            agent_resource_role_arn="arn:aws:iam::123456789012:role/BedrockAgentRole",
+        ).agent
+        draft = {"agent_id": agent.agent_id, "agent_version": "DRAFT"}
+        executor = ActionGroupExecutorCustomControl("RETURN_CONTROL")
+        schema = FunctionSchemaFunctions(
+            [Function(name="lookup", description="Look up an order")]
+        )
+        created = client.create_agent_action_group(
+            **draft,
+            action_group_name="orders",
+            action_group_executor=executor,
+            function_schema=schema,
+        ).agent_action_group
+        key = {**draft, "action_group_id": created.action_group_id}
+
+        fetched = client.get_agent_action_group(**key).agent_action_group
+        assert fetched.agent_id == agent.agent_id
+        assert fetched.action_group_state == "ENABLED"
+        assert fetched.function_schema.value[0].name == "lookup"
+        assert fetched.action_group_executor.value == "RETURN_CONTROL"
+
+        client.update_agent_action_group(
+            **key,
+            action_group_name="orders",
+            action_group_executor=executor,
+            function_schema=schema,
+            action_group_state="DISABLED",
+        )
+        listed = client.list_agent_action_groups(**draft).action_group_summaries
+        assert len(listed) == 1
+        assert listed[0].action_group_id == created.action_group_id
+        assert listed[0].action_group_state == "DISABLED"
+
+        client.delete_agent_action_group(**key)
+        with pytest.raises(ResourceNotFoundException):
+            client.get_agent_action_group(**key)

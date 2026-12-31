@@ -1,7 +1,11 @@
 """Handles incoming bedrockagent requests, invokes methods, returns responses."""
 
+from typing import Any
+
+from moto.core.exceptions import InvalidToken
 from moto.core.responses import ActionResult, BaseResponse, EmptyResult
 
+from .exceptions import ValidationException
 from .models import AgentsforBedrockBackend, bedrockagent_backends
 
 
@@ -63,6 +67,71 @@ class AgentsforBedrockResponse(BaseResponse):
             agent_id=agent_id, skip_resource_in_use_check=skip_resource_in_use_check
         )
         return ActionResult({"agentId": agent_id, "agentStatus": agent_status})
+
+    def _action_group_configuration(self) -> dict[str, Any]:
+        return {
+            "action_group_name": self._get_param("actionGroupName"),
+            "action_group_state": self._get_param("actionGroupState"),
+            "action_group_executor": self._get_param("actionGroupExecutor"),
+            "api_schema": self._get_param("apiSchema"),
+            "function_schema": self._get_param("functionSchema"),
+            "parent_action_group_signature": self._get_param(
+                "parentActionGroupSignature"
+            ),
+            "parent_action_group_signature_params": self._get_param(
+                "parentActionGroupSignatureParams"
+            ),
+            "description": self._get_param("description"),
+        }
+
+    def create_agent_action_group(self) -> ActionResult:
+        group = self.bedrockagent_backend.create_agent_action_group(
+            agent_id=self._get_param("agentId"),
+            agent_version=self._get_param("agentVersion"),
+            client_token=self._get_param("clientToken"),
+            **self._action_group_configuration(),
+        )
+        return ActionResult({"agentActionGroup": group})
+
+    def get_agent_action_group(self) -> ActionResult:
+        group = self.bedrockagent_backend.get_agent_action_group(
+            agent_id=self._get_param("agentId"),
+            agent_version=self._get_param("agentVersion"),
+            action_group_id=self._get_param("actionGroupId"),
+        )
+        return ActionResult({"agentActionGroup": group})
+
+    def list_agent_action_groups(self) -> ActionResult:
+        limit = self._get_int_param("maxResults")
+        if limit is not None and not 1 <= limit <= 1000:
+            raise ValidationException("maxResults must be between 1 and 1000")
+        try:
+            groups, token = self.bedrockagent_backend.list_agent_action_groups(
+                agent_id=self._get_param("agentId"),
+                agent_version=self._get_param("agentVersion"),
+                max_results=limit,
+                next_token=self._get_param("nextToken"),
+            )
+        except InvalidToken:
+            raise ValidationException("Invalid nextToken")
+        return ActionResult({"actionGroupSummaries": groups, "nextToken": token})
+
+    def update_agent_action_group(self) -> ActionResult:
+        group = self.bedrockagent_backend.update_agent_action_group(
+            agent_id=self._get_param("agentId"),
+            agent_version=self._get_param("agentVersion"),
+            action_group_id=self._get_param("actionGroupId"),
+            **self._action_group_configuration(),
+        )
+        return ActionResult({"agentActionGroup": group})
+
+    def delete_agent_action_group(self) -> ActionResult:
+        self.bedrockagent_backend.delete_agent_action_group(
+            agent_id=self._get_param("agentId"),
+            agent_version=self._get_param("agentVersion"),
+            action_group_id=self._get_param("actionGroupId"),
+        )
+        return EmptyResult()
 
     def create_knowledge_base(self) -> ActionResult:
         client_token = self._get_param("clientToken")
