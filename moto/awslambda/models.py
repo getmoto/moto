@@ -867,6 +867,16 @@ class LambdaFunction(CloudFormationModel, DockerModel):
                 self.environment_vars = value["Variables"]
             elif key == "Layers":
                 self.layers = self._get_layers_data(value)
+            elif key == "EphemeralStorage":
+                # CloudFormation templates can contain this number as a string
+                self.ephemeral_storage = int(value["Size"])
+            elif key == "ImageConfig":
+                self.image_config = ImageConfig(value)
+            elif key == "KMSKeyArn":
+                # An empty string removes the key
+                self.kms_key_arn = value or None
+            elif key == "TracingConfig":
+                self.tracing_config = value
 
         self.code_or_config_updated = True
 

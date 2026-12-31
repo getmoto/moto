@@ -1,8 +1,11 @@
 import io
 import json
 import re
+import sys
 import zipfile
+from copy import deepcopy
 from string import Template
+from unittest import SkipTest
 from uuid import uuid4
 
 import boto3
@@ -10,6 +13,9 @@ import pytest
 from botocore.exceptions import ClientError
 
 from moto import mock_aws
+from moto.utilities.distutils_version import LooseVersion
+
+boto3_version = sys.modules["botocore"].__version__
 
 
 def random_stack_name():
@@ -152,6 +158,31 @@ def test_lambda_with_code_image_can_be_created():
     functions = lmbda.list_functions()["Functions"]
     function_names = [f["FunctionName"] for f in functions]
     assert "ContainerLambdaFunction" not in function_names
+
+
+@mock_aws
+@pytest.mark.parametrize("size", [1024, "1024"])
+def test_lambda_settings_can_be_updated_by_cloudformation(size):
+    if LooseVersion(boto3_version) < LooseVersion("1.29.0"):
+        raise SkipTest("Parameters only available in newer versions")
+    function_name = f"function{str(uuid4())[0:6]}"
+    stack_name = f"stack{str(uuid4())[0:6]}"
+    our_template = deepcopy(code_image_template)
+    properties = our_template["Resources"]["LambdaFunction"]["Properties"]
+    properties["FunctionName"] = function_name
+    properties["Role"] = get_role_arn()
+    cf = boto3.client("cloudformation", region_name="us-east-1")
+    cf.create_stack(StackName=stack_name, TemplateBody=json.dumps(our_template))
+
+    # A template can contain numbers that are written as a string
+    properties["EphemeralStorage"] = {"Size": size}
+    properties["TracingConfig"] = {"Mode": "Active"}
+    cf.update_stack(StackName=stack_name, TemplateBody=json.dumps(our_template))
+
+    lmbda = boto3.client("lambda", region_name="us-east-1")
+    config = lmbda.get_function_configuration(FunctionName=function_name)
+    assert config["EphemeralStorage"] == {"Size": 1024}
+    assert config["TracingConfig"] == {"Mode": "Active"}
 
 
 @mock_aws
