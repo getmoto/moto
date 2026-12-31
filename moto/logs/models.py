@@ -1459,12 +1459,10 @@ class LogsBackend(BaseBackend, TaggableResourcesMixin):
         )
         return query_id
 
+    @paginate(pagination_model=PAGINATION_MODEL)
     def describe_queries(
         self, log_stream_name: str, status: str | None
     ) -> list[LogQuery]:
-        """
-        Pagination is not yet implemented
-        """
         queries: list[LogQuery] = []
         for query in self.queries.values():
             if log_stream_name in query.log_group_names and (
