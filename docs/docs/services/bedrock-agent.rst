@@ -19,7 +19,12 @@ bedrock-agent
 - [ ] associate_agent_collaborator
 - [ ] associate_agent_knowledge_base
 - [X] create_agent
-- [ ] create_agent_action_group
+- [X] create_agent_action_group
+
+        DRAFT action groups are stored on their agent. Moto does not load
+        OpenAPI schemas from S3, invoke Lambda or execute functions.
+
+
 - [ ] create_agent_alias
 - [ ] create_data_source
 - [ ] create_flow
@@ -32,7 +37,12 @@ bedrock-agent
 - [ ] create_retrieval_instruction_version
 - [ ] create_vpc_configuration
 - [X] delete_agent
-- [ ] delete_agent_action_group
+- [X] delete_agent_action_group
+
+        There are no in-use references in the mock. skipResourceInUseCheck
+        has no effect.
+
+
 - [ ] delete_agent_alias
 - [ ] delete_agent_version
 - [ ] delete_data_source
@@ -48,7 +58,7 @@ bedrock-agent
 - [ ] disassociate_agent_collaborator
 - [ ] disassociate_agent_knowledge_base
 - [X] get_agent
-- [ ] get_agent_action_group
+- [X] get_agent_action_group
 - [ ] get_agent_alias
 - [ ] get_agent_collaborator
 - [ ] get_agent_knowledge_base
@@ -65,7 +75,7 @@ bedrock-agent
 - [ ] get_retrieval_instruction
 - [ ] get_vpc_configuration
 - [ ] ingest_knowledge_base_documents
-- [ ] list_agent_action_groups
+- [X] list_agent_action_groups
 - [ ] list_agent_aliases
 - [ ] list_agent_collaborators
 - [ ] list_agent_knowledge_bases
@@ -91,7 +101,7 @@ bedrock-agent
 - [X] tag_resource
 - [X] untag_resource
 - [ ] update_agent
-- [ ] update_agent_action_group
+- [X] update_agent_action_group
 - [ ] update_agent_alias
 - [ ] update_agent_collaborator
 - [ ] update_agent_knowledge_base
@@ -102,4 +112,3 @@ bedrock-agent
 - [ ] update_prompt
 - [ ] update_retrieval_instruction
 - [ ] validate_flow_definition
-
