@@ -7400,7 +7400,7 @@
 
 ## lambda
 <details>
-<summary>50% implemented</summary>
+<summary>54% implemented</summary>
 
 - [X] add_layer_version_permission
 - [X] add_permission
@@ -7422,7 +7422,7 @@
 - [X] delete_function_event_invoke_config
 - [X] delete_function_url_config
 - [X] delete_layer_version
-- [ ] delete_provisioned_concurrency_config
+- [X] delete_provisioned_concurrency_config
 - [ ] delete_resource_policy
 - [ ] get_account_settings
 - [X] get_alias
@@ -7444,7 +7444,7 @@
 - [ ] get_layer_version_by_arn
 - [X] get_layer_version_policy
 - [X] get_policy
-- [ ] get_provisioned_concurrency_config
+- [X] get_provisioned_concurrency_config
 - [ ] get_resource_policy
 - [ ] get_runtime_management_config
 - [X] invoke
@@ -7462,7 +7462,7 @@
 - [ ] list_functions_by_code_signing_config
 - [X] list_layer_versions
 - [X] list_layers
-- [ ] list_provisioned_concurrency_configs
+- [X] list_provisioned_concurrency_configs
 - [X] list_tags
 - [X] list_versions_by_function
 - [ ] pause_durable_execution
@@ -7473,7 +7473,7 @@
 - [X] put_function_event_invoke_config
 - [ ] put_function_recursion_config
 - [ ] put_function_scaling_config
-- [ ] put_provisioned_concurrency_config
+- [X] put_provisioned_concurrency_config
 - [ ] put_resource_policy
 - [ ] put_runtime_management_config
 - [X] remove_layer_version_permission

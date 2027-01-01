@@ -7,6 +7,15 @@ from moto.utilities.utils import PARTITION_NAMES, get_partition
 if TYPE_CHECKING:
     from .models import LambdaBackend
 
+PAGINATION_MODEL = {
+    "list_provisioned_concurrency_configs": {
+        "input_token": "marker",
+        "limit_key": "max_items",
+        "limit_default": 50,
+        "unique_attribute": "function_arn",
+    },
+}
+
 ARN = namedtuple("ARN", ["region", "account", "function_name", "version"])
 LAYER_ARN = namedtuple("LAYER_ARN", ["region", "account", "layer_name", "version"])
 

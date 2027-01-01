@@ -44,6 +44,7 @@ from moto.s3.exceptions import MissingBucket, MissingKey
 from moto.s3.models import FakeKey, s3_backends
 from moto.sqs.models import sqs_backends
 from moto.utilities.docker_utilities import DockerModel
+from moto.utilities.paginator import paginate
 from moto.utilities.utils import (
     ARN_PARTITION_REGEX,
     get_partition,
@@ -63,9 +64,11 @@ from .exceptions import (
     UnknownFunctionException,
     UnknownLayerException,
     UnknownLayerVersionException,
+    UnknownProvisionedConcurrencyConfig,
     ValidationException,
 )
 from .utils import (
+    PAGINATION_MODEL,
     get_backend,
     make_event_source_mapping_arn,
     make_function_arn,
@@ -552,6 +555,24 @@ class LayerVersion(CloudFormationModel):
         return layer_version
 
 
+class ProvisionedConcurrencyConfig(BaseModel):
+    def __init__(self, function_arn: str, requested: int):
+        # ARN of the version or alias that this config applies to
+        self.function_arn = function_arn
+        self.requested = requested
+        self.last_modified = utcnow().strftime("%Y-%m-%dT%H:%M:%S+0000")
+
+    def to_json(self, status: str = "READY") -> dict[str, Any]:
+        available = self.requested if status == "READY" else 0
+        return {
+            "RequestedProvisionedConcurrentExecutions": self.requested,
+            "AvailableProvisionedConcurrentExecutions": available,
+            "AllocatedProvisionedConcurrentExecutions": available,
+            "Status": status,
+            "LastModified": self.last_modified,
+        }
+
+
 class LambdaAlias(BaseModel):
     def __init__(
         self,
@@ -569,6 +590,7 @@ class LambdaAlias(BaseModel):
         self.description = description
         self.routing_config = routing_config
         self.revision_id = str(random.uuid4())
+        self.provisioned_concurrency: ProvisionedConcurrencyConfig | None = None
 
     def update(
         self,
@@ -651,6 +673,7 @@ class LambdaFunction(CloudFormationModel, DockerModel):
         self.url_config: FunctionUrlConfig | None = None
         self.state = "Active"
         self.reserved_concurrency = spec.get("ReservedConcurrentExecutions", None)
+        self.provisioned_concurrency: ProvisionedConcurrencyConfig | None = None
 
         # optional
         self.ephemeral_storage: str
@@ -2602,6 +2625,62 @@ class LambdaBackend(BaseBackend, TaggableResourcesMixin):
     def get_function_concurrency(self, function_name: str) -> str | None:
         fn = self.get_function(function_name)
         return fn.reserved_concurrency
+
+    def _get_provisioned_concurrency_target(
+        self, function_name: str, qualifier: str
+    ) -> LambdaFunction | LambdaAlias:
+        fn = self.get_function(function_name, qualifier)
+        for alias in self.list_aliases(function_name):
+            if alias.name == qualifier:
+                return alias
+        return fn
+
+    def put_provisioned_concurrency_config(
+        self, function_name: str, qualifier: str, provisioned_concurrency: int
+    ) -> ProvisionedConcurrencyConfig:
+        """
+        The provisioned concurrency is available immediately. Account and function limits are not enforced.
+        """
+        # An alias that points to $LATEST is not allowed either
+        fn = self.get_function(function_name, qualifier)
+        if fn.version == "$LATEST":
+            raise InvalidParameterValueException(
+                "Provisioned Concurrency Configs cannot be applied to unpublished function versions."
+            )
+        target = self._get_provisioned_concurrency_target(function_name, qualifier)
+        arn = target.arn if isinstance(target, LambdaAlias) else target.function_arn
+        config = ProvisionedConcurrencyConfig(arn, provisioned_concurrency)
+        target.provisioned_concurrency = config
+        return config
+
+    def get_provisioned_concurrency_config(
+        self, function_name: str, qualifier: str
+    ) -> ProvisionedConcurrencyConfig:
+        target = self._get_provisioned_concurrency_target(function_name, qualifier)
+        if target.provisioned_concurrency is None:
+            raise UnknownProvisionedConcurrencyConfig()
+        return target.provisioned_concurrency
+
+    def delete_provisioned_concurrency_config(
+        self, function_name: str, qualifier: str
+    ) -> None:
+        target = self._get_provisioned_concurrency_target(function_name, qualifier)
+        target.provisioned_concurrency = None
+
+    @paginate(pagination_model=PAGINATION_MODEL)
+    def list_provisioned_concurrency_configs(
+        self, function_name: str
+    ) -> list[ProvisionedConcurrencyConfig]:
+        fn = self.get_function(function_name)
+        targets: list[LambdaFunction | LambdaAlias] = [
+            *self.list_versions_by_function(fn.function_name),
+            *self.list_aliases(function_name),
+        ]
+        return [
+            target.provisioned_concurrency
+            for target in targets
+            if target.provisioned_concurrency is not None
+        ]
 
     def put_function_event_invoke_config(
         self, function_name: str, config: dict[str, Any]

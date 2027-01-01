@@ -110,6 +110,16 @@ class UnknownEventConfig(LambdaClientError):
         )
 
 
+class UnknownProvisionedConcurrencyConfig(LambdaClientError):
+    code = 404
+
+    def __init__(self) -> None:
+        super().__init__(
+            "ProvisionedConcurrencyConfigNotFoundException",
+            "No Provisioned Concurrency Config found for this function",
+        )
+
+
 class ValidationException(LambdaClientError):
     def __init__(self, value: str, property_name: str, specific_message: str):
         message = f"1 validation error detected: Value '{value}' at '{property_name}' failed to satisfy constraint: {specific_message}"
