@@ -976,12 +976,15 @@ class LogsBackend(BaseBackend, TaggableResourcesMixin):
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def describe_log_groups(
-        self, log_group_name_prefix: str | None = None
+        self,
+        log_group_name_prefix: str | None = None,
+        log_group_name_pattern: str | None = None,
     ) -> list[LogGroup]:
         groups = [
             group
             for name, group in self.groups.items()
             if name.startswith(log_group_name_prefix or "")
+            and (log_group_name_pattern or "") in name
         ]
         return sorted(groups, key=lambda x: x.name)
 

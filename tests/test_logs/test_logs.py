@@ -961,6 +961,22 @@ def test_describe_log_groups_paging():
 
 
 @mock_aws
+def test_describe_log_groups_name_pattern():
+    client = boto3.client("logs", "us-east-1")
+
+    for name in ["/aws/lambda/FileMonitoring", "/aws/lambda/other", "/app/files"]:
+        client.create_log_group(logGroupName=name)
+
+    resp = client.describe_log_groups(logGroupNamePattern="File")
+    assert [g["logGroupName"] for g in resp["logGroups"]] == [
+        "/aws/lambda/FileMonitoring"
+    ]
+
+    resp = client.describe_log_groups(logGroupNamePattern="files")
+    assert [g["logGroupName"] for g in resp["logGroups"]] == ["/app/files"]
+
+
+@mock_aws
 def test_describe_log_streams_simple_paging():
     client = boto3.client("logs", "us-east-1")
 

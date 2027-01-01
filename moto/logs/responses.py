@@ -166,6 +166,7 @@ class LogsResponse(BaseResponse):
 
     def describe_log_groups(self) -> str:
         log_group_name_prefix = self._get_param("logGroupNamePrefix")
+        log_group_name_pattern = self._get_param("logGroupNamePattern")
         next_token = self._get_param("nextToken")
         limit = self._get_param("limit", 50)
         if limit > 50:
@@ -177,6 +178,7 @@ class LogsResponse(BaseResponse):
         groups, next_token = self.logs_backend.describe_log_groups(
             limit=limit,
             log_group_name_prefix=log_group_name_prefix,
+            log_group_name_pattern=log_group_name_pattern,
             next_token=next_token,
         )
         result = {
