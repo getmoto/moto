@@ -585,6 +585,9 @@ class SNSBackend(BaseBackend, TaggableResourcesMixin):
     def _get_values_nexttoken(
         self, values_map: dict[str, Any], next_token: str | None = None
     ) -> tuple[list[Any], int | None]:
+        # SNS refuses a token it could not have issued
+        if next_token and not next_token.isdecimal():
+            raise SNSInvalidParameter("Invalid parameter: NextToken")
         i_next_token = int(next_token or "0")
         values = list(values_map.values())[
             i_next_token : i_next_token + DEFAULT_PAGE_SIZE
