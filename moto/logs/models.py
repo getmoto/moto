@@ -461,7 +461,7 @@ class LogGroup(CloudFormationModel):
 
     def delete_log_stream(self, log_stream_name: str) -> None:
         if log_stream_name not in self.streams:
-            raise ResourceNotFoundException()
+            raise ResourceNotFoundException("The specified log stream does not exist.")
         del self.streams[log_stream_name]
 
     def describe_log_streams(

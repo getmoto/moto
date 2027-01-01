@@ -373,6 +373,17 @@ def test_delete_log_stream():
 
 
 @mock_aws
+def test_delete_log_stream_unknown_stream():
+    logs = boto3.client("logs", TEST_REGION)
+    logs.create_log_group(logGroupName="logGroup")
+    with pytest.raises(ClientError) as ex:
+        logs.delete_log_stream(logGroupName="logGroup", logStreamName="unknown")
+    error = ex.value.response["Error"]
+    assert error["Code"] == "ResourceNotFoundException"
+    assert error["Message"] == "The specified log stream does not exist."
+
+
+@mock_aws
 def test_delete_retention_policy():
     conn = boto3.client("logs", TEST_REGION)
     log_group_name = "dummy"
