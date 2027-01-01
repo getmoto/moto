@@ -2,11 +2,22 @@ from __future__ import annotations
 
 import abc
 import copy
+import datetime
 import logging
 from typing import Any, Final
 
-from botocore.model import ListShape, Shape, StringShape, StructureShape
+from botocore.exceptions import UnknownServiceError
+from botocore.model import (
+    ListShape,
+    NoShapeFoundError,
+    OperationModel,
+    Shape,
+    StringShape,
+    StructureShape,
+)
 from botocore.response import StreamingBody
+
+from moto.core.utils import get_service_model
 
 from moto.stepfunctions.parser.api import (
     HistoryEventExecutionDataDetails,
@@ -159,6 +170,11 @@ class StateTaskService(StateTask, abc.ABC):
         if isinstance(response_value, StreamingBody):
             body_str = to_str(response_value.read())
             return body_str
+        if isinstance(response_value, (datetime.datetime, datetime.date)):
+            # Service responses are JSON documents: render timestamps the way
+            # the service itself would, rather than leaking datetime objects
+            # into the state data.
+            return response_value.isoformat()
         return response_value
 
     def _from_boto_response(
@@ -205,21 +221,52 @@ class StateTaskService(StateTask, abc.ABC):
         api_action = service_action_name or self.resource.api_action
         return camel_to_snake_case(api_action)
 
+    def _get_boto_operation_model(
+        self,
+        boto_service_name: str | None = None,
+        service_action_name: str | None = None,
+    ) -> OperationModel | None:
+        boto_service_name = self._get_boto_service_name(boto_service_name)
+        service_action_name = self._get_boto_service_action(service_action_name)
+        try:
+            service_model = get_service_model(boto_service_name)
+            return service_model.operation_model(
+                snake_to_camel_case(service_action_name)
+            )
+        except (UnknownServiceError, NoShapeFoundError):
+            LOG.warning(
+                "Step Functions could not load the boto service model for integration '%s' with service '%s' and action '%s'.",
+                self.resource.resource_arn,
+                boto_service_name,
+                service_action_name,
+            )
+            return None
+
     def _normalise_parameters(
         self,
         parameters: dict,
         boto_service_name: str | None = None,
         service_action_name: str | None = None,
     ) -> None:
-        pass
+        operation_model = self._get_boto_operation_model(
+            boto_service_name=boto_service_name,
+            service_action_name=service_action_name,
+        )
+        if operation_model is not None and operation_model.input_shape is not None:
+            self._to_boto_request(parameters, operation_model.input_shape)
 
     def _normalise_response(
         self,
-        response: Any,
+        response: dict,
         boto_service_name: str | None = None,
         service_action_name: str | None = None,
     ) -> None:
-        pass
+        operation_model = self._get_boto_operation_model(
+            boto_service_name=boto_service_name,
+            service_action_name=service_action_name,
+        )
+        if operation_model is not None and operation_model.output_shape is not None:
+            self._from_boto_response(response, operation_model.output_shape)
 
     def _verify_size_quota(self, env: Environment, value: Any) -> None:
         is_within: bool = is_within_size_quota(value)
