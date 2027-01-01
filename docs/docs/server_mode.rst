@@ -54,6 +54,7 @@ By default, this server will start on port 5000, but this is configurable.
 
 .. code-block:: python
 
+    import boto3
     from moto.server import ThreadedMotoServer
     server = ThreadedMotoServer()
     server.start()

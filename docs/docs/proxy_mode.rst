@@ -99,6 +99,7 @@ To configure this manually:
 
 .. code-block:: python
 
+    import boto3
     from botocore.config import Config
 
     config = Config(proxies={"https": "http://localhost:5005"})
