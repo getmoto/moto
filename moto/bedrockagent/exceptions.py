@@ -8,11 +8,15 @@ class AgentsforBedrockClientError(JsonRESTError):
 
 
 class ResourceNotFoundException(AgentsforBedrockClientError):
+    code = 404
+
     def __init__(self, msg: str):
         super().__init__("ResourceNotFoundException", f"{msg}")
 
 
 class ConflictException(AgentsforBedrockClientError):
+    code = 409
+
     def __init__(self, msg: str):
         super().__init__("ConflictException", f"{msg}")
 
