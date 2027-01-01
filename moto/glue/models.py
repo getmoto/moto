@@ -656,6 +656,33 @@ class GlueBackend(BaseBackend, TaggableResourcesMixin):
             previous_run_id=previous_run_id,
         )
 
+    def batch_stop_job_run(
+        self, job_name: str, job_run_ids: list[str]
+    ) -> tuple[list[dict[str, str]], list[dict[str, Any]]]:
+        job = self.jobs.get(job_name)
+        # The job's getters advance manual transitions on every read.
+        runs = {run.job_run_id: run for run in job.job_runs} if job else {}
+        submissions = []
+        errors = []
+        for run_id in job_run_ids:
+            entry = {"JobName": job_name, "JobRunId": run_id}
+            run = runs.get(run_id)
+            if run is None:
+                detail = {
+                    "ErrorCode": "EntityNotFoundException",
+                    "ErrorMessage": "Job Run not found.",
+                }
+            elif run.stop():
+                submissions.append(entry)
+                continue
+            else:
+                detail = {
+                    "ErrorCode": "JobRunCannotBeStoppedException",
+                    "ErrorMessage": "Job Run cannot be stopped in current state.",
+                }
+            errors.append({**entry, "ErrorDetail": detail})
+        return submissions, errors
+
     def get_job_run(self, name: str, run_id: str) -> "FakeJobRun":
         job = self.get_job(name)
         return job.get_job_run(run_id)
@@ -2168,8 +2195,8 @@ class FakeJob:
         previous_run_id: str | None,
         arguments: dict[str, str] | None,
     ) -> str:
-        running_jobs = len(
-            [jr for jr in self.job_runs if jr.status in ["STARTING", "RUNNING"]]
+        running_jobs = sum(
+            jr.status in ("STARTING", "RUNNING", "STOPPING") for jr in self.job_runs
         )
         if running_jobs >= self.execution_property.get("MaxConcurrentRuns", 1):
             raise ConcurrentRunsExceededException(
@@ -2226,7 +2253,11 @@ class FakeJobRun(ManagedState):
         ManagedState.__init__(
             self,
             model_name="glue::job_run",
-            transitions=[("STARTING", "RUNNING"), ("RUNNING", "SUCCEEDED")],
+            transitions=[
+                ("STARTING", "RUNNING"),
+                ("RUNNING", "SUCCEEDED"),
+                ("STOPPING", "STOPPED"),
+            ],
         )
         self.job_name = job_name
         self.job_run_id = f"jr_{mock_random.get_random_hex(64)}"
@@ -2242,6 +2273,18 @@ class FakeJobRun(ManagedState):
         self.notification_property = notification_property
         self.security_configuration = security_configuration
         self.number_of_workers = number_of_workers
+
+    def stop(self) -> bool:
+        status = self.status
+        if status == "STOPPING":
+            return True
+        if status not in ("STARTING", "RUNNING"):
+            return False
+        self.status = "STOPPING"
+        # Start a fresh transition interval only on the first stop request.
+        self._tick = 0
+        self._time_progressed = datetime.now()
+        return True
 
     def get_name(self) -> str:
         return self.job_name

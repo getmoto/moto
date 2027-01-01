@@ -22,6 +22,8 @@ from pyparsing import (
     pyparsing_common,
 )
 
+from moto.core.utils import get_service_model
+
 try:
     # TODO import directly when depending on pyparsing>=3.1.0
     from pyparsing import DelimitedList
@@ -30,11 +32,14 @@ except ImportError:
     from pyparsing import delimited_list as DelimitedList  # type: ignore[assignment]
 
 from .exceptions import (
+    GlueClientError,
     InvalidFilterFieldNameException,
     InvalidFilterOperatorException,
     InvalidInputException,
     InvalidLogicalOperatorException,
     InvalidStateException,
+    InvalidStringException,
+    ValidationException,
 )
 
 
@@ -202,6 +207,53 @@ class CrawlFilter:
                     "ListCrawls",
                     f"Only EQ or NE operator is allowed for field : {self.field_name.value}",
                 )
+
+
+def validate_batch_stop_job_run(job_name: object, run_ids: object) -> None:
+    if job_name is None or job_name == "" or run_ids is None:
+        raise InvalidInputException("BatchStopJobRun", "")
+    if not isinstance(job_name, str):
+        raise InvalidStringException(job_name)
+    if not isinstance(run_ids, list):
+        raise GlueClientError("SerializationException", "Unexpected field type")
+    for run_id in run_ids:
+        if run_id is None:
+            raise InvalidInputException("BatchStopJobRun", "")
+        if not isinstance(run_id, str):
+            raise InvalidStringException(run_id)
+
+    # NameString and IdString share Glue's single-line character constraints.
+    pattern = get_service_model("glue").shape_for("NameString").metadata["pattern"]
+    # Python matches Unicode code points, not UTF-16 surrogate pairs.
+    valid = re.compile(
+        pattern.replace(r"\uD800\uDC00-\uDBFF\uDFFF", r"\U00010000-\U0010FFFF")
+    )
+    max_length = "have length less than or equal to 255"
+    match_pattern = f"satisfy regular expression pattern: {pattern}"
+    if len(job_name) > 255:
+        raise ValidationException("jobName", job_name, max_length)
+    if not valid.fullmatch(job_name):
+        raise ValidationException("jobName", job_name, match_pattern)
+
+    if not run_ids:
+        raise ValidationException(
+            "jobRunIds", "[]", "have length greater than or equal to 1"
+        )
+    if len(run_ids) > 25:
+        raise ValidationException(
+            "jobRunIds",
+            f"[{', '.join(run_ids)}]",
+            "have length less than or equal to 25",
+        )
+    if any(
+        not 1 <= len(run_id) <= 255 or not valid.fullmatch(run_id) for run_id in run_ids
+    ):
+        raise ValidationException(
+            "jobRunIds",
+            f"[{', '.join(run_ids)}]",
+            f"satisfy constraint: [Member must {max_length}, "
+            f"Member must have length greater than or equal to 1, Member must {match_pattern}]",
+        )
 
 
 def validate_crawl_filters(filters: list[dict[str, str]]) -> list[CrawlFilter]:

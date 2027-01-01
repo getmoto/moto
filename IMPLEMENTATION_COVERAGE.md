@@ -5831,7 +5831,7 @@
 - [X] batch_get_triggers
 - [ ] batch_get_workflows
 - [ ] batch_put_data_quality_statistic_annotation
-- [ ] batch_stop_job_run
+- [X] batch_stop_job_run
 - [X] batch_update_partition
 - [ ] cancel_data_quality_rule_recommendation_run
 - [ ] cancel_data_quality_ruleset_evaluation_run

@@ -91,12 +91,18 @@ Service: Glue
 **Model**: `glue::job_run`  :raw-html:`<br />`
 Available States:  :raw-html:`<br />`
 
-    "STARTING" --> "RUNNING" --> "SUCCEEDED"
+    "STARTING" --> "RUNNING" --> "SUCCEEDED"  :raw-html:`<br />`
+    "STOPPING" --> "STOPPED"
 
 Transition type: `immediate`  :raw-html:`<br />`
 Advancement:
 
-    Call `boto3.client("glue").get_job_run(..)`
+    Call `get_job_run(..)` to advance one run or `get_job_runs(..)` to advance all runs for a job.
+
+    To test `batch_stop_job_run(..)`, configure manual or time-based progression before starting the job.
+    With immediate progression, the run has already succeeded when Moto checks its state.
+    An accepted stop moves a starting or running job run to `STOPPING`. It counts toward
+    `MaxConcurrentRuns` until it reaches `STOPPED`.
 
 
 **Model**: `glue::crawl`  :raw-html:`<br />`

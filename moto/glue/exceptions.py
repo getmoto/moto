@@ -1,4 +1,4 @@
-from moto.core.exceptions import JsonRESTError
+from moto.core.exceptions import JsonRESTError, ServiceException
 
 
 class GlueClientError(JsonRESTError):
@@ -141,6 +141,29 @@ class CrawlerRunningException(GlueClientError):
 class CrawlerNotRunningException(GlueClientError):
     def __init__(self, msg: str):
         super().__init__("CrawlerNotRunningException", msg)
+
+
+class InvalidStringException(GlueClientError):
+    def __init__(self, value: object):
+        if isinstance(value, bool):
+            token = "TRUE" if value else "FALSE"
+        else:
+            token = {int: "NUMBER", float: "DECIMAL", list: "ARRAY", dict: "OBJECT"}[
+                type(value)
+            ]
+        super().__init__(
+            "SerializationException", f"{token}_VALUE cannot be converted to String"
+        )
+
+
+class ValidationException(ServiceException):
+    code = "ValidationException"
+
+    def __init__(self, field: str, value: str, constraint: str):
+        super().__init__(
+            f"1 validation error detected: Value '{value}' at '{field}' "
+            f"failed to satisfy constraint: Member must {constraint}",
+        )
 
 
 class ConcurrentRunsExceededException(GlueClientError):
