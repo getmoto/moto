@@ -1,3 +1,4 @@
+import hashlib
 import json
 from datetime import datetime, timezone
 from unittest import SkipTest
@@ -438,6 +439,40 @@ def test_put_manifest_list():
     image_manifest = json.loads(response["image"]["imageManifest"])
     assert "mediaType" in image_manifest
     assert "manifests" in image_manifest
+
+
+@mock_aws()
+@pytest.mark.parametrize(
+    "media_type",
+    [
+        "application/vnd.docker.distribution.manifest.list.v2+json",
+        "application/vnd.oci.image.index.v1+json",
+    ],
+)
+def test_manifest_list_digest_is_the_digest_of_the_manifest(media_type):
+    client = boto3.client("ecr", region_name=ECR_REGION)
+    client.create_repository(repositoryName="test_repository")
+
+    digests = set()
+    for _ in range(3):
+        manifest_list = _create_image_manifest_list()
+        for image_manifest in manifest_list["image_manifests"]:
+            client.put_image(
+                repositoryName="test_repository",
+                imageManifest=json.dumps(image_manifest),
+            )
+        manifest_list["manifest_list"]["mediaType"] = media_type
+        body = json.dumps(manifest_list["manifest_list"])
+        image = client.put_image(
+            repositoryName="test_repository",
+            imageManifest=body,
+            imageManifestMediaType=media_type,
+        )["image"]
+
+        expected = f"sha256:{hashlib.sha256(body.encode('utf-8')).hexdigest()}"
+        assert image["imageId"]["imageDigest"] == expected
+        digests.add(expected)
+    assert len(digests) == 3
 
 
 @mock_aws
