@@ -17,8 +17,12 @@ class BudgetsResponse(BaseResponse):
         account_id = self._get_param("AccountId")
         budget = self._get_param("Budget")
         notifications = self._get_param("NotificationsWithSubscribers", [])
+        tags = self._get_param("ResourceTags", [])
         self.backend.create_budget(
-            account_id=account_id, budget=budget, notifications=notifications
+            account_id=account_id,
+            budget=budget,
+            notifications=notifications,
+            tags=tags,
         )
         return json.dumps({})
 
@@ -70,3 +74,29 @@ class BudgetsResponse(BaseResponse):
             account_id=account_id, budget_name=budget_name
         )
         return json.dumps({"Notifications": notifications, "NextToken": None})
+
+    def describe_subscribers_for_notification(self) -> str:
+        account_id = self._get_param("AccountId")
+        budget_name = self._get_param("BudgetName")
+        notification = self._get_param("Notification")
+        subscribers = self.backend.describe_subscribers_for_notification(
+            account_id=account_id, budget_name=budget_name, notification=notification
+        )
+        return json.dumps({"Subscribers": subscribers, "NextToken": None})
+
+    def list_tags_for_resource(self) -> str:
+        resource_arn = self._get_param("ResourceARN")
+        tags = self.backend.list_tags_for_resource(resource_arn=resource_arn)
+        return json.dumps({"ResourceTags": tags})
+
+    def tag_resource(self) -> str:
+        resource_arn = self._get_param("ResourceARN")
+        tags = self._get_param("ResourceTags")
+        self.backend.tag_resource(resource_arn=resource_arn, tags=tags)
+        return json.dumps({})
+
+    def untag_resource(self) -> str:
+        resource_arn = self._get_param("ResourceARN")
+        tag_keys = self._get_param("ResourceTagKeys")
+        self.backend.untag_resource(resource_arn=resource_arn, tag_keys=tag_keys)
+        return json.dumps({})
