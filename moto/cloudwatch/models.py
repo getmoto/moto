@@ -603,8 +603,32 @@ class CloudWatchBackend(BaseBackend, TaggableResourcesMixin):
 
         return alarm
 
-    def describe_alarms(self) -> Iterable[Alarm]:
-        return self.alarms.values()
+    def describe_alarms(
+        self,
+        action_prefix: str | None = None,
+        alarm_name_prefix: str | None = None,
+        alarm_names: list[str] | None = None,
+        state_value: str | None = None,
+    ) -> list[Alarm]:
+        alarms: Iterable[Alarm] = self.alarms.values()
+        if action_prefix:
+            alarms = [
+                alarm
+                for alarm in alarms
+                if CloudWatchBackend._list_element_starts_with(
+                    alarm.alarm_actions, action_prefix
+                )
+            ]
+        if alarm_name_prefix:
+            alarms = [
+                alarm for alarm in alarms if alarm.name.startswith(alarm_name_prefix)
+            ]
+        if alarm_names:
+            alarm_names_set = set(alarm_names)
+            alarms = [alarm for alarm in alarms if alarm.name in alarm_names_set]
+        if state_value:
+            alarms = [alarm for alarm in alarms if alarm.state_value == state_value]
+        return list(alarms)
 
     @staticmethod
     def _list_element_starts_with(items: list[str], needle: str) -> bool:
