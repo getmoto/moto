@@ -3,7 +3,7 @@ aws_managed_policies_data = """
 {
  "AIDevOpsAgentAccessPolicy":{
   "CreateDate":"2026-03-26T03:42:09+00:00",
-  "DefaultVersionId":"v17",
+  "DefaultVersionId":"v19",
   "Document":{
    "Statement":[
     {
@@ -280,6 +280,7 @@ aws_managed_policies_data = """
       "connect:GetMetricDataV2",
       "connect:GetTaskTemplate",
       "connect:List*",
+      "controltower:ListLandingZones",
       "cur:Describe*",
       "cur:Get*",
       "databrew:Describe*",
@@ -674,14 +675,19 @@ aws_managed_policies_data = """
       "network-firewall:Describe*",
       "network-firewall:List*",
       "networkflowmonitor:GetMonitor",
+      "networkflowmonitor:GetMonitorScopeSuggestions",
+      "networkflowmonitor:GetPerformanceMonitor",
       "networkflowmonitor:GetQueryResultsMonitorTopContributors",
+      "networkflowmonitor:GetQueryResultsPerformanceMonitor",
       "networkflowmonitor:GetQueryResultsWorkloadInsightsTopContributors",
       "networkflowmonitor:GetQueryResultsWorkloadInsightsTopContributorsData",
       "networkflowmonitor:GetQueryStatusMonitorTopContributors",
+      "networkflowmonitor:GetQueryStatusPerformanceMonitor",
       "networkflowmonitor:GetQueryStatusWorkloadInsightsTopContributors",
       "networkflowmonitor:GetQueryStatusWorkloadInsightsTopContributorsData",
       "networkflowmonitor:GetScope",
       "networkflowmonitor:ListMonitors",
+      "networkflowmonitor:ListPerformanceMonitors",
       "networkflowmonitor:ListScopes",
       "networkflowmonitor:ListTagsForResource",
       "networkmanager:Describe*",
@@ -1077,7 +1083,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-30T20:27:07+00:00"
+  "UpdateDate":"2026-12-17T18:07:48+00:00"
  },
  "AIDevOpsAgentActionsPolicy":{
   "CreateDate":"2026-06-23T22:27:27+00:00",
@@ -1312,7 +1318,7 @@ aws_managed_policies_data = """
  },
  "AIDevOpsChannelAccessPolicy":{
   "CreateDate":"2026-08-26T21:07:07+00:00",
-  "DefaultVersionId":"v2",
+  "DefaultVersionId":"v3",
   "Document":{
    "Statement":[
     {
@@ -1357,7 +1363,8 @@ aws_managed_policies_data = """
       "aidevops:ListExecutions",
       "aidevops:ListJournalRecords",
       "aidevops:GetAssociation",
-      "aidevops:ListAssociations"
+      "aidevops:ListAssociations",
+      "aidevops:GetAgentSpace"
      ],
      "Condition":{
       "StringEquals":{
@@ -1370,13 +1377,31 @@ aws_managed_policies_data = """
       "arn:aws:aidevops:*:*:agentspace/${aws:PrincipalTag/AgentSpaceId}/*"
      ],
      "Sid":"AllowAgentSpaceActions"
+    },
+    {
+     "Action":[
+      "support:CreateCase",
+      "support:DescribeCases",
+      "support:DescribeSupportedLanguages"
+     ],
+     "Condition":{
+      "Null":{
+       "aws:PrincipalTag/AgentSpaceId":"false"
+      },
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"AllowSupportCaseActions"
     }
    ],
    "Version":"2012-10-17"
   },
   "Path":"/service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-10-26T22:17:07+00:00"
+  "UpdateDate":"2026-12-15T21:17:07+00:00"
  },
  "AIDevOpsConstellationAccessPolicy":{
   "CreateDate":"2026-08-05T16:27:17+00:00",
@@ -1425,11 +1450,12 @@ aws_managed_policies_data = """
  },
  "AIDevOpsOperatorAppAccessPolicy":{
   "CreateDate":"2026-03-26T03:42:13+00:00",
-  "DefaultVersionId":"v13",
+  "DefaultVersionId":"v15",
   "Document":{
    "Statement":[
     {
      "Action":[
+      "aidevops:CompleteUserAssociation",
       "aidevops:CreateAccessToken",
       "aidevops:CreateAsset",
       "aidevops:CreateAssetFile",
@@ -1441,6 +1467,7 @@ aws_managed_policies_data = """
       "aidevops:DeleteAssetFile",
       "aidevops:DeleteKnowledgeItem",
       "aidevops:DeleteTrigger",
+      "aidevops:DeleteUserAssociation",
       "aidevops:DescribeServices",
       "aidevops:DescribeSupportLevel",
       "aidevops:DiscoverTopology",
@@ -1458,7 +1485,9 @@ aws_managed_policies_data = """
       "aidevops:GetPlan",
       "aidevops:GetRecommendation",
       "aidevops:GetTrigger",
+      "aidevops:GetUserAssociation",
       "aidevops:InitiateChatForCase",
+      "aidevops:InitiateUserAssociation",
       "aidevops:ListAccessTokens",
       "aidevops:ListAgentSpaceMetrics",
       "aidevops:ListAssetChanges",
@@ -1477,6 +1506,7 @@ aws_managed_policies_data = """
       "aidevops:ListPendingMessages",
       "aidevops:ListRecommendations",
       "aidevops:ListTriggers",
+      "aidevops:ListUserAssociations",
       "aidevops:ListWebhooks",
       "aidevops:RevokeAccessToken",
       "aidevops:RotateAccessToken",
@@ -1491,7 +1521,8 @@ aws_managed_policies_data = """
       "aidevops:UpdateGoal",
       "aidevops:UpdateKnowledgeItem",
       "aidevops:UpdateRecommendation",
-      "aidevops:UpdateTrigger"
+      "aidevops:UpdateTrigger",
+      "aidevops:UpdateUserAssociation"
      ],
      "Condition":{
       "StringEquals":{
@@ -1527,7 +1558,10 @@ aws_managed_policies_data = """
       "support:DescribeCases",
       "support:DescribeServices",
       "support:InitiateChatForCase",
-      "support:DescribeSupportLevel"
+      "support:DescribeSupportLevel",
+      "support:CreateCase",
+      "support:AddCommunicationToCase",
+      "support:DescribeSupportedLanguages"
      ],
      "Condition":{
       "StringEquals":{
@@ -1570,7 +1604,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-11T18:07:08+00:00"
+  "UpdateDate":"2026-12-19T20:15:22+00:00"
  },
  "AIDevOpsOrganizationsAccessPolicy":{
   "CreateDate":"2026-11-06T22:07:08+00:00",
@@ -4590,7 +4624,7 @@ aws_managed_policies_data = """
  },
  "AWSAccountSettingsManagementRole":{
   "CreateDate":"2025-12-11T17:49:09+00:00",
-  "DefaultVersionId":"v12",
+  "DefaultVersionId":"v13",
   "Document":{
    "Statement":[
     {
@@ -4600,7 +4634,8 @@ aws_managed_policies_data = """
       "account:GetAccountInformation",
       "account:CloseAccount",
       "account:SendPhoneNumberVerification",
-      "account:VerifyPhoneNumber"
+      "account:VerifyPhoneNumber",
+      "account:ReopenAccount"
      ],
      "Effect":"Allow",
      "Resource":"*"
@@ -4723,7 +4758,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-10-29T17:37:08+00:00"
+  "UpdateDate":"2026-12-08T21:27:07+00:00"
  },
  "AWSAccountUsageReportAccess":{
   "CreateDate":"2015-02-06T18:41:19+00:00",
@@ -6741,7 +6776,7 @@ aws_managed_policies_data = """
  },
  "AWSApplicationMigrationFSxProxyPolicy":{
   "CreateDate":"2026-05-31T13:12:14+00:00",
-  "DefaultVersionId":"v3",
+  "DefaultVersionId":"v4",
   "Document":{
    "Statement":[
     {
@@ -6759,7 +6794,8 @@ aws_managed_policies_data = """
      "Action":[
       "fsx:DescribeVolumes",
       "fsx:DescribeStorageVirtualMachines",
-      "fsx:DescribeSnapshots"
+      "fsx:DescribeSnapshots",
+      "fsx:DescribeFileSystems"
      ],
      "Effect":"Allow",
      "Resource":"*",
@@ -6870,7 +6906,7 @@ aws_managed_policies_data = """
   },
   "Path":"/service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-10-25T09:47:07+00:00"
+  "UpdateDate":"2026-12-09T08:37:07+00:00"
  },
  "AWSApplicationMigrationFSxProxyVPCPolicy":{
   "CreateDate":"2026-05-31T13:27:13+00:00",
@@ -7063,7 +7099,7 @@ aws_managed_policies_data = """
  },
  "AWSApplicationMigrationFullAccess":{
   "CreateDate":"2021-04-07T06:56:05+00:00",
-  "DefaultVersionId":"v15",
+  "DefaultVersionId":"v16",
   "Document":{
    "Statement":[
     {
@@ -7361,6 +7397,21 @@ aws_managed_policies_data = """
      "Sid":"FSxDescribeOperations"
     },
     {
+     "Action":[
+      "fsx:DescribeFileSystems"
+     ],
+     "Condition":{
+      "ForAnyValue:StringEquals":{
+       "aws:CalledVia":[
+        "mgn.amazonaws.com"
+       ]
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"FSxDescribeFileSystemsViaMgn"
+    },
+    {
      "Action":"fsx:CreateVolume",
      "Condition":{
       "ForAnyValue:StringEquals":{
@@ -7374,10 +7425,41 @@ aws_managed_policies_data = """
      },
      "Effect":"Allow",
      "Resource":[
-      "arn:aws:fsx:*:*:volume/*/*",
-      "arn:aws:fsx:*:*:storage-virtual-machine/*/*"
+      "arn:aws:fsx:*:*:volume/*/*"
      ],
      "Sid":"FSxCreateVolume"
+    },
+    {
+     "Action":"fsx:CreateVolume",
+     "Condition":{
+      "ForAnyValue:StringEquals":{
+       "aws:CalledVia":[
+        "mgn.amazonaws.com"
+       ]
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:fsx:*:*:storage-virtual-machine/*/*",
+     "Sid":"FSxCreateVolumeSVM"
+    },
+    {
+     "Action":"fsx:CreateVolume",
+     "Condition":{
+      "ForAnyValue:StringEquals":{
+       "aws:CalledVia":[
+        "mgn.amazonaws.com"
+       ]
+      },
+      "Null":{
+       "aws:ResourceTag/AWSApplicationMigrationServiceManaged":"false"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:fsx:*:*:volume/*/*",
+      "arn:aws:fsx:*:*:snapshot/*/*"
+     ],
+     "Sid":"FSxCreateVolumeCloneSource"
     },
     {
      "Action":[
@@ -7461,7 +7543,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-09T08:37:08+00:00"
+  "UpdateDate":"2026-12-08T11:57:07+00:00"
  },
  "AWSApplicationMigrationMGHAccess":{
   "CreateDate":"2021-04-07T07:10:01+00:00",
@@ -14766,7 +14848,7 @@ aws_managed_policies_data = """
  },
  "AWSBillingReadOnlyAccess":{
   "CreateDate":"2020-08-27T20:08:51+00:00",
-  "DefaultVersionId":"v30",
+  "DefaultVersionId":"v31",
   "Document":{
    "Statement":[
     {
@@ -14815,6 +14897,7 @@ aws_managed_policies_data = """
       "invoicing:GetInvoicePDF",
       "invoicing:GetInvoiceUnit",
       "invoicing:GetInvoiceCorrection",
+      "invoicing:GetEinvoiceDocument",
       "invoicing:ListInvoiceSummaries",
       "invoicing:ListInvoiceUnits",
       "invoicing:GetProcurementPortalPreference",
@@ -14878,7 +14961,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-20T21:37:08+00:00"
+  "UpdateDate":"2026-12-09T01:17:07+00:00"
  },
  "AWSBillingServiceRolePolicy":{
   "CreateDate":"2025-09-11T16:19:07+00:00",
@@ -19939,7 +20022,7 @@ aws_managed_policies_data = """
  },
  "AWSCompromisedKeyQuarantine":{
   "CreateDate":"2020-08-11T18:04:13+00:00",
-  "DefaultVersionId":"v1",
+  "DefaultVersionId":"v2",
   "Document":{
    "Statement":[
     {
@@ -19971,7 +20054,23 @@ aws_managed_policies_data = """
       "lightsail:Delete*",
       "lightsail:Update*",
       "lightsail:GetInstanceAccessDetails",
-      "lightsail:DownloadDefaultKeyPair"
+      "lightsail:DownloadDefaultKeyPair",
+      "payments:*",
+      "invoicing:*",
+      "tax:GetTaxRegistration",
+      "tax:ListTaxRegistrations",
+      "tax:GetTaxRegistrationDocument",
+      "tax:ListSupplementalTaxRegistrations",
+      "tax:GetTaxInheritance",
+      "tax:GetExemptions",
+      "tax:PutTaxRegistration",
+      "tax:BatchPutTaxRegistration",
+      "tax:DeleteTaxRegistration",
+      "tax:BatchDeleteTaxRegistration",
+      "tax:PutSupplementalTaxRegistration",
+      "tax:DeleteSupplementalTaxRegistration",
+      "tax:PutTaxInheritance",
+      "tax:UpdateExemptions"
      ],
      "Effect":"Deny",
      "Resource":[
@@ -19983,11 +20082,11 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2020-08-11T18:04:13+00:00"
+  "UpdateDate":"2026-12-23T03:01:31+00:00"
  },
  "AWSCompromisedKeyQuarantineV2":{
   "CreateDate":"2021-04-21T22:30:59+00:00",
-  "DefaultVersionId":"v5",
+  "DefaultVersionId":"v6",
   "Document":{
    "Statement":[
     {
@@ -20019,6 +20118,7 @@ aws_managed_policies_data = """
       "iam:UpdateAssumeRolePolicy",
       "iam:UpdateLoginProfile",
       "iam:UpdateUser",
+      "invoicing:*",
       "lambda:AddLayerVersionPermission",
       "lambda:AddPermission",
       "lambda:CreateFunction",
@@ -20037,6 +20137,7 @@ aws_managed_policies_data = """
       "organizations:CreateAccount",
       "organizations:CreateOrganization",
       "organizations:InviteAccountToOrganization",
+      "payments:*",
       "s3:DeleteBucket",
       "s3:DeleteObject",
       "s3:DeleteObjectVersion",
@@ -20080,7 +20181,21 @@ aws_managed_policies_data = """
       "iam:ListUsers",
       "lambda:GetEventSourceMapping",
       "sns:GetSMSAttributes",
-      "mediapackagev2:CreateChannel"
+      "mediapackagev2:CreateChannel",
+      "tax:GetTaxRegistration",
+      "tax:ListTaxRegistrations",
+      "tax:GetTaxRegistrationDocument",
+      "tax:ListSupplementalTaxRegistrations",
+      "tax:GetTaxInheritance",
+      "tax:GetExemptions",
+      "tax:PutTaxRegistration",
+      "tax:BatchPutTaxRegistration",
+      "tax:DeleteTaxRegistration",
+      "tax:BatchDeleteTaxRegistration",
+      "tax:PutSupplementalTaxRegistration",
+      "tax:DeleteSupplementalTaxRegistration",
+      "tax:PutTaxInheritance",
+      "tax:UpdateExemptions"
      ],
      "Effect":"Deny",
      "Resource":[
@@ -20092,11 +20207,11 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2024-10-02T16:41:39+00:00"
+  "UpdateDate":"2026-12-23T03:03:02+00:00"
  },
  "AWSCompromisedKeyQuarantineV3":{
   "CreateDate":"2024-08-21T17:36:49+00:00",
-  "DefaultVersionId":"v4",
+  "DefaultVersionId":"v5",
   "Document":{
    "Statement":[
     {
@@ -20213,7 +20328,23 @@ aws_managed_policies_data = """
       "kms:RetireGrant",
       "kms:RevokeGrant",
       "kms:ScheduleKeyDeletion",
-      "kms:DeleteImportedKeyMaterial"
+      "kms:DeleteImportedKeyMaterial",
+      "payments:*",
+      "invoicing:*",
+      "tax:GetTaxRegistration",
+      "tax:ListTaxRegistrations",
+      "tax:GetTaxRegistrationDocument",
+      "tax:ListSupplementalTaxRegistrations",
+      "tax:GetTaxInheritance",
+      "tax:GetExemptions",
+      "tax:PutTaxRegistration",
+      "tax:BatchPutTaxRegistration",
+      "tax:DeleteTaxRegistration",
+      "tax:BatchDeleteTaxRegistration",
+      "tax:PutSupplementalTaxRegistration",
+      "tax:DeleteSupplementalTaxRegistration",
+      "tax:PutTaxInheritance",
+      "tax:UpdateExemptions"
      ],
      "Effect":"Deny",
      "Resource":[
@@ -20237,11 +20368,11 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-09T21:37:07+00:00"
+  "UpdateDate":"2026-12-23T03:03:02+00:00"
  },
  "AWSCompromisedKeyQuarantineV4":{
   "CreateDate":"2026-11-06T00:37:07+00:00",
-  "DefaultVersionId":"v2",
+  "DefaultVersionId":"v4",
   "Document":{
    "Statement":[
     {
@@ -20459,7 +20590,39 @@ aws_managed_policies_data = """
       "lambda:CreateWebFunction",
       "lambda:CreateWebFunctionRevision",
       "lambda:CreateWebFunctionEndpoint",
-      "lambda:UpdateWebFunctionEndpoint"
+      "lambda:UpdateWebFunctionEndpoint",
+      "aws-marketplace:AcceptAgreementPaymentRequest",
+      "aws-marketplace:UpdatePurchaseOrders",
+      "aws-marketplace:CancelAgreement",
+      "aws-marketplace:Unsubscribe",
+      "aws-marketplace:AcceptAgreementCancellationRequest",
+      "aws-marketplace:RejectAgreementPaymentRequest",
+      "aws-marketplace:RejectAgreementCancellationRequest",
+      "aws-external-anthropic:CreateInference",
+      "aws-external-anthropic:CreateBatchInference",
+      "aws-external-anthropic:CallWithBearerToken",
+      "aws-external-anthropic:AssumeConsole",
+      "bedrock-agentcore:InvokeHarness",
+      "bedrock:InvokeAgent",
+      "bedrock:InvokeFlow",
+      "bedrock:StartFlowExecution",
+      "bedrock:RetrieveAndGenerate",
+      "payments:*",
+      "invoicing:*",
+      "tax:GetTaxRegistration",
+      "tax:ListTaxRegistrations",
+      "tax:GetTaxRegistrationDocument",
+      "tax:ListSupplementalTaxRegistrations",
+      "tax:GetTaxInheritance",
+      "tax:GetExemptions",
+      "tax:PutTaxRegistration",
+      "tax:BatchPutTaxRegistration",
+      "tax:DeleteTaxRegistration",
+      "tax:BatchDeleteTaxRegistration",
+      "tax:PutSupplementalTaxRegistration",
+      "tax:DeleteSupplementalTaxRegistration",
+      "tax:PutTaxInheritance",
+      "tax:UpdateExemptions"
      ],
      "Effect":"Deny",
      "Resource":[
@@ -20483,7 +20646,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-09T22:27:07+00:00"
+  "UpdateDate":"2026-12-23T03:03:13+00:00"
  },
  "AWSConfigMultiAccountSetupPolicy":{
   "CreateDate":"2019-06-17T18:03:16+00:00",
@@ -20652,7 +20815,7 @@ aws_managed_policies_data = """
  },
  "AWSConfigServiceRolePolicy":{
   "CreateDate":"2018-05-30T23:31:46+00:00",
-  "DefaultVersionId":"v99",
+  "DefaultVersionId":"v100",
   "Document":{
    "Statement":[
     {
@@ -23997,6 +24160,61 @@ aws_managed_policies_data = """
     },
     {
      "Action":[
+      "acm:searchCertificates",
+      "aco-automation:ListAutomationRules",
+      "aco-automation:ListTagsForResource",
+      "apigateway:GetProductPage",
+      "apigateway:GetProductRestEndpointPage",
+      "application-autoscaling:ListTagsForResource",
+      "bcm-pricing-calculator:GetBillScenario",
+      "bcm-pricing-calculator:ListBillScenarios",
+      "bcm-pricing-calculator:ListTagsForResource",
+      "bedrock-mantle:GetProject",
+      "bedrock-mantle:ListProjects",
+      "bedrock-mantle:ListTagsForResource",
+      "cleanrooms:PassMembership",
+      "cloudwatch:GetAlert",
+      "cloudwatch:GetMetricDataQueryDefinition",
+      "cloudwatch:ListAlerts",
+      "cloudwatch:ListMetricDataQueryDefinitions",
+      "codebuild:BatchGetProjects",
+      "connect-campaigns:ListTagsForResource",
+      "devicefarm:GetUpload",
+      "devicefarm:ListUploads",
+      "directconnect:DescribeTags",
+      "directconnect:GetResiliencyGroup",
+      "directconnect:ListResiliencyGroupAssociations",
+      "directconnect:ListResiliencyGroups",
+      "dlm:ListTagsForResource",
+      "ec2:GetClientVpnEndpointAuthorizationPolicy",
+      "guardduty:GetCustomDetectionRuleAssociation",
+      "guardduty:ListCustomDetectionRuleAssociations",
+      "iam:GetLoginProfile",
+      "iam:ListPoliciesGrantingServiceAccess",
+      "iam:ListPolicyTags",
+      "iot:ListIndices",
+      "iotsitewise:DescribeAssetModelCompositeModel",
+      "iotsitewise:DescribeAssetModelInterfaceRelationship",
+      "iotsitewise:DescribeGatewayCapabilityConfiguration",
+      "iottwinmaker:ListComponents",
+      "iottwinmaker:ListProperties",
+      "kinesis:DescribeChannel",
+      "kinesis:ListChannels",
+      "kinesisvideo:DescribeStreamStorageConfiguration",
+      "lex:DescribeBotReplica",
+      "lex:ListBotReplicas",
+      "lex:ListCustomVocabularyItems",
+      "lex:ListIntents",
+      "lex:ListSlots",
+      "lex:ListSlotTypes",
+      "mediaconnect:GetDestinationEndpoint",
+      "mediaconnect:GetRouterOutput",
+      "mediaconnect:GetSourceEndpoint",
+      "mediaconnect:ListDestinationEndpoints",
+      "mediaconnect:ListSourceEndpoints",
+      "mq:DescribeSharedResources",
+      "network-firewall:DescribeContainerAssociation",
+      "network-firewall:ListContainerAssociations",
       "networkflowmonitor:ListTagsForResource",
       "networkmanager:GetTransitGatewayRouteTableAttachment",
       "networkmanager:GetVpcAttachment",
@@ -24012,6 +24230,7 @@ aws_managed_policies_data = """
       "observabilityadmin:GetCentralizationRuleForOrganization",
       "observabilityadmin:GetDatasetIntegration",
       "observabilityadmin:GetS3TableIntegration",
+      "observabilityadmin:GetTelemetryEnrichmentStatus",
       "observabilityadmin:GetTelemetryEvaluationStatus",
       "observabilityadmin:GetTelemetryEvaluationStatusForOrganization",
       "observabilityadmin:GetTelemetryPipeline",
@@ -24046,7 +24265,9 @@ aws_managed_policies_data = """
       "panorama:ListDevices",
       "panorama:ListTagsForResource",
       "partnercentral:GetBenefitApplication",
+      "partnercentral:GetOpportunity",
       "partnercentral:GetPartner",
+      "partnercentral:GetResourceSnapshotJob",
       "partnercentral:ListBenefitApplications",
       "partnercentral:ListEngagementInvitations",
       "partnercentral:ListEngagements",
@@ -24081,6 +24302,7 @@ aws_managed_policies_data = """
       "pi:ListTagsForResource",
       "polly:GetLexicon",
       "polly:ListLexicons",
+      "polly:ListTagsForResource",
       "profile:GetCalculatedAttributeDefinition",
       "profile:GetDomainLayout",
       "profile:GetDomainObjectType",
@@ -24122,6 +24344,7 @@ aws_managed_policies_data = """
       "rds:DescribeDBClusterEndpoints",
       "rds:DescribeDBInstanceAutomatedBackups",
       "rds:DescribeReservedDBInstances",
+      "rds:DescribeSchemas",
       "redshift-serverless:GetEndpointAccess",
       "redshift-serverless:GetRecoveryPoint",
       "redshift-serverless:GetSnapshot",
@@ -24143,6 +24366,7 @@ aws_managed_policies_data = """
       "resiliencehub:GetSystem",
       "resiliencehub:GetUserJourney",
       "resiliencehub:ListAppAssessments",
+      "resiliencehub:ListAppVersions",
       "resiliencehub:ListAssertions",
       "resiliencehub:ListInputSources",
       "resiliencehub:ListPolicies",
@@ -24155,6 +24379,7 @@ aws_managed_policies_data = """
       "resource-groups:ListTagSyncTasks",
       "rolesanywhere:GetSubject",
       "rolesanywhere:ListSubjects",
+      "route53-recovery-readiness:ListTagsForResources",
       "route53:GetQueryLoggingConfig",
       "route53:GetReusableDelegationSet",
       "route53:GetTrafficPolicyInstance",
@@ -24168,14 +24393,23 @@ aws_managed_policies_data = """
       "route53globalresolver:GetAccessSource",
       "route53globalresolver:GetAccessToken",
       "route53globalresolver:GetDNSView",
+      "route53globalresolver:GetFirewallDomainList",
+      "route53globalresolver:GetGlobalResolver",
       "route53globalresolver:ListAccessSources",
       "route53globalresolver:ListAccessTokens",
       "route53globalresolver:ListDNSViews",
+      "route53globalresolver:ListFirewallDomainLists",
+      "route53globalresolver:ListGlobalResolvers",
+      "route53globalresolver:ListTagsForResource",
       "route53resolver:GetFirewallConfig",
       "route53resolver:GetResolverConfig",
       "route53resolver:ListFirewallConfigs",
       "route53resolver:ListResolverConfigs",
+      "rum:BatchGetRumMetricDefinitions",
+      "rum:GetResourcePolicy",
+      "rum:ListRumMetricsDestinations",
       "s3:DescribeJob",
+      "s3:GetAccessPointConfigurationForObjectLambda",
       "s3:GetAnalyticsConfiguration",
       "s3:GetIntelligentTieringConfiguration",
       "s3:GetInventoryConfiguration",
@@ -24208,6 +24442,7 @@ aws_managed_policies_data = """
       "sagemaker:ListJobs",
       "savingsplans:DescribeSavingsPlans",
       "savingsplans:ListTagsForResource",
+      "schemas:ListSchemaVersions",
       "scn:GetDataIntegrationFlow",
       "scn:GetDataLakeDataset",
       "scn:GetDataLakeNamespace",
@@ -24217,8 +24452,11 @@ aws_managed_policies_data = """
       "scn:ListDataLakeNamespaces",
       "scn:ListInstances",
       "scn:ListTagsForResource",
+      "security-ir:GetCase",
+      "security-ir:GetMembership",
       "security-ir:ListCases",
       "security-ir:ListMemberships",
+      "security-ir:ListTagsForResource",
       "securityagent:BatchGetAgentSpaces",
       "securityagent:BatchGetSecurityRequirements",
       "securityagent:DescribePrivateConnection",
@@ -24247,9 +24485,11 @@ aws_managed_policies_data = """
       "serverlessrepo:ListApplications",
       "servicecatalog:DescribeConstraint",
       "servicecatalog:DescribePortfolio",
+      "servicecatalog:DescribeProduct",
       "servicecatalog:DescribeProductAsAdmin",
       "servicecatalog:describeProvisionedProduct",
       "servicecatalog:DescribeProvisioningArtifact",
+      "servicecatalog:DescribeRecord",
       "servicecatalog:ListAcceptedPortfolioShares",
       "servicecatalog:ListConstraintsForPortfolio",
       "servicecatalog:ListPortfolios",
@@ -24258,7 +24498,9 @@ aws_managed_policies_data = """
       "servicecatalog:ListProvisioningArtifacts",
       "servicecatalog:ListResourcesForTagOption",
       "servicecatalog:ListTagsForResource",
+      "servicecatalog:ScanProvisionedProducts",
       "servicecatalog:SearchProductsAsAdmin",
+      "servicediscovery:GetServiceAttributes",
       "servicequotas:GetAWSDefaultServiceQuota",
       "servicequotas:GetServiceQuota",
       "servicequotas:ListServiceQuotas",
@@ -24352,6 +24594,7 @@ aws_managed_policies_data = """
       "timestream-influxdb:ListDbBackups",
       "timestream-influxdb:ListDbParameterGroups",
       "timestream:DescribeScheduledQuery",
+      "timestream:ListScheduledQueries",
       "transcribe:DescribeLanguageModel",
       "transcribe:GetCallAnalyticsCategory",
       "transcribe:GetMedicalScribeJob",
@@ -24373,6 +24616,7 @@ aws_managed_policies_data = """
       "translate:ListParallelData",
       "translate:ListTagsForResource",
       "translate:ListTerminologies",
+      "uxc:GetAccountCustomizations",
       "verifiedpermissions:GetPolicy",
       "verifiedpermissions:ListPolicies",
       "vpc-lattice:GetAuthPolicy",
@@ -24417,6 +24661,7 @@ aws_managed_policies_data = """
       "wisdom:ListAssistantAssociations",
       "wisdom:ListContentAssociations",
       "wisdom:ListContents",
+      "wisdom:ListKnowledgeBases",
       "wisdom:ListMessageTemplates",
       "wisdom:ListMessageTemplateVersions",
       "wisdom:ListQuickResponses",
@@ -24498,7 +24743,7 @@ aws_managed_policies_data = """
   },
   "Path":"/aws-service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-20T19:27:07+00:00"
+  "UpdateDate":"2026-12-10T20:17:06+00:00"
  },
  "AWSConfigThirdPartyServiceRolePolicy":{
   "CreateDate":"2026-06-22T17:57:23+00:00",
@@ -25366,6 +25611,92 @@ aws_managed_policies_data = """
   "Path":"/aws-service-role/",
   "PermissionsBoundaryUsageCount":0,
   "UpdateDate":"2026-11-25T21:27:08+00:00"
+ },
+ "AWSContinuumIntegrationsServiceRolePolicy":{
+  "CreateDate":"2026-12-22T18:53:22+00:00",
+  "DefaultVersionId":"v1",
+  "Document":{
+   "Statement":[
+    {
+     "Action":"vpc-lattice:CreateResourceGateway",
+     "Condition":{
+      "ForAllValues:StringEquals":{
+       "aws:TagKeys":[
+        "AWSContinuumManaged"
+       ]
+      },
+      "StringEquals":{
+       "aws:RequestTag/AWSContinuumManaged":"true",
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:vpc-lattice:*:*:resourcegateway/*",
+     "Sid":"CreateTaggedResourceGateways"
+    },
+    {
+     "Action":"vpc-lattice:TagResource",
+     "Condition":{
+      "ForAllValues:StringEquals":{
+       "aws:TagKeys":[
+        "AWSContinuumManaged"
+       ]
+      },
+      "StringEquals":{
+       "aws:RequestTag/AWSContinuumManaged":"true",
+       "aws:ResourceAccount":"${aws:PrincipalAccount}",
+       "aws:ResourceTag/AWSContinuumManaged":"true"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:vpc-lattice:*:*:resourcegateway/*",
+     "Sid":"TagResourceGatewaysOnCreate"
+    },
+    {
+     "Action":[
+      "vpc-lattice:GetResourceGateway",
+      "vpc-lattice:DeleteResourceGateway"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}",
+       "aws:ResourceTag/AWSContinuumManaged":"true"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:vpc-lattice:*:*:resourcegateway/*",
+     "Sid":"ManageTaggedResourceGateways"
+    },
+    {
+     "Action":[
+      "ec2:DescribeVpcs",
+      "ec2:DescribeSubnets",
+      "ec2:DescribeSecurityGroups"
+     ],
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"DescribeNetworking"
+    },
+    {
+     "Action":"iam:CreateServiceLinkedRole",
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      },
+      "StringLike":{
+       "iam:AWSServiceName":"vpc-lattice.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:iam::*:role/aws-service-role/vpc-lattice.amazonaws.com/AWSServiceRoleForVpcLattice",
+     "Sid":"CreateVpcLatticeServiceLinkedRole"
+    }
+   ],
+   "Version":"2012-10-17"
+  },
+  "Path":"/aws-service-role/",
+  "PermissionsBoundaryUsageCount":0,
+  "UpdateDate":"2026-12-22T18:53:22+00:00"
  },
  "AWSControlTowerAccountServiceRolePolicy":{
   "CreateDate":"2023-06-05T22:04:50+00:00",
@@ -29751,6 +30082,55 @@ aws_managed_policies_data = """
   "PermissionsBoundaryUsageCount":0,
   "UpdateDate":"2020-05-04T20:10:31+00:00"
  },
+ "AWSEC2OrganizationsServiceRolePolicy":{
+  "CreateDate":"2026-12-08T20:07:08+00:00",
+  "DefaultVersionId":"v1",
+  "Document":{
+   "Statement":[
+    {
+     "Action":[
+      "organizations:DescribeAccount",
+      "organizations:DescribeOrganization",
+      "organizations:DescribeOrganizationalUnit",
+      "organizations:ListAccounts",
+      "organizations:ListChildren",
+      "organizations:ListRoots"
+     ],
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"OrganizationsReadAccess"
+    },
+    {
+     "Action":[
+      "organizations:ListDelegatedAdministrators"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "organizations:ServicePrincipal":"organizations.ec2.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"DelegatedAdminReadAccess"
+    },
+    {
+     "Action":[
+      "account:GetRegionOptStatus"
+     ],
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:account::*:account",
+      "arn:aws:account::*:account/o-*/*"
+     ],
+     "Sid":"RegionOptInReadAccess"
+    }
+   ],
+   "Version":"2012-10-17"
+  },
+  "Path":"/aws-service-role/",
+  "PermissionsBoundaryUsageCount":0,
+  "UpdateDate":"2026-12-08T20:07:08+00:00"
+ },
  "AWSEC2SpotFleetServiceRolePolicy":{
   "CreateDate":"2017-10-23T19:13:06+00:00",
   "DefaultVersionId":"v4",
@@ -33509,7 +33889,7 @@ aws_managed_policies_data = """
  },
  "AWSElasticDisasterRecoveryConsoleFullAccess_v2":{
   "CreateDate":"2023-11-27T13:35:19+00:00",
-  "DefaultVersionId":"v10",
+  "DefaultVersionId":"v11",
   "Document":{
    "Statement":[
     {
@@ -33963,6 +34343,7 @@ aws_managed_policies_data = """
      "Effect":"Allow",
      "Resource":[
       "arn:aws:ssm:*:*:automation-definition/AWS-CreateImage:$DEFAULT",
+      "arn:aws:ssm:*:*:document/AWS-CreateImage",
       "arn:aws:ssm:*:*:document/AWSMigration-ValidateNetworkConnectivity",
       "arn:aws:ssm:*:*:document/AWSMigration-VerifyMountedVolumes",
       "arn:aws:ssm:*:*:document/AWSMigration-ValidateHttpResponse",
@@ -34187,7 +34568,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-06-18T22:57:18+00:00"
+  "UpdateDate":"2026-12-18T20:28:38+00:00"
  },
  "AWSElasticDisasterRecoveryConversionServerPolicy":{
   "CreateDate":"2021-11-17T13:42:23+00:00",
@@ -35629,6 +36010,29 @@ aws_managed_policies_data = """
   "Path":"/aws-service-role/",
   "PermissionsBoundaryUsageCount":0,
   "UpdateDate":"2026-10-12T19:07:07+00:00"
+ },
+ "AWSElasticLoadBalancingProxyBasicRole":{
+  "CreateDate":"2026-12-09T18:07:07+00:00",
+  "DefaultVersionId":"v1",
+  "Document":{
+   "Statement":[
+    {
+     "Action":[
+      "logs:CreateLogGroup",
+      "logs:CreateLogStream",
+      "logs:PutLogEvents"
+     ],
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:logs:*:*:log-group:/aws/elb-proxy/*"
+     ]
+    }
+   ],
+   "Version":"2012-10-17"
+  },
+  "Path":"/",
+  "PermissionsBoundaryUsageCount":0,
+  "UpdateDate":"2026-12-09T18:07:07+00:00"
  },
  "AWSElasticLoadBalancingServiceRolePolicy":{
   "CreateDate":"2017-09-19T22:19:04+00:00",
@@ -37842,6 +38246,51 @@ aws_managed_policies_data = """
   "PermissionsBoundaryUsageCount":0,
   "UpdateDate":"2024-10-29T18:23:36+00:00"
  },
+ "AWSGlueCatalogSyncServiceRole":{
+  "CreateDate":"2026-12-07T17:17:08+00:00",
+  "DefaultVersionId":"v1",
+  "Document":{
+   "Statement":[
+    {
+     "Action":"glue:GetCatalog",
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:glue:*:*:catalog",
+      "arn:aws:glue:*:*:catalog/*"
+     ],
+     "Sid":"ReadFederatedCatalog"
+    },
+    {
+     "Action":[
+      "logs:CreateLogGroup",
+      "logs:CreateLogStream",
+      "logs:PutLogEvents"
+     ],
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:logs:*:*:log-group:/aws-glue/crawlers",
+      "arn:aws:logs:*:*:log-group:/aws-glue/crawlers:*"
+     ],
+     "Sid":"WriteCrawlerLogs"
+    },
+    {
+     "Action":"glue:PostLineageEvent",
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"PublishLineageEvents"
+    }
+   ],
+   "Version":"2012-10-17"
+  },
+  "Path":"/service-role/",
+  "PermissionsBoundaryUsageCount":0,
+  "UpdateDate":"2026-12-07T17:17:08+00:00"
+ },
  "AWSGlueConsoleFullAccess":{
   "CreateDate":"2017-08-14T13:37:39+00:00",
   "DefaultVersionId":"v16",
@@ -39434,7 +39883,7 @@ aws_managed_policies_data = """
  },
  "AWSIAMRoleManagerServiceRolePolicy":{
   "CreateDate":"2026-07-15T23:57:12+00:00",
-  "DefaultVersionId":"v2",
+  "DefaultVersionId":"v3",
   "Document":{
    "Statement":[
     {
@@ -39445,6 +39894,14 @@ aws_managed_policies_data = """
      "Effect":"Allow",
      "Resource":"*",
      "Sid":"ManageServiceLinkedAnalyzer"
+    },
+    {
+     "Action":[
+      "access-analyzer:ListAnalyzers"
+     ],
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"ListAnalyzers"
     },
     {
      "Action":"iam:CreateServiceLinkedRole",
@@ -39462,7 +39919,7 @@ aws_managed_policies_data = """
   },
   "Path":"/aws-service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-08-05T19:42:25+00:00"
+  "UpdateDate":"2026-12-04T18:57:07+00:00"
  },
  "AWSIPAMOutboundServiceRolePolicy":{
   "CreateDate":"2026-10-28T15:07:07+00:00",
@@ -43618,7 +44075,7 @@ aws_managed_policies_data = """
  },
  "AWSManagedAccountUserEntitlementAccess":{
   "CreateDate":"2026-07-17T21:42:25+00:00",
-  "DefaultVersionId":"v1",
+  "DefaultVersionId":"v2",
   "Document":{
    "Statement":{
     "Action":[
@@ -43626,6 +44083,7 @@ aws_managed_policies_data = """
      "identitystore:GetGroupId",
      "identitystore:GetUserId",
      "identitystore:CreateGroupMembership",
+     "identitystore:DescribeIdentityStore",
      "sso:ListInstances",
      "sso-directory:ListProvisioningTenants",
      "account-access:ListApplications",
@@ -43639,7 +44097,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-07-17T21:42:25+00:00"
+  "UpdateDate":"2026-12-08T15:07:07+00:00"
  },
  "AWSManagedAdvancedFeaturesActivationAccess":{
   "CreateDate":"2026-07-21T14:27:10+00:00",
@@ -44066,7 +44524,7 @@ aws_managed_policies_data = """
  },
  "AWSManagedSettingsAdminAccess":{
   "CreateDate":"2026-07-22T01:27:25+00:00",
-  "DefaultVersionId":"v10",
+  "DefaultVersionId":"v12",
   "Document":{
    "Statement":[
     {
@@ -44338,6 +44796,19 @@ aws_managed_policies_data = """
     },
     {
      "Action":[
+      "account-resolution-center:ListActions",
+      "account-resolution-center:GetAction",
+      "account-resolution-center:ListCases",
+      "account-resolution-center:ListDocuments",
+      "account-resolution-center:StartAccountResolution",
+      "account-resolution-center:CreateCase"
+     ],
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"AWSSettingsAccountResolutionCenterAccess"
+    },
+    {
+     "Action":[
       "organizations:CreateBuilderIdOwnedAccount",
       "organizations:DescribeCreateAccountStatus",
       "organizations:ListAccounts",
@@ -44457,6 +44928,17 @@ aws_managed_policies_data = """
      "Sid":"ActivateAdvancedSCPCleanupAccess"
     },
     {
+     "Action":"servicequotas:GetServiceQuota",
+     "Condition":{
+      "StringEquals":{
+       "aws:CalledViaLast":"account.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:servicequotas:*:*:organizations/L-E619E033",
+     "Sid":"ActivateAdvancedServiceQuotasReadAccess"
+    },
+    {
      "Action":[
       "organizations:EnableAWSServiceAccess"
      ],
@@ -44523,7 +45005,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-18T18:57:08+00:00"
+  "UpdateDate":"2026-12-23T23:17:48+00:00"
  },
  "AWSManagedSettingsReadOnlyAccess":{
   "CreateDate":"2026-07-22T01:12:28+00:00",
@@ -45012,7 +45494,7 @@ aws_managed_policies_data = """
  },
  "AWSMarketplaceDiscoveryFullAccess":{
   "CreateDate":"2026-05-07T17:12:10+00:00",
-  "DefaultVersionId":"v1",
+  "DefaultVersionId":"v3",
   "Document":{
    "Statement":[
     {
@@ -45025,7 +45507,10 @@ aws_managed_policies_data = """
       "aws-marketplace:ListPurchaseOptions",
       "aws-marketplace:ListFulfillmentOptions",
       "aws-marketplace:SearchListings",
-      "aws-marketplace:SearchFacets"
+      "aws-marketplace:SearchFacets",
+      "aws-marketplace:ListListingAttributes",
+      "aws-marketplace:GetPrincipalOffer",
+      "aws-marketplace:GetPrincipalOfferTerms"
      ],
      "Effect":"Allow",
      "Resource":[
@@ -45033,7 +45518,8 @@ aws_managed_policies_data = """
       "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/listing/*",
       "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/offer/*",
       "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/offerSet/*",
-      "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/purchaseOption/*"
+      "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/purchaseOption/*",
+      "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/principalOffer/*"
      ]
     }
    ],
@@ -45041,7 +45527,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-05-07T17:12:10+00:00"
+  "UpdateDate":"2026-12-15T21:07:07+00:00"
  },
  "AWSMarketplaceFullAccess":{
   "CreateDate":"2015-02-11T17:21:45+00:00",
@@ -45234,7 +45720,7 @@ aws_managed_policies_data = """
  },
  "AWSMarketplaceManageSubscriptions":{
   "CreateDate":"2015-02-06T18:40:32+00:00",
-  "DefaultVersionId":"v10",
+  "DefaultVersionId":"v12",
   "Document":{
    "Statement":[
     {
@@ -45272,7 +45758,10 @@ aws_managed_policies_data = """
       "aws-marketplace:ListPurchaseOptions",
       "aws-marketplace:ListFulfillmentOptions",
       "aws-marketplace:SearchFacets",
-      "aws-marketplace:SearchListings"
+      "aws-marketplace:SearchListings",
+      "aws-marketplace:ListListingAttributes",
+      "aws-marketplace:GetPrincipalOffer",
+      "aws-marketplace:GetPrincipalOfferTerms"
      ],
      "Effect":"Allow",
      "Resource":[
@@ -45280,7 +45769,8 @@ aws_managed_policies_data = """
       "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/listing/*",
       "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/offer/*",
       "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/offerSet/*",
-      "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/purchaseOption/*"
+      "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/purchaseOption/*",
+      "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/principalOffer/*"
      ]
     },
     {
@@ -45429,7 +45919,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-18T17:17:08+00:00"
+  "UpdateDate":"2026-12-15T22:27:06+00:00"
  },
  "AWSMarketplaceMeteringFullAccess":{
   "CreateDate":"2016-03-17T22:39:22+00:00",
@@ -45521,7 +46011,7 @@ aws_managed_policies_data = """
  },
  "AWSMarketplaceRead-only":{
   "CreateDate":"2015-02-06T18:40:31+00:00",
-  "DefaultVersionId":"v14",
+  "DefaultVersionId":"v16",
   "Document":{
    "Statement":[
     {
@@ -45577,7 +46067,10 @@ aws_managed_policies_data = """
       "aws-marketplace:ListPurchaseOptions",
       "aws-marketplace:ListFulfillmentOptions",
       "aws-marketplace:SearchFacets",
-      "aws-marketplace:SearchListings"
+      "aws-marketplace:SearchListings",
+      "aws-marketplace:ListListingAttributes",
+      "aws-marketplace:GetPrincipalOffer",
+      "aws-marketplace:GetPrincipalOfferTerms"
      ],
      "Effect":"Allow",
      "Resource":[
@@ -45585,7 +46078,8 @@ aws_managed_policies_data = """
       "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/listing/*",
       "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/offer/*",
       "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/offerSet/*",
-      "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/purchaseOption/*"
+      "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/purchaseOption/*",
+      "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/principalOffer/*"
      ]
     },
     {
@@ -45657,7 +46151,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-18T17:57:11+00:00"
+  "UpdateDate":"2026-12-15T22:27:07+00:00"
  },
  "AWSMarketplaceResaleAuthorizationServiceRolePolicy":{
   "CreateDate":"2024-03-05T18:47:54+00:00",
@@ -46628,6 +47122,651 @@ aws_managed_policies_data = """
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
   "UpdateDate":"2026-11-21T01:27:07+00:00"
+ },
+ "AWSMarketplaceStorefrontBuyerServiceRolePolicy":{
+  "CreateDate":"2026-12-15T19:07:08+00:00",
+  "DefaultVersionId":"v1",
+  "Document":{
+   "Statement":[
+    {
+     "Action":[
+      "aws-marketplace:DescribeAgreement",
+      "aws-marketplace:GetAgreementTerms",
+      "aws-marketplace:SearchAgreements"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws-marketplace:PartyType":"Acceptor"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"BuyerAgreementRead"
+    },
+    {
+     "Action":[
+      "aws-marketplace:CreateAgreementRequest",
+      "aws-marketplace:AcceptAgreementRequest",
+      "aws-marketplace:UpdatePurchaseOrders",
+      "aws-marketplace:GetAgreementRequest",
+      "aws-marketplace:GetAgreementRequestApprovalPlans",
+      "aws-marketplace:StartAgreementApprovals",
+      "aws-marketplace:GetAgreementApproval"
+     ],
+     "Condition":{
+      "ForAllValues:StringEquals":{
+       "aws-marketplace:AgreementType":[
+        "PurchaseAgreement"
+       ]
+      },
+      "Null":{
+       "aws-marketplace:AgreementType":"false"
+      },
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"BuyerAgreementWrite"
+    },
+    {
+     "Action":[
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "events:DeleteRule"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "events:ManagedBy":"storefront.marketplace.amazonaws.com",
+       "events:creatorAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:events:*:*:rule/AWSMarketplaceStorefront-BuyerAgreementEvents",
+      "arn:aws:events:*:*:rule/AWSMarketplaceStorefront-BuyerDiscoveryEvents",
+      "arn:aws:events:*:*:rule/AWSMarketplaceStorefront-BuyerPrivateMarketplaceEvents"
+     ],
+     "Sid":"BuyerManagedRuleWrite"
+    },
+    {
+     "Action":[
+      "events:DescribeRule",
+      "events:ListTargetsByRule"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "events:creatorAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:events:*:*:rule/AWSMarketplaceStorefront-BuyerAgreementEvents",
+      "arn:aws:events:*:*:rule/AWSMarketplaceStorefront-BuyerDiscoveryEvents",
+      "arn:aws:events:*:*:rule/AWSMarketplaceStorefront-BuyerPrivateMarketplaceEvents"
+     ],
+     "Sid":"BuyerManagedRuleRead"
+    },
+    {
+     "Action":[
+      "aws-marketplace:GetProduct",
+      "aws-marketplace:GetOffer",
+      "aws-marketplace:GetOfferTerms",
+      "aws-marketplace:GetOfferSet",
+      "aws-marketplace:ListPurchaseOptions"
+     ],
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/product/*",
+      "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/offer/*",
+      "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/offerSet/*",
+      "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/purchaseOption/*"
+     ],
+     "Sid":"BuyerDiscoveryRead"
+    },
+    {
+     "Action":[
+      "aws-marketplace:ListEntities"
+     ],
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"PrivateMarketplaceEntityList"
+    },
+    {
+     "Action":[
+      "aws-marketplace:DescribeChangeSet"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:aws-marketplace:*:*:AWSMarketplace/ChangeSet/*",
+     "Sid":"PrivateMarketplaceChangeSetRead"
+    },
+    {
+     "Action":[
+      "aws-marketplace:DescribeEntity"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:aws-marketplace:*:*:AWSMarketplace/Experience/*",
+      "arn:aws:aws-marketplace:*:*:AWSMarketplace/Audience/*",
+      "arn:aws:aws-marketplace:*:*:AWSMarketplace/BrandingSettings/*",
+      "arn:aws:aws-marketplace:*:*:AWSMarketplace/ProcurementPolicy/*"
+     ],
+     "Sid":"PrivateMarketplaceEntityRead"
+    },
+    {
+     "Action":[
+      "aws-marketplace:DescribeEntity"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceOrgID":"${aws:PrincipalOrgID}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:aws-marketplace:*:*:AWSMarketplace/Experience/*",
+      "arn:aws:aws-marketplace:*:*:AWSMarketplace/Audience/*",
+      "arn:aws:aws-marketplace:*:*:AWSMarketplace/BrandingSettings/*",
+      "arn:aws:aws-marketplace:*:*:AWSMarketplace/ProcurementPolicy/*"
+     ],
+     "Sid":"PrivateMarketplaceOrgSharedEntityRead"
+    },
+    {
+     "Action":"aws-marketplace:StartChangeSet",
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}",
+       "catalog:ChangeType":[
+        "CreateExperience",
+        "UpdateExperience",
+        "RestrictExperience",
+        "ReviveExperience",
+        "AssociateAudience",
+        "DisassociateAudience",
+        "AllowProductProcurement",
+        "DenyProductProcurement",
+        "CreateProcurementPolicy",
+        "UpdateProcurementPolicy",
+        "CreateBrandingSettings",
+        "UpdateBrandingSettings"
+       ]
+      }
+     },
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:aws-marketplace:*:*:AWSMarketplace/Experience/*",
+      "arn:aws:aws-marketplace:*:*:AWSMarketplace/ChangeSet/*"
+     ],
+     "Sid":"PrivateMarketplaceChangeSetWrite"
+    },
+    {
+     "Action":"bcm-data-exports:CreateExport",
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:bcm-data-exports:*:*:export/*",
+      "arn:aws:bcm-data-exports:*:*:table/COST_AND_USAGE_REPORT",
+      "arn:aws:billing::*:billingview/*"
+     ],
+     "Sid":"BillingConnectorExportCreate"
+    },
+    {
+     "Action":"bcm-data-exports:UpdateExport",
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:bcm-data-exports:*:*:export/awsmarketplacestorefront-cur*",
+      "arn:aws:bcm-data-exports:*:*:table/COST_AND_USAGE_REPORT",
+      "arn:aws:billing::*:billingview/*"
+     ],
+     "Sid":"BillingConnectorExportUpdate"
+    },
+    {
+     "Action":[
+      "bcm-data-exports:GetExport",
+      "bcm-data-exports:DeleteExport"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:bcm-data-exports:*:*:export/awsmarketplacestorefront-cur*",
+     "Sid":"BillingConnectorExportReadDelete"
+    },
+    {
+     "Action":"bcm-data-exports:GetTable",
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:bcm-data-exports:*:*:table/COST_AND_USAGE_REPORT",
+     "Sid":"BillingConnectorExportTableRead"
+    },
+    {
+     "Action":[
+      "cur:PutReportDefinition",
+      "ce:GetCostAndUsage",
+      "organizations:DescribeOrganization",
+      "organizations:ListAccounts",
+      "ecs:ListClusters",
+      "ecs:ListTasks",
+      "eks:ListClusters",
+      "ecs:DescribeTaskDefinition",
+      "bcm-data-exports:ListExports",
+      "ce:ListCostAllocationTags",
+      "ec2:DescribeInstances",
+      "ec2:DescribeVolumes",
+      "ec2:DescribeSnapshots"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"BillingConnectorSameAccount"
+    },
+    {
+     "Action":[
+      "ecs:DescribeTasks",
+      "ecs:DescribeContainerInstances"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:ecs:*:*:task/*",
+      "arn:aws:ecs:*:*:container-instance/*"
+     ],
+     "Sid":"BillingConnectorECSInventoryRead"
+    },
+    {
+     "Action":[
+      "eks:ListAddons",
+      "eks:DescribeAddon"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:eks:*:*:cluster/*",
+      "arn:aws:eks:*:*:addon/*/*/*"
+     ],
+     "Sid":"BillingConnectorEKSAddonRead"
+    }
+   ],
+   "Version":"2012-10-17"
+  },
+  "Path":"/aws-service-role/",
+  "PermissionsBoundaryUsageCount":0,
+  "UpdateDate":"2026-12-15T19:07:08+00:00"
+ },
+ "AWSMarketplaceStorefrontSellerServiceRolePolicy":{
+  "CreateDate":"2026-12-17T14:41:30+00:00",
+  "DefaultVersionId":"v1",
+  "Document":{
+   "Statement":[
+    {
+     "Action":[
+      "aws-marketplace:ListEntities",
+      "aws-marketplace:ListChangeSets",
+      "aws-marketplace:GetEntitlements",
+      "aws-marketplace:BatchMeterUsage",
+      "aws-marketplace:ResolveCustomer",
+      "aws-marketplace:MeterUsage",
+      "invoicing:ListInvoiceSummaries",
+      "invoicing:GetInvoicePDF"
+     ],
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"SellerActionsWithNoResourceType"
+    },
+    {
+     "Action":[
+      "aws-marketplace:DescribeEntity",
+      "aws-marketplace:DescribeChangeSet",
+      "aws-marketplace:StartChangeSet"
+     ],
+     "Effect":"Allow",
+     "Resource":"arn:aws:aws-marketplace:*:*:AWSMarketplace*/*",
+     "Sid":"SellerCatalogAccess"
+    },
+    {
+     "Action":[
+      "aws-marketplace:SearchAgreements",
+      "aws-marketplace:DescribeAgreement",
+      "aws-marketplace:GetAgreementTerms"
+     ],
+     "Condition":{
+      "ForAllValues:StringEquals":{
+       "aws-marketplace:AgreementType":[
+        "PurchaseAgreement"
+       ]
+      },
+      "StringEquals":{
+       "aws-marketplace:PartyType":"Proposer"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"SellerAgreementRead"
+    },
+    {
+     "Action":[
+      "aws-marketplace:GetListing",
+      "aws-marketplace:GetProduct",
+      "aws-marketplace:GetOffer",
+      "aws-marketplace:GetOfferTerms",
+      "aws-marketplace:SearchListings",
+      "aws-marketplace:ListPurchaseOptions"
+     ],
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/product/*",
+      "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/listing/*",
+      "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/offer/*",
+      "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/purchaseOption/*"
+     ],
+     "Sid":"SellerDiscoveryRead"
+    },
+    {
+     "Action":[
+      "sns:Subscribe",
+      "sns:ConfirmSubscription"
+     ],
+     "Effect":"Allow",
+     "Resource":"arn:aws:sns:*:*:aws-mp-*",
+     "Sid":"SellerNotificationTopicSubscribe"
+    },
+    {
+     "Action":[
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "events:DeleteRule"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "events:ManagedBy":"storefront.marketplace.amazonaws.com",
+       "events:creatorAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:events:*:*:rule/AWSMarketplaceStorefront-SellerCatalogEvents",
+      "arn:aws:events:*:*:rule/AWSMarketplaceStorefront-SellerAgreementEvents",
+      "arn:aws:events:*:*:rule/AWSMarketplaceStorefront-SellerPartnerCentralEvents"
+     ],
+     "Sid":"SellerManagedRuleWrite"
+    },
+    {
+     "Action":[
+      "events:DescribeRule",
+      "events:ListTargetsByRule"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "events:creatorAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:events:*:*:rule/AWSMarketplaceStorefront-SellerCatalogEvents",
+      "arn:aws:events:*:*:rule/AWSMarketplaceStorefront-SellerAgreementEvents",
+      "arn:aws:events:*:*:rule/AWSMarketplaceStorefront-SellerPartnerCentralEvents"
+     ],
+     "Sid":"SellerManagedRuleRead"
+    },
+    {
+     "Action":[
+      "s3:ListBucket",
+      "s3:GetObject"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:s3:::feenix-df-s3-*",
+      "arn:aws:s3:::feenix-df-s3-*/*",
+      "arn:aws:s3:::awsstorefront-df-s3-${aws:PrincipalAccount}",
+      "arn:aws:s3:::awsstorefront-df-s3-${aws:PrincipalAccount}/*"
+     ],
+     "Sid":"SellerDataFeedBucketRead"
+    },
+    {
+     "Action":[
+      "kms:Decrypt"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      },
+      "StringLike":{
+       "kms:EncryptionContext:aws:s3:arn":"arn:aws:s3:::feenix-df-s3-*",
+       "kms:ViaService":"s3.*.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:kms:*:*:key/*",
+     "Sid":"SellerDataFeedLegacyDecrypt"
+    },
+    {
+     "Action":[
+      "kms:Decrypt"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      },
+      "StringLike":{
+       "kms:EncryptionContext:aws:s3:arn":[
+        "arn:aws:s3:::awsstorefront-df-s3-${aws:PrincipalAccount}",
+        "arn:aws:s3:::awsstorefront-df-s3-${aws:PrincipalAccount}/*"
+       ],
+       "kms:ViaService":"s3.*.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:kms:*:*:key/*",
+     "Sid":"SellerDataFeedDecrypt"
+    },
+    {
+     "Action":[
+      "s3:CreateBucket",
+      "s3:PutEncryptionConfiguration",
+      "s3:PutBucketVersioning",
+      "s3:PutBucketPolicy"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:s3:::awsstorefront-df-s3-${aws:PrincipalAccount}",
+     "Sid":"SellerDataFeedBucketSetup"
+    },
+    {
+     "Action":[
+      "kms:CreateKey"
+     ],
+     "Condition":{
+      "ForAllValues:StringEquals":{
+       "aws:TagKeys":[
+        "AWSMarketplaceStorefrontManaged"
+       ]
+      },
+      "StringEquals":{
+       "aws:RequestTag/AWSMarketplaceStorefrontManaged":"true"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"SellerDataFeedKeyCreate"
+    },
+    {
+     "Action":[
+      "kms:CreateAlias"
+     ],
+     "Effect":"Allow",
+     "Resource":"arn:aws:kms:*:*:alias/AWSMarketplaceDataFeeds-awsstorefront-df-s3-${aws:PrincipalAccount}",
+     "Sid":"SellerDataFeedKeyAlias"
+    },
+    {
+     "Action":[
+      "kms:CreateAlias"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}",
+       "aws:ResourceTag/AWSMarketplaceStorefrontManaged":"true"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:kms:*:*:key/*",
+     "Sid":"SellerDataFeedKeyAliasTarget"
+    },
+    {
+     "Action":[
+      "kms:TagResource"
+     ],
+     "Condition":{
+      "ForAllValues:StringEquals":{
+       "aws:TagKeys":[
+        "AWSMarketplaceStorefrontManaged"
+       ]
+      },
+      "StringEquals":{
+       "aws:RequestTag/AWSMarketplaceStorefrontManaged":"true",
+       "aws:ResourceAccount":"${aws:PrincipalAccount}",
+       "aws:ResourceTag/AWSMarketplaceStorefrontManaged":"true"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:kms:*:*:key/*",
+     "Sid":"SellerDataFeedKeyTag"
+    },
+    {
+     "Action":[
+      "partnercentral:ListOpportunities",
+      "partnercentral:ListEngagementFromOpportunityTasks",
+      "partnercentral:ListSolutions",
+      "partnercentral:CreateOpportunity",
+      "partnercentral:GetOpportunity",
+      "partnercentral:GetAwsOpportunitySummary",
+      "partnercentral:UpdateOpportunity"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "partnercentral:Catalog":[
+        "AWS",
+        "Sandbox"
+       ]
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"PartnerCentralOpportunityAndInvitation"
+    },
+    {
+     "Action":[
+      "partnercentral:AssociateOpportunity",
+      "partnercentral:DisassociateOpportunity"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "partnercentral:Catalog":[
+        "AWS",
+        "Sandbox"
+       ]
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"PartnerCentralOpportunityLink"
+    },
+    {
+     "Action":[
+      "partnercentral:StartEngagementFromOpportunityTask",
+      "partnercentral:CreateEngagement",
+      "partnercentral:SubmitOpportunity",
+      "partnercentral:CreateResourceSnapshotJob",
+      "partnercentral:StartResourceSnapshotJob",
+      "partnercentral:CreateResourceSnapshot"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}",
+       "partnercentral:Catalog":[
+        "AWS",
+        "Sandbox"
+       ]
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"PartnerCentralEngagementTask"
+    },
+    {
+     "Action":[
+      "partnercentral:CreateEngagementInvitation",
+      "partnercentral:GetEngagement"
+     ],
+     "Condition":{
+      "Bool":{
+       "aws:ViaAWSService":"true"
+      },
+      "StringEquals":{
+       "partnercentral:Catalog":[
+        "AWS",
+        "Sandbox"
+       ]
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"PartnerCentralEngagementTaskViaService"
+    }
+   ],
+   "Version":"2012-10-17"
+  },
+  "Path":"/aws-service-role/",
+  "PermissionsBoundaryUsageCount":0,
+  "UpdateDate":"2026-12-17T14:41:30+00:00"
  },
  "AWSMarketplaceSubsidiaryAuthorizationServiceRolePolicy":{
   "CreateDate":"2026-10-26T17:27:07+00:00",
@@ -49350,7 +50489,7 @@ aws_managed_policies_data = """
  },
  "AWSObservabilityAdminServiceRolePolicy":{
   "CreateDate":"2024-11-27T19:36:07+00:00",
-  "DefaultVersionId":"v2",
+  "DefaultVersionId":"v3",
   "Document":{
    "Statement":[
     {
@@ -49410,7 +50549,9 @@ aws_managed_policies_data = """
      "Condition":{
       "StringEquals":{
        "iam:PassedToService":[
-        "config.amazonaws.com"
+        "config.amazonaws.com",
+        "config.c2s.ic.gov",
+        "config.amazonaws.com.cn"
        ]
       }
      },
@@ -49453,11 +50594,11 @@ aws_managed_policies_data = """
   },
   "Path":"/aws-service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-07-14T22:42:17+00:00"
+  "UpdateDate":"2026-12-10T22:27:07+00:00"
  },
  "AWSObservabilityAdminTelemetryEnablementServiceRolePolicy":{
   "CreateDate":"2025-08-01T18:04:06+00:00",
-  "DefaultVersionId":"v18",
+  "DefaultVersionId":"v19",
   "Document":{
    "Statement":[
     {
@@ -49943,17 +51084,29 @@ aws_managed_policies_data = """
      ],
      "Condition":{
       "StringEquals":{
-       "aws:ResourceAccount":"${aws:PrincipalAccount}",
-       "config:ConfigurationRecorderServicePrincipal":[
-        "telemetry-enablement.observabilityadmin.amazonaws.com"
-       ]
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
       }
      },
      "Effect":"Allow",
      "Resource":[
       "*"
      ],
-     "Sid":"ReadOperationsForServiceLinkedRecorder"
+     "Sid":"ReadOperationsForConfigurationRecorders"
+    },
+    {
+     "Action":[
+      "config:AllowVendedLogDeliveryForResource"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:config:*:*:configuration-recorder/*"
+     ],
+     "Sid":"TelemetryOperationsForConfigurationRecorderLogs"
     },
     {
      "Action":[
@@ -50324,7 +51477,7 @@ aws_managed_policies_data = """
   },
   "Path":"/aws-service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-19T22:07:08+00:00"
+  "UpdateDate":"2026-12-14T19:07:08+00:00"
  },
  "AWSOrganizationsFullAccess":{
   "CreateDate":"2018-11-06T20:31:57+00:00",
@@ -54977,6 +56130,42 @@ aws_managed_policies_data = """
   "PermissionsBoundaryUsageCount":0,
   "UpdateDate":"2026-03-23T22:12:10+00:00"
  },
+ "AWSPaymentsManagerServiceRolePolicy":{
+  "CreateDate":"2026-12-07T18:27:07+00:00",
+  "DefaultVersionId":"v1",
+  "Document":{
+   "Statement":[
+    {
+     "Action":[
+      "payments:GetPaymentStatus",
+      "invoicing:ListInvoiceSummaries"
+     ],
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"BillingAndPaymentsRead"
+    },
+    {
+     "Action":[
+      "support:DescribeCases",
+      "support:DescribeServices",
+      "support:DescribeSeverityLevels",
+      "support:DescribeCreateCaseOptions",
+      "support:CreateCase",
+      "support:AddAttachmentsToSet",
+      "support:UploadAttachment",
+      "support:AddCommunicationToCase"
+     ],
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"SupportCases"
+    }
+   ],
+   "Version":"2012-10-17"
+  },
+  "Path":"/service-role/",
+  "PermissionsBoundaryUsageCount":0,
+  "UpdateDate":"2026-12-07T18:27:07+00:00"
+ },
  "AWSPriceListServiceFullAccess":{
   "CreateDate":"2017-11-22T00:36:27+00:00",
   "DefaultVersionId":"v2",
@@ -56959,7 +58148,7 @@ aws_managed_policies_data = """
  },
  "AWSQuickSetupJITNADeploymentRolePolicy":{
   "CreateDate":"2025-04-17T09:07:06+00:00",
-  "DefaultVersionId":"v4",
+  "DefaultVersionId":"v5",
   "Document":{
    "Statement":[
     {
@@ -57092,7 +58281,7 @@ aws_managed_policies_data = """
      "Condition":{
       "ArnEquals":{
        "iam:PolicyARN":[
-        "arn:aws:iam::*:policy/AWSQuickSetupManageJITNAResourcesExecutionPolicy"
+        "arn:aws:iam::aws:policy/AWSQuickSetupManageJITNAResourcesExecutionPolicy"
        ]
       }
      },
@@ -57127,7 +58316,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-09-07T12:27:08+00:00"
+  "UpdateDate":"2026-12-08T15:27:07+00:00"
  },
  "AWSQuickSetupManageJITNAResourcesExecutionPolicy":{
   "CreateDate":"2025-04-17T21:37:05+00:00",
@@ -61340,7 +62529,7 @@ aws_managed_policies_data = """
  },
  "AWSResilienceHubV2AssessmentExecutionPolicy":{
   "CreateDate":"2026-06-17T22:57:15+00:00",
-  "DefaultVersionId":"v1",
+  "DefaultVersionId":"v2",
   "Document":{
    "Statement":[
     {
@@ -61405,6 +62594,7 @@ aws_managed_policies_data = """
       "ec2:DescribeImages",
       "ec2:DescribeInstances",
       "ec2:DescribeInstanceAttribute",
+      "ec2:DescribeInstanceCreditSpecifications",
       "ec2:DescribeInternetGateways",
       "ec2:DescribeKeyPairs",
       "ec2:DescribeLaunchTemplates",
@@ -61598,7 +62788,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-06-17T22:57:15+00:00"
+  "UpdateDate":"2026-12-10T19:27:07+00:00"
  },
  "AWSResourceAccessManagerFullAccess":{
   "CreateDate":"2019-06-04T17:28:22+00:00",
@@ -61841,7 +63031,7 @@ aws_managed_policies_data = """
  },
  "AWSResourceExplorerServiceRolePolicy":{
   "CreateDate":"2022-10-25T20:35:29+00:00",
-  "DefaultVersionId":"v62",
+  "DefaultVersionId":"v65",
   "Document":{
    "Statement":[
     {
@@ -62227,8 +63417,10 @@ aws_managed_policies_data = """
       "mediapackagev2:ListTagsForResource",
       "mediatailor:DescribeProgram",
       "mediatailor:GetChannelSchedule",
+      "mediatailor:GetFunction",
       "mediatailor:GetPrefetchSchedule",
       "mediatailor:ListPrefetchSchedules",
+      "mediatailor:ListFunctions",
       "mediatailor:ListTagsForResource",
       "medical-imaging:GetImageSet",
       "medical-imaging:SearchImageSets",
@@ -62526,7 +63718,90 @@ aws_managed_policies_data = """
       "workspaces:DescribeIpGroups",
       "workspaces:DescribeWorkspaceBundles",
       "workspaces:DescribeWorkspaceDirectories",
-      "workspaces:DescribeWorkspaceImages"
+      "workspaces:DescribeWorkspaceImages",
+      "acm:searchCertificates",
+      "aco-automation:ListAutomationRules",
+      "aco-automation:ListTagsForResource",
+      "apigateway:GetProductPage",
+      "apigateway:GetProductRestEndpointPage",
+      "application-autoscaling:ListTagsForResource",
+      "bcm-pricing-calculator:GetBillScenario",
+      "bcm-pricing-calculator:ListBillScenarios",
+      "bcm-pricing-calculator:ListTagsForResource",
+      "bedrock-mantle:GetProject",
+      "bedrock-mantle:ListProjects",
+      "bedrock-mantle:ListTagsForResource",
+      "cleanrooms:PassMembership",
+      "cloudwatch:GetAlert",
+      "cloudwatch:GetMetricDataQueryDefinition",
+      "cloudwatch:ListAlerts",
+      "cloudwatch:ListMetricDataQueryDefinitions",
+      "codebuild:BatchGetProjects",
+      "connect-campaigns:ListTagsForResource",
+      "datasync:DescribeLocationObjectStorage",
+      "devicefarm:GetUpload",
+      "devicefarm:ListUploads",
+      "directconnect:DescribeTags",
+      "directconnect:GetResiliencyGroup",
+      "directconnect:ListResiliencyGroupAssociations",
+      "directconnect:ListResiliencyGroups",
+      "ec2:GetClientVpnEndpointAuthorizationPolicy",
+      "guardduty:GetCustomDetectionRuleAssociation",
+      "guardduty:ListCustomDetectionRuleAssociations",
+      "iam:GetLoginProfile",
+      "iam:ListPoliciesGrantingServiceAccess",
+      "iam:ListPolicyTags",
+      "iot:ListIndices",
+      "iotsitewise:DescribeAssetModelCompositeModel",
+      "iotsitewise:DescribeAssetModelInterfaceRelationship",
+      "iotsitewise:DescribeGatewayCapabilityConfiguration",
+      "iottwinmaker:ListComponents",
+      "iottwinmaker:ListProperties",
+      "kinesis:DescribeChannel",
+      "kinesis:ListChannels",
+      "kinesisvideo:DescribeStreamStorageConfiguration",
+      "lex:DescribeBotReplica",
+      "lex:ListBotReplicas",
+      "lex:ListCustomVocabularyItems",
+      "lex:ListIntents",
+      "lex:ListSlotTypes",
+      "lex:ListSlots",
+      "mediaconnect:GetDestinationEndpoint",
+      "mediaconnect:GetRouterOutput",
+      "mediaconnect:GetSourceEndpoint",
+      "mediaconnect:ListDestinationEndpoints",
+      "mediaconnect:ListSourceEndpoints",
+      "mq:DescribeSharedResources",
+      "network-firewall:DescribeContainerAssociation",
+      "network-firewall:ListContainerAssociations",
+      "observabilityadmin:GetTelemetryEnrichmentStatus",
+      "partnercentral:GetOpportunity",
+      "partnercentral:GetResourceSnapshotJob",
+      "polly:ListTagsForResource",
+      "resiliencehub:ListAppVersions",
+      "route53-recovery-readiness:ListTagsForResources",
+      "route53globalresolver:GetFirewallDomainList",
+      "route53globalresolver:GetGlobalResolver",
+      "route53globalresolver:ListFirewallDomainLists",
+      "route53globalresolver:ListGlobalResolvers",
+      "route53globalresolver:ListTagsForResource",
+      "rum:BatchGetRumMetricDefinitions",
+      "rum:GetResourcePolicy",
+      "rum:ListRumMetricsDestinations",
+      "s3:GetAccessPointConfigurationForObjectLambda",
+      "s3tables:GetTableBucketLogging",
+      "schemas:ListSchemaVersions",
+      "security-ir:GetCase",
+      "security-ir:GetMembership",
+      "security-ir:ListTagsForResource",
+      "servicecatalog:DescribeProduct",
+      "servicecatalog:DescribeRecord",
+      "servicecatalog:ScanProvisionedProducts",
+      "servicediscovery:GetServiceAttributes",
+      "uxc:GetAccountCustomizations",
+      "kinesisanalytics:DescribeSnapshot",
+      "kinesisanalytics:ListSnapshots",
+      "s3vectors:GetVectorBucketLogging"
      ],
      "Effect":"Allow",
      "Resource":"*",
@@ -62562,7 +63837,21 @@ aws_managed_policies_data = """
       "arn:aws:apigateway:*::/apis/*/routes/*",
       "arn:aws:apigateway:*::/apis/*/stages/*",
       "arn:aws:apigateway:*::/apis/*/integrations",
-      "arn:aws:apigateway:*::/apis/*/integrations/*"
+      "arn:aws:apigateway:*::/apis/*/integrations/*",
+      "arn:aws:apigateway:*::/account",
+      "arn:aws:apigateway:*::/domainnames",
+      "arn:aws:apigateway:*::/domainnames/*",
+      "arn:aws:apigateway:*::/clientcertificates",
+      "arn:aws:apigateway:*::/clientcertificates/*",
+      "arn:aws:apigateway:*::/restapis/*/resources/*/methods/*/integration",
+      "arn:aws:apigateway:*::/usageplans",
+      "arn:aws:apigateway:*::/usageplans/*",
+      "arn:aws:apigateway:*::/v2/apis/*/routes",
+      "arn:aws:apigateway:*::/v2/apis/*/routes/*",
+      "arn:aws:apigateway:*::/v2/apis",
+      "arn:aws:apigateway:*::/v2/apis/*",
+      "arn:aws:apigateway:*::/v2/apis/*/integrations",
+      "arn:aws:apigateway:*::/v2/apis/*/integrations/*"
      ],
      "Sid":"ApiGatewayAccess"
     },
@@ -63140,6 +64429,7 @@ aws_managed_policies_data = """
       "connect:ListAgentStatuses",
       "connect:ListApprovedOrigins",
       "connect:ListBots",
+      "connect:ListChildHoursOfOperations",
       "connect:ListContactFlowModules",
       "connect:ListContactFlows",
       "connect:ListEvaluationFormVersions",
@@ -63706,6 +64996,7 @@ aws_managed_policies_data = """
       "glue:GetDataQualityRuleset",
       "glue:GetDatabases",
       "glue:GetIntegrationResourceProperty",
+      "glue:GetJob",
       "glue:GetJobs",
       "glue:GetRegistry",
       "glue:GetSchema",
@@ -64745,6 +66036,7 @@ aws_managed_policies_data = """
       "iot:DescribeStream",
       "iot:DescribeThing",
       "iot:GetPolicy",
+      "iot:GetTopicRule",
       "iot:GetTopicRuleDestination",
       "iot:ListDomainConfigurations",
       "iot:ListSecurityProfilesForTarget",
@@ -65918,7 +67210,7 @@ aws_managed_policies_data = """
   },
   "Path":"/aws-service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-26T00:37:07+00:00"
+  "UpdateDate":"2026-12-23T23:02:41+00:00"
  },
  "AWSResourceGroupsReadOnlyAccess":{
   "CreateDate":"2018-03-07T10:27:04+00:00",
@@ -72237,7 +73529,7 @@ aws_managed_policies_data = """
  },
  "AWSSupportServiceRolePolicy":{
   "CreateDate":"2018-04-19T18:04:44+00:00",
-  "DefaultVersionId":"v60",
+  "DefaultVersionId":"v61",
   "Document":{
    "Statement":[
     {
@@ -72324,6 +73616,10 @@ aws_managed_policies_data = """
       "access-analyzer:listArchiveRules",
       "access-analyzer:listFindings",
       "access-analyzer:listPolicyGenerations",
+      "account-access:getApplication",
+      "account-access:getEntitlement",
+      "account-access:listApplications",
+      "account-access:listEntitlements",
       "account:getRegionOptStatus",
       "account:listRegions",
       "acm-pca:describeCertificateAuthority",
@@ -72348,6 +73644,13 @@ aws_managed_policies_data = """
       "acm:listCertificates",
       "acm:listTagsForCertificate",
       "acm:searchCertificates",
+      "aco-automation:getAutomationEvent",
+      "aco-automation:getAutomationRule",
+      "aco-automation:listAutomationEvents",
+      "aco-automation:listAutomationEventSteps",
+      "aco-automation:listAutomationRulePreview",
+      "aco-automation:listAutomationRules",
+      "aco-automation:listTagsForResource",
       "aidevops:describePrivateConnection",
       "aidevops:getAccountUsage",
       "aidevops:getAgentSpace",
@@ -72452,11 +73755,14 @@ aws_managed_policies_data = """
       "application-autoscaling:describeScalingActivities",
       "application-autoscaling:describeScalingPolicies",
       "application-autoscaling:describeScheduledActions",
+      "application-signals:getInstrumentationConfiguration",
+      "application-signals:getInstrumentationConfigurationStatus",
       "application-signals:getService",
       "application-signals:getServiceLevelObjective",
       "application-signals:listAuditFindings",
       "application-signals:listEntityEvents",
       "application-signals:listGroupingAttributeDefinitions",
+      "application-signals:listInstrumentationConfigurations",
       "application-signals:listServiceDependencies",
       "application-signals:listServiceDependents",
       "application-signals:listServiceLevelObjectiveExclusionWindows",
@@ -72472,12 +73778,14 @@ aws_managed_policies_data = """
       "applicationinsights:describeObservation",
       "applicationinsights:describeProblem",
       "applicationinsights:describeProblemObservations",
+      "applicationinsights:describeWorkload",
       "applicationinsights:listApplications",
       "applicationinsights:listComponents",
       "applicationinsights:listConfigurationHistory",
       "applicationinsights:listLogPatterns",
       "applicationinsights:listLogPatternSets",
       "applicationinsights:listProblems",
+      "applicationinsights:listWorkloads",
       "appmesh:describeGatewayRoute",
       "appmesh:describeMesh",
       "appmesh:describeRoute",
@@ -72734,7 +74042,20 @@ aws_managed_policies_data = """
       "batch:listSchedulingPolicies",
       "batch:listServiceJobs",
       "batch:listTagsForResource",
+      "bedrock-agentcore:getCapacityProvider",
+      "bedrock-agentcore:getConsentPortal",
+      "bedrock-agentcore:getGatewayRateLimit",
+      "bedrock-agentcore:getHarnessEndpoint",
+      "bedrock-agentcore:listAgentRuntimeVersionsByCapacityProvider",
+      "bedrock-agentcore:listCapacityProviders",
+      "bedrock-agentcore:listConsentPortals",
+      "bedrock-agentcore:listDatasets",
+      "bedrock-agentcore:listDatasetVersions",
+      "bedrock:checkIngestedDocumentAcl",
+      "bedrock:countTokens",
       "bedrock:exportAutomatedReasoningPolicyVersion",
+      "bedrock:getAccountDataRetention",
+      "bedrock:getAdvancedPromptOptimizationJob",
       "bedrock:getAgent",
       "bedrock:getAgentActionGroup",
       "bedrock:getAgentAlias",
@@ -72751,8 +74072,12 @@ aws_managed_policies_data = """
       "bedrock:getAutomatedReasoningPolicyTestCase",
       "bedrock:getAutomatedReasoningPolicyTestResult",
       "bedrock:getBlueprint",
+      "bedrock:getBlueprintOptimizationStatus",
       "bedrock:getCustomModel",
       "bedrock:getCustomModelDeployment",
+      "bedrock:getDataAutomationLibrary",
+      "bedrock:getDataAutomationLibraryEntity",
+      "bedrock:getDataAutomationLibraryIngestionJob",
       "bedrock:getDataAutomationProject",
       "bedrock:getDataAutomationStatus",
       "bedrock:getDataSource",
@@ -72767,6 +74092,7 @@ aws_managed_policies_data = """
       "bedrock:getGuardrail",
       "bedrock:getImportedModel",
       "bedrock:getInferenceProfile",
+      "bedrock:getIngestedDocumentAcl",
       "bedrock:getIngestionJob",
       "bedrock:getInvocationStep",
       "bedrock:getKnowledgeBase",
@@ -72779,8 +74105,10 @@ aws_managed_policies_data = """
       "bedrock:getPrompt",
       "bedrock:getPromptRouter",
       "bedrock:getProvisionedModelThroughput",
+      "bedrock:getResourcePolicy",
       "bedrock:getSession",
       "bedrock:getUseCaseForModelAccess",
+      "bedrock:listAdvancedPromptOptimizationJobs",
       "bedrock:listAgentActionGroups",
       "bedrock:listAgentAliases",
       "bedrock:listAgentCollaborators",
@@ -72795,6 +74123,9 @@ aws_managed_policies_data = """
       "bedrock:listBlueprints",
       "bedrock:listCustomModelDeployments",
       "bedrock:listCustomModels",
+      "bedrock:listDataAutomationLibraries",
+      "bedrock:listDataAutomationLibraryEntities",
+      "bedrock:listDataAutomationLibraryIngestionJobs",
       "bedrock:listDataAutomationProjects",
       "bedrock:listDataSources",
       "bedrock:listEnforcedGuardrailsConfiguration",
@@ -72810,6 +74141,7 @@ aws_managed_policies_data = """
       "bedrock:listImportedModels",
       "bedrock:listInferenceProfiles",
       "bedrock:listIngestionJobs",
+      "bedrock:listInvocations",
       "bedrock:listInvocationSteps",
       "bedrock:listKnowledgeBases",
       "bedrock:listKnowledgeBaseDocuments",
@@ -72822,6 +74154,8 @@ aws_managed_policies_data = """
       "bedrock:listPrompts",
       "bedrock:listProvisionedModelThroughputs",
       "bedrock:listSessions",
+      "bedrock:listTagsForResource",
+      "bedrock:validateFlowDefinition",
       "bedrock-agentcore:getABTest",
       "bedrock-agentcore:getAgentCard",
       "bedrock-agentcore:getAgentRuntime",
@@ -72847,7 +74181,10 @@ aws_managed_policies_data = """
       "bedrock-agentcore:getOnlineEvaluationConfig",
       "bedrock-agentcore:getPaymentConnector",
       "bedrock-agentcore:getPaymentCredentialProvider",
+      "bedrock-agentcore:getPaymentInstrument",
+      "bedrock-agentcore:getPaymentInstrumentBalance",
       "bedrock-agentcore:getPaymentManager",
+      "bedrock-agentcore:getPaymentSession",
       "bedrock-agentcore:getPolicy",
       "bedrock-agentcore:getPolicyEngine",
       "bedrock-agentcore:getPolicyEngineSummary",
@@ -72876,10 +74213,13 @@ aws_managed_policies_data = """
       "bedrock-agentcore:listConfigurationBundleVersions",
       "bedrock-agentcore:listEvaluators",
       "bedrock-agentcore:listEvents",
+      "bedrock-agentcore:listGatewayRateLimits",
       "bedrock-agentcore:listGatewayRules",
       "bedrock-agentcore:listGatewayTargets",
       "bedrock-agentcore:listGateways",
+      "bedrock-agentcore:listHarnessEndpoints",
       "bedrock-agentcore:listHarnesses",
+      "bedrock-agentcore:listHarnessVersions",
       "bedrock-agentcore:listMemories",
       "bedrock-agentcore:listMemoryExtractionJobs",
       "bedrock-agentcore:listMemoryRecords",
@@ -72887,7 +74227,9 @@ aws_managed_policies_data = """
       "bedrock-agentcore:listOnlineEvaluationConfigs",
       "bedrock-agentcore:listPaymentConnectors",
       "bedrock-agentcore:listPaymentCredentialProviders",
+      "bedrock-agentcore:listPaymentInstruments",
       "bedrock-agentcore:listPaymentManagers",
+      "bedrock-agentcore:listPaymentSessions",
       "bedrock-agentcore:listPolicies",
       "bedrock-agentcore:listPolicyEngines",
       "bedrock-agentcore:listPolicyEngineSummaries",
@@ -72899,6 +74241,7 @@ aws_managed_policies_data = """
       "bedrock-agentcore:listRegistries",
       "bedrock-agentcore:listRegistryRecords",
       "bedrock-agentcore:listSessions",
+      "bedrock-agentcore:listTagsForResource",
       "bedrock-agentcore:listWorkloadIdentities",
       "bedrock-agentcore:searchRegistryRecords",
       "braket:getDevice",
@@ -72912,6 +74255,9 @@ aws_managed_policies_data = """
       "braket:searchSpendingLimits",
       "budgets:viewBudget",
       "ce:describeCostCategoryDefinition",
+      "ce:getAnomalies",
+      "ce:getAnomalyMonitors",
+      "ce:getAnomalySubscriptions",
       "ce:getCostAndUsage",
       "ce:getCostAndUsageWithResources",
       "ce:getCostForecast",
@@ -73000,11 +74346,13 @@ aws_managed_policies_data = """
       "cloudformation:describeChangeSetHooks",
       "cloudformation:describeEvents",
       "cloudformation:describeGeneratedTemplate",
+      "cloudformation:describeOrganizationsAccess",
       "cloudformation:describePublisher",
       "cloudformation:describeResourceScan",
       "cloudformation:describeStackDriftDetectionStatus",
       "cloudformation:describeStackEvents",
       "cloudformation:describeStackInstance",
+      "cloudformation:describeStackRefactor",
       "cloudformation:describeStackResource",
       "cloudformation:describeStackResourceDrifts",
       "cloudformation:describeStackResources",
@@ -73015,6 +74363,7 @@ aws_managed_policies_data = """
       "cloudformation:describeTypeRegistration",
       "cloudformation:estimateTemplateCost",
       "cloudformation:getGeneratedTemplate",
+      "cloudformation:getHookResult",
       "cloudformation:getResource",
       "cloudformation:getStackPolicy",
       "cloudformation:getTemplate",
@@ -73022,14 +74371,19 @@ aws_managed_policies_data = """
       "cloudformation:listChangeSets",
       "cloudformation:listExports",
       "cloudformation:listGeneratedTemplates",
+      "cloudformation:listHookResults",
       "cloudformation:listImports",
       "cloudformation:listResources",
       "cloudformation:listResourceScanRelatedResources",
       "cloudformation:listResourceScanResources",
       "cloudformation:listResourceScans",
+      "cloudformation:listStackInstanceResourceDrifts",
       "cloudformation:listStackInstances",
+      "cloudformation:listStackRefactorActions",
+      "cloudformation:listStackRefactors",
       "cloudformation:listStackResources",
       "cloudformation:listStacks",
+      "cloudformation:listStackSetAutoDeploymentTargets",
       "cloudformation:listStackSetOperationResults",
       "cloudformation:listStackSetOperations",
       "cloudformation:listStackSets",
@@ -73111,6 +74465,7 @@ aws_managed_policies_data = """
       "cloudfront:listVpcOrigins",
       "cloudhsm:describeBackups",
       "cloudhsm:describeClusters",
+      "cloudhsm:getResourcePolicy",
       "cloudsearch:describeAnalysisSchemes",
       "cloudsearch:describeAvailabilityOptions",
       "cloudsearch:describeDomains",
@@ -73141,6 +74496,7 @@ aws_managed_policies_data = """
       "cloudwatch:getMetricStatistics",
       "cloudwatch:getMetricStream",
       "cloudWatch:getMetricWidgetImage",
+      "cloudwatch:getOTelEnrichment",
       "cloudwatch:listDashboards",
       "cloudwatch:listManagedInsightRules",
       "cloudwatch:listMetrics",
@@ -73246,13 +74602,17 @@ aws_managed_policies_data = """
       "cognito-idp:describeManagedLoginBrandingByClient",
       "cognito-idp:describeResourceServer",
       "cognito-idp:describeRiskConfiguration",
+      "cognito-idp:describeTerms",
+      "cognito-idp:describeTermsByClient",
       "cognito-idp:describeUserImportJob",
       "cognito-idp:describeUserPool",
       "cognito-idp:describeUserPoolClient",
       "cognito-idp:describeUserPoolDomain",
       "cognito-idp:getCSVHeader",
       "cognito-idp:getGroup",
+      "cognito-idp:getIdentityProviderByIdentifier",
       "cognito-idp:getLogDeliveryConfiguration",
+      "cognito-idp:getProvisionedLimit",
       "cognito-idp:getUICustomization",
       "cognito-idp:getUserPoolMfaConfig",
       "cognito-idp:getWebACLForResource",
@@ -73260,13 +74620,16 @@ aws_managed_policies_data = """
       "cognito-idp:listIdentityProviders",
       "cognito-idp:listResourceServers",
       "cognito-idp:listResourcesForWebACL",
+      "cognito-idp:listTerms",
       "cognito-idp:listUserImportJobs",
       "cognito-idp:listUserPoolClients",
+      "cognito-idp:listUserPoolClientSecrets",
       "cognito-idp:listUserPoolReplicas",
       "cognito-idp:listUserPools",
       "cognito-sync:describeDataset",
       "cognito-sync:describeIdentityPoolUsage",
       "cognito-sync:describeIdentityUsage",
+      "cognito-sync:getBulkPublishDetails",
       "cognito-sync:getCognitoEvents",
       "cognito-sync:getIdentityPoolConfiguration",
       "cognito-sync:listDatasets",
@@ -73299,6 +74662,7 @@ aws_managed_policies_data = """
       "comprehend:listSentimentDetectionJobs",
       "comprehend:listTargetedSentimentDetectionJobs",
       "comprehend:listTopicsDetectionJobs",
+      "compute-optimizer:describeRecommendationExportJobs",
       "compute-optimizer:getAutoScalingGroupRecommendations",
       "compute-optimizer:getEBSVolumeRecommendations",
       "compute-optimizer:getEC2InstanceRecommendations",
@@ -73307,6 +74671,7 @@ aws_managed_policies_data = """
       "compute-optimizer:getECSServiceRecommendations",
       "compute-optimizer:getEnrollmentStatus",
       "compute-optimizer:getIdleRecommendations",
+      "compute-optimizer:getLambdaFunctionRecommendations",
       "compute-optimizer:getRDSDatabaseRecommendationProjectedMetrics",
       "compute-optimizer:getRDSDatabaseRecommendations",
       "compute-optimizer:getRecommendationSummaries",
@@ -73420,7 +74785,16 @@ aws_managed_policies_data = """
       "cost-optimization-hub:getPreferences",
       "cost-optimization-hub:getRecommendation",
       "cost-optimization-hub:listEfficiencyMetrics",
-      "cost-optimization-hub:listEnrollmentStatuses",
+      "cost-optimization-hub:listEnrollmentStatuses"
+     ],
+     "Effect":"Allow",
+     "Resource":[
+      "*"
+     ],
+     "Sid":"AWSSupportActionsGroup1"
+    },
+    {
+     "Action":[
       "cost-optimization-hub:listRecommendations",
       "cost-optimization-hub:listRecommendationSummaries",
       "databrew:describeDataset",
@@ -73624,8 +74998,10 @@ aws_managed_policies_data = """
       "dms:describeTableStatistics",
       "docdb-elastic:getCluster",
       "docdb-elastic:getClusterSnapshot",
+      "docdb-elastic:getPendingMaintenanceAction",
       "docdb-elastic:listClusters",
       "docdb-elastic:listClusterSnapshots",
+      "docdb-elastic:listPendingMaintenanceActions",
       "drs:describeJobLogItems",
       "drs:describeJobs",
       "drs:describeLaunchConfigurationTemplates",
@@ -73838,16 +75214,7 @@ aws_managed_policies_data = """
       "ec2:describeVolumes",
       "ec2:describeVolumesModifications",
       "ec2:describeVolumeStatus",
-      "ec2:describeVpcAttribute"
-     ],
-     "Effect":"Allow",
-     "Resource":[
-      "*"
-     ],
-     "Sid":"AWSSupportActionsGroup1"
-    },
-    {
-     "Action":[
+      "ec2:describeVpcAttribute",
       "ec2:describeVpcBlockPublicAccessExclusions",
       "ec2:describeVpcBlockPublicAccessOptions",
       "ec2:describeVpcClassicLink",
@@ -73862,6 +75229,7 @@ aws_managed_policies_data = """
       "ec2:describeVpcEncryptionControls",
       "ec2:describeVpcPeeringConnections",
       "ec2:describeVpcs",
+      "ec2:describeVpnConcentrators",
       "ec2:describeVpnConnections",
       "ec2:describeVpnGateways",
       "ec2:getAssociatedEnclaveCertificateIamRoles",
@@ -73870,6 +75238,7 @@ aws_managed_policies_data = """
       "ec2:getCapacityManagerMetricData",
       "ec2:getCapacityManagerMetricDimensions",
       "ec2:getCapacityReservationUsage",
+      "ec2:getClientVpnEndpointAuthorizationPolicy",
       "ec2:getCoipPoolUsage",
       "ec2:getConsoleOutput",
       "ec2:getConsoleScreenshot",
@@ -73950,6 +75319,7 @@ aws_managed_policies_data = """
       "ecs:describeContainerInstances",
       "ecs:describeDaemon",
       "ecs:describeDaemonDeployments",
+      "ecs:describeDaemonRevisions",
       "ecs:describeDaemonTaskDefinition",
       "ecs:describeExpressGatewayService",
       "ecs:describeServiceDeployments",
@@ -73963,6 +75333,7 @@ aws_managed_policies_data = """
       "ecs:listAttributes",
       "ecs:listClusters",
       "ecs:listContainerInstances",
+      "ecs:listDaemonDeployments",
       "ecs:listDaemons",
       "ecs:listDaemonTaskDefinitions",
       "ecs:listServiceDeployments",
@@ -74167,6 +75538,8 @@ aws_managed_policies_data = """
       "events:describePartnerEventSource",
       "events:describeReplay",
       "events:describeRule",
+      "events:describeSubscriber",
+      "events:getResourcePolicy",
       "events:listApiDestinations",
       "events:listArchives",
       "events:listConnections",
@@ -74176,8 +75549,10 @@ aws_managed_policies_data = """
       "events:listPartnerEventSourceAccounts",
       "events:listPartnerEventSources",
       "events:listReplays",
+      "events:listResourcePolicies",
       "events:listRuleNamesByTarget",
       "events:listRules",
+      "events:listSubscribers",
       "events:listTargetsByRule",
       "events:testEventPattern",
       "evs:getEnvironment",
@@ -74656,19 +76031,25 @@ aws_managed_policies_data = """
       "inspector2:listMembers",
       "inspector2:listUsageTotals",
       "internetmonitor:getHealthEvent",
+      "internetmonitor:getInternetEvent",
       "internetmonitor:getMonitor",
+      "internetmonitor:getQueryStatus",
       "internetmonitor:listHealthEvents",
+      "internetmonitor:listInternetEvents",
       "internetmonitor:listMonitors",
       "invoicing:batchGetInvoiceProfile",
       "invoicing:listInvoiceSummaries",
       "invoicing:listInvoiceUnits",
+      "iot:describeAccountAuditConfiguration",
       "iot:describeAuthorizer",
       "iot:describeCACertificate",
       "iot:describeCertificate",
       "iot:describeDefaultAuthorizer",
       "iot:describeDomainConfiguration",
       "iot:describeEndpoint",
+      "iot:describeEventConfigurations",
       "iot:describeIndex",
+      "iot:describeJob",
       "iot:describeJobExecution",
       "iot:describeThing",
       "iot:describeThingGroup",
@@ -74678,9 +76059,12 @@ aws_managed_policies_data = """
       "iot:getLoggingOptions",
       "iot:getPolicy",
       "iot:getPolicyVersion",
+      "iot:getStatistics",
       "iot:getTopicRule",
+      "iot:getTopicRuleDestination",
       "iot:getV2LoggingOptions",
       "iot:listAttachedPolicies",
+      "iot:listAuditFindings",
       "iot:listAuthorizers",
       "iot:listCACertificates",
       "iot:listCertificates",
@@ -74688,6 +76072,7 @@ aws_managed_policies_data = """
       "iot:listCommandExecutions",
       "iot:listCommands",
       "iot:listDomainConfigurations",
+      "iot:listFleetMetrics",
       "iot:listJobExecutionsForJob",
       "iot:listJobExecutionsForThing",
       "iot:listJobs",
@@ -74695,12 +76080,24 @@ aws_managed_policies_data = """
       "iot:listOutgoingCertificates",
       "iot:listPackages",
       "iot:listPackageVersions",
-      "iot:listPolicies",
+      "iot:listPolicies"
+     ],
+     "Effect":"Allow",
+     "Resource":[
+      "*"
+     ],
+     "Sid":"AWSSupportActionsGroup2"
+    },
+    {
+     "Action":[
       "iot:listPolicyPrincipals",
       "iot:listPolicyVersions",
       "iot:listPrincipalPolicies",
       "iot:listPrincipalThings",
+      "iot:listProvisioningTemplates",
+      "iot:listProvisioningTemplateVersions",
       "iot:listRoleAliases",
+      "iot:listSecurityProfiles",
       "iot:listTargetsForPolicy",
       "iot:listThingGroups",
       "iot:listThingGroupsForThing",
@@ -74709,9 +76106,11 @@ aws_managed_policies_data = """
       "iot:listThings",
       "iot:listThingsInThingGroup",
       "iot:listThingTypes",
+      "iot:listTopicRuleDestinations",
       "iot:listTopicRules",
       "iot:listTunnels",
       "iot:listV2LoggingLevels",
+      "iot:searchIndex",
       "iotevents:describeDetector",
       "iotevents:describeDetectorModel",
       "iotevents:describeInput",
@@ -74885,6 +76284,7 @@ aws_managed_policies_data = """
       "kinesisvideo:getDataEndpoint",
       "kinesisvideo:getIceServerConfig",
       "kinesisvideo:getSignalingChannelEndpoint",
+      "kinesisvideo:listFragments",
       "kinesisvideo:listSignalingChannels",
       "kinesisvideo:listEdgeAgentConfigurations",
       "kinesisvideo:listStreams",
@@ -74940,8 +76340,13 @@ aws_managed_policies_data = """
       "lambda:getMicrovmImageVersion",
       "lambda:getPolicy",
       "lambda:getCapacityProvider",
+      "lambda:getNetworkConnector",
       "lambda:getProvisionedConcurrencyConfig",
       "lambda:getRuntimeManagementConfig",
+      "lambda:getWebAccountSettings",
+      "lambda:getWebFunction",
+      "lambda:getWebFunctionEndpoint",
+      "lambda:getWebFunctionRevision",
       "lambda:listAliases",
       "lambda:listCapacityProviders",
       "lambda:listCodeSigningConfigs",
@@ -74960,9 +76365,14 @@ aws_managed_policies_data = """
       "lambda:listMicrovmImages",
       "lambda:listMicrovmImageVersions",
       "lambda:listMicrovms",
+      "lambda:listNetworkConnectors",
+      "lambda:listNetworkConnectorVersions",
       "lambda:listProvisionedConcurrencyConfigs",
       "lambda:listTags",
       "lambda:listVersionsByFunction",
+      "lambda:listWebFunctionEndpoints",
+      "lambda:listWebFunctionRevisions",
+      "lambda:listWebFunctions",
       "launchwizard:describeProvisionedApp",
       "launchwizard:describeProvisioningEvents",
       "launchwizard:listDeploymentEvents",
@@ -74972,6 +76382,7 @@ aws_managed_policies_data = """
       "lex:describeBotAlias",
       "lex:describeBotLocale",
       "lex:describeBotRecommendation",
+      "lex:describeBotReplica",
       "lex:describeBotVersion",
       "lex:describeCustomVocabularyMetadata",
       "lex:describeExport",
@@ -74997,9 +76408,12 @@ aws_managed_policies_data = """
       "lex:getSlotTypes",
       "lex:getSlotTypeVersions",
       "lex:listBotAliases",
+      "lex:listBotAliasReplicas",
       "lex:listBotLocales",
       "lex:listBotRecommendations",
+      "lex:listBotReplicas",
       "lex:listBots",
+      "lex:listBotVersionReplicas",
       "lex:listBotVersions",
       "lex:listExports",
       "lex:listImports",
@@ -75090,15 +76504,19 @@ aws_managed_policies_data = """
       "lightsail:getStaticIps",
       "lightsail:isVpcPeered",
       "logs:describeAccountPolicies",
+      "logs:describeConfigurationTemplates",
       "logs:describeDeliveries",
       "logs:describeDeliveryDestinations",
       "logs:describeDeliverySources",
       "logs:describeDestinations",
       "logs:describeExportTasks",
       "logs:describeFieldIndexes",
+      "logs:describeImportTaskBatches",
+      "logs:describeImportTasks",
       "logs:describeIndexPolicies",
       "logs:describeLogGroups",
       "logs:describeLogStreams",
+      "logs:describeLookupTables",
       "logs:describeMetricFilters",
       "logs:describeQueries",
       "logs:describeQueryDefinitions",
@@ -75112,14 +76530,23 @@ aws_managed_policies_data = """
       "logs:getIntegration",
       "logs:getLogAnomalyDetector",
       "logs:getLogDelivery",
+      "logs:getLogFields",
       "logs:getLogGroupFields",
+      "logs:getLookupTable",
+      "logs:getScheduledQuery",
+      "logs:getScheduledQueryHistory",
+      "logs:getStorageTierPolicy",
       "logs:getTransformer",
+      "logs:listAggregateLogGroupSummaries",
       "logs:listAnomalies",
       "logs:listIntegrations",
       "logs:listLogAnomalyDetectors",
       "logs:listLogDeliveries",
       "logs:listLogGroups",
       "logs:listLogGroupsForQuery",
+      "logs:listScheduledQueries",
+      "logs:listSourcesForS3TableIntegration",
+      "logs:listSyslogConfigurations",
       "logs:testMetricFilter",
       "lookoutequipment:describeDataIngestionJob",
       "lookoutequipment:describeDataset",
@@ -75197,11 +76624,16 @@ aws_managed_policies_data = """
       "mediaconvert:getQueue",
       "mediaconvert:listJobs",
       "mediaconvert:listJobTemplates",
+      "medialive:describeAccountConfiguration",
       "medialive:describeChannel",
+      "medialive:describeChannelPlacementGroup",
+      "medialive:describeCluster",
       "medialive:describeInput",
       "medialive:describeInputDevice",
       "medialive:describeInputSecurityGroup",
       "medialive:describeMultiplex",
+      "medialive:describeNetwork",
+      "medialive:describeNode",
       "medialive:describeOffering",
       "medialive:describeReservation",
       "medialive:describeSchedule",
@@ -75210,15 +76642,19 @@ aws_managed_policies_data = """
       "medialive:getEventBridgeRuleTemplate",
       "medialive:getEventBridgeRuleTemplateGroup",
       "medialive:getSignalMap",
+      "medialive:listChannelPlacementGroups",
       "medialive:listChannels",
       "medialive:listCloudWatchAlarmTemplateGroups",
       "medialive:listCloudWatchAlarmTemplates",
+      "medialive:listClusters",
       "medialive:listEventBridgeRuleTemplateGroups",
       "medialive:listEventBridgeRuleTemplates",
       "medialive:listInputDevices",
       "medialive:listInputs",
       "medialive:listInputSecurityGroups",
       "medialive:listMultiplexes",
+      "medialive:listNetworks",
+      "medialive:listNodes",
       "medialive:listOfferings",
       "medialive:listReservations",
       "medialive:listSignalMaps",
@@ -75226,12 +76662,32 @@ aws_managed_policies_data = """
       "mediapackage:describeOriginEndpoint",
       "mediapackage:listChannels",
       "mediapackage:listOriginEndpoints",
+      "mediapackagev2:getChannel",
+      "mediapackagev2:getChannelGroup",
+      "mediapackagev2:getOriginEndpoint",
+      "mediapackagev2:getOriginEndpointPolicy",
+      "mediapackagev2:listChannelGroups",
+      "mediapackagev2:listChannels",
+      "mediapackagev2:listOriginEndpoints",
       "mediastore:describeContainer",
       "mediastore:getContainerPolicy",
       "mediastore:getCorsPolicy",
       "mediastore:listContainers",
+      "mediatailor:describeChannel",
+      "mediatailor:describeLiveSource",
+      "mediatailor:describeProgram",
+      "mediatailor:describeSourceLocation",
+      "mediatailor:describeVodSource",
+      "mediatailor:getChannelSchedule",
       "mediatailor:getPlaybackConfiguration",
+      "mediatailor:getPrefetchSchedule",
+      "mediatailor:listAlerts",
+      "mediatailor:listChannels",
+      "mediatailor:listLiveSources",
       "mediatailor:listPlaybackConfigurations",
+      "mediatailor:listPrefetchSchedules",
+      "mediatailor:listSourceLocations",
+      "mediatailor:listVodSources",
       "medical-imaging:getDatastore",
       "medical-imaging:listDatastores",
       "memorydb:describeReservedNodesOfferings",
@@ -75316,6 +76772,12 @@ aws_managed_policies_data = """
       "network-firewall:listTlsInspectionConfigurations",
       "network-firewall:listVpcEndpointAssociations",
       "networkflowmonitor:getMonitor",
+      "networkflowmonitor:getQueryResultsMonitorTopContributors",
+      "networkflowmonitor:getQueryResultsWorkloadInsightsTopContributors",
+      "networkflowmonitor:getQueryResultsWorkloadInsightsTopContributorsData",
+      "networkflowmonitor:getQueryStatusMonitorTopContributors",
+      "networkflowmonitor:getQueryStatusWorkloadInsightsTopContributors",
+      "networkflowmonitor:getQueryStatusWorkloadInsightsTopContributorsData",
       "networkflowmonitor:getScope",
       "networkflowmonitor:listMonitors",
       "networkflowmonitor:listScopes",
@@ -75360,23 +76822,39 @@ aws_managed_policies_data = """
       "notifications-contacts:getEmailContact",
       "notifications-contacts:listEmailContacts",
       "notifications:getEventRule",
+      "notifications:getManagedNotificationChildEvent",
+      "notifications:getManagedNotificationEvent",
       "notifications:getNotificationConfiguration",
       "notifications:getNotificationEvent",
       "notifications:listChannels",
       "notifications:listEventRules",
+      "notifications:listManagedNotificationChannelAssociations",
+      "notifications:listManagedNotificationChildEvents",
+      "notifications:listManagedNotificationEvents",
       "notifications:listNotificationConfigurations",
       "notifications:listNotificationEvents",
       "notifications:listNotificationHubs",
+      "nova-act:getWorkflowDefinition",
+      "nova-act:getWorkflowRun",
+      "nova-act:listActs",
+      "nova-act:listModels",
+      "nova-act:listSessions",
+      "nova-act:listWorkflowDefinitions",
+      "nova-act:listWorkflowRuns",
       "oam:getLink",
       "oam:getSink",
       "oam:getSinkPolicy",
       "oam:listAttachedLinks",
       "oam:listLinks",
       "oam:listSinks",
+      "observabilityadmin:getS3TableIntegration",
       "observabilityadmin:getTelemetryEvaluationStatus",
       "observabilityadmin:getTelemetryEvaluationStatusForOrganization",
+      "observabilityadmin:getTelemetryPipeline",
       "observabilityadmin:listResourceTelemetry",
       "observabilityadmin:listResourceTelemetryForOrganization",
+      "observabilityadmin:listS3TableIntegrations",
+      "observabilityadmin:listTelemetryPipelines",
       "odb:getAutonomousDatabase",
       "odb:getAutonomousDatabaseBackup",
       "odb:getAutonomousDatabaseWalletDetails",
@@ -75466,16 +76944,7 @@ aws_managed_policies_data = """
       "opsworks:describeEcsClusters",
       "opsworks:describeElasticIps",
       "opsworks:describeElasticLoadBalancers",
-      "opsworks:describeInstances"
-     ],
-     "Effect":"Allow",
-     "Resource":[
-      "*"
-     ],
-     "Sid":"AWSSupportActionsGroup2"
-    },
-    {
-     "Action":[
+      "opsworks:describeInstances",
       "opsworks:describeLayers",
       "opsworks:describeLoadBasedAutoScaling",
       "opsworks:describeMyUserProfile",
@@ -75593,6 +77062,14 @@ aws_managed_policies_data = """
       "personalize:listSchemas",
       "personalize:listSolutions",
       "personalize:listSolutionVersions",
+      "pi:describeDimensionKeys",
+      "pi:getPerformanceAnalysisReport",
+      "pi:getResourceMetadata",
+      "pi:getResourceMetrics",
+      "pi:listAvailableResourceDimensions",
+      "pi:listAvailableResourceMetrics",
+      "pi:listPerformanceAnalysisReportRecommendations",
+      "pi:listPerformanceAnalysisReports",
       "pipes:describePipe",
       "pipes:listPipes",
       "pipes:listTagsForResource",
@@ -75623,16 +77100,35 @@ aws_managed_policies_data = """
       "quicksight:describeAccountCustomPermission",
       "quicksight:describeAccountSettings",
       "quicksight:describeAccountSubscription",
+      "quicksight:describeActionConnector",
+      "quicksight:describeActionConnectorPermissions",
+      "quicksight:describeAgent",
+      "quicksight:describeAgentPermissions",
       "quicksight:describeAnalysis",
       "quicksight:describeAnalysisPermissions",
+      "quicksight:describeApp",
+      "quicksight:describeAppPermissions",
+      "quicksight:describeApprovalPolicy",
+      "quicksight:describeAssetBundleExportJob",
+      "quicksight:describeAssetBundleImportJob",
+      "quicksight:describeAutomationJob",
+      "quicksight:describeBrand",
+      "quicksight:describeBrandAssignment",
+      "quicksight:describeBrandPublishedVersion",
       "quicksight:describeCustomPermissions",
       "quicksight:describeDashboard",
       "quicksight:describeDashboardPermissions",
+      "quicksight:describeDashboardSnapshotJob",
+      "quicksight:describeDashboardSnapshotJobResult",
+      "quicksight:describeDashboardsQAConfiguration",
       "quicksight:describeDataSet",
       "quicksight:describeDataSetPermissions",
       "quicksight:describeDataSetRefreshProperties",
       "quicksight:describeDataSource",
       "quicksight:describeDataSourcePermissions",
+      "quicksight:describeDefaultQBusinessApplication",
+      "quicksight:describeDlpSetting",
+      "quicksight:describeFlow",
       "quicksight:describeFolder",
       "quicksight:describeFolderPermissions",
       "quicksight:describeFolderResolvedPermissions",
@@ -75641,9 +77137,17 @@ aws_managed_policies_data = """
       "quicksight:describeIAMPolicyAssignment",
       "quicksight:describeIngestion",
       "quicksight:describeIpRestriction",
+      "quicksight:describeKeyRegistration",
+      "quicksight:describeKnowledgeBase",
+      "quicksight:describeLimitsProfile",
       "quicksight:describeNamespace",
+      "quicksight:describeOAuthClientApplication",
+      "quicksight:describeQPersonalizationConfiguration",
+      "quicksight:describeQuickSightQSearchConfiguration",
       "quicksight:describeRefreshSchedule",
       "quicksight:describeRoleCustomPermission",
+      "quicksight:describeSelfUpgradeConfiguration",
+      "quicksight:describeSpace",
       "quicksight:describeTemplate",
       "quicksight:describeTemplateAlias",
       "quicksight:describeTemplatePermissions",
@@ -75656,21 +77160,42 @@ aws_managed_policies_data = """
       "quicksight:describeTopicRefreshSchedule",
       "quicksight:describeUser",
       "quicksight:describeVPCConnection",
+      "quicksight:getGroupMapping",
+      "quicksight:listActionConnectors",
+      "quicksight:listAgents",
       "quicksight:listAnalyses",
+      "quicksight:listApprovalPolicies",
+      "quicksight:listApps",
+      "quicksight:listAssetBundleExportJobs",
+      "quicksight:listAssetBundleImportJobs",
+      "quicksight:listBrands",
+      "quicksight:listCustomerManagedKeys",
       "quicksight:listCustomPermissions",
       "quicksight:listDashboards",
       "quicksight:listDashboardVersions",
       "quicksight:listDataSets",
       "quicksight:listDataSources",
+      "quicksight:listDlpSettings",
+      "quicksight:listFlows",
       "quicksight:listFolderMembers",
       "quicksight:listFolders",
+      "quicksight:listFoldersForResource",
       "quicksight:listGroupMemberships",
       "quicksight:listGroups",
       "quicksight:listIAMPolicyAssignments",
       "quicksight:listIAMPolicyAssignmentsForUser",
+      "quicksight:listIdentityPropagationConfigs",
       "quicksight:listIngestions",
+      "quicksight:listKnowledgeBases",
+      "quicksight:listLimitsProfiles",
       "quicksight:listNamespaces",
+      "quicksight:listOAuthClientApplications",
       "quicksight:listRefreshSchedules",
+      "quicksight:listRoleMemberships",
+      "quicksight:listSelfUpgrades",
+      "quicksight:listSpaceResources",
+      "quicksight:listSpaces",
+      "quicksight:listTagsForResource",
       "quicksight:listTemplateAliases",
       "quicksight:listTemplates",
       "quicksight:listTemplateVersions",
@@ -75678,9 +77203,11 @@ aws_managed_policies_data = """
       "quicksight:listThemes",
       "quicksight:listThemeVersions",
       "quicksight:listTopicRefreshSchedules",
+      "quicksight:listTopicReviewedAnswers",
       "quicksight:listTopics",
       "quicksight:listUserGroups",
       "quicksight:listUsers",
+      "quicksight:listUsersIndexCapacity",
       "quicksight:listVPCConnections",
       "quicksight:searchAnalyses",
       "quicksight:searchDashboards",
@@ -75815,7 +77342,16 @@ aws_managed_policies_data = """
       "resiliencehub:describeAppVersion",
       "resiliencehub:describeAppVersionAppComponent",
       "resiliencehub:describeAppVersionResource",
-      "resiliencehub:describeAppVersionResourcesResolutionStatus",
+      "resiliencehub:describeAppVersionResourcesResolutionStatus"
+     ],
+     "Effect":"Allow",
+     "Resource":[
+      "*"
+     ],
+     "Sid":"AWSSupportActionsGroup3"
+    },
+    {
+     "Action":[
       "resiliencehub:describeAppVersionTemplate",
       "resiliencehub:describeDraftAppVersionResourcesImportStatus",
       "resiliencehub:describeResiliencyPolicy",
@@ -76304,6 +77840,26 @@ aws_managed_policies_data = """
       "security-ir:getMembership",
       "security-ir:listCases",
       "security-ir:listMemberships",
+      "securityagent:batchGetCodeReviewJobs",
+      "securityagent:batchGetCodeReviewJobTasks",
+      "securityagent:batchGetCodeReviews",
+      "securityagent:batchGetSecurityRequirements",
+      "securityagent:batchGetThreatModelJobs",
+      "securityagent:batchGetThreatModelJobTasks",
+      "securityagent:batchGetThreatModels",
+      "securityagent:batchGetThreats",
+      "securityagent:describePrivateConnection",
+      "securityagent:getSecurityRequirementPack",
+      "securityagent:listCodeReviewJobsForCodeReview",
+      "securityagent:listCodeReviewJobTasks",
+      "securityagent:listCodeReviews",
+      "securityagent:listPrivateConnections",
+      "securityagent:listSecurityRequirementPacks",
+      "securityagent:listSecurityRequirements",
+      "securityagent:listThreatModelJobs",
+      "securityagent:listThreatModelJobTasks",
+      "securityagent:listThreatModels",
+      "securityagent:listThreats",
       "securityhub:batchGetAutomationRules",
       "securityhub:batchGetConfigurationPolicyAssociations",
       "securityhub:describeActionTargets",
@@ -76369,6 +77925,7 @@ aws_managed_policies_data = """
       "servicecatalog:scanProvisionedProducts",
       "servicecatalog:searchProducts",
       "servicequotas:getAssociationForServiceQuotaTemplate",
+      "servicequotas:getAutoManagementConfiguration",
       "servicequotas:getAWSDefaultServiceQuota",
       "servicequotas:getRequestedServiceQuotaChange",
       "servicequotas:getServiceQuota",
@@ -76686,8 +78243,10 @@ aws_managed_policies_data = """
       "states:listStateMachines",
       "states:listStateMachineVersions",
       "storagegateway:describeBandwidthRateLimit",
+      "storagegateway:describeBandwidthRateLimitSchedule",
       "storagegateway:describeCache",
       "storagegateway:describeCachediSCSIVolumes",
+      "storagegateway:describeCacheReport",
       "storagegateway:describeFileSystemAssociations",
       "storagegateway:describeGatewayInformation",
       "storagegateway:describeMaintenanceStartTime",
@@ -76703,6 +78262,7 @@ aws_managed_policies_data = """
       "storagegateway:describeVTLDevices",
       "storagegateway:describeWorkingStorage",
       "storagegateway:listAutomaticTapeCreationPolicies",
+      "storagegateway:listCacheReports",
       "storagegateway:listFileShares",
       "storagegateway:listFileSystemAssociations",
       "storagegateway:listGateways",
@@ -76745,6 +78305,7 @@ aws_managed_policies_data = """
       "synthetics:listAssociatedGroups",
       "synthetics:listGroupResources",
       "synthetics:listGroups",
+      "tag:getResources",
       "tax:getTaxInheritance",
       "tax:getTaxRegistration",
       "textract:listAdapters",
@@ -76978,42 +78539,61 @@ aws_managed_policies_data = """
       "workspaces:describeAccountModifications",
       "workspaces:describeApplicationAssociations",
       "workspaces:describeApplications",
+      "workspaces:describeBundleAssociations",
+      "workspaces:describeClientBranding",
+      "workspaces:describeClientProperties",
+      "workspaces:describeConnectClientAddIns",
+      "workspaces:describeConnectionAliases",
+      "workspaces:describeConnectionAliasPermissions",
       "workspaces:describeCustomWorkspaceImageImport",
+      "workspaces:describeImageAssociations",
       "workspaces:describeIpGroups",
       "workspaces:describeTags",
       "workspaces:describeWorkspaceAssociations",
       "workspaces:describeWorkspaceBundles",
       "workspaces:describeWorkspaceDirectories",
+      "workspaces:describeWorkspaceImagePermissions",
       "workspaces:describeWorkspaceImages",
       "workspaces:describeWorkspaces",
       "workspaces:describeWorkspaceSnapshots",
       "workspaces:describeWorkspacesConnectionStatus",
       "workspaces:describeWorkspacesPools",
       "workspaces:describeWorkspacesPoolSessions",
+      "workspaces:getAccountLink",
+      "workspaces:listAccountLinks",
+      "workspaces:listAvailableManagementCidrRanges",
+      "xray:batchGetTraces",
       "xray:getEncryptionConfig",
       "xray:getGroup",
       "xray:getGroups",
+      "xray:getIndexingRules",
+      "xray:getInsight",
+      "xray:getInsightEvents",
       "xray:getInsightImpactGraph",
+      "xray:getInsightSummaries",
+      "xray:getRetrievedTracesGraph",
       "xray:getSamplingRules",
       "xray:getSamplingStatisticSummaries",
       "xray:getSamplingTargets",
       "xray:getServiceGraph",
       "xray:getTimeSeriesServiceStatistics",
       "xray:getTraceGraph",
+      "xray:getTraceSegmentDestination",
+      "xray:getTraceSummaries",
       "xray:listResourcePolicies"
      ],
      "Effect":"Allow",
      "Resource":[
       "*"
      ],
-     "Sid":"AWSSupportActionsGroup3"
+     "Sid":"AWSSupportActionsGroup4"
     }
    ],
    "Version":"2012-10-17"
   },
   "Path":"/aws-service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-10-26T21:37:07+00:00"
+  "UpdateDate":"2026-12-22T00:07:08+00:00"
  },
  "AWSSystemsManagerAccountDiscoveryServicePolicy":{
   "CreateDate":"2019-10-24T17:21:05+00:00",
@@ -83220,7 +84800,7 @@ aws_managed_policies_data = """
  },
  "AWSTransformServerMigrationAgentPolicy":{
   "CreateDate":"2026-08-06T15:27:14+00:00",
-  "DefaultVersionId":"v4",
+  "DefaultVersionId":"v5",
   "Document":{
    "Statement":[
     {
@@ -83707,11 +85287,48 @@ aws_managed_policies_data = """
       }
      },
      "Effect":"Allow",
+     "Resource":"arn:aws:fsx:*:*:volume/*/*",
+     "Sid":"FsxViaMgnCreateVolume"
+    },
+    {
+     "Action":"fsx:CreateVolume",
+     "Condition":{
+      "ForAnyValue:StringEquals":{
+       "aws:CalledVia":[
+        "mgn.amazonaws.com"
+       ]
+      },
+      "StringEquals":{
+       "aws:RequestedRegion":"${aws:PrincipalTag/TargetRegion}",
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:fsx:*:*:storage-virtual-machine/*/*",
+     "Sid":"FsxViaMgnCreateVolumeSvm"
+    },
+    {
+     "Action":"fsx:CreateVolume",
+     "Condition":{
+      "ForAnyValue:StringEquals":{
+       "aws:CalledVia":[
+        "mgn.amazonaws.com"
+       ]
+      },
+      "Null":{
+       "aws:ResourceTag/AWSApplicationMigrationServiceManaged":"false"
+      },
+      "StringEquals":{
+       "aws:RequestedRegion":"${aws:PrincipalTag/TargetRegion}",
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
      "Resource":[
       "arn:aws:fsx:*:*:volume/*/*",
-      "arn:aws:fsx:*:*:storage-virtual-machine/*/*"
+      "arn:aws:fsx:*:*:snapshot/*/*"
      ],
-     "Sid":"FsxViaMgnCreateVolume"
+     "Sid":"FsxViaMgnCreateVolumeCloneSource"
     },
     {
      "Action":[
@@ -84338,6 +85955,39 @@ aws_managed_policies_data = """
     },
     {
      "Action":[
+      "ssm:GetParameters"
+     ],
+     "Condition":{
+      "Bool":{
+       "aws:ViaAWSService":"true"
+      },
+      "StringEquals":{
+       "aws:RequestedRegion":"${aws:PrincipalTag/TargetRegion}",
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:ssm:*:*:parameter/*",
+     "Sid":"SsmViaAwsServiceImageParameterReadOnly"
+    },
+    {
+     "Action":[
+      "ssm:GetParameters"
+     ],
+     "Condition":{
+      "Bool":{
+       "aws:ViaAWSService":"true"
+      },
+      "StringEquals":{
+       "aws:RequestedRegion":"${aws:PrincipalTag/TargetRegion}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:ssm:*::parameter/aws/service/*",
+     "Sid":"SsmViaAwsServicePublicImageParameterReadOnly"
+    },
+    {
+     "Action":[
       "ssm:SendCommand",
       "ssm:StartAutomationExecution"
      ],
@@ -84444,7 +86094,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-12T06:37:07+00:00"
+  "UpdateDate":"2026-12-09T07:57:06+00:00"
  },
  "AWSTrustedAdvisorPriorityFullAccess":{
   "CreateDate":"2022-08-16T16:08:24+00:00",
@@ -89922,7 +91572,7 @@ aws_managed_policies_data = """
  },
  "AWS_ConfigRole":{
   "CreateDate":"2020-09-15T20:30:30+00:00",
-  "DefaultVersionId":"v76",
+  "DefaultVersionId":"v77",
   "Document":{
    "Statement":[
     {
@@ -93269,6 +94919,61 @@ aws_managed_policies_data = """
     },
     {
      "Action":[
+      "acm:searchCertificates",
+      "aco-automation:ListAutomationRules",
+      "aco-automation:ListTagsForResource",
+      "apigateway:GetProductPage",
+      "apigateway:GetProductRestEndpointPage",
+      "application-autoscaling:ListTagsForResource",
+      "bcm-pricing-calculator:GetBillScenario",
+      "bcm-pricing-calculator:ListBillScenarios",
+      "bcm-pricing-calculator:ListTagsForResource",
+      "bedrock-mantle:GetProject",
+      "bedrock-mantle:ListProjects",
+      "bedrock-mantle:ListTagsForResource",
+      "cleanrooms:PassMembership",
+      "cloudwatch:GetAlert",
+      "cloudwatch:GetMetricDataQueryDefinition",
+      "cloudwatch:ListAlerts",
+      "cloudwatch:ListMetricDataQueryDefinitions",
+      "codebuild:BatchGetProjects",
+      "connect-campaigns:ListTagsForResource",
+      "devicefarm:GetUpload",
+      "devicefarm:ListUploads",
+      "directconnect:DescribeTags",
+      "directconnect:GetResiliencyGroup",
+      "directconnect:ListResiliencyGroupAssociations",
+      "directconnect:ListResiliencyGroups",
+      "dlm:ListTagsForResource",
+      "ec2:GetClientVpnEndpointAuthorizationPolicy",
+      "guardduty:GetCustomDetectionRuleAssociation",
+      "guardduty:ListCustomDetectionRuleAssociations",
+      "iam:GetLoginProfile",
+      "iam:ListPoliciesGrantingServiceAccess",
+      "iam:ListPolicyTags",
+      "iot:ListIndices",
+      "iotsitewise:DescribeAssetModelCompositeModel",
+      "iotsitewise:DescribeAssetModelInterfaceRelationship",
+      "iotsitewise:DescribeGatewayCapabilityConfiguration",
+      "iottwinmaker:ListComponents",
+      "iottwinmaker:ListProperties",
+      "kinesis:DescribeChannel",
+      "kinesis:ListChannels",
+      "kinesisvideo:DescribeStreamStorageConfiguration",
+      "lex:DescribeBotReplica",
+      "lex:ListBotReplicas",
+      "lex:ListCustomVocabularyItems",
+      "lex:ListIntents",
+      "lex:ListSlots",
+      "lex:ListSlotTypes",
+      "mediaconnect:GetDestinationEndpoint",
+      "mediaconnect:GetRouterOutput",
+      "mediaconnect:GetSourceEndpoint",
+      "mediaconnect:ListDestinationEndpoints",
+      "mediaconnect:ListSourceEndpoints",
+      "mq:DescribeSharedResources",
+      "network-firewall:DescribeContainerAssociation",
+      "network-firewall:ListContainerAssociations",
       "networkmanager:GetTransitGatewayRouteTableAttachment",
       "networkmanager:GetVpcAttachment",
       "networkmonitor:GetMonitor",
@@ -93283,6 +94988,7 @@ aws_managed_policies_data = """
       "observabilityadmin:GetCentralizationRuleForOrganization",
       "observabilityadmin:GetDatasetIntegration",
       "observabilityadmin:GetS3TableIntegration",
+      "observabilityadmin:GetTelemetryEnrichmentStatus",
       "observabilityadmin:GetTelemetryEvaluationStatus",
       "observabilityadmin:GetTelemetryEvaluationStatusForOrganization",
       "observabilityadmin:GetTelemetryPipeline",
@@ -93317,7 +95023,9 @@ aws_managed_policies_data = """
       "panorama:ListDevices",
       "panorama:ListTagsForResource",
       "partnercentral:GetBenefitApplication",
+      "partnercentral:GetOpportunity",
       "partnercentral:GetPartner",
+      "partnercentral:GetResourceSnapshotJob",
       "partnercentral:ListBenefitApplications",
       "partnercentral:ListEngagementInvitations",
       "partnercentral:ListEngagements",
@@ -93352,6 +95060,7 @@ aws_managed_policies_data = """
       "pi:ListTagsForResource",
       "polly:GetLexicon",
       "polly:ListLexicons",
+      "polly:ListTagsForResource",
       "profile:GetCalculatedAttributeDefinition",
       "profile:GetDomainLayout",
       "profile:GetDomainObjectType",
@@ -93393,6 +95102,7 @@ aws_managed_policies_data = """
       "rds:DescribeDBClusterEndpoints",
       "rds:DescribeDBInstanceAutomatedBackups",
       "rds:DescribeReservedDBInstances",
+      "rds:DescribeSchemas",
       "redshift-serverless:GetEndpointAccess",
       "redshift-serverless:GetRecoveryPoint",
       "redshift-serverless:GetSnapshot",
@@ -93414,6 +95124,7 @@ aws_managed_policies_data = """
       "resiliencehub:GetSystem",
       "resiliencehub:GetUserJourney",
       "resiliencehub:ListAppAssessments",
+      "resiliencehub:ListAppVersions",
       "resiliencehub:ListAssertions",
       "resiliencehub:ListInputSources",
       "resiliencehub:ListPolicies",
@@ -93426,6 +95137,7 @@ aws_managed_policies_data = """
       "resource-groups:ListTagSyncTasks",
       "rolesanywhere:GetSubject",
       "rolesanywhere:ListSubjects",
+      "route53-recovery-readiness:ListTagsForResources",
       "route53:GetQueryLoggingConfig",
       "route53:GetReusableDelegationSet",
       "route53:GetTrafficPolicyInstance",
@@ -93439,14 +95151,23 @@ aws_managed_policies_data = """
       "route53globalresolver:GetAccessSource",
       "route53globalresolver:GetAccessToken",
       "route53globalresolver:GetDNSView",
+      "route53globalresolver:GetFirewallDomainList",
+      "route53globalresolver:GetGlobalResolver",
       "route53globalresolver:ListAccessSources",
       "route53globalresolver:ListAccessTokens",
       "route53globalresolver:ListDNSViews",
+      "route53globalresolver:ListFirewallDomainLists",
+      "route53globalresolver:ListGlobalResolvers",
+      "route53globalresolver:ListTagsForResource",
       "route53resolver:GetFirewallConfig",
       "route53resolver:GetResolverConfig",
       "route53resolver:ListFirewallConfigs",
       "route53resolver:ListResolverConfigs",
+      "rum:BatchGetRumMetricDefinitions",
+      "rum:GetResourcePolicy",
+      "rum:ListRumMetricsDestinations",
       "s3:DescribeJob",
+      "s3:GetAccessPointConfigurationForObjectLambda",
       "s3:GetAnalyticsConfiguration",
       "s3:GetIntelligentTieringConfiguration",
       "s3:GetInventoryConfiguration",
@@ -93479,6 +95200,7 @@ aws_managed_policies_data = """
       "sagemaker:ListJobs",
       "savingsplans:DescribeSavingsPlans",
       "savingsplans:ListTagsForResource",
+      "schemas:ListSchemaVersions",
       "scn:GetDataIntegrationFlow",
       "scn:GetDataLakeDataset",
       "scn:GetDataLakeNamespace",
@@ -93488,8 +95210,11 @@ aws_managed_policies_data = """
       "scn:ListDataLakeNamespaces",
       "scn:ListInstances",
       "scn:ListTagsForResource",
+      "security-ir:GetCase",
+      "security-ir:GetMembership",
       "security-ir:ListCases",
       "security-ir:ListMemberships",
+      "security-ir:ListTagsForResource",
       "securityagent:BatchGetAgentSpaces",
       "securityagent:BatchGetSecurityRequirements",
       "securityagent:DescribePrivateConnection",
@@ -93518,9 +95243,11 @@ aws_managed_policies_data = """
       "serverlessrepo:ListApplications",
       "servicecatalog:DescribeConstraint",
       "servicecatalog:DescribePortfolio",
+      "servicecatalog:DescribeProduct",
       "servicecatalog:DescribeProductAsAdmin",
       "servicecatalog:describeProvisionedProduct",
       "servicecatalog:DescribeProvisioningArtifact",
+      "servicecatalog:DescribeRecord",
       "servicecatalog:ListAcceptedPortfolioShares",
       "servicecatalog:ListConstraintsForPortfolio",
       "servicecatalog:ListPortfolios",
@@ -93529,7 +95256,9 @@ aws_managed_policies_data = """
       "servicecatalog:ListProvisioningArtifacts",
       "servicecatalog:ListResourcesForTagOption",
       "servicecatalog:ListTagsForResource",
+      "servicecatalog:ScanProvisionedProducts",
       "servicecatalog:SearchProductsAsAdmin",
+      "servicediscovery:GetServiceAttributes",
       "servicequotas:GetAWSDefaultServiceQuota",
       "servicequotas:GetServiceQuota",
       "servicequotas:ListServiceQuotas",
@@ -93623,6 +95352,7 @@ aws_managed_policies_data = """
       "timestream-influxdb:ListDbBackups",
       "timestream-influxdb:ListDbParameterGroups",
       "timestream:DescribeScheduledQuery",
+      "timestream:ListScheduledQueries",
       "transcribe:DescribeLanguageModel",
       "transcribe:GetCallAnalyticsCategory",
       "transcribe:GetMedicalScribeJob",
@@ -93644,6 +95374,7 @@ aws_managed_policies_data = """
       "translate:ListParallelData",
       "translate:ListTagsForResource",
       "translate:ListTerminologies",
+      "uxc:GetAccountCustomizations",
       "verifiedpermissions:GetPolicy",
       "verifiedpermissions:ListPolicies",
       "vpc-lattice:GetAuthPolicy",
@@ -93688,6 +95419,7 @@ aws_managed_policies_data = """
       "wisdom:ListAssistantAssociations",
       "wisdom:ListContentAssociations",
       "wisdom:ListContents",
+      "wisdom:ListKnowledgeBases",
       "wisdom:ListMessageTemplates",
       "wisdom:ListMessageTemplateVersions",
       "wisdom:ListQuickResponses",
@@ -93738,7 +95470,7 @@ aws_managed_policies_data = """
   },
   "Path":"/service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-20T19:37:07+00:00"
+  "UpdateDate":"2026-12-10T20:17:07+00:00"
  },
  "AWSrePostPrivateCloudWatchAccess":{
   "CreateDate":"2023-11-15T16:37:33+00:00",
@@ -93952,7 +95684,7 @@ aws_managed_policies_data = """
  },
  "AccountManagementFromVercel":{
   "CreateDate":"2025-12-11T16:34:19+00:00",
-  "DefaultVersionId":"v5",
+  "DefaultVersionId":"v6",
   "Document":{
    "Statement":[
     {
@@ -94027,6 +95759,28 @@ aws_managed_policies_data = """
     },
     {
      "Action":[
+      "iam:GetRole",
+      "iam:CreateRole",
+      "iam:AttachRolePolicy",
+      "iam:DetachRolePolicy",
+      "iam:PutRolePolicy",
+      "iam:DeleteRolePolicy",
+      "iam:DeleteRole"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceTag/VercelInstallId":"${aws:PrincipalTag/VercelInstallId}",
+       "iam:PermissionsBoundary":[
+        "arn:aws:iam::partner:policy/permissions-boundary/vercel.com/VercelMarketplaceServiceRoleBoundary_2026_10_26"
+       ]
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:iam::*:role/Vercel/Service_2026_10_26",
+     "Sid":"ManageServiceRole20261026"
+    },
+    {
+     "Action":[
       "iam:TagRole"
      ],
      "Condition":{
@@ -94037,7 +95791,8 @@ aws_managed_policies_data = """
      "Effect":"Allow",
      "Resource":[
       "arn:aws:iam::*:role/Vercel/Service_2026_04_16",
-      "arn:aws:iam::*:role/Vercel/Service_2026_10_05"
+      "arn:aws:iam::*:role/Vercel/Service_2026_10_05",
+      "arn:aws:iam::*:role/Vercel/Service_2026_10_26"
      ],
      "Sid":"TagManageServiceRole"
     }
@@ -94046,7 +95801,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-10-08T13:47:08+00:00"
+  "UpdateDate":"2026-12-09T14:17:06+00:00"
  },
  "AdministratorAccess":{
   "CreateDate":"2015-02-06T18:39:46+00:00",
@@ -96255,7 +98010,7 @@ aws_managed_policies_data = """
  },
  "AmazonAuroraDSQLConsoleFullAccess":{
   "CreateDate":"2024-12-03T15:36:07+00:00",
-  "DefaultVersionId":"v17",
+  "DefaultVersionId":"v19",
   "Document":{
    "Statement":[
     {
@@ -96290,7 +98045,10 @@ aws_managed_policies_data = """
       "dsql:GetStream",
       "dsql:ListStreams",
       "dsql:UpdateStream",
-      "dsql:AllowVendedLogDeliveryForResource"
+      "dsql:AllowVendedLogDeliveryForResource",
+      "dsql:CreateClusterFromSource",
+      "dsql:UpdateClusterRecoveryConfiguration",
+      "dsql:UpdateClusterVersions"
      ],
      "Effect":"Allow",
      "Resource":"*",
@@ -96362,11 +98120,11 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-18T17:57:11+00:00"
+  "UpdateDate":"2026-12-29T19:49:09+00:00"
  },
  "AmazonAuroraDSQLFullAccess":{
   "CreateDate":"2024-12-03T15:36:07+00:00",
-  "DefaultVersionId":"v17",
+  "DefaultVersionId":"v19",
   "Document":{
    "Statement":[
     {
@@ -96401,7 +98159,10 @@ aws_managed_policies_data = """
       "dsql:GetStream",
       "dsql:ListStreams",
       "dsql:UpdateStream",
-      "dsql:AllowVendedLogDeliveryForResource"
+      "dsql:AllowVendedLogDeliveryForResource",
+      "dsql:CreateClusterFromSource",
+      "dsql:UpdateClusterRecoveryConfiguration",
+      "dsql:UpdateClusterVersions"
      ],
      "Effect":"Allow",
      "Resource":"*",
@@ -96479,7 +98240,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-18T17:57:11+00:00"
+  "UpdateDate":"2026-12-29T19:44:52+00:00"
  },
  "AmazonAuroraDSQLReadOnlyAccess":{
   "CreateDate":"2024-12-03T15:21:07+00:00",
@@ -100233,7 +101994,7 @@ aws_managed_policies_data = """
  },
  "AmazonConnectSynchronizationServiceRolePolicy":{
   "CreateDate":"2023-10-27T22:38:25+00:00",
-  "DefaultVersionId":"v8",
+  "DefaultVersionId":"v9",
   "Document":{
    "Statement":[
     {
@@ -100296,7 +102057,9 @@ aws_managed_policies_data = """
       "connect:CreateTrafficDistributionGroup",
       "connect:DeleteTrafficDistributionGroup",
       "connect:GetTrafficDistribution",
-      "connect:UpdateTrafficDistribution"
+      "connect:UpdateTrafficDistribution",
+      "connect:AssociateCustomerProfilesDomain",
+      "connect:DisassociateCustomerProfilesDomain"
      ],
      "Effect":"Deny",
      "Resource":"*",
@@ -100635,13 +102398,171 @@ aws_managed_policies_data = """
      "Effect":"Allow",
      "Resource":"arn:aws:kms:*:*:key/*",
      "Sid":"AllowKmsGrantCreationForQinConnectInstanceAssociationKnowledgeBase"
+    },
+    {
+     "Action":"profile:ListAccountIntegrations",
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"AllowCustomerProfilesListAccountIntegrations"
+    },
+    {
+     "Action":[
+      "profile:CreateDomain",
+      "profile:GetDomain",
+      "profile:UpdateDomain",
+      "profile:DeleteDomain",
+      "profile:GetDomainReplicaDefinition",
+      "profile:GetIntegration",
+      "profile:PutIntegration",
+      "profile:DeleteIntegration",
+      "profile:GetProfileObjectType",
+      "profile:PutProfileObjectType",
+      "profile:DeleteProfileObjectType",
+      "profile:ListProfileObjectTypes",
+      "profile:GetCalculatedAttributeDefinition",
+      "profile:CreateCalculatedAttributeDefinition",
+      "profile:UpdateCalculatedAttributeDefinition",
+      "profile:DeleteCalculatedAttributeDefinition",
+      "profile:ListCalculatedAttributeDefinitions",
+      "profile:GetDomainLayout",
+      "profile:CreateDomainLayout",
+      "profile:UpdateDomainLayout",
+      "profile:DeleteDomainLayout",
+      "profile:ListDomainLayouts",
+      "profile:ListTagsForResource",
+      "profile:TagResource",
+      "profile:UntagResource"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:profile:*:*:domains/*",
+      "arn:aws:profile:*:*:/domains/*"
+     ],
+     "Sid":"AllowCustomerProfilesScopedToDomains"
+    },
+    {
+     "Action":"iam:CreateServiceLinkedRole",
+     "Condition":{
+      "StringEquals":{
+       "iam:AWSServiceName":"profile.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:iam::*:role/aws-service-role/profile.amazonaws.com/AWSServiceRoleForProfile_*",
+     "Sid":"AllowCustomerProfilesServiceLinkedRoleCreation"
+    },
+    {
+     "Action":"kms:DescribeKey",
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      },
+      "StringLike":{
+       "kms:ViaService":"profile.*.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:kms:*:*:key/*",
+     "Sid":"AllowKmsKeyValidationForCustomerProfilesReplicaResources"
+    },
+    {
+     "Action":"kms:CreateGrant",
+     "Condition":{
+      "Bool":{
+       "kms:GrantIsForAWSResource":"true"
+      },
+      "ForAllValues:StringEquals":{
+       "kms:EncryptionContextKeys":[
+        "aws:profile:domain"
+       ],
+       "kms:GrantOperations":[
+        "Decrypt",
+        "GenerateDataKey",
+        "RetireGrant"
+       ]
+      },
+      "Null":{
+       "kms:EncryptionContextKeys":"false",
+       "kms:GrantOperations":"false"
+      },
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}",
+       "kms:GrantConstraintType":"EncryptionContextEquals"
+      },
+      "StringLike":{
+       "kms:ViaService":"profile.*.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:kms:*:*:key/*",
+     "Sid":"AllowKmsGrantCreationForCustomerProfilesDomain"
+    },
+    {
+     "Action":"kms:CreateGrant",
+     "Condition":{
+      "Bool":{
+       "kms:GrantIsForAWSResource":"true"
+      },
+      "ForAllValues:StringEquals":{
+       "kms:EncryptionContextKeys":[
+        "aws:profile:domain"
+       ],
+       "kms:GrantOperations":[
+        "Decrypt"
+       ]
+      },
+      "Null":{
+       "kms:EncryptionContextKeys":"false",
+       "kms:GrantOperations":"false"
+      },
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}",
+       "kms:GrantConstraintType":"EncryptionContextSubset"
+      },
+      "StringLike":{
+       "kms:ViaService":"profile.*.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:kms:*:*:key/*",
+     "Sid":"AllowKmsGrantCreationForCustomerProfilesAppFlow"
+    },
+    {
+     "Action":[
+      "kms:Decrypt",
+      "kms:GenerateDataKey"
+     ],
+     "Condition":{
+      "ForAllValues:StringEquals":{
+       "kms:EncryptionContextKeys":[
+        "aws:profile:domain"
+       ]
+      },
+      "Null":{
+       "kms:EncryptionContextKeys":"false"
+      },
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      },
+      "StringLike":{
+       "kms:ViaService":"profile.*.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:kms:*:*:key/*",
+     "Sid":"AllowKmsCryptoForCustomerProfilesReplicaResources"
     }
    ],
    "Version":"2012-10-17"
   },
   "Path":"/aws-service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-06T19:27:07+00:00"
+  "UpdateDate":"2026-12-08T17:27:08+00:00"
  },
  "AmazonConnectVoiceIDFullAccess":{
   "CreateDate":"2021-09-26T19:04:10+00:00",
@@ -106598,7 +108519,7 @@ aws_managed_policies_data = """
  },
  "AmazonEBSCSIDriverEKSClusterScopedPolicy":{
   "CreateDate":"2026-04-16T17:27:16+00:00",
-  "DefaultVersionId":"v2",
+  "DefaultVersionId":"v3",
   "Document":{
    "Statement":[
     {
@@ -106609,7 +108530,8 @@ aws_managed_policies_data = """
       "ec2:DescribeSnapshots",
       "ec2:DescribeVolumes",
       "ec2:DescribeVolumesModifications",
-      "ec2:DescribeVolumeStatus"
+      "ec2:DescribeVolumeStatus",
+      "ec2:GetAwsNetworkPerformanceData"
      ],
      "Effect":"Allow",
      "Resource":"*",
@@ -106673,7 +108595,8 @@ aws_managed_policies_data = """
       "ec2:ModifyVolume",
       "ec2:AttachVolume",
       "ec2:DetachVolume",
-      "ec2:DeleteVolume"
+      "ec2:DeleteVolume",
+      "ec2:FailoverVolumes"
      ],
      "Condition":{
       "StringEquals":{
@@ -106803,11 +108726,11 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-05-28T17:27:10+00:00"
+  "UpdateDate":"2026-12-17T19:20:10+00:00"
  },
  "AmazonEBSCSIDriverPolicy":{
   "CreateDate":"2022-04-04T17:24:29+00:00",
-  "DefaultVersionId":"v15",
+  "DefaultVersionId":"v16",
   "Document":{
    "Statement":[
     {
@@ -106819,7 +108742,8 @@ aws_managed_policies_data = """
       "ec2:DescribeTags",
       "ec2:DescribeVolumes",
       "ec2:DescribeVolumesModifications",
-      "ec2:DescribeVolumeStatus"
+      "ec2:DescribeVolumeStatus",
+      "ec2:GetAwsNetworkPerformanceData"
      ],
      "Effect":"Allow",
      "Resource":"*"
@@ -106827,7 +108751,8 @@ aws_managed_policies_data = """
     {
      "Action":[
       "ec2:CreateSnapshot",
-      "ec2:ModifyVolume"
+      "ec2:ModifyVolume",
+      "ec2:FailoverVolumes"
      ],
      "Effect":"Allow",
      "Resource":"arn:aws:ec2:*:*:volume/*"
@@ -107006,11 +108931,11 @@ aws_managed_policies_data = """
   },
   "Path":"/service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-05-13T17:42:22+00:00"
+  "UpdateDate":"2026-12-17T19:20:41+00:00"
  },
  "AmazonEBSCSIDriverPolicyV2":{
   "CreateDate":"2026-04-16T17:27:15+00:00",
-  "DefaultVersionId":"v1",
+  "DefaultVersionId":"v2",
   "Document":{
    "Statement":[
     {
@@ -107021,7 +108946,8 @@ aws_managed_policies_data = """
       "ec2:DescribeSnapshots",
       "ec2:DescribeVolumes",
       "ec2:DescribeVolumesModifications",
-      "ec2:DescribeVolumeStatus"
+      "ec2:DescribeVolumeStatus",
+      "ec2:GetAwsNetworkPerformanceData"
      ],
      "Effect":"Allow",
      "Resource":"*",
@@ -107098,7 +109024,8 @@ aws_managed_policies_data = """
       "ec2:ModifyVolume",
       "ec2:AttachVolume",
       "ec2:DetachVolume",
-      "ec2:DeleteVolume"
+      "ec2:DeleteVolume",
+      "ec2:FailoverVolumes"
      ],
      "Condition":{
       "StringEquals":{
@@ -107211,7 +109138,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-04-16T17:27:15+00:00"
+  "UpdateDate":"2026-12-17T19:20:10+00:00"
  },
  "AmazonEC2ContainerRegistryFullAccess":{
   "CreateDate":"2015-12-21T17:06:48+00:00",
@@ -107642,7 +109569,7 @@ aws_managed_policies_data = """
  },
  "AmazonEC2RolePolicyForLaunchWizard":{
   "CreateDate":"2019-11-13T08:05:53+00:00",
-  "DefaultVersionId":"v12",
+  "DefaultVersionId":"v13",
   "Document":{
    "Statement":[
     {
@@ -107819,7 +109746,8 @@ aws_managed_policies_data = """
      "Effect":"Allow",
      "Resource":[
       "arn:aws:ssm:*:*:document/AWSSAP-InstallBackint",
-      "arn:aws:ssm:*:*:document/AWSSAP-InstallBackintForAWSBackup"
+      "arn:aws:ssm:*:*:document/AWSSAP-InstallBackintForAWSBackup",
+      "arn:aws:ssm:*:*:document/AWS-ConfigureAWSPackage"
      ]
     },
     {
@@ -107841,7 +109769,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-08-18T19:27:15+00:00"
+  "UpdateDate":"2026-12-17T23:14:31+00:00"
  },
  "AmazonEC2RoleforAWSCodeDeploy":{
   "CreateDate":"2015-05-19T18:10:14+00:00",
@@ -110599,7 +112527,7 @@ aws_managed_policies_data = """
  },
  "AmazonEKSLoadBalancingPolicy":{
   "CreateDate":"2024-10-30T20:18:06+00:00",
-  "DefaultVersionId":"v10",
+  "DefaultVersionId":"v11",
   "Document":{
    "Statement":[
     {
@@ -110816,7 +112744,8 @@ aws_managed_policies_data = """
       "ec2:GetCoipPoolUsage",
       "ec2:GetSecurityGroupsForVpc",
       "ec2:DescribeVpcPeeringConnections",
-      "ec2:DescribeIpamPools"
+      "ec2:DescribeIpamPools",
+      "ec2:ValidateSecurityGroupQuotasForInterface"
      ],
      "Effect":"Allow",
      "Resource":"*"
@@ -110838,7 +112767,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-08-20T23:07:13+00:00"
+  "UpdateDate":"2026-12-22T19:20:20+00:00"
  },
  "AmazonEKSLocalOutpostClusterPolicy":{
   "CreateDate":"2022-08-24T21:56:47+00:00",
@@ -114196,7 +116125,7 @@ aws_managed_policies_data = """
  },
  "AmazonElasticMapReduceforEC2Role":{
   "CreateDate":"2015-02-06T18:41:21+00:00",
-  "DefaultVersionId":"v3",
+  "DefaultVersionId":"v4",
   "Document":{
    "Statement":[
     {
@@ -114246,7 +116175,8 @@ aws_managed_policies_data = """
       "glue:UpdateUserDefinedFunction",
       "glue:DeleteUserDefinedFunction",
       "glue:GetUserDefinedFunction",
-      "glue:GetUserDefinedFunctions"
+      "glue:GetUserDefinedFunctions",
+      "glue:PostLineageEvent"
      ],
      "Effect":"Allow",
      "Resource":"*"
@@ -114256,7 +116186,7 @@ aws_managed_policies_data = """
   },
   "Path":"/service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2017-08-11T23:57:30+00:00"
+  "UpdateDate":"2026-12-14T20:07:07+00:00"
  },
  "AmazonElasticTranscoderRole":{
   "CreateDate":"2015-02-06T18:41:26+00:00",
@@ -116358,7 +118288,7 @@ aws_managed_policies_data = """
  },
  "AmazonGuardDutyServiceRolePolicy":{
   "CreateDate":"2017-11-28T20:12:59+00:00",
-  "DefaultVersionId":"v13",
+  "DefaultVersionId":"v14",
   "Document":{
    "Statement":[
     {
@@ -116647,13 +118577,23 @@ aws_managed_policies_data = """
      "Effect":"Allow",
      "Resource":"*",
      "Sid":"GdLatticeAssociateViaAwsService"
+    },
+    {
+     "Action":[
+      "lambda:GetWebFunctionRevision"
+     ],
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:lambda:*:*:web-function/*/revision/*"
+     ],
+     "Sid":"LambdaGetWebFunctionRevisionPermission"
     }
    ],
    "Version":"2012-10-17"
   },
   "Path":"/aws-service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-09-09T21:27:07+00:00"
+  "UpdateDate":"2026-12-22T18:30:31+00:00"
  },
  "AmazonHealthLakeFullAccess":{
   "CreateDate":"2021-02-17T01:07:05+00:00",
@@ -118770,7 +120710,7 @@ aws_managed_policies_data = """
  },
  "AmazonLaunchWizardFullAccessV2":{
   "CreateDate":"2023-09-01T17:14:56+00:00",
-  "DefaultVersionId":"v4",
+  "DefaultVersionId":"v5",
   "Document":{
    "Statement":[
     {
@@ -119302,8 +121242,7 @@ aws_managed_policies_data = """
     },
     {
      "Action":[
-      "ssm:CreateAssociation",
-      "ssm:DeleteAssociation"
+      "ssm:CreateAssociation"
      ],
      "Condition":{
       "ForAnyValue:StringEquals":{
@@ -119316,6 +121255,21 @@ aws_managed_policies_data = """
       "arn:aws:ssm:*:*:association/*"
      ],
      "Sid":"SsmActions7"
+    },
+    {
+     "Action":[
+      "ssm:DeleteAssociation"
+     ],
+     "Condition":{
+      "ForAnyValue:StringEquals":{
+       "aws:CalledVia":"launchwizard.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":[
+      "arn:aws:ssm:*:*:association/*"
+     ],
+     "Sid":"SsmActions7b"
     },
     {
      "Action":[
@@ -119716,7 +121670,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-23T20:37:07+00:00"
+  "UpdateDate":"2026-12-15T18:07:07+00:00"
  },
  "AmazonLexChannelsAccess":{
   "CreateDate":"2021-01-13T20:12:46+00:00",
@@ -126441,13 +128395,14 @@ aws_managed_policies_data = """
  },
  "AmazonRDSEnhancedMonitoringRole":{
   "CreateDate":"2015-11-11T19:58:29+00:00",
-  "DefaultVersionId":"v1",
+  "DefaultVersionId":"v2",
   "Document":{
    "Statement":[
     {
      "Action":[
       "logs:CreateLogGroup",
-      "logs:PutRetentionPolicy"
+      "logs:PutRetentionPolicy",
+      "logs:DescribeLogStreams"
      ],
      "Effect":"Allow",
      "Resource":[
@@ -126473,7 +128428,7 @@ aws_managed_policies_data = """
   },
   "Path":"/service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2015-11-11T19:58:29+00:00"
+  "UpdateDate":"2026-12-07T19:17:07+00:00"
  },
  "AmazonRDSFullAccess":{
   "CreateDate":"2015-02-06T18:40:52+00:00",
@@ -126740,7 +128695,7 @@ aws_managed_policies_data = """
  },
  "AmazonRDSPreviewServiceRolePolicy":{
   "CreateDate":"2018-05-31T18:02:00+00:00",
-  "DefaultVersionId":"v9",
+  "DefaultVersionId":"v10",
   "Document":{
    "Statement":[
     {
@@ -126777,8 +128732,14 @@ aws_managed_policies_data = """
       "ec2:DescribeVpcs",
       "ec2:DisassociateAddress",
       "ec2:ModifyNetworkInterfaceAttribute",
+      "ec2:ModifyVpcEndpoint",
       "ec2:ReleaseAddress",
-      "ec2:RevokeSecurityGroupIngress"
+      "ec2:RevokeSecurityGroupIngress",
+      "ec2:CreateVpcEndpoint",
+      "ec2:DescribeVpcEndpoints",
+      "ec2:DeleteVpcEndpoints",
+      "ec2:AssignPrivateIpAddresses",
+      "ec2:UnassignPrivateIpAddresses"
      ],
      "Effect":"Allow",
      "Resource":"*"
@@ -126868,7 +128829,7 @@ aws_managed_policies_data = """
   },
   "Path":"/aws-service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2024-08-07T01:02:38+00:00"
+  "UpdateDate":"2026-12-07T21:17:07+00:00"
  },
  "AmazonRDSReadOnlyAccess":{
   "CreateDate":"2015-02-06T18:40:53+00:00",
@@ -131015,7 +132976,7 @@ aws_managed_policies_data = """
  },
  "AmazonSageMakerAICoreAccess":{
   "CreateDate":"2026-11-29T19:07:08+00:00",
-  "DefaultVersionId":"v1",
+  "DefaultVersionId":"v2",
   "Document":{
    "Statement":[
     {
@@ -131315,7 +133276,8 @@ aws_managed_policies_data = """
       "glue:GetGlossaryTerm",
       "glue:ListGlossaryTerms",
       "glue:GetFormType",
-      "glue:ListFormTypes"
+      "glue:ListFormTypes",
+      "aws-catalog:GetCatalogDiscovery"
      ],
      "Condition":{
       "StringEqualsIfExists":{
@@ -131545,13 +133507,27 @@ aws_managed_policies_data = """
      "Effect":"Allow",
      "Resource":"arn:aws:sagemaker:*:*:user-profile/${sagemaker:DomainId}/${sagemaker:UserProfileName}",
      "Sid":"OwnProfilePresignedUrl"
+    },
+    {
+     "Action":[
+      "aws-marketplace:Subscribe",
+      "aws-marketplace:ViewSubscriptions"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:CalledViaLast":"bedrock.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"BedrockMarketplace"
     }
    ],
    "Version":"2012-10-17"
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-29T19:07:08+00:00"
+  "UpdateDate":"2026-12-18T23:54:22+00:00"
  },
  "AmazonSageMakerAIDataPreparationAccess":{
   "CreateDate":"2026-11-25T22:37:08+00:00",
@@ -135184,7 +137160,7 @@ aws_managed_policies_data = """
  },
  "AmazonSageMakerFullAccess":{
   "CreateDate":"2017-11-29T13:07:59+00:00",
-  "DefaultVersionId":"v29",
+  "DefaultVersionId":"v30",
   "Document":{
    "Statement":[
     {
@@ -135844,6 +137820,39 @@ aws_managed_policies_data = """
     },
     {
      "Action":[
+      "sagemaker:CreateConversation",
+      "sagemaker:GetConversation",
+      "sagemaker:UpdateConversation",
+      "sagemaker:DeleteConversation",
+      "sagemaker:InvokeAgent",
+      "sagemaker:SendTurnAction"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:sagemaker:*:*:user-profile/${sagemaker:DomainId}/${sagemaker:UserProfileName}",
+     "Sid":"AgentConversations"
+    },
+    {
+     "Action":[
+      "sagemaker:StartAgentSession",
+      "sagemaker:GetAgentSession",
+      "sagemaker:UpdateAgentSession"
+     ],
+     "Condition":{
+      "StringEquals":{
+       "aws:ResourceAccount":"${aws:PrincipalAccount}"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:sagemaker:*:*:user-profile/${sagemaker:DomainId}/${sagemaker:UserProfileName}",
+     "Sid":"AgentSession"
+    },
+    {
+     "Action":[
       "cloudformation:ListStackResources"
      ],
      "Effect":"Allow",
@@ -135898,7 +137907,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-02-12T17:58:32+00:00"
+  "UpdateDate":"2026-12-18T23:51:50+00:00"
  },
  "AmazonSageMakerGeospatialExecutionRole":{
   "CreateDate":"2022-11-30T10:08:36+00:00",
@@ -149592,7 +151601,7 @@ aws_managed_policies_data = """
  },
  "Billing":{
   "CreateDate":"2016-11-10T17:33:18+00:00",
-  "DefaultVersionId":"v32",
+  "DefaultVersionId":"v33",
   "Document":{
    "Statement":[
     {
@@ -149678,6 +151687,7 @@ aws_managed_policies_data = """
       "invoicing:GetInvoicePDF",
       "invoicing:GetInvoiceUnit",
       "invoicing:GetInvoiceCorrection",
+      "invoicing:GetEinvoiceDocument",
       "invoicing:ListInvoiceSummaries",
       "invoicing:ListInvoiceUnits",
       "invoicing:ListProcurementPortals",
@@ -149786,7 +151796,7 @@ aws_managed_policies_data = """
   },
   "Path":"/job-function/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-20T22:07:07+00:00"
+  "UpdateDate":"2026-12-09T01:17:07+00:00"
  },
  "BudgetsServiceRolePolicy":{
   "CreateDate":"2025-07-30T21:07:06+00:00",
@@ -151396,7 +153406,7 @@ aws_managed_policies_data = """
  },
  "CloudWatchEventsFullAccess":{
   "CreateDate":"2016-01-14T18:37:08+00:00",
-  "DefaultVersionId":"v5",
+  "DefaultVersionId":"v6",
   "Document":{
    "Statement":[
     {
@@ -151445,6 +153455,18 @@ aws_managed_policies_data = """
      "Sid":"SecretsManagerAccessForApiDestinations"
     },
     {
+     "Action":[
+      "secretsmanager:CreateSecret",
+      "secretsmanager:UpdateSecret",
+      "secretsmanager:DeleteSecret",
+      "secretsmanager:GetSecretValue",
+      "secretsmanager:PutSecretValue"
+     ],
+     "Effect":"Allow",
+     "Resource":"arn:aws:secretsmanager:*:*:secret:events-webhook!*",
+     "Sid":"SecretsManagerAccessForWebhookEvents"
+    },
+    {
      "Action":"iam:PassRole",
      "Effect":"Allow",
      "Resource":"arn:aws:iam::*:role/AWS_Events_Invoke_Targets",
@@ -151453,7 +153475,18 @@ aws_managed_policies_data = """
     {
      "Action":"iam:PassRole",
      "Condition":{
-      "StringEquals":{
+      "StringLike":{
+       "iam:PassedToService":"events.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:iam::*:role/*",
+     "Sid":"IAMPassRoleAccessForEventBridge"
+    },
+    {
+     "Action":"iam:PassRole",
+     "Condition":{
+      "StringLike":{
        "iam:PassedToService":"scheduler.amazonaws.com"
       }
      },
@@ -151464,7 +153497,7 @@ aws_managed_policies_data = """
     {
      "Action":"iam:PassRole",
      "Condition":{
-      "StringEquals":{
+      "StringLike":{
        "iam:PassedToService":"pipes.amazonaws.com"
       }
      },
@@ -151477,7 +153510,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-02-12T18:00:32+00:00"
+  "UpdateDate":"2026-12-08T21:17:08+00:00"
  },
  "CloudWatchEventsInvocationAccess":{
   "CreateDate":"2016-01-14T18:36:33+00:00",
@@ -152028,7 +154061,7 @@ aws_managed_policies_data = """
  },
  "CloudWatchInternetMonitorServiceRolePolicy":{
   "CreateDate":"2022-11-27T17:46:24+00:00",
-  "DefaultVersionId":"v2",
+  "DefaultVersionId":"v3",
   "Document":{
    "Statement":[
     {
@@ -152036,6 +154069,7 @@ aws_managed_policies_data = """
       "cloudfront:GetDistribution",
       "ec2:DescribeNetworkInterfaces",
       "ec2:DescribeVpcs",
+      "ec2:DescribeSecondaryNetworks",
       "elasticloadbalancing:DescribeLoadBalancers",
       "workspaces:DescribeWorkspaceDirectories"
      ],
@@ -152071,7 +154105,7 @@ aws_managed_policies_data = """
   },
   "Path":"/aws-service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2023-07-20T04:46:37+00:00"
+  "UpdateDate":"2026-12-08T21:17:08+00:00"
  },
  "CloudWatchLambdaApplicationSignalsExecutionRolePolicy":{
   "CreateDate":"2024-10-16T19:09:17+00:00",
@@ -153924,7 +155958,7 @@ aws_managed_policies_data = """
  },
  "CloudWatchOmniSpaceAccessPolicy":{
   "CreateDate":"2026-09-22T01:47:07+00:00",
-  "DefaultVersionId":"v6",
+  "DefaultVersionId":"v8",
   "Document":{
    "Statement":[
     {
@@ -154803,6 +156837,35 @@ aws_managed_policies_data = """
      "Sid":"KmsDecryptForIdentityStoreCMK"
     },
     {
+     "Action":"kms:Decrypt",
+     "Condition":{
+      "ForAnyValue:StringEquals":{
+       "kms:EncryptionContextKeys":[
+        "aws:sso:instance-arn"
+       ]
+      },
+      "StringLike":{
+       "kms:ViaService":"sso.*.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:kms:*:*:key/*",
+     "Sid":"KmsDecryptForIdentityCenterCMK"
+    },
+    {
+     "Action":"sso:ListRegions",
+     "Condition":{
+      "ForAnyValue:StringEquals":{
+       "aws:CalledVia":[
+        "cloudwatch.amazonaws.com"
+       ]
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:sso:::instance/*",
+     "Sid":"IdentityCenterRegionValidation"
+    },
+    {
      "Action":"sns:ListTopics",
      "Effect":"Allow",
      "Resource":"*",
@@ -154817,10 +156880,8 @@ aws_managed_policies_data = """
       "ArnLike":{
        "iam:RoleTemplateARN":"arn:aws:iam::aws:role-template/cloudwatch.amazonaws.com/CloudWatchExternalAgentIntegrationRoleTemplate:*"
       },
-      "ForAnyValue:StringEquals":{
-       "aws:CalledVia":"cloudwatch.amazonaws.com"
-      },
       "StringEquals":{
+       "aws:CalledViaLast":"cloudwatch.amazonaws.com",
        "aws:ResourceAccount":"${aws:PrincipalAccount}"
       }
      },
@@ -154831,8 +156892,8 @@ aws_managed_policies_data = """
     {
      "Action":"iam:GetRoleTemplateVersion",
      "Condition":{
-      "ForAnyValue:StringEquals":{
-       "aws:CalledVia":"cloudwatch.amazonaws.com"
+      "StringEquals":{
+       "aws:CalledViaLast":"cloudwatch.amazonaws.com"
       }
      },
      "Effect":"Allow",
@@ -154845,10 +156906,8 @@ aws_managed_policies_data = """
       "ArnLike":{
        "iam:RoleTemplateARN":"arn:aws:iam::aws:role-template/cloudwatch.amazonaws.com/CloudWatchOmniDevOpsAgentInvestigationAccessRoleTemplate:*"
       },
-      "ForAnyValue:StringEquals":{
-       "aws:CalledVia":"cloudwatch.amazonaws.com"
-      },
       "StringEquals":{
+       "aws:CalledViaLast":"cloudwatch.amazonaws.com",
        "aws:ResourceAccount":"${aws:PrincipalAccount}"
       }
      },
@@ -154865,10 +156924,8 @@ aws_managed_policies_data = """
       "ArnLike":{
        "iam:RoleTemplateARN":"arn:aws:iam::aws:role-template/cloudwatch.amazonaws.com/CloudWatchOmniDevOpsAgentInvestigationAccessRoleTemplate:*"
       },
-      "ForAnyValue:StringEquals":{
-       "aws:CalledVia":"cloudwatch.amazonaws.com"
-      },
       "StringEquals":{
+       "aws:CalledViaLast":"cloudwatch.amazonaws.com",
        "aws:ResourceAccount":"${aws:PrincipalAccount}"
       }
      },
@@ -154879,8 +156936,8 @@ aws_managed_policies_data = """
     {
      "Action":"iam:GetRoleTemplateVersion",
      "Condition":{
-      "ForAnyValue:StringEquals":{
-       "aws:CalledVia":"cloudwatch.amazonaws.com"
+      "StringEquals":{
+       "aws:CalledViaLast":"cloudwatch.amazonaws.com"
       }
      },
      "Effect":"Allow",
@@ -154976,7 +157033,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-25T19:47:07+00:00"
+  "UpdateDate":"2026-12-11T23:27:08+00:00"
  },
  "CloudWatchOpenSearchDashboardAccess":{
   "CreateDate":"2024-12-01T21:06:07+00:00",
@@ -156462,7 +158519,7 @@ aws_managed_policies_data = """
  },
  "ComputeOptimizerReadOnlyAccess":{
   "CreateDate":"2020-03-07T00:11:02+00:00",
-  "DefaultVersionId":"v9",
+  "DefaultVersionId":"v10",
   "Document":{
    "Statement":[
     {
@@ -156497,7 +158554,28 @@ aws_managed_policies_data = """
       "organizations:DescribeOrganization",
       "organizations:DescribeAccount",
       "rds:DescribeDBInstances",
-      "rds:DescribeDBClusters"
+      "rds:DescribeDBClusters",
+      "aco-automation:GetAutomationEvent",
+      "aco-automation:GetAutomationRule",
+      "aco-automation:GetEnrollmentConfiguration",
+      "aco-automation:ListAccounts",
+      "aco-automation:ListAutomationEventSteps",
+      "aco-automation:ListAutomationEventSummaries",
+      "aco-automation:ListAutomationEvents",
+      "aco-automation:ListAutomationRulePreview",
+      "aco-automation:ListAutomationRulePreviewSummaries",
+      "aco-automation:ListAutomationRules",
+      "aco-automation:ListOrganizationEnrollmentConfigurations",
+      "aco-automation:ListOrganizationalUnits",
+      "aco-automation:ListRecommendedActionSummaries",
+      "aco-automation:ListRecommendedActions",
+      "aco-automation:ListTagsForResource",
+      "organizations:DescribeOrganizationalUnit",
+      "organizations:ListAccountsForParent",
+      "organizations:ListDelegatedAdministrators",
+      "organizations:ListOrganizationalUnitsForParent",
+      "organizations:ListRoots",
+      "pi:GetResourceMetrics"
      ],
      "Effect":"Allow",
      "Resource":"*",
@@ -156508,7 +158586,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2024-11-20T21:08:59+00:00"
+  "UpdateDate":"2026-12-08T22:57:08+00:00"
  },
  "ComputeOptimizerServiceRolePolicy":{
   "CreateDate":"2019-12-03T08:45:19+00:00",
@@ -156746,156 +158824,6 @@ aws_managed_policies_data = """
   "Path":"/aws-service-role/",
   "PermissionsBoundaryUsageCount":0,
   "UpdateDate":"2023-01-12T04:17:34+00:00"
- },
- "ConnectCampaignsInternalReserveRolePolicy":{
-  "CreateDate":"2026-11-19T23:27:08+00:00",
-  "DefaultVersionId":"v1",
-  "Document":{
-   "Statement":[
-    {
-     "Action":[
-      "connect:StartOutboundVoiceContact",
-      "connect:GetMetricData",
-      "connect:GetCurrentMetricData",
-      "connect:BatchPutContact",
-      "connect:StopContact",
-      "connect:GetMetricDataV2",
-      "connect:DescribeContactFlow",
-      "connect:SendOutboundEmail",
-      "connect:SendOutboundWebNotification",
-      "connect:StartTaskContact"
-     ],
-     "Effect":"Allow",
-     "Resource":"arn:aws:connect:*:*:instance/*",
-     "Sid":"ConnectAccess"
-    },
-    {
-     "Action":[
-      "connect:GetMetricDataV2"
-     ],
-     "Effect":"Allow",
-     "Resource":"arn:aws:connect-campaigns:*:*:campaign/*",
-     "Sid":"ConnectCampaignsMetricsAccess"
-    },
-    {
-     "Action":[
-      "connect:SendOutboundChatMessage"
-     ],
-     "Condition":{
-      "StringEquals":{
-       "aws:ResourceAccount":"${aws:PrincipalAccount}"
-      }
-     },
-     "Effect":"Allow",
-     "Resource":[
-      "arn:aws:connect:*:*:instance/*",
-      "arn:aws:connect:*:*:phone-number/*"
-     ],
-     "Sid":"ConnectChatAccess"
-    },
-    {
-     "Action":[
-      "social-messaging:SendWhatsAppMessage"
-     ],
-     "Condition":{
-      "StringEquals":{
-       "aws:ResourceAccount":"${aws:PrincipalAccount}",
-       "aws:ResourceTag/AmazonConnectEnabled":"True"
-      }
-     },
-     "Effect":"Allow",
-     "Resource":"arn:aws:social-messaging:*:*:phone-number-id/*",
-     "Sid":"AllowSocialMessagingSendMessageOperations"
-    },
-    {
-     "Action":[
-      "social-messaging:GetWhatsAppMessageTemplate"
-     ],
-     "Condition":{
-      "StringEquals":{
-       "aws:ResourceAccount":"${aws:PrincipalAccount}"
-      }
-     },
-     "Effect":"Allow",
-     "Resource":"arn:aws:social-messaging:*:*:waba/*",
-     "Sid":"AllowSocialMessagingTemplateOperations"
-    },
-    {
-     "Action":[
-      "sms-voice:SendTextMessage"
-     ],
-     "Condition":{
-      "StringEquals":{
-       "aws:ResourceAccount":"${aws:PrincipalAccount}"
-      }
-     },
-     "Effect":"Allow",
-     "Resource":"arn:aws:sms-voice:*:*:phone-number/*",
-     "Sid":"AllowSMSVoiceOperationsForConnect"
-    },
-    {
-     "Action":[
-      "events:ListRules"
-     ],
-     "Condition":{
-      "StringEquals":{
-       "aws:ResourceAccount":"${aws:PrincipalAccount}"
-      }
-     },
-     "Effect":"Allow",
-     "Resource":"arn:aws:events:*:*:rule/*",
-     "Sid":"EventBridgeListRuleAccess"
-    },
-    {
-     "Action":[
-      "events:DeleteRule",
-      "events:PutRule",
-      "events:PutTargets",
-      "events:RemoveTargets"
-     ],
-     "Condition":{
-      "StringEquals":{
-       "aws:ResourceAccount":"${aws:PrincipalAccount}",
-       "events:ManagedBy":"gardner.aws.internal"
-      }
-     },
-     "Effect":"Allow",
-     "Resource":"arn:aws:events:*:*:rule/ConnectCampaignsRule*",
-     "Sid":"EventBridgeManagedResourceAccess"
-    },
-    {
-     "Action":[
-      "events:ListTargetsByRule"
-     ],
-     "Condition":{
-      "StringEquals":{
-       "aws:ResourceAccount":"${aws:PrincipalAccount}"
-      }
-     },
-     "Effect":"Allow",
-     "Resource":"arn:aws:events:*:*:rule/ConnectCampaignsRule*",
-     "Sid":"EventBridgeListTargetsByRuleAccess"
-    },
-    {
-     "Action":[
-      "wisdom:GetMessageTemplate",
-      "wisdom:RenderMessageTemplate"
-     ],
-     "Condition":{
-      "StringEquals":{
-       "aws:ResourceTag/AmazonConnectCampaignsEnabled":"True"
-      }
-     },
-     "Effect":"Allow",
-     "Resource":"*",
-     "Sid":"AllowWisdomForConnectCampaignsEnabledTaggedResources"
-    }
-   ],
-   "Version":"2012-10-17"
-  },
-  "Path":"/service-role/",
-  "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-19T23:27:08+00:00"
  },
  "ConsoleFullAccessFromVercel":{
   "CreateDate":"2025-12-11T16:49:10+00:00",
@@ -160800,7 +162728,7 @@ aws_managed_policies_data = """
  },
  "ElasticLoadBalancingFullAccess":{
   "CreateDate":"2018-09-20T20:42:07+00:00",
-  "DefaultVersionId":"v10",
+  "DefaultVersionId":"v11",
   "Document":{
    "Statement":[
     {
@@ -160854,13 +162782,18 @@ aws_managed_policies_data = """
      ],
      "Effect":"Allow",
      "Resource":"*"
+    },
+    {
+     "Action":"secretsmanager:CreateSecret",
+     "Effect":"Allow",
+     "Resource":"arn:aws:secretsmanager:*:*:secret:elasticloadbalancing-nlb!*"
     }
    ],
    "Version":"2012-10-17"
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-10-09T19:27:08+00:00"
+  "UpdateDate":"2026-12-10T19:17:08+00:00"
  },
  "ElasticLoadBalancingReadOnly":{
   "CreateDate":"2018-09-20T20:17:09+00:00",
@@ -161073,7 +163006,7 @@ aws_managed_policies_data = """
  },
  "FMSServiceRolePolicy":{
   "CreateDate":"2018-03-28T23:01:12+00:00",
-  "DefaultVersionId":"v37",
+  "DefaultVersionId":"v38",
   "Document":{
    "Statement":[
     {
@@ -161794,13 +163727,51 @@ aws_managed_policies_data = """
      "Effect":"Allow",
      "Resource":"*",
      "Sid":"NaclUnscoped"
+    },
+    {
+     "Action":"kms:DescribeKey",
+     "Condition":{
+      "StringLike":{
+       "kms:ViaService":"network-firewall.*.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:kms:*:*:key/*",
+     "Sid":"KmsNetworkFirewallDescribe"
+    },
+    {
+     "Action":"kms:CreateGrant",
+     "Condition":{
+      "Bool":{
+       "kms:GrantIsForAWSResource":"true"
+      },
+      "ForAllValues:StringEquals":{
+       "kms:EncryptionContextKeys":[
+        "aws:network-firewall:resource-id"
+       ],
+       "kms:GrantOperations":[
+        "Decrypt",
+        "GenerateDataKey",
+        "RetireGrant"
+       ]
+      },
+      "StringEquals":{
+       "kms:GrantConstraintType":"EncryptionContextSubset"
+      },
+      "StringLike":{
+       "kms:ViaService":"network-firewall.*.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"arn:aws:kms:*:*:key/*",
+     "Sid":"KmsNetworkFirewallGrant"
     }
    ],
    "Version":"2012-10-17"
   },
   "Path":"/aws-service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-04-06T21:57:08+00:00"
+  "UpdateDate":"2026-12-08T23:57:07+00:00"
  },
  "FSxDeleteServiceLinkedRoleAccess":{
   "CreateDate":"2018-11-28T10:40:24+00:00",
@@ -162389,6 +164360,29 @@ aws_managed_policies_data = """
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
   "UpdateDate":"2026-02-12T18:00:18+00:00"
+ },
+ "GlacierUsageMetricsServiceRolePolicy":{
+  "CreateDate":"2026-12-16T17:47:07+00:00",
+  "DefaultVersionId":"v1",
+  "Document":{
+   "Statement":[
+    {
+     "Action":"cloudwatch:PutMetricData",
+     "Condition":{
+      "StringEquals":{
+       "cloudwatch:namespace":"AWS/Usage"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"AllowPublishUsageMetrics"
+    }
+   ],
+   "Version":"2012-10-17"
+  },
+  "Path":"/aws-service-role/",
+  "PermissionsBoundaryUsageCount":0,
+  "UpdateDate":"2026-12-16T17:47:07+00:00"
  },
  "GlobalAcceleratorFullAccess":{
   "CreateDate":"2018-11-27T02:44:44+00:00",
@@ -166235,7 +168229,7 @@ aws_managed_policies_data = """
  },
  "PartnerCentralIncentiveBenefitManagement":{
   "CreateDate":"2026-02-11T16:42:14+00:00",
-  "DefaultVersionId":"v6",
+  "DefaultVersionId":"v7",
   "Document":{
    "Statement":[
     {
@@ -166247,6 +168241,7 @@ aws_managed_policies_data = """
       "partnercentral:UpdateBenefitApplication",
       "partnercentral:SubmitBenefitApplication",
       "partnercentral:GetBenefitApplication",
+      "partnercentral:GetBenefitQualification",
       "partnercentral:CancelBenefitApplication",
       "partnercentral:RecallBenefitApplication",
       "partnercentral:ListBenefitApplications",
@@ -166442,7 +168437,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-20T04:37:07+00:00"
+  "UpdateDate":"2026-12-07T18:17:06+00:00"
  },
  "PowerUserAccess":{
   "CreateDate":"2015-02-06T18:39:47+00:00",
@@ -167834,18 +169829,21 @@ aws_managed_policies_data = """
  },
  "ROSAKarpenterControllerPolicy":{
   "CreateDate":"2026-07-27T16:42:18+00:00",
-  "DefaultVersionId":"v1",
+  "DefaultVersionId":"v2",
   "Document":{
    "Statement":[
     {
      "Action":[
       "ec2:DescribeAvailabilityZones",
       "ec2:DescribeCapacityReservations",
+      "ec2:DescribeDhcpOptions",
       "ec2:DescribeImages",
       "ec2:DescribeInstances",
+      "ec2:DescribeInstanceStatus",
       "ec2:DescribeInstanceTypeOfferings",
       "ec2:DescribeInstanceTypes",
       "ec2:DescribeLaunchTemplates",
+      "ec2:DescribePlacementGroups",
       "ec2:DescribeSecurityGroups",
       "ec2:DescribeSnapshots",
       "ec2:DescribeSpotPriceHistory",
@@ -167939,7 +169937,9 @@ aws_managed_policies_data = """
      "Resource":[
       "arn:aws:ec2:*:*:security-group/*",
       "arn:aws:ec2:*:*:subnet/*",
-      "arn:aws:ec2:*:*:capacity-reservation/*"
+      "arn:aws:ec2:*:*:capacity-reservation/*",
+      "arn:aws:ec2:*:*:placement-group/*",
+      "arn:aws:ec2:*::snapshot/*"
      ],
      "Sid":"CreateEC2Resources"
     },
@@ -168038,6 +170038,7 @@ aws_managed_policies_data = """
     {
      "Action":[
       "ec2:TerminateInstances",
+      "ec2:RebootInstances",
       "ec2:DeleteLaunchTemplate"
      ],
      "Condition":{
@@ -168109,7 +170110,7 @@ aws_managed_policies_data = """
   },
   "Path":"/service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-07-27T16:42:18+00:00"
+  "UpdateDate":"2026-12-21T21:57:08+00:00"
  },
  "ROSAKubeControllerPolicy":{
   "CreateDate":"2023-04-27T20:09:29+00:00",
@@ -169322,7 +171323,7 @@ aws_managed_policies_data = """
  },
  "ReadOnlyAccess":{
   "CreateDate":"2015-02-06T18:39:48+00:00",
-  "DefaultVersionId":"v192",
+  "DefaultVersionId":"v193",
   "Document":{
    "Statement":[
     {
@@ -169452,6 +171453,8 @@ aws_managed_policies_data = """
       "aoss:ListSecurityPolicies",
       "aoss:ListTagsForResource",
       "aoss:ListVpcEndpoints",
+      "apex:GetStatistics",
+      "apex:GetStatisticsTimeSeries",
       "apigateway:GET",
       "apigateway:GetPortal",
       "apigateway:GetPortalProduct",
@@ -170635,7 +172638,7 @@ aws_managed_policies_data = """
       "fsx:Describe*",
       "fsx:List*",
       "gamelift:Describe*",
-      "gamelift:Get*",
+      "gamelift:GetGameSessionLogUrl",
       "gamelift:List*",
       "gamelift:ResolveAlias",
       "gamelift:Search*",
@@ -171018,12 +173021,31 @@ aws_managed_policies_data = """
       "airflow-serverless:ListWorkflowVersions",
       "airflow-serverless:ListWorkflows",
       "airflow:GetEnvironment",
+      "apex:Search",
+      "apiportal:GetDiscoveryConfiguration",
+      "apiportal:GetManagedApi",
+      "apiportal:GetOrganizationDiscoveryConfiguration",
+      "apiportal:GetProduct",
+      "apiportal:GetProductApiPage",
+      "apiportal:GetProductPage",
+      "apiportal:GetProductSharingPolicy",
+      "apiportal:ListApiInventoryItems",
+      "apiportal:ListDiscoveryStatuses",
+      "apiportal:ListManagedApiEvents",
+      "apiportal:ListManagedApis",
+      "apiportal:ListPortals",
+      "apiportal:ListProductApiPages",
+      "apiportal:ListProductPages",
+      "apiportal:ListProducts",
+      "apiportal:ListTagsForResource",
       "application-transformation:GetContainerization",
       "application-transformation:GetDeployment",
       "application-transformation:GetGroupingAssessment",
       "application-transformation:GetPortingCompatibilityAssessment",
       "application-transformation:GetPortingRecommendationAssessment",
       "application-transformation:GetRuntimeAssessment",
+      "arc-region-switch:GetResourcePolicy",
+      "arc-region-switch:ListServiceQuotaWarnings",
       "athena:BatchGetNamedQuery",
       "athena:BatchGetPreparedStatement",
       "athena:BatchGetQueryExecution",
@@ -171108,9 +173130,15 @@ aws_managed_policies_data = """
       "backup-search:ListSearchJobs",
       "backup-search:ListSearchResultExportJobs",
       "backup-search:ListTagsForResource",
+      "bedrock-agentcore:GetAgentInsight",
+      "bedrock-agentcore:GetAgentInsightStore",
+      "bedrock-agentcore:GetDatasetGeneration",
       "bedrock-agentcore:ListActors",
+      "bedrock-agentcore:ListAgentInsightStores",
+      "bedrock-agentcore:ListAgentInsights",
       "bedrock-agentcore:ListConsentPortals",
       "bedrock-agentcore:ListDatasetExamples",
+      "bedrock-agentcore:ListDatasetGenerations",
       "bedrock-agentcore:ListDatasetVersions",
       "bedrock-agentcore:ListDatasets",
       "bedrock-agentcore:ListGatewayRateLimits",
@@ -171120,13 +173148,26 @@ aws_managed_policies_data = """
       "bedrock-agentcore:ListPaymentConnectors",
       "bedrock-agentcore:ListPaymentCredentialProviders",
       "bedrock-agentcore:ListPaymentInstruments",
+      "bedrock-agentcore:ListPaymentManagers",
+      "bedrock-agentcore:ListPaymentSessions",
+      "bedrock-agentcore:ListRegistries",
+      "bedrock-agentcore:ListRegistryRecords",
+      "bedrock-agentcore:ListSessions",
+      "bedrock-agentcore:SearchRegistryRecords",
+      "bedrock:DetectGeneratedContent",
       "bedrock:ExportAutomatedReasoningPolicyVersion",
       "bedrock:GenerateQuery",
       "bedrock:GetRetrievalInstruction",
+      "bedrock:InvokeGuardrailChecks",
       "bedrock:ListModelEvaluationJobs",
       "bedrock:ListRetrievalInstructionVersions",
       "bedrock:ListRetrievalInstructions",
       "cloudwatch:CreateOneTimeDeepLinkCode",
+      "cloudwatch:DetectGroupOutliers",
+      "continuum:GetCodeFinding",
+      "continuum:GetCodeIssue",
+      "continuum:GetCodeIssueArtifact",
+      "continuum:GetCodeScan",
       "identitystore:DescribeRegion",
       "identitystore:ListRegions",
       "kafka:Describe*",
@@ -172579,13 +174620,78 @@ aws_managed_policies_data = """
      "Effect":"Allow",
      "Resource":"*",
      "Sid":"S3ExpressReadOnlySessionObjectAccess"
+    },
+    {
+     "Action":[
+      "continuum:GetCollector",
+      "continuum:GetCollectorDataAccessAuthorization",
+      "continuum:GetEnvironment",
+      "continuum:GetIntegration",
+      "continuum:GetResourcePolicy",
+      "continuum:ListAssociatedCollectors",
+      "continuum:ListAssociatedEnvironments",
+      "continuum:ListCodeFindings",
+      "continuum:ListCodeIssueArtifacts",
+      "continuum:ListCodeIssues",
+      "continuum:ListCodeScans",
+      "continuum:ListCollectors",
+      "continuum:ListEnvironments",
+      "continuum:ListIntegrations",
+      "deadline:ListMemberships",
+      "mgn:GetLaunchConfigurationDefaults",
+      "networkmanager:GetDirectConnectGatewayAttachment",
+      "networkmanager:GetSseConnect",
+      "networkmanager:GetSseConnectAttachment",
+      "networkmanager:GetSseConnectRoutes",
+      "networkmanager:GetSseConnectTransitGatewayAttachment",
+      "networkmanager:ListAttachmentNatConfigurations",
+      "networkmanager:ListSSERegions",
+      "networkmanager:ListSseConnectTransitGatewayAttachments",
+      "networkmanager:ListSseConnects",
+      "observabilityadmin:GetConnector",
+      "observabilityadmin:GetConnectorTelemetryManifest",
+      "observabilityadmin:GetConnectorTelemetrySetup",
+      "observabilityadmin:GetThirdPartyTelemetryEnrichment",
+      "observabilityadmin:ListConnectors",
+      "observabilityadmin:ListThirdPartyTelemetryEnrichments",
+      "pricingplanmanager:GetSubscription",
+      "pricingplanmanager:ListSubscriptions",
+      "s3vectors:ListTagsForResource",
+      "startups:GetBenefitRedemption",
+      "startups:ListBenefitRedemptions",
+      "supportauthz:GetAction",
+      "supportauthz:GetSupportPermit",
+      "supportauthz:ListActions",
+      "supportauthz:ListSupportPermitRequests",
+      "supportauthz:ListSupportPermits",
+      "supportauthz:ListTagsForResource",
+      "timestream-influxdb:GetDbBackup",
+      "timestream-influxdb:GetDbCluster",
+      "timestream-influxdb:GetDbInstance",
+      "timestream-influxdb:GetDbParameterGroup",
+      "timestream-influxdb:ListDbBackups",
+      "timestream-influxdb:ListDbClusters",
+      "timestream-influxdb:ListDbInstances",
+      "timestream-influxdb:ListDbInstancesForCluster",
+      "timestream-influxdb:ListDbParameterGroups",
+      "timestream-influxdb:ListTagsForResource",
+      "transform-custom:GetIssueGroup",
+      "transform-custom:GetRemediationPlan",
+      "transform-custom:GetSkillCreationJob",
+      "transform-custom:ListIssueGroups",
+      "transform-custom:ListRemediationPlans",
+      "transform-custom:ListSkillCreationJobs"
+     ],
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"ReadOnlyActionsGroup3"
     }
    ],
    "Version":"2012-10-17"
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-13T14:27:09+00:00"
+  "UpdateDate":"2026-12-09T14:47:06+00:00"
  },
  "ResourceGroupsServiceRolePolicy":{
   "CreateDate":"2023-01-05T16:57:08+00:00",
@@ -174108,7 +176214,7 @@ aws_managed_policies_data = """
  },
  "SageMakerStudioAdminIAMDefaultExecutionPolicy":{
   "CreateDate":"2025-08-18T17:19:07+00:00",
-  "DefaultVersionId":"v30",
+  "DefaultVersionId":"v31",
   "Document":{
    "Statement":[
     {
@@ -174666,7 +176772,8 @@ aws_managed_policies_data = """
       "redshift:GetClusterCredentialsWithIAM",
       "redshift:AuthorizeDataShare",
       "redshift:AssociateDataShareConsumer",
-      "redshift-serverless:GetCredentials"
+      "redshift-serverless:GetCredentials",
+      "redshift-serverless:GetExpressConfiguration"
      ],
      "Effect":"Allow",
      "Resource":"*",
@@ -174703,6 +176810,7 @@ aws_managed_policies_data = """
      "Action":[
       "airflow-serverless:List*",
       "airflow-serverless:Get*",
+      "airflow-serverless:CreateAirflowUiUrl",
       "airflow-serverless:CreateWorkflow",
       "airflow-serverless:UpdateWorkflow",
       "airflow-serverless:DeleteWorkflow",
@@ -174990,6 +177098,19 @@ aws_managed_policies_data = """
      "Effect":"Allow",
      "Resource":"*",
      "Sid":"GlueKms"
+    },
+    {
+     "Action":[
+      "kms:GenerateDataKey"
+     ],
+     "Condition":{
+      "StringLike":{
+       "kms:ViaService":"athena.*.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"AthenaKms"
     },
     {
      "Action":[
@@ -175569,11 +177690,11 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-17T21:17:08+00:00"
+  "UpdateDate":"2026-12-16T22:15:11+00:00"
  },
  "SageMakerStudioAdminIAMPermissiveExecutionPolicy":{
   "CreateDate":"2025-08-18T17:19:07+00:00",
-  "DefaultVersionId":"v27",
+  "DefaultVersionId":"v28",
   "Document":{
    "Statement":[
     {
@@ -176239,6 +178360,19 @@ aws_managed_policies_data = """
     },
     {
      "Action":[
+      "kms:GenerateDataKey"
+     ],
+     "Condition":{
+      "StringLike":{
+       "kms:ViaService":"athena.*.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"AthenaKms"
+    },
+    {
+     "Action":[
       "kms:CreateGrant",
       "kms:Decrypt",
       "kms:GenerateDataKey"
@@ -176511,7 +178645,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-17T18:07:08+00:00"
+  "UpdateDate":"2026-12-16T22:32:11+00:00"
  },
  "SageMakerStudioAdminProjectUserRolePolicy":{
   "CreateDate":"2025-07-09T20:52:08+00:00",
@@ -178032,7 +180166,7 @@ aws_managed_policies_data = """
  },
  "SageMakerStudioEMRContainersSystemNamespaceRolePolicy":{
   "CreateDate":"2025-10-23T18:34:06+00:00",
-  "DefaultVersionId":"v7",
+  "DefaultVersionId":"v8",
   "Document":{
    "Statement":[
     {
@@ -178121,13 +180255,19 @@ aws_managed_policies_data = """
      "Effect":"Allow",
      "Resource":"arn:aws:iam::*:role/${aws:PrincipalTag/AmazonDataZoneExecutionRolePath}",
      "Sid":"AssumeTaggedExecutionRole"
+    },
+    {
+     "Action":"emr-containers:CreateCertificate",
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"EmrEksCert"
     }
    ],
    "Version":"2012-10-17"
   },
   "Path":"/service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-13T21:17:07+00:00"
+  "UpdateDate":"2026-12-30T18:00:29+00:00"
  },
  "SageMakerStudioEMRInstanceRolePolicy":{
   "CreateDate":"2025-02-27T00:22:06+00:00",
@@ -178843,7 +180983,7 @@ aws_managed_policies_data = """
  },
  "SageMakerStudioProjectProvisioningRolePolicy":{
   "CreateDate":"2024-11-20T21:58:39+00:00",
-  "DefaultVersionId":"v86",
+  "DefaultVersionId":"v87",
   "Document":{
    "Statement":[
     {
@@ -178987,7 +181127,7 @@ aws_managed_policies_data = """
      ],
      "Effect":"Allow",
      "Resource":"*",
-     "Sid":"DataZoneEnvironmentResources"
+     "Sid":"DZEnvResources"
     },
     {
      "Action":[
@@ -180155,6 +182295,7 @@ aws_managed_policies_data = """
       "redshift-serverless:ListTagsForResource",
       "redshift-serverless:ListSnapshotCopyConfigurations",
       "redshift-serverless:GetNamespace",
+      "redshift-serverless:GetExpressConfiguration",
       "redshift-serverless:GetWorkgroup"
      ],
      "Condition":{
@@ -180190,7 +182331,7 @@ aws_managed_policies_data = """
      "Resource":[
       "arn:aws:redshift:*:*:datashare:*/*"
      ],
-     "Sid":"RedshiftDataShare"
+     "Sid":"RSDataShare"
     },
     {
      "Action":[
@@ -180313,7 +182454,10 @@ aws_managed_policies_data = """
       "ec2:DescribeRouteTables",
       "ec2:DescribeSubnets",
       "ec2:DescribeAccountAttributes",
-      "ec2:DescribeAvailabilityZones"
+      "ec2:DescribeAvailabilityZones",
+      "ec2:DescribeNetworkInterfaces",
+      "ec2:DetachNetworkInterface",
+      "ec2:DeleteNetworkInterface"
      ],
      "Effect":"Allow",
      "Resource":"*",
@@ -180635,6 +182779,19 @@ aws_managed_policies_data = """
     },
     {
      "Action":[
+      "kms:GenerateDataKey"
+     ],
+     "Condition":{
+      "StringLike":{
+       "kms:ViaService":"athena.*.amazonaws.com"
+      }
+     },
+     "Effect":"Allow",
+     "Resource":"*",
+     "Sid":"AthenaKms"
+    },
+    {
+     "Action":[
       "secretsmanager:DescribeSecret",
       "secretsmanager:CreateSecret",
       "secretsmanager:UpdateSecret",
@@ -180833,7 +182990,12 @@ aws_managed_policies_data = """
       "emr-serverless:DeleteApplication",
       "emr-serverless:GetApplication",
       "emr-serverless:StopApplication",
-      "emr-serverless:UpdateApplication"
+      "emr-serverless:UpdateApplication",
+      "aoss:CreateCollection",
+      "aoss:UpdateCollection",
+      "aoss:DeleteCollection",
+      "aoss:TagResource",
+      "aoss:ListTagsForResource"
      ],
      "Condition":{
       "Null":{
@@ -180845,7 +183007,7 @@ aws_managed_policies_data = """
      },
      "Effect":"Allow",
      "Resource":"*",
-     "Sid":"EmrSMng"
+     "Sid":"ProjectPermission"
     },
     {
      "Action":"ec2:CreateNetworkInterface",
@@ -180939,7 +183101,7 @@ aws_managed_policies_data = """
      },
      "Effect":"Allow",
      "Resource":"arn:aws:sagemaker:*:*:mlflow-app/*",
-     "Sid":"MLFlowServerlessDescribeDelete"
+     "Sid":"MLFlowSlsDescDel"
     },
     {
      "Action":[
@@ -180984,25 +183146,6 @@ aws_managed_policies_data = """
      "Effect":"Allow",
      "Resource":"*",
      "Sid":"GetAoss"
-    },
-    {
-     "Action":[
-      "aoss:CreateCollection",
-      "aoss:UpdateCollection",
-      "aoss:DeleteCollection",
-      "aoss:TagResource"
-     ],
-     "Condition":{
-      "Null":{
-       "aws:ResourceTag/AmazonDataZoneProject":"false"
-      },
-      "StringEquals":{
-       "aws:ResourceAccount":"${aws:PrincipalAccount}"
-      }
-     },
-     "Effect":"Allow",
-     "Resource":"*",
-     "Sid":"AossCollections"
     },
     {
      "Action":[
@@ -181582,7 +183725,7 @@ aws_managed_policies_data = """
      "Resource":[
       "arn:aws:quicksight:*:*:*"
      ],
-     "Sid":"QuickSightResources"
+     "Sid":"QSResources"
     },
     {
      "Action":[
@@ -181717,7 +183860,7 @@ aws_managed_policies_data = """
      },
      "Effect":"Allow",
      "Resource":"*",
-     "Sid":"ResourceTagsUnTagPermissions"
+     "Sid":"UntagRes"
     },
     {
      "Action":[
@@ -181884,11 +184027,11 @@ aws_managed_policies_data = """
   },
   "Path":"/service-role/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-17T21:17:09+00:00"
+  "UpdateDate":"2026-12-16T22:27:07+00:00"
  },
  "SageMakerStudioProjectRoleMachineLearningPolicy":{
   "CreateDate":"2024-11-20T21:55:27+00:00",
-  "DefaultVersionId":"v48",
+  "DefaultVersionId":"v49",
   "Document":{
    "Statement":[
     {
@@ -183142,7 +185285,8 @@ aws_managed_policies_data = """
     {
      "Action":[
       "airflow-serverless:ListWorkflow*",
-      "airflow-serverless:ListTask*"
+      "airflow-serverless:ListTask*",
+      "airflow-serverless:CreateAirflowUiUrl"
      ],
      "Effect":"Allow",
      "Resource":"*",
@@ -183505,7 +185649,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-13T20:47:08+00:00"
+  "UpdateDate":"2026-12-14T17:37:07+00:00"
  },
  "SageMakerStudioProjectUserRolePermissionsBoundary":{
   "CreateDate":"2024-11-20T21:57:42+00:00",
@@ -185926,7 +188070,7 @@ aws_managed_policies_data = """
  },
  "SageMakerStudioProjectUserRolePolicy":{
   "CreateDate":"2024-11-20T21:59:23+00:00",
-  "DefaultVersionId":"v77",
+  "DefaultVersionId":"v78",
   "Document":{
    "Statement":[
     {
@@ -186188,6 +188332,7 @@ aws_managed_policies_data = """
       "arn:aws:glue:*:*:blueprint/*",
       "arn:aws:glue:*:*:job/*",
       "arn:aws:glue:*:*:dataQualityRuleset/*",
+      "arn:aws:glue:*:*:dataQualityEvaluationConfig/*",
       "arn:aws:glue:*:*:workflow/*"
      ],
      "Sid":"GlueCreateAndTagPermissions"
@@ -186220,6 +188365,7 @@ aws_managed_policies_data = """
       "arn:aws:glue:*:*:blueprint/*",
       "arn:aws:glue:*:*:job/*",
       "arn:aws:glue:*:*:dataQualityRuleset/*",
+      "arn:aws:glue:*:*:dataQualityEvaluationConfig/*",
       "arn:aws:glue:*:*:workflow/*"
      ],
      "Sid":"GlueTagSessionPermissions"
@@ -186262,6 +188408,7 @@ aws_managed_policies_data = """
       "arn:aws:glue:*:*:blueprint/*",
       "arn:aws:glue:*:*:job/*",
       "arn:aws:glue:*:*:dataQualityRuleset/*",
+      "arn:aws:glue:*:*:dataQualityEvaluationConfig/*",
       "arn:aws:glue:*:*:workflow/*"
      ],
      "Sid":"GluePermissions"
@@ -186420,7 +188567,7 @@ aws_managed_policies_data = """
      },
      "Effect":"Allow",
      "Resource":"*",
-     "Sid":"AirflowActionsForTaggedEnvironments"
+     "Sid":"AirflowTaggedEnv"
     },
     {
      "Action":[
@@ -186499,7 +188646,7 @@ aws_managed_policies_data = """
      },
      "Effect":"Allow",
      "Resource":"*",
-     "Sid":"AirflowS3GetAccountPublicAccessBlock"
+     "Sid":"AirflowS3PAB"
     },
     {
      "Action":[
@@ -186561,7 +188708,7 @@ aws_managed_policies_data = """
      },
      "Effect":"Allow",
      "Resource":"*",
-     "Sid":"DataLakeCrossAccountS3Permissions"
+     "Sid":"DLCrossAcctS3"
     },
     {
      "Action":[
@@ -186579,7 +188726,7 @@ aws_managed_policies_data = """
      },
      "Effect":"Allow",
      "Resource":"*",
-     "Sid":"DataLakeCrossAccountKMSPermissions"
+     "Sid":"DLCrossAcctKms"
     },
     {
      "Action":[
@@ -186657,7 +188804,7 @@ aws_managed_policies_data = """
      "Resource":[
       "arn:aws:s3:::${aws:PrincipalTag/DomainBucketName}"
      ],
-     "Sid":"ListDomainBucketFromAthenaCatalog"
+     "Sid":"AthenaCatalogDomainBkt"
     },
     {
      "Action":[
@@ -186841,6 +188988,7 @@ aws_managed_policies_data = """
       "athena:GetQueryExecution",
       "athena:GetQueryResults",
       "athena:GetQueryResultsStream",
+      "athena:GetQueryResultStream",
       "athena:GetQueryRuntimeStatistics",
       "athena:GetSession",
       "athena:GetSessionStatus",
@@ -186952,7 +189100,7 @@ aws_managed_policies_data = """
      },
      "Effect":"Allow",
      "NotResource":"arn:aws:glue:*:*:database/default",
-     "Sid":"AllowGlueGetDatabasesExceptDefault"
+     "Sid":"GlueGetDbsNoDefault"
     },
     {
      "Action":[
@@ -187184,7 +189332,7 @@ aws_managed_policies_data = """
      },
      "Effect":"Allow",
      "Resource":"*",
-     "Sid":"SetSourceIdentityForAssumeAccessRole"
+     "Sid":"SetSrcIdAccessRole"
     },
     {
      "Action":"sts:TagSession",
@@ -187507,6 +189655,16 @@ aws_managed_policies_data = """
      "Sid":"RssCreds"
     },
     {
+     "Action":[
+      "redshift-data:BatchExecuteStatement",
+      "redshift-data:ExecuteStatement",
+      "redshift-data:ListDatabases"
+     ],
+     "Effect":"Allow",
+     "Resource":"arn:aws:redshift-serverless:*:*:workgroup/express/express-default",
+     "Sid":"RSExpress"
+    },
+    {
      "Action":"tag:GetResources",
      "Condition":{
       "StringEquals":{
@@ -187553,9 +189711,7 @@ aws_managed_policies_data = """
     {
      "Action":[
       "elasticmapreduce:DescribeCluster",
-      "elasticmapreduce:ListInstances",
-      "elasticmapreduce:ListInstanceFleets",
-      "elasticmapreduce:ListInstanceGroups",
+      "elasticmapreduce:ListInstance*",
       "elasticmapreduce:ListBootstrapActions",
       "elasticmapreduce:GetManagedScalingPolicy",
       "elasticmapreduce:GetOnClusterAppUIPresignedURL",
@@ -187580,6 +189736,7 @@ aws_managed_policies_data = """
       "elasticmapreduce:ListClusters",
       "elasticmapreduce:CreatePersistentAppUI",
       "elasticmapreduce:DescribePersistentAppUI",
+      "elasticmapreduce:DescribeSecurityConfiguration",
       "pricing:GetProducts"
      ],
      "Effect":"Allow",
@@ -187801,7 +189958,7 @@ aws_managed_policies_data = """
      ],
      "Effect":"Allow",
      "Resource":"*",
-     "Sid":"EC2PermissionsForNotebookExecution"
+     "Sid":"NotebookExecEc2"
     },
     {
      "Action":[
@@ -188028,7 +190185,7 @@ aws_managed_policies_data = """
      "Resource":[
       "arn:aws:bedrock:*:*:data-automation-profile/*"
      ],
-     "Sid":"InvokeDataAutomationAsyncPermissions"
+     "Sid":"InvokeBDAAsync"
     },
     {
      "Action":"bedrock:InvokeInlineAgent",
@@ -188043,7 +190200,7 @@ aws_managed_policies_data = """
      },
      "Effect":"Allow",
      "Resource":"*",
-     "Sid":"InvokeBedrockInlineAgentPermissions"
+     "Sid":"InvokeInlineAgent"
     },
     {
      "Action":"bedrock:InvokeInlineAgent",
@@ -188058,7 +190215,7 @@ aws_managed_policies_data = """
      },
      "Effect":"Allow",
      "Resource":"*",
-     "Sid":"BedrockInvokeInlineAgentPermissions"
+     "Sid":"BedrockInlineAgent"
     },
     {
      "Action":"bedrock:RetrieveAndGenerate",
@@ -188080,7 +190237,7 @@ aws_managed_policies_data = """
      },
      "Effect":"Allow",
      "Resource":"*",
-     "Sid":"ListBedrockEvaluationJobPermissions"
+     "Sid":"ListBedrockEvalJobs"
     },
     {
      "Action":[
@@ -188248,7 +190405,7 @@ aws_managed_policies_data = """
      },
      "Effect":"Allow",
      "Resource":"arn:aws:secretsmanager:*:*:secret:amazon-bedrock*",
-     "Sid":"SecretsManagerPermissionsForBedrock"
+     "Sid":"BedrockSecrets"
     },
     {
      "Action":[
@@ -188269,7 +190426,7 @@ aws_managed_policies_data = """
      },
      "Effect":"Allow",
      "Resource":"arn:aws:kms:*:*:key/${aws:PrincipalTag/KmsKeyId}",
-     "Sid":"SecretKmsPermissionsForBedrockIDE"
+     "Sid":"BedrockIDESecretKms"
     },
     {
      "Action":[
@@ -188303,7 +190460,7 @@ aws_managed_policies_data = """
      },
      "Effect":"Allow",
      "Resource":"arn:aws:lambda:*:*:function:amazon-bedrock-ide-*",
-     "Sid":"InvokeFunctionForAmazonBedrockIDE"
+     "Sid":"BedrockIDEInvokeFn"
     },
     {
      "Action":"lambda:InvokeFunction",
@@ -188381,7 +190538,7 @@ aws_managed_policies_data = """
      },
      "Effect":"Allow",
      "Resource":"*",
-     "Sid":"DataConnectionAllProjectResources"
+     "Sid":"DataConnAllProjRes"
     },
     {
      "Action":[
@@ -188616,7 +190773,7 @@ aws_managed_policies_data = """
      },
      "Effect":"Allow",
      "Resource":"*",
-     "Sid":"RAMGetResourceSharesViaLakeFormation"
+     "Sid":"RAMSharesViaLF"
     },
     {
      "Action":[
@@ -188772,7 +190929,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-13T20:47:08+00:00"
+  "UpdateDate":"2026-12-16T21:50:49+00:00"
  },
  "SageMakerStudioQueryExecutionRolePolicy":{
   "CreateDate":"2025-01-31T19:52:07+00:00",
@@ -191556,7 +193713,7 @@ aws_managed_policies_data = """
  },
  "SecurityAudit":{
   "CreateDate":"2015-02-06T18:41:01+00:00",
-  "DefaultVersionId":"v95",
+  "DefaultVersionId":"v96",
   "Document":{
    "Statement":[
     {
@@ -191643,6 +193800,9 @@ aws_managed_policies_data = """
       "amplify:GetWebACLForResource",
       "amplify:ListDomainAssociations",
       "amplify:ListResourcesForWebACL",
+      "apex:GetStatistics",
+      "apex:GetStatisticsTimeSeries",
+      "apex:Search",
       "apigateway:GetPortal",
       "apigateway:GetPortalProduct",
       "apigateway:GetPortalProductSharingPolicy",
@@ -191652,6 +193812,9 @@ aws_managed_policies_data = """
       "apigateway:ListProductPages",
       "apigateway:ListProductRestEndpointPages",
       "apigateway:ListRoutingRules",
+      "apiportal:GetProductSharingPolicy",
+      "apiportal:ListProductPages",
+      "apiportal:ListTagsForResource",
       "appconfig:GetAccountSettings",
       "appconfig:GetApplication",
       "appconfig:GetConfigurationProfile",
@@ -191698,6 +193861,9 @@ aws_managed_policies_data = """
       "appsync:GetResourcePolicy",
       "appsync:GetSourceApiAssociation",
       "appsync:List*",
+      "arc-region-switch:GetResourcePolicy",
+      "arc-region-switch:ListServiceQuotaWarnings",
+      "arc-region-switch:ListTagsForResource",
       "athena:GetWorkGroup",
       "athena:List*",
       "auditmanager:GetAccountStatus",
@@ -191764,6 +193930,7 @@ aws_managed_policies_data = """
       "bedrock-agentcore:GatewayListResourcesForWebACL",
       "bedrock-agentcore:GetABTest",
       "bedrock-agentcore:GetAgentCard",
+      "bedrock-agentcore:GetAgentInsightStore",
       "bedrock-agentcore:GetAgentRuntime",
       "bedrock-agentcore:GetAgentRuntimeEndpoint",
       "bedrock-agentcore:GetApiKeyCredentialProvider",
@@ -191805,6 +193972,7 @@ aws_managed_policies_data = """
       "bedrock-agentcore:GetWorkloadIdentity",
       "bedrock-agentcore:ListABTests",
       "bedrock-agentcore:ListActors",
+      "bedrock-agentcore:ListAgentInsightStores",
       "bedrock-agentcore:ListAgentRuntimeEndpoints",
       "bedrock-agentcore:ListAgentRuntimeVersions",
       "bedrock-agentcore:ListAgentRuntimeVersionsByCapacityProvider",
@@ -191840,13 +194008,16 @@ aws_managed_policies_data = """
       "bedrock-agentcore:ListPaymentManagers",
       "bedrock-agentcore:ListPaymentSessions",
       "bedrock-agentcore:ListPolicies",
+      "bedrock-agentcore:ListPolicyEngineSummaries",
       "bedrock-agentcore:ListPolicyEngines",
       "bedrock-agentcore:ListPolicyGenerationAssets",
       "bedrock-agentcore:ListPolicyGenerations",
+      "bedrock-agentcore:ListPolicySummaries",
       "bedrock-agentcore:ListRecommendations",
       "bedrock-agentcore:ListRegistries",
       "bedrock-agentcore:ListRegistryRecords",
       "bedrock-agentcore:ListTagsForResource",
+      "bedrock-agentcore:ListWorkloadIdentities",
       "bedrock-mantle:CallWithBearerToken",
       "bedrock-mantle:GetAccountDataRetention",
       "bedrock-mantle:GetCustomizedModel",
@@ -192101,6 +194272,7 @@ aws_managed_policies_data = """
       "connect:ListLambdaFunctions",
       "connect:ListLexBots",
       "connect:ListSecurityKeys",
+      "continuum:GetResourcePolicy",
       "databrew:DescribeDataset",
       "databrew:DescribeProject",
       "databrew:ListJobs",
@@ -192117,6 +194289,7 @@ aws_managed_policies_data = """
       "datasync:List*",
       "dax:Describe*",
       "dax:ListTags",
+      "deadline:ListMemberships",
       "deepracer:ListModels",
       "detective:GetGraphIngestState",
       "detective:ListGraphs",
@@ -192549,6 +194722,8 @@ aws_managed_policies_data = """
       "memorydb:DescribeAcls",
       "memorydb:DescribeClusters",
       "memorydb:DescribeUsers",
+      "mgn:GetLaunchConfiguration",
+      "mgn:GetLaunchConfigurationDefaults",
       "mq:DescribeBroker",
       "mq:DescribeBrokerEngineTypes",
       "mq:DescribeBrokerInstanceOptions",
@@ -192569,9 +194744,25 @@ aws_managed_policies_data = """
       "network-firewall:ListFirewalls",
       "network-firewall:ListRuleGroups",
       "networkmanager:DescribeGlobalNetworks",
+      "networkmanager:GetDirectConnectGatewayAttachment",
+      "networkmanager:GetResourcePolicy",
+      "networkmanager:GetSseConnect",
+      "networkmanager:GetSseConnectAttachment",
+      "networkmanager:GetSseConnectRoutes",
+      "networkmanager:GetSseConnectTransitGatewayAttachment",
+      "networkmanager:ListAttachmentNatConfigurations",
+      "networkmanager:ListSSERegions",
+      "networkmanager:ListSseConnectTransitGatewayAttachments",
+      "networkmanager:ListSseConnects",
       "nimble:ListStudios",
+      "observabilityadmin:GetConnector",
+      "observabilityadmin:GetConnectorTelemetryManifest",
       "observabilityadmin:GetDatasetIntegration",
+      "observabilityadmin:GetThirdPartyTelemetryEnrichment",
+      "observabilityadmin:ListConnectors",
       "observabilityadmin:ListDatasetIntegrations",
+      "observabilityadmin:ListTagsForResource",
+      "observabilityadmin:ListThirdPartyTelemetryEnrichments",
       "opsworks-cm:DescribeServers",
       "opsworks:DescribeStacks",
       "organizations:Describe*",
@@ -192585,6 +194776,8 @@ aws_managed_policies_data = """
       "pcs:ListTagsForResource",
       "personalize:DescribeDatasetGroup",
       "personalize:ListDatasetGroups",
+      "pricingplanmanager:GetSubscription",
+      "pricingplanmanager:ListSubscriptions",
       "private-networks:ListNetworks",
       "profile:GetDomain",
       "profile:ListDomains",
@@ -192723,6 +194916,7 @@ aws_managed_policies_data = """
       "s3vectors:GetVectorBucketPolicy",
       "s3vectors:GetVectors",
       "s3vectors:ListIndexes",
+      "s3vectors:ListTagsForResource",
       "s3vectors:ListVectorBuckets",
       "s3vectors:ListVectors",
       "sagemaker:Describe*",
@@ -192950,6 +195144,12 @@ aws_managed_policies_data = """
       "support:DescribeTrustedAdvisorCheckResult",
       "support:DescribeTrustedAdvisorCheckSummaries",
       "support:DescribeTrustedAdvisorChecks",
+      "supportauthz:GetAction",
+      "supportauthz:GetSupportPermit",
+      "supportauthz:ListActions",
+      "supportauthz:ListSupportPermitRequests",
+      "supportauthz:ListSupportPermits",
+      "supportauthz:ListTagsForResource",
       "synthetics:DescribeCanaries",
       "synthetics:DescribeCanariesLastRun",
       "synthetics:DescribeRuntimeVersions",
@@ -192962,6 +195162,16 @@ aws_managed_policies_data = """
       "synthetics:ListTagsForResource",
       "tag:GetResources",
       "tag:GetTagKeys",
+      "timestream-influxdb:GetDbBackup",
+      "timestream-influxdb:GetDbCluster",
+      "timestream-influxdb:GetDbInstance",
+      "timestream-influxdb:GetDbParameterGroup",
+      "timestream-influxdb:ListDbBackups",
+      "timestream-influxdb:ListDbClusters",
+      "timestream-influxdb:ListDbInstances",
+      "timestream-influxdb:ListDbInstancesForCluster",
+      "timestream-influxdb:ListDbParameterGroups",
+      "timestream-influxdb:ListTagsForResource",
       "tiros:GetQueryAnswer",
       "tiros:GetQueryExplanation",
       "tiros:GetQueryExtensionAccounts",
@@ -192983,6 +195193,23 @@ aws_managed_policies_data = """
       "translate:List*",
       "trustedadvisor:Describe*",
       "voiceid:DescribeDomain",
+      "vpc-lattice:GetAccessLogSubscription",
+      "vpc-lattice:GetAuthPolicy",
+      "vpc-lattice:GetListener",
+      "vpc-lattice:GetResourcePolicy",
+      "vpc-lattice:GetService",
+      "vpc-lattice:GetTargetGroup",
+      "vpc-lattice:ListAccessLogSubscriptions",
+      "vpc-lattice:ListListeners",
+      "vpc-lattice:ListServiceNetworkResourceAssociations",
+      "vpc-lattice:ListServiceNetworkServiceAssociations",
+      "vpc-lattice:ListServiceNetworkVpcAssociations",
+      "vpc-lattice:ListServiceNetworkVpcEndpointAssociations",
+      "vpc-lattice:ListServiceNetworks",
+      "vpc-lattice:ListServices",
+      "vpc-lattice:ListTagsForResource",
+      "vpc-lattice:ListTargetGroups",
+      "vpc-lattice:ListTargets",
       "waf-regional:GetWebACL",
       "waf-regional:ListResourcesForWebACL",
       "waf-regional:ListTagsForResource",
@@ -193071,7 +195298,7 @@ aws_managed_policies_data = """
   },
   "Path":"/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-13T14:07:08+00:00"
+  "UpdateDate":"2026-12-09T15:17:06+00:00"
  },
  "SecurityLakeResourceManagementServiceRolePolicy":{
   "CreateDate":"2024-11-14T22:10:14+00:00",
@@ -194720,7 +196947,7 @@ aws_managed_policies_data = """
  },
  "ViewOnlyAccess":{
   "CreateDate":"2016-11-10T17:20:15+00:00",
-  "DefaultVersionId":"v49",
+  "DefaultVersionId":"v50",
   "Document":{
    "Statement":[
     {
@@ -194823,6 +197050,9 @@ aws_managed_policies_data = """
       "apigateway:ListProductPages",
       "apigateway:ListProductRestEndpointPages",
       "apigateway:ListRoutingRules",
+      "apiportal:GetProductSharingPolicy",
+      "apiportal:ListProductPages",
+      "apiportal:ListTagsForResource",
       "appconfig:GetAccountSettings",
       "appconfig:GetApplication",
       "appconfig:GetConfigurationProfile",
@@ -194848,6 +197078,9 @@ aws_managed_policies_data = """
       "appsync:GetIntrospectionSchema",
       "appsync:GetResourcePolicy",
       "appsync:GetSourceApiAssociation",
+      "arc-region-switch:GetResourcePolicy",
+      "arc-region-switch:ListServiceQuotaWarnings",
+      "arc-region-switch:ListTagsForResource",
       "athena:List*",
       "autoscaling:Describe*",
       "aws-external-anthropic:CallWithBearerToken",
@@ -194917,6 +197150,7 @@ aws_managed_policies_data = """
       "bedrock-agentcore:GatewayGetWebACLForResource",
       "bedrock-agentcore:GatewayListResourcesForWebACL",
       "bedrock-agentcore:GetAgentCard",
+      "bedrock-agentcore:GetAgentInsightStore",
       "bedrock-agentcore:GetAgentRuntimeEndpoint",
       "bedrock-agentcore:GetApiKeyCredentialProvider",
       "bedrock-agentcore:GetBrowser",
@@ -194953,6 +197187,7 @@ aws_managed_policies_data = """
       "bedrock-agentcore:GetWorkloadIdentity",
       "bedrock-agentcore:ListABTests",
       "bedrock-agentcore:ListActors",
+      "bedrock-agentcore:ListAgentInsightStores",
       "bedrock-agentcore:ListAgentRuntimeEndpoints",
       "bedrock-agentcore:ListAgentRuntimeVersions",
       "bedrock-agentcore:ListAgentRuntimeVersionsByCapacityProvider",
@@ -194984,7 +197219,15 @@ aws_managed_policies_data = """
       "bedrock-agentcore:ListPaymentConnectors",
       "bedrock-agentcore:ListPaymentCredentialProviders",
       "bedrock-agentcore:ListPaymentInstruments",
+      "bedrock-agentcore:ListPaymentManagers",
+      "bedrock-agentcore:ListPolicies",
+      "bedrock-agentcore:ListPolicyEngineSummaries",
+      "bedrock-agentcore:ListPolicyEngines",
+      "bedrock-agentcore:ListPolicySummaries",
+      "bedrock-agentcore:ListRegistries",
+      "bedrock-agentcore:ListRegistryRecords",
       "bedrock-agentcore:ListTagsForResource",
+      "bedrock-agentcore:ListWorkloadIdentities",
       "bedrock-mantle:CallWithBearerToken",
       "bedrock-mantle:GetAccountDataRetention",
       "bedrock-mantle:GetCustomizedModel",
@@ -195142,6 +197385,7 @@ aws_managed_policies_data = """
       "config:Describe*",
       "config:List*",
       "connect:List*",
+      "continuum:GetResourcePolicy",
       "cost-optimization-hub:GetPreferences",
       "cost-optimization-hub:GetRecommendation",
       "cost-optimization-hub:ListEnrollmentStatuses",
@@ -195159,6 +197403,7 @@ aws_managed_policies_data = """
       "dax:DescribeParameters",
       "dax:DescribeSubnetGroups",
       "dax:ListTags",
+      "deadline:ListMemberships",
       "devicefarm:List*",
       "directconnect:Describe*",
       "discovery:List*",
@@ -195573,15 +197818,33 @@ aws_managed_policies_data = """
       "mediastore:ListTagsForResource",
       "memorydb:DescribeAcls",
       "memorydb:DescribeUsers",
+      "mgn:GetLaunchConfiguration",
+      "mgn:GetLaunchConfigurationDefaults",
       "mobiletargeting:GetApplicationSettings",
       "mobiletargeting:GetCampaigns",
       "mobiletargeting:GetImportJobs",
       "mobiletargeting:GetSegments",
+      "networkmanager:GetDirectConnectGatewayAttachment",
+      "networkmanager:GetResourcePolicy",
+      "networkmanager:GetSseConnect",
+      "networkmanager:GetSseConnectAttachment",
+      "networkmanager:GetSseConnectRoutes",
+      "networkmanager:GetSseConnectTransitGatewayAttachment",
+      "networkmanager:ListAttachmentNatConfigurations",
+      "networkmanager:ListSSERegions",
+      "networkmanager:ListSseConnectTransitGatewayAttachments",
+      "networkmanager:ListSseConnects",
       "oam:ListAttachedLinks",
       "oam:ListLinks",
       "oam:ListSinks",
+      "observabilityadmin:GetConnector",
+      "observabilityadmin:GetConnectorTelemetryManifest",
       "observabilityadmin:GetDatasetIntegration",
+      "observabilityadmin:GetThirdPartyTelemetryEnrichment",
+      "observabilityadmin:ListConnectors",
       "observabilityadmin:ListDatasetIntegrations",
+      "observabilityadmin:ListTagsForResource",
+      "observabilityadmin:ListThirdPartyTelemetryEnrichments",
       "opsworks-cm:Describe*",
       "opsworks:Describe*",
       "organizations:List*",
@@ -195592,6 +197855,8 @@ aws_managed_policies_data = """
       "outposts:ListTagsForResource",
       "polly:Describe*",
       "polly:List*",
+      "pricingplanmanager:GetSubscription",
+      "pricingplanmanager:ListSubscriptions",
       "profile:ListDomains",
       "profile:ListIntegrations",
       "qapps:GetQApp",
@@ -195644,6 +197909,12 @@ aws_managed_policies_data = """
       "s3:ListAllMyBuckets",
       "s3:ListBucket",
       "s3:ListMultiRegionAccessPoints",
+      "s3vectors:GetIndex",
+      "s3vectors:GetVectorBucket",
+      "s3vectors:GetVectorBucketPolicy",
+      "s3vectors:ListIndexes",
+      "s3vectors:ListTagsForResource",
+      "s3vectors:ListVectorBuckets",
       "sagemaker:Describe*",
       "sagemaker:List*",
       "sdb:List*",
@@ -195763,13 +198034,46 @@ aws_managed_policies_data = """
       "support-console:GetAccountGovCloudEnabled",
       "support-console:GetAccountState",
       "support-console:GetBanner",
+      "supportauthz:GetAction",
+      "supportauthz:GetSupportPermit",
+      "supportauthz:ListActions",
+      "supportauthz:ListSupportPermitRequests",
+      "supportauthz:ListSupportPermits",
+      "supportauthz:ListTagsForResource",
       "swf:List*",
+      "timestream-influxdb:GetDbBackup",
+      "timestream-influxdb:GetDbCluster",
+      "timestream-influxdb:GetDbInstance",
+      "timestream-influxdb:GetDbParameterGroup",
+      "timestream-influxdb:ListDbBackups",
+      "timestream-influxdb:ListDbClusters",
+      "timestream-influxdb:ListDbInstances",
+      "timestream-influxdb:ListDbInstancesForCluster",
+      "timestream-influxdb:ListDbParameterGroups",
+      "timestream-influxdb:ListTagsForResource",
       "tiros:GetQueryAnswer",
       "tiros:GetQueryExplanation",
       "tiros:GetQueryExtensionAccounts",
       "trustedadvisor:Describe*",
       "uxc:GetAccountCustomizations",
       "uxc:ListServices",
+      "vpc-lattice:GetAccessLogSubscription",
+      "vpc-lattice:GetAuthPolicy",
+      "vpc-lattice:GetListener",
+      "vpc-lattice:GetResourcePolicy",
+      "vpc-lattice:GetService",
+      "vpc-lattice:GetTargetGroup",
+      "vpc-lattice:ListAccessLogSubscriptions",
+      "vpc-lattice:ListListeners",
+      "vpc-lattice:ListServiceNetworkResourceAssociations",
+      "vpc-lattice:ListServiceNetworkServiceAssociations",
+      "vpc-lattice:ListServiceNetworkVpcAssociations",
+      "vpc-lattice:ListServiceNetworkVpcEndpointAssociations",
+      "vpc-lattice:ListServiceNetworks",
+      "vpc-lattice:ListServices",
+      "vpc-lattice:ListTagsForResource",
+      "vpc-lattice:ListTargetGroups",
+      "vpc-lattice:ListTargets",
       "waf-regional:List*",
       "waf:List*",
       "wafv2:List*",
@@ -195844,7 +198148,7 @@ aws_managed_policies_data = """
   },
   "Path":"/job-function/",
   "PermissionsBoundaryUsageCount":0,
-  "UpdateDate":"2026-11-13T15:27:08+00:00"
+  "UpdateDate":"2026-12-09T15:27:07+00:00"
  },
  "VirtualEdgeNetworkServiceRolePolicy":{
   "CreateDate":"2026-11-19T19:57:09+00:00",
