@@ -2447,7 +2447,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -2568,7 +2568,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -2691,7 +2691,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -2818,7 +2818,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -2934,7 +2934,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -3051,7 +3051,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -3170,7 +3170,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -3283,7 +3283,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -6436,7 +6436,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -6561,7 +6561,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -6684,7 +6684,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -6805,7 +6805,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -6924,7 +6924,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -7044,7 +7044,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -7170,7 +7170,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -7293,7 +7293,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -7415,7 +7415,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -7531,7 +7531,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": true,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -7635,7 +7635,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -7752,7 +7752,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -7910,7 +7910,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -8084,7 +8084,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -8202,7 +8202,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -8328,7 +8328,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -8470,7 +8470,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -8582,7 +8582,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -8687,7 +8687,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": true,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -8786,7 +8786,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -8900,7 +8900,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -9070,7 +9070,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -9256,7 +9256,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -9386,7 +9386,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -9524,7 +9524,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -9678,7 +9678,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -9802,7 +9802,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -9919,7 +9919,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": true,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -10030,7 +10030,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -11216,7 +11216,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -11343,7 +11343,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -11474,7 +11474,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -11613,7 +11613,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -11730,7 +11730,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -11882,7 +11882,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -12001,7 +12001,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -12124,7 +12124,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -12240,7 +12240,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": true,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -12345,7 +12345,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -16602,7 +16602,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -16761,7 +16761,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -16941,7 +16941,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -17060,7 +17060,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -17187,7 +17187,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -17330,7 +17330,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -17443,7 +17443,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -17549,7 +17549,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": true,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -17654,7 +17654,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -17769,7 +17769,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -17940,7 +17940,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -18132,7 +18132,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -18263,7 +18263,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -18402,7 +18402,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -18557,7 +18557,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -18682,7 +18682,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -18800,7 +18800,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": true,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -18917,7 +18917,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -51866,8 +51866,7 @@
    "ebs"
   ],
   "SupportedUsageClasses": [
-   "on-demand",
-   "spot"
+   "on-demand"
   ],
   "SupportedVirtualizationTypes": [
    "hvm"
@@ -52014,8 +52013,7 @@
    "ebs"
   ],
   "SupportedUsageClasses": [
-   "on-demand",
-   "spot"
+   "on-demand"
   ],
   "SupportedVirtualizationTypes": [
    "hvm"
@@ -52166,8 +52164,7 @@
    "ebs"
   ],
   "SupportedUsageClasses": [
-   "on-demand",
-   "spot"
+   "on-demand"
   ],
   "SupportedVirtualizationTypes": [
    "hvm"
@@ -52311,8 +52308,7 @@
    "ebs"
   ],
   "SupportedUsageClasses": [
-   "on-demand",
-   "spot"
+   "on-demand"
   ],
   "SupportedVirtualizationTypes": [
    "hvm"
@@ -53614,8 +53610,8 @@
      },
      "Name": "RTX PRO 4500",
      "Workloads": [
-      "ml-ai",
-      "graphics"
+      "graphics",
+      "ml-ai"
      ]
     }
    ],
@@ -55253,8 +55249,7 @@
    "ebs"
   ],
   "SupportedUsageClasses": [
-   "on-demand",
-   "spot"
+   "on-demand"
   ],
   "SupportedVirtualizationTypes": [
    "hvm"
@@ -55799,7 +55794,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -59304,7 +59299,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -59491,7 +59486,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -59617,7 +59612,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -59751,7 +59746,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -59901,7 +59896,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -60021,7 +60016,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -77139,7 +77134,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -77255,7 +77250,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -77380,7 +77375,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -77497,7 +77492,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -77611,7 +77606,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -77727,7 +77722,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -77846,7 +77841,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -77959,7 +77954,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -83334,7 +83329,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -83456,7 +83451,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -83576,7 +83571,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -83697,7 +83692,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -83816,7 +83811,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -83936,7 +83931,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -84062,7 +84057,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -84185,7 +84180,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -84307,7 +84302,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -84423,7 +84418,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": true,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -84527,7 +84522,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -84644,7 +84639,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -84802,7 +84797,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -84976,7 +84971,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -85094,7 +85089,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -85220,7 +85215,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -85362,7 +85357,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -85474,7 +85469,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -85579,7 +85574,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": true,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -85678,7 +85673,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -85792,7 +85787,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -85962,7 +85957,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -86148,7 +86143,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -86278,7 +86273,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -86416,7 +86411,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -86570,7 +86565,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -86694,7 +86689,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -86811,7 +86806,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": true,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -86922,7 +86917,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -93878,7 +93873,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -94037,7 +94032,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -94217,7 +94212,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -94336,7 +94331,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -94463,7 +94458,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -94606,7 +94601,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -94719,7 +94714,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -94825,7 +94820,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": true,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -94930,7 +94925,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -95045,7 +95040,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -95216,7 +95211,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -95408,7 +95403,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -95539,7 +95534,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -95678,7 +95673,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -95833,7 +95828,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -95958,7 +95953,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -96076,7 +96071,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": true,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -96193,7 +96188,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -124945,7 +124940,7 @@
    },
    "EbsOptimizedSupport": "default",
    "EncryptionSupport": "supported",
-   "MaximumEbsAttachments": 31,
+   "MaximumEbsAttachments": 9,
    "NvmeSupport": "required"
   },
   "FreeTierEligible": false,
@@ -125153,7 +125148,7 @@
    },
    "EbsOptimizedSupport": "default",
    "EncryptionSupport": "supported",
-   "MaximumEbsAttachments": 31,
+   "MaximumEbsAttachments": 9,
    "NvmeSupport": "required"
   },
   "FreeTierEligible": false,
@@ -131502,7 +131497,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -131618,7 +131613,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -131743,7 +131738,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -131860,7 +131855,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -131974,7 +131969,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -132090,7 +132085,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -132209,7 +132204,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -132322,7 +132317,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": false,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -137954,7 +137949,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -138076,7 +138071,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -138196,7 +138191,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -138317,7 +138312,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -138436,7 +138431,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -138556,7 +138551,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -138682,7 +138677,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -138805,7 +138800,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -138924,7 +138919,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -139040,7 +139035,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": true,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -139144,7 +139139,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -139261,7 +139256,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -139419,7 +139414,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -139593,7 +139588,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -139711,7 +139706,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -139837,7 +139832,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -139979,7 +139974,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -140091,7 +140086,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -140196,7 +140191,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": true,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -140295,7 +140290,7 @@
   "AutoRecoverySupported": true,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -140409,7 +140404,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -140579,7 +140574,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -140765,7 +140760,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -140895,7 +140890,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -141033,7 +141028,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -141187,7 +141182,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -141311,7 +141306,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -141428,7 +141423,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": true,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -141539,7 +141534,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -181998,7 +181993,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -182134,7 +182129,7 @@
   "AutoRecoverySupported": false,
   "BareMetal": false,
   "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
+  "CurrentGeneration": false,
   "DedicatedHostsSupported": true,
   "EbsInfo": {
    "AttachmentLimitType": "shared",
@@ -182811,7 +182806,7 @@
     "MaximumEfaInterfaces": 1
    },
    "EfaSupported": true,
-   "EnaSrdSupported": false,
+   "EnaSrdSupported": true,
    "EnaSupport": "required",
    "EncryptionInTransitSupported": true,
    "FlexibleEnaQueuesSupport": "unsupported",
@@ -182959,7 +182954,7 @@
     "MaximumEfaInterfaces": 16
    },
    "EfaSupported": true,
-   "EnaSrdSupported": false,
+   "EnaSrdSupported": true,
    "EnaSupport": "required",
    "EncryptionInTransitSupported": true,
    "FlexibleEnaQueuesSupport": "unsupported",
@@ -183348,7 +183343,7 @@
     "MaximumEfaInterfaces": 16
    },
    "EfaSupported": true,
-   "EnaSrdSupported": false,
+   "EnaSrdSupported": true,
    "EnaSupport": "required",
    "EncryptionInTransitSupported": true,
    "FlexibleEnaQueuesSupport": "unsupported",
@@ -185519,371 +185514,6 @@
     432,
     440,
     448
-   ],
-   "ValidThreadsPerCore": [
-    1,
-    2
-   ]
-  }
- },
- "vt1.24xlarge": {
-  "AutoRecoverySupported": true,
-  "BareMetal": false,
-  "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
-  "DedicatedHostsSupported": true,
-  "EbsInfo": {
-   "AttachmentLimitType": "shared",
-   "EbsOptimizedInfo": {
-    "BaselineBandwidthInMbps": 19000,
-    "BaselineIops": 80000,
-    "BaselineThroughputInMBps": 2375.0,
-    "MaximumBandwidthInMbps": 19000,
-    "MaximumIops": 80000,
-    "MaximumThroughputInMBps": 2375.0
-   },
-   "EbsOptimizedSupport": "default",
-   "EncryptionSupport": "supported",
-   "MaximumEbsAttachments": 27,
-   "NvmeSupport": "required"
-  },
-  "FreeTierEligible": false,
-  "HibernationSupported": false,
-  "Hypervisor": "nitro",
-  "InstanceStorageSupported": false,
-  "InstanceType": "vt1.24xlarge",
-  "MediaAcceleratorInfo": {
-   "Accelerators": [
-    {
-     "Count": 8,
-     "Manufacturer": "Xilinx",
-     "MemoryInfo": {
-      "SizeInMiB": 24576
-     },
-     "Name": "U30"
-    }
-   ],
-   "TotalMediaMemoryInMiB": 196608
-  },
-  "MemoryInfo": {
-   "SizeInMiB": 196608
-  },
-  "NetworkInfo": {
-   "ConnectionTrackingConfiguration": {
-    "DefaultTcpEstablishedTimeout": 432000,
-    "DefaultUdpStreamTimeout": 180,
-    "DefaultUdpTimeout": 30
-   },
-   "DefaultNetworkCardIndex": 0,
-   "EfaInfo": {
-    "MaximumEfaInterfaces": 1
-   },
-   "EfaSupported": true,
-   "EnaSrdSupported": false,
-   "EnaSupport": "required",
-   "EncryptionInTransitSupported": true,
-   "FlexibleEnaQueuesSupport": "unsupported",
-   "Ipv4AddressesPerInterface": 50,
-   "Ipv6AddressesPerInterface": 50,
-   "Ipv6Supported": true,
-   "MaximumNetworkCards": 1,
-   "MaximumNetworkInterfaces": 15,
-   "NetworkCards": [
-    {
-     "BaselineBandwidthInGbps": 25.0,
-     "DefaultEnaQueueCountPerInterface": 8,
-     "InterfaceTypes": [
-      "interface",
-      "efa",
-      "efa-only"
-     ],
-     "MaximumNetworkInterfaces": 15,
-     "NetworkCardIndex": 0,
-     "NetworkPerformance": "25 Gigabit",
-     "PeakBandwidthInGbps": 25.0
-    }
-   ],
-   "NetworkPerformance": "25 Gigabit",
-   "SecondaryNetworkSupported": false
-  },
-  "NitroEnclavesSupport": "unsupported",
-  "NitroTpmSupport": "unsupported",
-  "PhcSupport": "unsupported",
-  "PlacementGroupInfo": {
-   "SupportedStrategies": [
-    "partition",
-    "spread"
-   ]
-  },
-  "ProcessorInfo": {
-   "Manufacturer": "Intel",
-   "SupportedArchitectures": [
-    "x86_64"
-   ],
-   "SustainedClockSpeedInGhz": 2.5
-  },
-  "RebootMigrationSupport": "supported",
-  "SupportedBootModes": [
-   "legacy-bios"
-  ],
-  "SupportedInRegion": true,
-  "SupportedRootDeviceTypes": [
-   "ebs"
-  ],
-  "SupportedUsageClasses": [
-   "on-demand",
-   "spot"
-  ],
-  "SupportedVirtualizationTypes": [
-   "hvm"
-  ],
-  "VCpuInfo": {
-   "DefaultCores": 48,
-   "DefaultThreadsPerCore": 2,
-   "DefaultVCpus": 96,
-   "ValidCores": [
-    6,
-    12,
-    48
-   ],
-   "ValidThreadsPerCore": [
-    1,
-    2
-   ]
-  }
- },
- "vt1.3xlarge": {
-  "AutoRecoverySupported": true,
-  "BareMetal": false,
-  "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
-  "DedicatedHostsSupported": true,
-  "EbsInfo": {
-   "AttachmentLimitType": "shared",
-   "EbsOptimizedInfo": {
-    "BaselineBandwidthInMbps": 2375,
-    "BaselineIops": 10000,
-    "BaselineThroughputInMBps": 296.875,
-    "MaximumBandwidthInMbps": 4750,
-    "MaximumIops": 20000,
-    "MaximumThroughputInMBps": 593.75
-   },
-   "EbsOptimizedSupport": "default",
-   "EncryptionSupport": "supported",
-   "MaximumEbsAttachments": 25,
-   "NvmeSupport": "required"
-  },
-  "FreeTierEligible": false,
-  "HibernationSupported": false,
-  "Hypervisor": "nitro",
-  "InstanceStorageSupported": false,
-  "InstanceType": "vt1.3xlarge",
-  "MediaAcceleratorInfo": {
-   "Accelerators": [
-    {
-     "Count": 1,
-     "Manufacturer": "Xilinx",
-     "MemoryInfo": {
-      "SizeInMiB": 24576
-     },
-     "Name": "U30"
-    }
-   ],
-   "TotalMediaMemoryInMiB": 24576
-  },
-  "MemoryInfo": {
-   "SizeInMiB": 24576
-  },
-  "NetworkInfo": {
-   "ConnectionTrackingConfiguration": {
-    "DefaultTcpEstablishedTimeout": 432000,
-    "DefaultUdpStreamTimeout": 180,
-    "DefaultUdpTimeout": 30
-   },
-   "DefaultNetworkCardIndex": 0,
-   "EfaSupported": false,
-   "EnaSrdSupported": false,
-   "EnaSupport": "required",
-   "EncryptionInTransitSupported": true,
-   "FlexibleEnaQueuesSupport": "unsupported",
-   "Ipv4AddressesPerInterface": 15,
-   "Ipv6AddressesPerInterface": 15,
-   "Ipv6Supported": true,
-   "MaximumNetworkCards": 1,
-   "MaximumNetworkInterfaces": 4,
-   "NetworkCards": [
-    {
-     "BaselineBandwidthInGbps": 3.125,
-     "DefaultEnaQueueCountPerInterface": 8,
-     "InterfaceTypes": [
-      "interface"
-     ],
-     "MaximumNetworkInterfaces": 4,
-     "NetworkCardIndex": 0,
-     "NetworkPerformance": "3.12 Gigabit",
-     "PeakBandwidthInGbps": 3.125
-    }
-   ],
-   "NetworkPerformance": "3.12 Gigabit",
-   "SecondaryNetworkSupported": false
-  },
-  "NitroEnclavesSupport": "unsupported",
-  "NitroTpmSupport": "unsupported",
-  "PhcSupport": "unsupported",
-  "PlacementGroupInfo": {
-   "SupportedStrategies": [
-    "partition",
-    "spread"
-   ]
-  },
-  "ProcessorInfo": {
-   "Manufacturer": "Intel",
-   "SupportedArchitectures": [
-    "x86_64"
-   ],
-   "SustainedClockSpeedInGhz": 2.5
-  },
-  "RebootMigrationSupport": "supported",
-  "SupportedBootModes": [
-   "legacy-bios"
-  ],
-  "SupportedInRegion": true,
-  "SupportedRootDeviceTypes": [
-   "ebs"
-  ],
-  "SupportedUsageClasses": [
-   "on-demand",
-   "spot"
-  ],
-  "SupportedVirtualizationTypes": [
-   "hvm"
-  ],
-  "VCpuInfo": {
-   "DefaultCores": 6,
-   "DefaultThreadsPerCore": 2,
-   "DefaultVCpus": 12,
-   "ValidCores": [
-    6
-   ],
-   "ValidThreadsPerCore": [
-    1,
-    2
-   ]
-  }
- },
- "vt1.6xlarge": {
-  "AutoRecoverySupported": true,
-  "BareMetal": false,
-  "BurstablePerformanceSupported": false,
-  "CurrentGeneration": true,
-  "DedicatedHostsSupported": true,
-  "EbsInfo": {
-   "AttachmentLimitType": "shared",
-   "EbsOptimizedInfo": {
-    "BaselineBandwidthInMbps": 4750,
-    "BaselineIops": 20000,
-    "BaselineThroughputInMBps": 593.75,
-    "MaximumBandwidthInMbps": 4750,
-    "MaximumIops": 20000,
-    "MaximumThroughputInMBps": 593.75
-   },
-   "EbsOptimizedSupport": "default",
-   "EncryptionSupport": "supported",
-   "MaximumEbsAttachments": 23,
-   "NvmeSupport": "required"
-  },
-  "FreeTierEligible": false,
-  "HibernationSupported": false,
-  "Hypervisor": "nitro",
-  "InstanceStorageSupported": false,
-  "InstanceType": "vt1.6xlarge",
-  "MediaAcceleratorInfo": {
-   "Accelerators": [
-    {
-     "Count": 2,
-     "Manufacturer": "Xilinx",
-     "MemoryInfo": {
-      "SizeInMiB": 24576
-     },
-     "Name": "U30"
-    }
-   ],
-   "TotalMediaMemoryInMiB": 49152
-  },
-  "MemoryInfo": {
-   "SizeInMiB": 49152
-  },
-  "NetworkInfo": {
-   "ConnectionTrackingConfiguration": {
-    "DefaultTcpEstablishedTimeout": 432000,
-    "DefaultUdpStreamTimeout": 180,
-    "DefaultUdpTimeout": 30
-   },
-   "DefaultNetworkCardIndex": 0,
-   "EfaSupported": false,
-   "EnaSrdSupported": false,
-   "EnaSupport": "required",
-   "EncryptionInTransitSupported": true,
-   "FlexibleEnaQueuesSupport": "unsupported",
-   "Ipv4AddressesPerInterface": 30,
-   "Ipv6AddressesPerInterface": 30,
-   "Ipv6Supported": true,
-   "MaximumNetworkCards": 1,
-   "MaximumNetworkInterfaces": 8,
-   "NetworkCards": [
-    {
-     "BaselineBandwidthInGbps": 6.25,
-     "DefaultEnaQueueCountPerInterface": 8,
-     "InterfaceTypes": [
-      "interface"
-     ],
-     "MaximumNetworkInterfaces": 8,
-     "NetworkCardIndex": 0,
-     "NetworkPerformance": "6.25 Gigabit",
-     "PeakBandwidthInGbps": 6.25
-    }
-   ],
-   "NetworkPerformance": "6.25 Gigabit",
-   "SecondaryNetworkSupported": false
-  },
-  "NitroEnclavesSupport": "unsupported",
-  "NitroTpmSupport": "unsupported",
-  "PhcSupport": "unsupported",
-  "PlacementGroupInfo": {
-   "SupportedStrategies": [
-    "partition",
-    "spread"
-   ]
-  },
-  "ProcessorInfo": {
-   "Manufacturer": "Intel",
-   "SupportedArchitectures": [
-    "x86_64"
-   ],
-   "SustainedClockSpeedInGhz": 2.5
-  },
-  "RebootMigrationSupport": "supported",
-  "SupportedBootModes": [
-   "legacy-bios"
-  ],
-  "SupportedInRegion": true,
-  "SupportedRootDeviceTypes": [
-   "ebs"
-  ],
-  "SupportedUsageClasses": [
-   "on-demand",
-   "spot"
-  ],
-  "SupportedVirtualizationTypes": [
-   "hvm"
-  ],
-  "VCpuInfo": {
-   "DefaultCores": 12,
-   "DefaultThreadsPerCore": 2,
-   "DefaultVCpus": 24,
-   "ValidCores": [
-    6,
-    12
    ],
    "ValidThreadsPerCore": [
     1,
