@@ -263,6 +263,12 @@ class DynamoType:
         """
         from moto.dynamodb.comparisons import get_comparison_func
 
+        if range_comparison in ("EQ", "NE", "LE", "LT", "GE", "GT", "BETWEEN") and any(
+            obj.type != self.type for obj in range_objs
+        ):
+            # A value of another type is never equal to this one, and does not order against it
+            return range_comparison == "NE"
+
         range_values = [obj.cast_value for obj in range_objs]
         comparison_func = get_comparison_func(range_comparison)
         return comparison_func(self.cast_value, *range_values)
