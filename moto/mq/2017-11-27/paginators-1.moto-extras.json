@@ -2,12 +2,32 @@
   "version": 1.0,
   "merge": {
     "pagination": {
+      "ListBrokers": {
+        "limit_default": 20,
+        "unique_attribute": "id"
+      },
       "ListConfigurationRevisions": {
         "input_token": "NextToken",
         "output_token": "NextToken",
         "limit_key": "MaxResults",
         "result_key": "Revisions",
         "unique_attribute": "revision_id"
+      },
+      "ListConfigurations": {
+        "input_token": "NextToken",
+        "output_token": "NextToken",
+        "limit_key": "MaxResults",
+        "limit_default": 20,
+        "result_key": "Configurations",
+        "unique_attribute": "id"
+      },
+      "ListUsers": {
+        "input_token": "NextToken",
+        "output_token": "NextToken",
+        "limit_key": "MaxResults",
+        "limit_default": 20,
+        "result_key": "Users",
+        "unique_attribute": "username"
       }
     }
   }
