@@ -4,6 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [tool.pytest.ini_options]
 addopts = "--color=yes"
+testpaths = ["tests"]
 markers = [
     "network: requires network connection",
     "requires_docker: requires running docker",

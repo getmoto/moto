@@ -119,6 +119,17 @@ def file2tar(file_content: bytes, file_name: str) -> io.BytesIO:
     return tarstream
 
 
+def _process_volume_name(key: str) -> str:
+    """
+    The name of the Docker volume that holds a Lambda's code (or layers) for this process.
+
+    The volume is reference-counted per process, so it must not be shared with other processes
+    (e.g. pytest-xdist workers, or several MotoServers on one Docker host). If it is, one process
+    removes it while another process's container still uses it, and gets a 409 'volume is in use'.
+    """
+    return f"{key}-{os.getpid()}" if key else key
+
+
 class _VolumeRefCount:
     __slots__ = "refcount", "volume"
 
@@ -145,20 +156,21 @@ class _DockerDataVolumeContext:
     def __enter__(self) -> _DockerDataVolumeContext:
         # See if volume is already known
         with self.__class__._lock:
-            self._vol_ref = self.__class__._data_vol_map[self._lambda_func.code_digest]
+            volume_name = _process_volume_name(self._lambda_func.code_digest)
+            self._vol_ref = self.__class__._data_vol_map[volume_name]
             self._vol_ref.refcount += 1
             if self._vol_ref.refcount > 1:
                 return self
 
             # See if the volume already exists
             for vol in self._lambda_func.docker_client.volumes.list():
-                if vol.name == self._lambda_func.code_digest:
+                if vol.name == volume_name:
                     self._vol_ref.volume = vol
                     return self
 
             # It doesn't exist so we need to create it
             self._vol_ref.volume = self._lambda_func.docker_client.volumes.create(
-                self._lambda_func.code_digest
+                volume_name
             )
             volumes = {self.name: {"bind": settings.LAMBDA_DATA_DIR, "mode": "rw"}}
 
@@ -182,15 +194,7 @@ class _DockerDataVolumeContext:
         with self.__class__._lock:
             self._vol_ref.refcount -= 1  # type: ignore[union-attr]
             if self._vol_ref.refcount == 0:  # type: ignore[union-attr]
-                import docker.errors
-
-                try:
-                    self._vol_ref.volume.remove()  # type: ignore[union-attr]
-                except docker.errors.APIError as e:
-                    if e.status_code != 409:
-                        raise
-
-                    raise  # multiple processes trying to use same volume?
+                self._vol_ref.volume.remove()  # type: ignore[union-attr]
 
 
 class _DockerDataVolumeLayerContext:
@@ -220,20 +224,21 @@ class _DockerDataVolumeLayerContext:
     def __enter__(self) -> _DockerDataVolumeLayerContext:
         # See if volume is already known
         with self.__class__._lock:
-            self._vol_ref = self.__class__._data_vol_map[self.hash]
+            volume_name = _process_volume_name(self.hash)
+            self._vol_ref = self.__class__._data_vol_map[volume_name]
             self._vol_ref.refcount += 1
             if self._vol_ref.refcount > 1:
                 return self
 
             # See if the volume already exists
             for vol in self._lambda_func.docker_client.volumes.list():
-                if vol.name == self.hash:
+                if vol.name == volume_name:
                     self._vol_ref.volume = vol
                     return self
 
             # It doesn't exist so we need to create it
             self._vol_ref.volume = self._lambda_func.docker_client.volumes.create(
-                self.hash
+                volume_name
             )
             # If we don't have any layers to apply, just return at this point
             # When invoking the function, we will bind this empty volume
@@ -273,15 +278,7 @@ class _DockerDataVolumeLayerContext:
         with self.__class__._lock:
             self._vol_ref.refcount -= 1  # type: ignore[union-attr]
             if self._vol_ref.refcount == 0:  # type: ignore[union-attr]
-                import docker.errors
-
-                try:
-                    self._vol_ref.volume.remove()  # type: ignore[union-attr]
-                except docker.errors.APIError as e:
-                    if e.status_code != 409:
-                        raise
-
-                    raise  # multiple processes trying to use same volume?
+                self._vol_ref.volume.remove()  # type: ignore[union-attr]
 
 
 def _zipfile_content(zipfile_content: str | bytes) -> tuple[bytes, int, str, str]:

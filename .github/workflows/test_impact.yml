@@ -1,0 +1,53 @@
+name: Test impact
+# Records which code each unit test runs. On a pull request, the test-impact job in build.yml
+# then picks the tests the change can reach, and the unit test jobs run only those.
+# The first run records every test; later pushes re-record only the tests a push affects.
+# Off with the repository variable TEST_IMPACT=off.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # keeps the recording in the Actions cache, replacing the previous entry
+
+concurrency:
+  # pushes take turns: each one updates the recording
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  record:
+    name: Record test coverage
+    if: github.repository == 'getmoto/moto' && vars.TEST_IMPACT != 'off'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.13"
+    - name: Get pip cache dir
+      id: pip-cache
+      run: |
+        echo "dir=$(pip cache dir)" >> $GITHUB_OUTPUT
+    - name: pip cache
+      uses: actions/cache@v6
+      with:
+        path: ${{ steps.pip-cache.outputs.dir }}
+        key: pip-3.13-${{ hashFiles('**/setup.cfg') }}
+    - name: Install project dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements-dev.txt
+        pip install pytest-cov
+    - name: Download Docker dependencies
+      run: |
+        docker pull mlupin/docker-lambda:python3.11
+    - name: Record test coverage
+      uses: FalkorDB/auryn-test-impact@633e0ab147922af0d9d6790ba70dddad46fb0271 # v1.10.0
+      with:
+        auryn-version: 1.9.6
+        runners: pytest # the Python suite; not the SDK tests under other_langs/

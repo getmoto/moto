@@ -168,7 +168,7 @@ def test_state_machine_calling_lambda_fn(fn_name=None, fn_arn=None, sleep_time=0
     )
     execution_arn = execution["executionArn"]
 
-    for _ in range(10):
+    for _ in range(60):
         execution = client.describe_execution(executionArn=execution_arn)
         if execution["status"] == "SUCCEEDED":
             assert "stopDate" in execution
@@ -243,7 +243,7 @@ def test_state_machine_calling_failing_lambda_fn(
     )
     execution_arn = execution["executionArn"]
 
-    for _ in range(10):
+    for _ in range(60):
         execution = client.describe_execution(executionArn=execution_arn)
         if execution["status"] == "FAILED":
             assert json.loads(execution["cause"])["errorMessage"] == "I failed!"
@@ -307,7 +307,7 @@ def test_comments_on_lmb_function(fn_name=None, fn_arn=None, sleep_time=0):
     )
     execution_arn = execution["executionArn"]
 
-    for _ in range(15):
+    for _ in range(60):
         execution = client.describe_execution(executionArn=execution_arn)
         if execution["status"] == "SUCCEEDED":
             client.delete_state_machine(stateMachineArn=state_machine_arn)

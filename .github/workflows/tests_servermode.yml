@@ -1,5 +1,15 @@
 name: Unit tests in Server Mode
-on: [workflow_call]
+on:
+  workflow_call:
+    inputs:
+      run-all:
+        description: Run every test, not only the ones the test-impact job in build.yml selected
+        type: boolean
+        default: true
+      selected:
+        description: How many tests the test-impact job selected
+        type: string
+        default: ""
 
 jobs:
   test:
@@ -45,13 +55,31 @@ jobs:
       # Pulling it once is more efficient
       run: |
         docker pull mlupin/docker-lambda:python3.11
+    - name: Download the tests the change can reach
+      if: ${{ !inputs.run-all }}
+      uses: actions/download-artifact@v8
+      continue-on-error: true
+      with:
+        name: test-impact
+        path: ${{ runner.temp }}/test-impact
     - name: Test ServerMode/Coverage
       env:
         TEST_SERVER_MODE: ${{ true }}
+        RUN_ALL: ${{ inputs.run-all }}
+        SELECTED: ${{ inputs.selected }}
+        TIA_TESTS_FILE: ${{ runner.temp }}/test-impact/tests.txt
       run: |
-        make test-only
+        if [ "$RUN_ALL" = false ] && [ "$SELECTED" = 0 ]; then
+          echo "Test impact: no test runs the changed code"
+        elif [ "$RUN_ALL" = false ] && [ -s "$TIA_TESTS_FILE" ]; then
+          echo "Test impact: running the $(wc -l < "$TIA_TESTS_FILE") tests the change can reach"
+          make test-only TESTS_FILE="$TIA_TESTS_FILE"
+        else
+          make test-only
+        fi
     - name: "Upload coverage to Codecov"
-      if: ${{ github.repository == 'getmoto/moto'}}
+      # a pull request that runs some of the tests uploads only part of the coverage
+      if: ${{ github.repository == 'getmoto/moto' && inputs.run-all }}
       uses: codecov/codecov-action@v7
       with:
         fail_ci_if_error: false
