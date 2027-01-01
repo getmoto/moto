@@ -189,6 +189,32 @@ def test_retire_grant_by_grant_id():
     assert len(client.list_grants(KeyId=key_id)["Grants"]) == 2
 
 
+@mock_aws
+@pytest.mark.parametrize(
+    "key_id",
+    [
+        "12345678-1234-1234-1234-123456789012",
+        f"arn:aws:kms:us-east-1:{ACCOUNT_ID}:key/12345678-1234-1234-1234-123456789012",
+        "alias/does-not-exist",
+    ],
+)
+def test_grant_operations_raise_when_key_does_not_exist(key_id):
+    client = boto3.client("kms", region_name="us-east-1")
+
+    with pytest.raises(client.exceptions.NotFoundException):
+        client.create_grant(
+            KeyId=key_id,
+            GranteePrincipal=grantee_principal,
+            Operations=["DECRYPT"],
+        )
+    with pytest.raises(client.exceptions.NotFoundException):
+        client.list_grants(KeyId=key_id)
+    with pytest.raises(client.exceptions.NotFoundException):
+        client.revoke_grant(KeyId=key_id, GrantId="aabbccdd")
+    with pytest.raises(client.exceptions.NotFoundException):
+        client.retire_grant(KeyId=key_id, GrantId="aabbccdd")
+
+
 def create_key(client):
     with mock.patch.object(rsa, "generate_private_key", return_value=""):
         return client.create_key(Policy="my policy")["KeyMetadata"]["KeyId"]

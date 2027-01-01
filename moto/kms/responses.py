@@ -298,6 +298,8 @@ class KmsResponse(BaseResponse):
         name = self._get_param("Name")
         constraints = self._get_param("Constraints")
 
+        self._validate_key_id(key_id)
+
         grant_id, grant_token = self.kms_backend.create_grant(
             key_id,
             grantee_principal,
@@ -312,6 +314,8 @@ class KmsResponse(BaseResponse):
         key_id = self._get_param("KeyId")
         grant_id = self._get_param("GrantId")
 
+        self._validate_key_id(key_id)
+
         grants = self.kms_backend.list_grants(key_id=key_id, grant_id=grant_id)
         return PaginatedResult({"Grants": [gr.to_json() for gr in grants]})
 
@@ -325,6 +329,8 @@ class KmsResponse(BaseResponse):
         key_id = self._get_param("KeyId")
         grant_id = self._get_param("GrantId")
 
+        self._validate_key_id(key_id)
+
         self.kms_backend.revoke_grant(key_id, grant_id)
         return EmptyResult()
 
@@ -332,6 +338,9 @@ class KmsResponse(BaseResponse):
         key_id = self._get_param("KeyId")
         grant_id = self._get_param("GrantId")
         grant_token = self._get_param("GrantToken")
+
+        if key_id and not grant_token:
+            self._validate_key_id(key_id)
 
         self.kms_backend.retire_grant(key_id, grant_id, grant_token)
         return EmptyResult()
