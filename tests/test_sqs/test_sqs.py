@@ -1912,6 +1912,45 @@ def test_delete_message_using_old_receipt_handle():
 
 
 @mock_aws
+def test_fifo_delete_message_using_old_receipt_handle():
+    client = boto3.client("sqs", region_name=REGION)
+    queue_url = client.create_queue(
+        QueueName=f"{str(uuid4())[0:6]}.fifo", Attributes={"FifoQueue": "true"}
+    )["QueueUrl"]
+
+    for i in (1, 2):
+        client.send_message(
+            QueueUrl=queue_url,
+            MessageBody=f"m{i}",
+            MessageGroupId="g",
+            MessageDeduplicationId=f"d{i}",
+        )
+
+    first = client.receive_message(QueueUrl=queue_url, VisibilityTimeout=0)[
+        "Messages"
+    ][0]
+    second = client.receive_message(QueueUrl=queue_url, VisibilityTimeout=30)[
+        "Messages"
+    ][0]
+    assert second["Body"] == "m1"
+
+    # On FIFO queues the earlier receipt handle has expired
+    with pytest.raises(ClientError) as exc:
+        client.delete_message(QueueUrl=queue_url, ReceiptHandle=first["ReceiptHandle"])
+    err = exc.value.response["Error"]
+    assert err["Code"] == "InvalidParameterValue"
+    assert "The receipt handle has expired." in err["Message"]
+
+    # The message group stays blocked while the second consumer has m1
+    assert "Messages" not in client.receive_message(QueueUrl=queue_url)
+
+    # The most recent receipt handle still works
+    client.delete_message(QueueUrl=queue_url, ReceiptHandle=second["ReceiptHandle"])
+    messages = client.receive_message(QueueUrl=queue_url)["Messages"]
+    assert [m["Body"] for m in messages] == ["m2"]
+
+
+@mock_aws
 def test_fifo_send_message_batch():
     client = boto3.client("sqs", region_name=REGION)
     response = client.create_queue(
