@@ -82,6 +82,7 @@ _RESOURCE_TYPE_DEFINITIONS = [
     ("imagebuilder:ImageRecipe", "imagebuilder", "REGIONAL"),
     ("license-manager:LicenseConfiguration", "license-manager", "REGIONAL"),
     ("appmesh:Mesh", "appmesh", "REGIONAL"),
+    ("ssm:Parameter", "ssm", "REGIONAL"),
     ("ec2:PrefixList", "ec2", "REGIONAL"),
     ("codebuild:Project", "codebuild", "REGIONAL"),
     ("codebuild:ReportGroup", "codebuild", "REGIONAL"),

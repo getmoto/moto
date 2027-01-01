@@ -68,6 +68,19 @@ def test_create_resource_share():
 
 
 @mock_aws
+def test_create_resource_share_with_ssm_parameter():
+    client = boto3.client("ram", region_name="us-east-1")
+    parameter_arn = f"arn:aws:ssm:us-east-1:{ACCOUNT_ID}:parameter/Parameter1"
+
+    response = client.create_resource_share(
+        name="test", principals=["111111111111"], resourceArns=[parameter_arn]
+    )
+
+    assert response["resourceShare"]["name"] == "test"
+    assert response["resourceShare"]["status"] == "ACTIVE"
+
+
+@mock_aws
 def test_create_resource_share_errors():
     # given
     client = boto3.client("ram", region_name="us-east-1")

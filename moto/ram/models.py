@@ -37,6 +37,7 @@ class ResourceShare(BaseModel):
         "image-recipe",  # Amazon EC2 Image Builder image recipe
         "license-configuration",  # AWS License Manager configuration
         "mesh",  # AWS App Mesh
+        "parameter",  # AWS Systems Manager Parameter Store parameter
         "prefix-list",  # Amazon EC2 prefix list
         "project",  # AWS CodeBuild project
         "report-group",  # AWS CodeBuild report group
