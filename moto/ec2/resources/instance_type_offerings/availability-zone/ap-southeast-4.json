@@ -3104,6 +3104,10 @@
   "Location": "ap-southeast-4c"
  },
  {
+  "InstanceType": "p5en.48xlarge",
+  "Location": "ap-southeast-4c"
+ },
+ {
   "InstanceType": "r5.12xlarge",
   "Location": "ap-southeast-4c"
  },

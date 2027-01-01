@@ -1388,6 +1388,30 @@
   "Location": "ap-northeast-1"
  },
  {
+  "InstanceType": "g7.12xlarge",
+  "Location": "ap-northeast-1"
+ },
+ {
+  "InstanceType": "g7.24xlarge",
+  "Location": "ap-northeast-1"
+ },
+ {
+  "InstanceType": "g7.2xlarge",
+  "Location": "ap-northeast-1"
+ },
+ {
+  "InstanceType": "g7.48xlarge",
+  "Location": "ap-northeast-1"
+ },
+ {
+  "InstanceType": "g7.4xlarge",
+  "Location": "ap-northeast-1"
+ },
+ {
+  "InstanceType": "g7.8xlarge",
+  "Location": "ap-northeast-1"
+ },
+ {
   "InstanceType": "g7e.12xlarge",
   "Location": "ap-northeast-1"
  },
@@ -4573,18 +4597,6 @@
  },
  {
   "InstanceType": "u7i-6tb.112xlarge",
-  "Location": "ap-northeast-1"
- },
- {
-  "InstanceType": "vt1.24xlarge",
-  "Location": "ap-northeast-1"
- },
- {
-  "InstanceType": "vt1.3xlarge",
-  "Location": "ap-northeast-1"
- },
- {
-  "InstanceType": "vt1.6xlarge",
   "Location": "ap-northeast-1"
  },
  {

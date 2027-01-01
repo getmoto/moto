@@ -220,6 +220,54 @@
   "Location": "me-central-1a"
  },
  {
+  "InstanceType": "c8g.12xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "c8g.16xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "c8g.24xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "c8g.2xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "c8g.48xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "c8g.4xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "c8g.8xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "c8g.large",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "c8g.medium",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "c8g.metal-24xl",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "c8g.metal-48xl",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "c8g.xlarge",
+  "Location": "me-central-1a"
+ },
+ {
   "InstanceType": "c8gn.12xlarge",
   "Location": "me-central-1a"
  },
@@ -680,6 +728,54 @@
   "Location": "me-central-1a"
  },
  {
+  "InstanceType": "m7a.12xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "m7a.16xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "m7a.24xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "m7a.2xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "m7a.32xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "m7a.48xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "m7a.4xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "m7a.8xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "m7a.large",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "m7a.medium",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "m7a.metal-48xl",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "m7a.xlarge",
+  "Location": "me-central-1a"
+ },
+ {
   "InstanceType": "m7g.12xlarge",
   "Location": "me-central-1a"
  },
@@ -1116,6 +1212,58 @@
   "Location": "me-central-1a"
  },
  {
+  "InstanceType": "r8i.12xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "r8i.16xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "r8i.24xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "r8i.2xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "r8i.32xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "r8i.48xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "r8i.4xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "r8i.8xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "r8i.96xlarge",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "r8i.large",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "r8i.metal-48xl",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "r8i.metal-96xl",
+  "Location": "me-central-1a"
+ },
+ {
+  "InstanceType": "r8i.xlarge",
+  "Location": "me-central-1a"
+ },
+ {
   "InstanceType": "t3.2xlarge",
   "Location": "me-central-1a"
  },
@@ -1377,6 +1525,54 @@
  },
  {
   "InstanceType": "c7i.xlarge",
+  "Location": "me-central-1b"
+ },
+ {
+  "InstanceType": "c8g.12xlarge",
+  "Location": "me-central-1b"
+ },
+ {
+  "InstanceType": "c8g.16xlarge",
+  "Location": "me-central-1b"
+ },
+ {
+  "InstanceType": "c8g.24xlarge",
+  "Location": "me-central-1b"
+ },
+ {
+  "InstanceType": "c8g.2xlarge",
+  "Location": "me-central-1b"
+ },
+ {
+  "InstanceType": "c8g.48xlarge",
+  "Location": "me-central-1b"
+ },
+ {
+  "InstanceType": "c8g.4xlarge",
+  "Location": "me-central-1b"
+ },
+ {
+  "InstanceType": "c8g.8xlarge",
+  "Location": "me-central-1b"
+ },
+ {
+  "InstanceType": "c8g.large",
+  "Location": "me-central-1b"
+ },
+ {
+  "InstanceType": "c8g.medium",
+  "Location": "me-central-1b"
+ },
+ {
+  "InstanceType": "c8g.metal-24xl",
+  "Location": "me-central-1b"
+ },
+ {
+  "InstanceType": "c8g.metal-48xl",
+  "Location": "me-central-1b"
+ },
+ {
+  "InstanceType": "c8g.xlarge",
   "Location": "me-central-1b"
  },
  {
@@ -2584,6 +2780,54 @@
   "Location": "me-central-1c"
  },
  {
+  "InstanceType": "c8g.12xlarge",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "c8g.16xlarge",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "c8g.24xlarge",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "c8g.2xlarge",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "c8g.48xlarge",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "c8g.4xlarge",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "c8g.8xlarge",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "c8g.large",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "c8g.medium",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "c8g.metal-24xl",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "c8g.metal-48xl",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "c8g.xlarge",
+  "Location": "me-central-1c"
+ },
+ {
   "InstanceType": "c8gn.12xlarge",
   "Location": "me-central-1c"
  },
@@ -2945,6 +3189,54 @@
  },
  {
   "InstanceType": "m6i.xlarge",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "m7a.12xlarge",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "m7a.16xlarge",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "m7a.24xlarge",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "m7a.2xlarge",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "m7a.32xlarge",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "m7a.48xlarge",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "m7a.4xlarge",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "m7a.8xlarge",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "m7a.large",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "m7a.medium",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "m7a.metal-48xl",
+  "Location": "me-central-1c"
+ },
+ {
+  "InstanceType": "m7a.xlarge",
   "Location": "me-central-1c"
  },
  {

@@ -624,6 +624,54 @@
   "Location": "apse2-az1"
  },
  {
+  "InstanceType": "c8a.12xlarge",
+  "Location": "apse2-az1"
+ },
+ {
+  "InstanceType": "c8a.16xlarge",
+  "Location": "apse2-az1"
+ },
+ {
+  "InstanceType": "c8a.24xlarge",
+  "Location": "apse2-az1"
+ },
+ {
+  "InstanceType": "c8a.2xlarge",
+  "Location": "apse2-az1"
+ },
+ {
+  "InstanceType": "c8a.48xlarge",
+  "Location": "apse2-az1"
+ },
+ {
+  "InstanceType": "c8a.4xlarge",
+  "Location": "apse2-az1"
+ },
+ {
+  "InstanceType": "c8a.8xlarge",
+  "Location": "apse2-az1"
+ },
+ {
+  "InstanceType": "c8a.large",
+  "Location": "apse2-az1"
+ },
+ {
+  "InstanceType": "c8a.medium",
+  "Location": "apse2-az1"
+ },
+ {
+  "InstanceType": "c8a.metal-24xl",
+  "Location": "apse2-az1"
+ },
+ {
+  "InstanceType": "c8a.metal-48xl",
+  "Location": "apse2-az1"
+ },
+ {
+  "InstanceType": "c8a.xlarge",
+  "Location": "apse2-az1"
+ },
+ {
   "InstanceType": "c8g.12xlarge",
   "Location": "apse2-az1"
  },
@@ -5088,6 +5136,30 @@
   "Location": "apse2-az2"
  },
  {
+  "InstanceType": "g7e.12xlarge",
+  "Location": "apse2-az2"
+ },
+ {
+  "InstanceType": "g7e.24xlarge",
+  "Location": "apse2-az2"
+ },
+ {
+  "InstanceType": "g7e.2xlarge",
+  "Location": "apse2-az2"
+ },
+ {
+  "InstanceType": "g7e.48xlarge",
+  "Location": "apse2-az2"
+ },
+ {
+  "InstanceType": "g7e.4xlarge",
+  "Location": "apse2-az2"
+ },
+ {
+  "InstanceType": "g7e.8xlarge",
+  "Location": "apse2-az2"
+ },
+ {
   "InstanceType": "gr6.4xlarge",
   "Location": "apse2-az2"
  },
@@ -8381,6 +8453,54 @@
  },
  {
   "InstanceType": "c7i.xlarge",
+  "Location": "apse2-az3"
+ },
+ {
+  "InstanceType": "c8a.12xlarge",
+  "Location": "apse2-az3"
+ },
+ {
+  "InstanceType": "c8a.16xlarge",
+  "Location": "apse2-az3"
+ },
+ {
+  "InstanceType": "c8a.24xlarge",
+  "Location": "apse2-az3"
+ },
+ {
+  "InstanceType": "c8a.2xlarge",
+  "Location": "apse2-az3"
+ },
+ {
+  "InstanceType": "c8a.48xlarge",
+  "Location": "apse2-az3"
+ },
+ {
+  "InstanceType": "c8a.4xlarge",
+  "Location": "apse2-az3"
+ },
+ {
+  "InstanceType": "c8a.8xlarge",
+  "Location": "apse2-az3"
+ },
+ {
+  "InstanceType": "c8a.large",
+  "Location": "apse2-az3"
+ },
+ {
+  "InstanceType": "c8a.medium",
+  "Location": "apse2-az3"
+ },
+ {
+  "InstanceType": "c8a.metal-24xl",
+  "Location": "apse2-az3"
+ },
+ {
+  "InstanceType": "c8a.metal-48xl",
+  "Location": "apse2-az3"
+ },
+ {
+  "InstanceType": "c8a.xlarge",
   "Location": "apse2-az3"
  },
  {

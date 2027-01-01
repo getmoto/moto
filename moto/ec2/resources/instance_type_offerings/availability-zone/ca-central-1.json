@@ -972,6 +972,30 @@
   "Location": "ca-central-1a"
  },
  {
+  "InstanceType": "g7.12xlarge",
+  "Location": "ca-central-1a"
+ },
+ {
+  "InstanceType": "g7.24xlarge",
+  "Location": "ca-central-1a"
+ },
+ {
+  "InstanceType": "g7.2xlarge",
+  "Location": "ca-central-1a"
+ },
+ {
+  "InstanceType": "g7.48xlarge",
+  "Location": "ca-central-1a"
+ },
+ {
+  "InstanceType": "g7.4xlarge",
+  "Location": "ca-central-1a"
+ },
+ {
+  "InstanceType": "g7.8xlarge",
+  "Location": "ca-central-1a"
+ },
+ {
   "InstanceType": "g7e.12xlarge",
   "Location": "ca-central-1a"
  },
@@ -5272,6 +5296,58 @@
   "Location": "ca-central-1b"
  },
  {
+  "InstanceType": "m8id.12xlarge",
+  "Location": "ca-central-1b"
+ },
+ {
+  "InstanceType": "m8id.16xlarge",
+  "Location": "ca-central-1b"
+ },
+ {
+  "InstanceType": "m8id.24xlarge",
+  "Location": "ca-central-1b"
+ },
+ {
+  "InstanceType": "m8id.2xlarge",
+  "Location": "ca-central-1b"
+ },
+ {
+  "InstanceType": "m8id.32xlarge",
+  "Location": "ca-central-1b"
+ },
+ {
+  "InstanceType": "m8id.48xlarge",
+  "Location": "ca-central-1b"
+ },
+ {
+  "InstanceType": "m8id.4xlarge",
+  "Location": "ca-central-1b"
+ },
+ {
+  "InstanceType": "m8id.8xlarge",
+  "Location": "ca-central-1b"
+ },
+ {
+  "InstanceType": "m8id.96xlarge",
+  "Location": "ca-central-1b"
+ },
+ {
+  "InstanceType": "m8id.large",
+  "Location": "ca-central-1b"
+ },
+ {
+  "InstanceType": "m8id.metal-48xl",
+  "Location": "ca-central-1b"
+ },
+ {
+  "InstanceType": "m8id.metal-96xl",
+  "Location": "ca-central-1b"
+ },
+ {
+  "InstanceType": "m8id.xlarge",
+  "Location": "ca-central-1b"
+ },
+ {
   "InstanceType": "mac2-m2.metal",
   "Location": "ca-central-1b"
  },
@@ -7145,6 +7221,30 @@
  },
  {
   "InstanceType": "g6.xlarge",
+  "Location": "ca-central-1d"
+ },
+ {
+  "InstanceType": "g7.12xlarge",
+  "Location": "ca-central-1d"
+ },
+ {
+  "InstanceType": "g7.24xlarge",
+  "Location": "ca-central-1d"
+ },
+ {
+  "InstanceType": "g7.2xlarge",
+  "Location": "ca-central-1d"
+ },
+ {
+  "InstanceType": "g7.48xlarge",
+  "Location": "ca-central-1d"
+ },
+ {
+  "InstanceType": "g7.4xlarge",
+  "Location": "ca-central-1d"
+ },
+ {
+  "InstanceType": "g7.8xlarge",
   "Location": "ca-central-1d"
  },
  {
