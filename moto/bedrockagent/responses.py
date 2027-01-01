@@ -1,7 +1,11 @@
 """Handles incoming bedrockagent requests, invokes methods, returns responses."""
 
+from typing import Any
+
+from moto.core.exceptions import InvalidToken
 from moto.core.responses import ActionResult, BaseResponse, EmptyResult
 
+from .exceptions import ValidationException
 from .models import AgentsforBedrockBackend, bedrockagent_backends
 
 
@@ -112,6 +116,104 @@ class AgentsforBedrockResponse(BaseResponse):
             knowledge_base_id=knowledge_base_id
         )
         return ActionResult({"knowledgeBase": knowledge_base})
+
+    def _source_configuration(self) -> dict[str, Any]:
+        return {
+            "name": self._get_param("name"),
+            "description": self._get_param("description"),
+            "data_source_configuration": self._get_param("dataSourceConfiguration"),
+            "data_deletion_policy": self._get_param("dataDeletionPolicy"),
+            "server_side_encryption_configuration": self._get_param(
+                "serverSideEncryptionConfiguration"
+            ),
+            "vector_ingestion_configuration": self._get_param(
+                "vectorIngestionConfiguration"
+            ),
+        }
+
+    def _source_key(self) -> dict[str, str]:
+        return {
+            "knowledge_base_id": self._get_param("knowledgeBaseId"),
+            "data_source_id": self._get_param("dataSourceId"),
+        }
+
+    def _page_size(self) -> int | None:
+        limit = self._get_int_param("maxResults")
+        if limit is not None and not 1 <= limit <= 1000:
+            raise ValidationException("maxResults must be between 1 and 1000")
+        return limit
+
+    def create_data_source(self) -> ActionResult:
+        source = self.bedrockagent_backend.create_data_source(
+            knowledge_base_id=self._get_param("knowledgeBaseId"),
+            client_token=self._get_param("clientToken"),
+            **self._source_configuration(),
+        )
+        return ActionResult({"dataSource": source})
+
+    def get_data_source(self) -> ActionResult:
+        source = self.bedrockagent_backend.get_data_source(**self._source_key())
+        return ActionResult({"dataSource": source})
+
+    def update_data_source(self) -> ActionResult:
+        source = self.bedrockagent_backend.update_data_source(
+            **self._source_key(), **self._source_configuration()
+        )
+        return ActionResult({"dataSource": source})
+
+    def delete_data_source(self) -> ActionResult:
+        source = self.bedrockagent_backend.delete_data_source(**self._source_key())
+        return ActionResult(
+            {
+                "knowledgeBaseId": source.knowledge_base_id,
+                "dataSourceId": source.data_source_id,
+                "status": source.status,
+            }
+        )
+
+    def list_data_sources(self) -> ActionResult:
+        try:
+            sources, token = self.bedrockagent_backend.list_data_sources(
+                knowledge_base_id=self._get_param("knowledgeBaseId"),
+                max_results=self._page_size(),
+                next_token=self._get_param("nextToken"),
+            )
+        except InvalidToken:
+            raise ValidationException("Invalid nextToken")
+        return ActionResult({"dataSourceSummaries": sources, "nextToken": token})
+
+    def start_ingestion_job(self) -> ActionResult:
+        job = self.bedrockagent_backend.start_ingestion_job(
+            **self._source_key(),
+            client_token=self._get_param("clientToken"),
+            description=self._get_param("description"),
+        )
+        return ActionResult({"ingestionJob": job})
+
+    def get_ingestion_job(self) -> ActionResult:
+        job = self.bedrockagent_backend.get_ingestion_job(
+            **self._source_key(), ingestion_job_id=self._get_param("ingestionJobId")
+        )
+        return ActionResult({"ingestionJob": job})
+
+    def stop_ingestion_job(self) -> ActionResult:
+        job = self.bedrockagent_backend.stop_ingestion_job(
+            **self._source_key(), ingestion_job_id=self._get_param("ingestionJobId")
+        )
+        return ActionResult({"ingestionJob": job})
+
+    def list_ingestion_jobs(self) -> ActionResult:
+        try:
+            jobs, token = self.bedrockagent_backend.list_ingestion_jobs(
+                **self._source_key(),
+                filters=self._get_param("filters"),
+                sort_by=self._get_param("sortBy"),
+                max_results=self._page_size(),
+                next_token=self._get_param("nextToken"),
+            )
+        except InvalidToken:
+            raise ValidationException("Invalid nextToken")
+        return ActionResult({"ingestionJobSummaries": jobs, "nextToken": token})
 
     def tag_resource(self) -> ActionResult:
         resource_arn = self._get_param("resourceArn")
