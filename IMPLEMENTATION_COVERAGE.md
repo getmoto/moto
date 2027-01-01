@@ -10504,6 +10504,33 @@
 - [ ] update_storage_lens_group
 </details>
 
+## s3files
+<details>
+<summary>100% implemented</summary>
+
+- [X] create_access_point
+- [X] create_file_system
+- [X] create_mount_target
+- [X] delete_access_point
+- [X] delete_file_system
+- [X] delete_file_system_policy
+- [X] delete_mount_target
+- [X] get_access_point
+- [X] get_file_system
+- [X] get_file_system_policy
+- [X] get_mount_target
+- [X] get_synchronization_configuration
+- [X] list_access_points
+- [X] list_file_systems
+- [X] list_mount_targets
+- [X] list_tags_for_resource
+- [X] put_file_system_policy
+- [X] put_synchronization_configuration
+- [X] tag_resource
+- [X] untag_resource
+- [X] update_mount_target
+</details>
+
 ## s3tables
 <details>
 <summary>21% implemented</summary>

@@ -1,0 +1,22 @@
+{
+  "version": 1.0,
+  "merge": {
+    "operations": {
+      "DeleteFileSystemPolicy": {
+        "http": {"requestUri": "/file-systems/{fileSystemId+}/policy"}
+      },
+      "GetFileSystemPolicy": {
+        "http": {"requestUri": "/file-systems/{fileSystemId+}/policy"}
+      },
+      "GetSynchronizationConfiguration": {
+        "http": {"requestUri": "/file-systems/{fileSystemId+}/synchronization-configuration"}
+      },
+      "PutFileSystemPolicy": {
+        "http": {"requestUri": "/file-systems/{fileSystemId+}/policy"}
+      },
+      "PutSynchronizationConfiguration": {
+        "http": {"requestUri": "/file-systems/{fileSystemId+}/synchronization-configuration"}
+      }
+    }
+  }
+}

@@ -217,6 +217,7 @@ backend_url_patterns = [
         "s3control",
         re.compile("https?://([0-9]+)\\.s3-control\\.(.+)\\.amazonaws\\.com"),
     ),
+    ("s3files", re.compile("https?://s3files\\.(.+)\\.api\\.aws")),
     ("s3tables", re.compile("https?://s3tables\\.(.+)\\.amazonaws\\.com")),
     ("s3vectors", re.compile("https?://s3vectors\\.(.+)\\.api\\.aws")),
     ("sagemaker", re.compile("https?://api\\.sagemaker\\.(.+)\\.amazonaws.com")),
