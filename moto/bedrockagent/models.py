@@ -189,6 +189,46 @@ class AgentsforBedrockBackend(BaseBackend):
             raise ResourceNotFoundException(f"Agent {agent_id} not found")
         return agent_id, agent_status
 
+    def update_agent(
+        self,
+        agent_id: str,
+        agent_name: str,
+        agent_resource_role_arn: str,
+        foundation_model: str,
+        instruction: str | None,
+        description: str | None,
+        idle_session_ttl_in_seconds: int | None,
+        customer_encryption_key_arn: str | None,
+        prompt_override_configuration: dict[str, Any] | None,
+    ) -> Agent:
+        """
+        The whole configuration is overwritten, so an optional field that is left out of the request is cleared.
+        The status of the agent does not change.
+
+        The following parameters are not yet implemented:
+        orchestrationType, customOrchestration, guardrailConfiguration, memoryConfiguration, agentCollaboration
+        """
+        agent = self.get_agent(agent_id)
+        agent.agent_name = agent_name
+        agent.agent_resource_role_arn = agent_resource_role_arn
+        agent.foundation_model = foundation_model
+        agent.instruction = instruction
+        agent.description = description
+        agent.idle_session_ttl_in_seconds = idle_session_ttl_in_seconds
+        agent.customer_encryption_key_arn = customer_encryption_key_arn
+        agent.prompt_override_configuration = prompt_override_configuration
+        agent.updated_at = utcnow()
+        return agent
+
+    def prepare_agent(self, agent_id: str) -> Agent:
+        """
+        Preparing an agent finishes immediately. The agent never has the status PREPARING.
+        """
+        agent = self.get_agent(agent_id)
+        agent.agent_status = "PREPARED"
+        agent.prepared_at = utcnow()
+        return agent
+
     def create_knowledge_base(
         self,
         name: str,
