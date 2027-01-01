@@ -154,6 +154,22 @@ def test_describe_capacity_provider__missing():
 
 
 @mock_aws
+def test_describe_capacity_providers_without_names():
+    client = boto3.client("ecs", region_name="us-west-1")
+    for name in ["provider_1", "provider_2"]:
+        client.create_capacity_provider(
+            name=name, autoScalingGroupProvider={"autoScalingGroupArn": "asg:arn"}
+        )
+
+    resp = client.describe_capacity_providers()
+    assert sorted(p["name"] for p in resp["capacityProviders"]) == [
+        "provider_1",
+        "provider_2",
+    ]
+    assert resp["failures"] == []
+
+
+@mock_aws
 def test_delete_capacity_provider():
     client = boto3.client("ecs", region_name="us-west-1")
     client.create_capacity_provider(
