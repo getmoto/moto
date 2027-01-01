@@ -10328,7 +10328,7 @@
 - [X] get_bucket_policy
 - [ ] get_bucket_policy_status
 - [X] get_bucket_replication
-- [ ] get_bucket_request_payment
+- [X] get_bucket_request_payment
 - [X] get_bucket_tagging
 - [X] get_bucket_versioning
 - [ ] get_bucket_website
@@ -10375,7 +10375,7 @@
 - [X] put_bucket_ownership_controls
 - [X] put_bucket_policy
 - [X] put_bucket_replication
-- [ ] put_bucket_request_payment
+- [X] put_bucket_request_payment
 - [X] put_bucket_tagging
 - [X] put_bucket_versioning
 - [X] put_bucket_website
