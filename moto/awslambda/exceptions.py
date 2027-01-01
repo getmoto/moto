@@ -39,8 +39,13 @@ class InvalidRoleFormat(LambdaClientError):
 class PreconditionFailedException(JsonRESTError):
     code = 412
 
-    def __init__(self, message: str):
-        super().__init__("PreconditionFailedException", message)
+    def __init__(self) -> None:
+        super().__init__(
+            "PreconditionFailedException",
+            "The RevisionId provided does not match the latest RevisionId"
+            " for the Lambda function or alias. Call the GetFunction or the GetAlias API to retrieve"
+            " the latest RevisionId for your resource.",
+        )
 
 
 class ConflictException(LambdaClientError):

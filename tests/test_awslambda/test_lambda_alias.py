@@ -430,3 +430,79 @@ def test_get_function_using_alias(qualifierIn):
         fn["FunctionArn"]
         == f"arn:aws:lambda:us-east-2:{ACCOUNT_ID}:function:{fn_name}:1"
     )
+
+
+def _create_function_with_two_versions(client):
+    function_name = str(uuid4())[0:6]
+    client.create_function(
+        FunctionName=function_name,
+        Runtime=PYTHON_VERSION,
+        Role=get_role_name(),
+        Handler="lambda_function.lambda_handler",
+        Code={"ZipFile": get_test_zip_file1()},
+        Publish=True,
+    )
+    client.update_function_code(
+        FunctionName=function_name, ZipFile=get_test_zip_file2(), Publish=True
+    )
+    return function_name
+
+
+@mock_aws
+def test_update_alias_with_revision_id():
+    client = boto3.client("lambda", region_name="us-east-2")
+    function_name = _create_function_with_two_versions(client)
+
+    created = client.create_alias(
+        FunctionName=function_name, Name="live", FunctionVersion="1"
+    )
+
+    updated = client.update_alias(
+        FunctionName=function_name,
+        Name="live",
+        RoutingConfig={"AdditionalVersionWeights": {"2": 0.2}},
+        RevisionId=created["RevisionId"],
+    )
+    assert updated["RevisionId"] != created["RevisionId"]
+    assert (
+        client.get_alias(FunctionName=function_name, Name="live")["RevisionId"]
+        == updated["RevisionId"]
+    )
+
+    # Someone else still holds the old RevisionId
+    with pytest.raises(ClientError) as exc:
+        client.update_alias(
+            FunctionName=function_name,
+            Name="live",
+            FunctionVersion="2",
+            RevisionId=created["RevisionId"],
+        )
+    err = exc.value.response["Error"]
+    assert err["Code"] == "PreconditionFailedException"
+    assert exc.value.response["ResponseMetadata"]["HTTPStatusCode"] == 412
+
+    # The alias is untouched
+    alias = client.get_alias(FunctionName=function_name, Name="live")
+    assert alias["FunctionVersion"] == "1"
+    assert alias["RoutingConfig"] == {"AdditionalVersionWeights": {"2": 0.2}}
+    assert alias["RevisionId"] == updated["RevisionId"]
+
+
+@mock_aws
+def test_list_aliases_by_function_version():
+    client = boto3.client("lambda", region_name="us-east-2")
+    function_name = _create_function_with_two_versions(client)
+
+    for name, version in [("a", "1"), ("b", "2"), ("c", "1")]:
+        client.create_alias(
+            FunctionName=function_name, Name=name, FunctionVersion=version
+        )
+
+    def names(**kwargs):
+        aliases = client.list_aliases(FunctionName=function_name, **kwargs)["Aliases"]
+        return [alias["Name"] for alias in aliases]
+
+    assert names() == ["a", "b", "c"]
+    assert names(FunctionVersion="1") == ["a", "c"]
+    assert names(FunctionVersion="2") == ["b"]
+    assert names(FunctionVersion="$LATEST") == []
