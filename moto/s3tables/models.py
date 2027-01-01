@@ -2,10 +2,12 @@
 
 import datetime
 import re
+from collections.abc import Iterator
 from hashlib import md5
-from typing import Literal
+from typing import Any, Literal
 
 from moto.core.base_backend import BackendDict, BaseBackend
+from moto.core.resource_tagging import TaggableResourcesMixin, TaggedResource
 from moto.moto_api._internal import mock_random as random
 from moto.s3.models import FakeBucket
 from moto.s3tables.exceptions import (
@@ -76,6 +78,12 @@ PAGINATION_MODEL = {
         "unique_attribute": ["arn"],
         "fail_on_invalid_token": InvalidContinuationToken,
     },
+    "list_storage_lens_configurations": {
+        "input_token": "next_token",
+        "limit_default": 100,
+        "unique_attribute": ["arn"],
+        "fail_on_invalid_token": InvalidContinuationToken,
+    },
 }
 
 
@@ -91,8 +99,10 @@ class Table:
         type: Literal["customer"] | Literal["aws"],
         managed_by_service: bool,
         partition: str,
+        tags: dict[str, str] | None = None,
     ):
         _validate_table_name(name)
+        self.id = str(random.uuid4())
         self.name = name
         self.account_id = account_id
         self.partition = partition
@@ -110,10 +120,12 @@ class Table:
         self.metadata_location: str | None = None
         self._bucket = self._create_underlying_bucket()
         self.warehouse_location: str = f"s3://{self._bucket.name}"
+        self.policy: str | None = None
+        self.tags = tags or {}
 
     @property
     def arn(self) -> str:
-        return f"{self.table_bucket_arn}/table/{self.name}"
+        return f"{self.table_bucket_arn}/table/{self.id}"
 
     def was_modified(self, by: str) -> None:
         self.last_modified = datetime.datetime.now(tz=datetime.timezone.utc)
@@ -157,31 +169,70 @@ class Namespace:
         self.tables: dict[str, Table] = {}
 
 
+class Replication:
+    def __init__(self, configuration: dict[str, Any]):
+        self.configuration = configuration
+        self.version_token = md5(random.uuid4().bytes).hexdigest()[:20]
+
+
 class FakeTableBucket:
-    def __init__(self, name: str, account_id: str, region_name: str):
+    def __init__(
+        self,
+        name: str,
+        account_id: str,
+        region_name: str,
+        tags: dict[str, str] | None = None,
+    ):
         self.name = name
         self.account_id = account_id
         self.region_name = region_name
         self.partition = get_partition(region_name)
         self.creation_date = datetime.datetime.now(tz=datetime.timezone.utc)
         self.namespaces: dict[str, Namespace] = {}
+        self.policy: str | None = None
+        self.replication: Replication | None = None
+        self.tags = tags or {}
 
     @property
     def arn(self) -> str:
         return f"arn:{self.partition}:s3tables:{self.region_name}:{self.account_id}:bucket/{self.name}"
 
 
-class S3TablesBackend(BaseBackend):
+class StorageLensConfiguration:
+    def __init__(
+        self,
+        id: str,
+        account_id: str,
+        region_name: str,
+        configuration: dict[str, Any],
+        tags: dict[str, str] | None = None,
+    ):
+        self.id = id
+        self.region_name = region_name
+        self.arn = f"arn:{get_partition(region_name)}:s3tables:{region_name}:{account_id}:storage-lens/{id}"
+        self.configuration = {**configuration, "storageLensArn": self.arn}
+        self.tags = tags or {}
+
+
+class S3TablesBackend(BaseBackend, TaggableResourcesMixin):
     """Implementation of S3Tables APIs."""
+
+    SERVICE_NAMESPACE = "s3tables"
 
     def __init__(self, region_name: str, account_id: str) -> None:
         super().__init__(region_name, account_id)
         self.table_buckets: dict[str, FakeTableBucket] = {}
+        self.storage_lens_configurations: dict[str, StorageLensConfiguration] = {}
 
-    def create_table_bucket(self, name: str) -> FakeTableBucket:
+    def create_table_bucket(
+        self, name: str, tags: dict[str, str] | None = None
+    ) -> FakeTableBucket:
         _validate_table_bucket_name(name)
         new_table_bucket = FakeTableBucket(
-            name=name, account_id=self.account_id, region_name=self.region_name
+            name=name,
+            account_id=self.account_id,
+            region_name=self.region_name,
+            tags=tags,
         )
         if new_table_bucket.arn in self.table_buckets:
             raise ConflictException(
@@ -275,6 +326,7 @@ class S3TablesBackend(BaseBackend):
         namespace: str,
         name: str,
         format: Literal["ICEBERG"],
+        tags: dict[str, str] | None = None,
     ) -> Table:
         bucket = self.table_buckets.get(table_bucket_arn)
         if not bucket:
@@ -296,6 +348,7 @@ class S3TablesBackend(BaseBackend):
             type="customer",
             managed_by_service=False,
             partition=self.partition,
+            tags=tags,
         )
         ns.tables[table.name] = table
         return table
@@ -414,6 +467,156 @@ class S3TablesBackend(BaseBackend):
         table = bucket.namespaces[namespace].tables.pop(name)
         table.rename(new_name=destination_name, by=self.account_id)
         bucket.namespaces[destination_namespace].tables[destination_name] = table
+
+    def put_table_bucket_policy(
+        self, table_bucket_arn: str, resource_policy: str
+    ) -> None:
+        self.get_table_bucket(table_bucket_arn).policy = resource_policy
+
+    def get_table_bucket_policy(self, table_bucket_arn: str) -> str:
+        bucket = self.get_table_bucket(table_bucket_arn)
+        if bucket.policy is None:
+            raise NotFoundException("The specified bucket policy does not exist.")
+        return bucket.policy
+
+    def delete_table_bucket_policy(self, table_bucket_arn: str) -> None:
+        self.get_table_bucket(table_bucket_arn).policy = None
+
+    def put_table_policy(
+        self, table_bucket_arn: str, namespace: str, name: str, resource_policy: str
+    ) -> None:
+        self.get_table(table_bucket_arn, namespace, name).policy = resource_policy
+
+    def get_table_policy(self, table_bucket_arn: str, namespace: str, name: str) -> str:
+        table = self.get_table(table_bucket_arn, namespace, name)
+        if table.policy is None:
+            raise NotFoundException("The specified table policy does not exist.")
+        return table.policy
+
+    def delete_table_policy(
+        self, table_bucket_arn: str, namespace: str, name: str
+    ) -> None:
+        self.get_table(table_bucket_arn, namespace, name).policy = None
+
+    def put_table_bucket_replication(
+        self,
+        table_bucket_arn: str,
+        configuration: dict[str, Any],
+        version_token: str | None = None,
+    ) -> Replication:
+        """
+        The configuration is stored, but tables are not replicated.
+        """
+        bucket = self.get_table_bucket(table_bucket_arn)
+        if version_token:
+            self._validate_replication_token(table_bucket_arn, version_token)
+        bucket.replication = Replication(configuration)
+        return bucket.replication
+
+    def get_table_bucket_replication(self, table_bucket_arn: str) -> Replication:
+        bucket = self.get_table_bucket(table_bucket_arn)
+        if bucket.replication is None:
+            raise NotFoundException(
+                "The specified replication configuration does not exist."
+            )
+        return bucket.replication
+
+    def delete_table_bucket_replication(
+        self, table_bucket_arn: str, version_token: str | None = None
+    ) -> None:
+        bucket = self.get_table_bucket(table_bucket_arn)
+        if version_token:
+            self._validate_replication_token(table_bucket_arn, version_token)
+        bucket.replication = None
+
+    def _validate_replication_token(
+        self, table_bucket_arn: str, version_token: str
+    ) -> None:
+        replication = self.get_table_bucket_replication(table_bucket_arn)
+        if replication.version_token != version_token:
+            raise ConflictException(
+                "Provided version token does not match the replication configuration version token."
+            )
+
+    def put_storage_lens_configuration(
+        self,
+        storage_lens_id: str,
+        configuration: dict[str, Any],
+        tags: dict[str, str] | None = None,
+    ) -> StorageLensConfiguration:
+        existing = self.storage_lens_configurations.get(storage_lens_id)
+        if tags is None and existing:
+            # Existing tags do not change if no tags are specified
+            tags = existing.tags
+        storage_lens = StorageLensConfiguration(
+            id=storage_lens_id,
+            account_id=self.account_id,
+            region_name=self.region_name,
+            configuration=configuration,
+            tags=tags,
+        )
+        self.storage_lens_configurations[storage_lens_id] = storage_lens
+        return storage_lens
+
+    def get_storage_lens_configuration(
+        self, storage_lens_id: str
+    ) -> StorageLensConfiguration:
+        if storage_lens_id not in self.storage_lens_configurations:
+            raise NotFoundException(
+                "The specified S3 Storage Lens configuration does not exist."
+            )
+        return self.storage_lens_configurations[storage_lens_id]
+
+    @paginate(pagination_model=PAGINATION_MODEL)
+    def list_storage_lens_configurations(self) -> list[StorageLensConfiguration]:
+        return list(self.storage_lens_configurations.values())
+
+    def delete_storage_lens_configuration(self, storage_lens_id: str) -> None:
+        self.get_storage_lens_configuration(storage_lens_id)
+        self.storage_lens_configurations.pop(storage_lens_id)
+
+    def _get_taggable_resource(
+        self, arn: str
+    ) -> FakeTableBucket | Table | StorageLensConfiguration:
+        if ":storage-lens/" in arn:
+            return self.get_storage_lens_configuration(arn.split("/")[-1])
+        bucket = self.get_table_bucket(arn.split("/table/")[0])
+        if arn == bucket.arn:
+            return bucket
+        for namespace in bucket.namespaces.values():
+            for table in namespace.tables.values():
+                if arn == table.arn:
+                    return table
+        raise TableDoesNotExist()
+
+    def list_tags_for_resource(self, arn: str) -> dict[str, str]:
+        return self._get_taggable_resource(arn).tags
+
+    # Resource Groups Tagging API (TaggableResourcesMixin method overrides)
+    def tag_resource(self, arn: str, tags: dict[str, str]) -> None:
+        self._get_taggable_resource(arn).tags.update(tags)
+
+    def untag_resource(self, arn: str, tag_keys: list[str]) -> None:
+        resource = self._get_taggable_resource(arn)
+        for key in tag_keys:
+            resource.tags.pop(key, None)
+
+    def iter_tagged_resources(self) -> Iterator[TaggedResource]:
+        for bucket in self.table_buckets.values():
+            yield TaggedResource(
+                arn=bucket.arn, tags=bucket.tags, resource_type="s3tables:bucket"
+            )
+            for namespace in bucket.namespaces.values():
+                for table in namespace.tables.values():
+                    yield TaggedResource(
+                        arn=table.arn, tags=table.tags, resource_type="s3tables:table"
+                    )
+        for storage_lens in self.storage_lens_configurations.values():
+            yield TaggedResource(
+                arn=storage_lens.arn,
+                tags=storage_lens.tags,
+                resource_type="s3tables:storage-lens",
+            )
 
 
 s3tables_backends = BackendDict(
