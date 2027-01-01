@@ -129,6 +129,16 @@ class KafkaResponse(BaseResponse):
         )
         return json.dumps({"clusterArn": cluster_arn, "state": state})
 
+    def get_bootstrap_brokers(self) -> str:
+        cluster_arn = unquote(
+            self.parsed_url.path.split("/clusters/")[-1].removesuffix(
+                "/bootstrap-brokers"
+            )
+        )
+        return json.dumps(
+            self.kafka_backend.get_bootstrap_brokers(cluster_arn=cluster_arn)
+        )
+
     def put_cluster_policy(self) -> str:
         cluster_arn = unquote(
             self.parsed_url.path.split("/clusters/")[-1].removesuffix("/policy")
