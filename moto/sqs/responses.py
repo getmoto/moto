@@ -17,6 +17,7 @@ from .exceptions import (
     BatchEntryIdsNotDistinct,
     EmptyBatchRequest,
     InvalidAttributeName,
+    InvalidParameterValue,
     MaxVisibilityTimeout,
     QueueDoesNotExist,
     SQSException,
@@ -67,6 +68,11 @@ class SQSResponse(BaseResponse):
             visibility_timeout = self._get_param("VisibilityTimeout")
         if visibility_timeout > MAXIMUM_VISIBILITY_TIMEOUT:
             raise ValueError
+        if visibility_timeout < 0:
+            raise InvalidParameterValue(
+                f"Value {visibility_timeout} for parameter VisibilityTimeout is invalid. "
+                f"Reason: Must be between 0 and {MAXIMUM_VISIBILITY_TIMEOUT}, if provided."
+            )
         return visibility_timeout
 
     def create_queue(self) -> ActionResult:

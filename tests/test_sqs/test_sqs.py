@@ -3651,3 +3651,32 @@ def test_send_message_delay_seconds_validation(queue_config):
 
     # clean up for servertests
     client.delete_queue(QueueUrl=q)
+
+
+@mock_aws
+@pytest.mark.parametrize("visibility_timeout", [-1, -30])
+def test_receive_message_with_negative_visibility_timeout(visibility_timeout):
+    client = boto3.client("sqs", region_name=REGION)
+    queue_url = client.create_queue(QueueName=str(uuid4()))["QueueUrl"]
+
+    with pytest.raises(ClientError) as exc:
+        client.receive_message(QueueUrl=queue_url, VisibilityTimeout=visibility_timeout)
+
+    assert exc.value.response["Error"]["Code"] == "InvalidParameterValue"
+
+
+@mock_aws
+def test_change_message_visibility_with_negative_visibility_timeout():
+    client = boto3.client("sqs", region_name=REGION)
+    queue_url = client.create_queue(QueueName=str(uuid4()))["QueueUrl"]
+    client.send_message(QueueUrl=queue_url, MessageBody="test")
+    message = client.receive_message(QueueUrl=queue_url)["Messages"][0]
+
+    with pytest.raises(ClientError) as exc:
+        client.change_message_visibility(
+            QueueUrl=queue_url,
+            ReceiptHandle=message["ReceiptHandle"],
+            VisibilityTimeout=-1,
+        )
+
+    assert exc.value.response["Error"]["Code"] == "InvalidParameterValue"
