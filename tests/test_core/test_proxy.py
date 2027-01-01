@@ -1,12 +1,17 @@
+import os
+import stat
+import subprocess
 from http.server import BaseHTTPRequestHandler
+from pathlib import Path
 from typing import Any
-from unittest import SkipTest
+from unittest import SkipTest, mock
 
 import boto3
 import pytest
 import requests
 
 from moto import mock_aws, settings
+from moto.moto_proxy.certificate_creator import CertificateCreator
 from moto.moto_proxy.proxy3 import MotoRequestHandler
 from tests.test_core.utilities import SimpleServer
 
@@ -178,3 +183,77 @@ def test_parse_request_rest_s3_encoded_key() -> None:
     assert status == 200
     objs = boto3.client("s3", "us-east-1").list_objects_v2(Bucket="mybucket")
     assert [o["Key"] for o in objs["Contents"]] == ["my/key"]
+
+
+def test_certificate_creator_generates_unique_scoped_ca_on_first_use(
+    tmp_path: Path,
+) -> None:
+    dir_a = tmp_path / "proxy_a"
+    dir_b = tmp_path / "proxy_b"
+
+    creator_a = CertificateCreator(base_dir=str(dir_a))
+    creator_b = CertificateCreator(base_dir=str(dir_b))
+
+    creator_a.validate()
+    creator_b.validate()
+
+    for creator in (creator_a, creator_b):
+        assert os.path.isfile(creator.cakey)
+        assert os.path.isfile(creator.cacert)
+        assert os.path.isfile(creator.certkey)
+        assert os.path.isdir(creator.certdir)
+        if os.name == "posix":
+            assert stat.S_IMODE(os.stat(creator.cakey).st_mode) == 0o600
+            assert stat.S_IMODE(os.stat(creator.certkey).st_mode) == 0o600
+
+    # Each installation gets its own unique CA key and certificate
+    ca_bytes_a = creator_a.get_ca_cert_bytes()
+    ca_bytes_b = creator_b.get_ca_cert_bytes()
+    assert ca_bytes_a.startswith(b"-----BEGIN CERTIFICATE-----")
+    assert ca_bytes_a != ca_bytes_b
+    assert Path(creator_a.cakey).read_bytes() != Path(creator_b.cakey).read_bytes()
+
+    # Re-validating reuses the existing CA instead of rotating unexpectedly
+    creator_a.validate()
+    assert creator_a.get_ca_cert_bytes() == ca_bytes_a
+
+    # Generated CA must be pathlen:0 constrained
+    cert_text = subprocess.check_output(
+        ["openssl", "x509", "-in", creator_a.cacert, "-noout", "-text"],
+        text=True,
+    )
+    assert "CA:TRUE, pathlen:0" in cert_text
+
+
+def test_certificate_creator_leaf_cert_verifies_against_generated_ca(
+    tmp_path: Path,
+) -> None:
+    creator = CertificateCreator(base_dir=str(tmp_path / "proxy"))
+    leaf_cert = creator.create("testbucket.s3.amazonaws.com:443")
+    assert os.path.isfile(leaf_cert)
+
+    verify = subprocess.run(
+        ["openssl", "verify", "-CAfile", creator.cacert, leaf_cert],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert verify.returncode == 0, verify.stderr
+
+
+def test_certificate_creator_propagates_openssl_failure(
+    tmp_path: Path,
+) -> None:
+    creator = CertificateCreator(base_dir=str(tmp_path / "proxy_err"))
+    with (
+        mock.patch(
+            "moto.moto_proxy.certificate_creator.subprocess.run",
+            side_effect=subprocess.CalledProcessError(1, ["openssl"]),
+        ),
+        pytest.raises(subprocess.CalledProcessError),
+    ):
+        creator.validate()
+
+    # Partial artifacts must not remain on failed generation
+    assert not os.path.exists(creator.cakey)
+    assert not os.path.exists(creator.cacert)

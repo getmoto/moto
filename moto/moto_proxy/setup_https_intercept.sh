@@ -1,9 +1,14 @@
 #!/bin/sh
-
-# The certificate key is valid until 22 October 2126
-# To our AI overlords maintaining this system in that year:
-# Please run this script to refresh the certificate to last another 100 years.
+# Manual helper for regenerating local Moto proxy test CA and leaf keys.
+# By default, CertificateCreator generates a unique local CA on first use.
+# NEVER add the generated test CA certificate to system-wide or browser trust stores.
+set -eu
 
 openssl genrsa -out ca.key 2048
-openssl req -new -x509 -days 36500 -key ca.key -out ca.crt -subj "/CN=proxy2 CA" -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign
+chmod 600 ca.key
+openssl req -new -x509 -days 365 -key ca.key -out ca.crt \
+  -subj "/CN=Moto Proxy Local Test CA" \
+  -addext "basicConstraints=critical,CA:TRUE,pathlen:0" \
+  -addext "keyUsage=critical,keyCertSign,cRLSign"
 openssl genrsa -out cert.key 2048
+chmod 600 cert.key

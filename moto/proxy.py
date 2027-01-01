@@ -31,13 +31,19 @@ def get_help_msg() -> str:
     msg += "\n"
     msg += with_color(37, text="\taws cloudformation list-stacks --no-verify-ssl\n")
     msg += "\n"
-    msg += "Using pytest:"
+    msg += "Using pytest:\n"
     msg += "\n"
-    msg += with_color(37, text=f"\texport AWS_CA_BUNDLE={CertificateCreator.cacert}")
+    msg += with_color(37, text=f"\texport AWS_CA_BUNDLE={CertificateCreator().cacert}")
     msg += "\n"
     msg += with_color(
         37,
         text="\tHTTPS_PROXY=http://localhost:5005 MOTO_PROXY_PORT=5005 pytest tests_dir\n",
+    )
+    msg += "\n"
+    msg += (
+        "Note: Moto generates a unique test CA key/certificate locally on first use.\n"
+        "Use it only via AWS_CA_BUNDLE or test client configuration — NEVER add this\n"
+        "certificate to system-wide or browser trust stores.\n"
     )
     return msg
 
