@@ -1,5 +1,17 @@
 from moto.utilities.utils import get_partition
 
+from .exceptions import InvalidNextToken
+
+PAGINATION_MODEL = {
+    "describe_alarm_history": {
+        "input_token": "next_token",
+        "limit_key": "max_records",
+        "limit_default": 100,
+        "unique_attribute": "id",
+        "fail_on_invalid_token": InvalidNextToken,
+    },
+}
+
 
 def make_arn_for_dashboard(account_id: str, region_name: str, name: str) -> str:
     return f"arn:{get_partition(region_name)}:cloudwatch::{account_id}:dashboard/{name}"

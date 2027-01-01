@@ -15,6 +15,7 @@ from moto.core.common_models import (
 from moto.core.resource_tagging import TaggableResourcesMixin, TaggedResource
 from moto.core.utils import utcnow
 from moto.moto_api._internal import mock_random
+from moto.utilities.paginator import paginate
 
 from ..utilities.tagging_service import TaggingService
 from .exceptions import (
@@ -27,6 +28,7 @@ from .exceptions import (
 )
 from .metric_data_expression_parser import parse_expression
 from .utils import (
+    PAGINATION_MODEL,
     make_arn_for_alarm,
     make_arn_for_dashboard,
     make_arn_for_rule,
@@ -117,6 +119,23 @@ def daterange(
         yield start
 
 
+class AlarmHistoryItem(BaseModel):
+    def __init__(
+        self,
+        alarm: "Alarm",
+        history_item_type: str,
+        history_summary: str,
+        history_data: str | None = None,
+    ):
+        self.id = str(mock_random.uuid4())
+        self.alarm_name = alarm.name
+        self.alarm_type = "MetricAlarm" if alarm.rule is None else "CompositeAlarm"
+        self.timestamp = utcnow()
+        self.history_item_type = history_item_type
+        self.history_summary = history_summary
+        self.history_data = history_data
+
+
 class Alarm(BaseModel):
     def __init__(
         self,
@@ -172,8 +191,6 @@ class Alarm(BaseModel):
         self.evaluate_low_sample_count_percentile = evaluate_low_sample_count_percentile
         self.threshold_metric_id = threshold_metric_id
 
-        self.history: list[Any] = []
-
         self.state_reason = "Unchecked: Initial alarm creation"
         self.state_reason_data = "{}"
         self.state_value = "OK"
@@ -183,17 +200,6 @@ class Alarm(BaseModel):
         self.rule = rule
 
     def update_state(self, reason: str, reason_data: str, state_value: str) -> None:
-        # History type, that then decides what the rest of the items are, can be one of ConfigurationUpdate | StateUpdate | Action
-        self.history.append(
-            (
-                "StateUpdate",
-                self.state_reason,
-                self.state_reason_data,
-                self.state_value,
-                self.state_updated_timestamp,
-            )
-        )
-
         self.state_reason = reason
         self.state_reason_data = reason_data
         self.state_value = state_value
@@ -511,6 +517,8 @@ class CloudWatchBackend(BaseBackend, TaggableResourcesMixin):
     def __init__(self, region_name: str, account_id: str):
         super().__init__(region_name, account_id)
         self.alarms: dict[str, Alarm] = {}
+        # Kept separately, because AWS retains the history of deleted alarms
+        self.alarm_history: list[AlarmHistoryItem] = []
         self.dashboards: dict[str, Dashboard] = {}
         self.metric_data: list[MetricDatumBase] = []
         self.paged_metric_data: dict[str, list[MetricDatumBase]] = {}
@@ -597,7 +605,9 @@ class CloudWatchBackend(BaseBackend, TaggableResourcesMixin):
             rule=rule,
         )
 
+        action = "updated" if name in self.alarms else "created"
         self.alarms[name] = alarm
+        self._add_configuration_history(alarm, action)
         if tags:
             self.tagger.tag_resource(alarm.alarm_arn, tags)
 
@@ -640,7 +650,43 @@ class CloudWatchBackend(BaseBackend, TaggableResourcesMixin):
 
     def delete_alarms(self, alarm_names: list[str]) -> None:
         for alarm_name in alarm_names:
-            self.alarms.pop(alarm_name, None)
+            alarm = self.alarms.pop(alarm_name, None)
+            if alarm:
+                self._add_configuration_history(alarm, "deleted")
+
+    def _add_configuration_history(self, alarm: Alarm, action: str) -> None:
+        self.alarm_history.append(
+            AlarmHistoryItem(
+                alarm, "ConfigurationUpdate", f'Alarm "{alarm.name}" {action}'
+            )
+        )
+
+    @paginate(pagination_model=PAGINATION_MODEL)
+    def describe_alarm_history(
+        self,
+        alarm_name: str | None,
+        alarm_types: list[str] | None,
+        history_item_type: str | None,
+        start_date: datetime | None,
+        end_date: datetime | None,
+        scan_by: str | None,
+    ) -> list[AlarmHistoryItem]:
+        """
+        The HistoryData-attribute is only returned for items of type StateUpdate. Items of type Action are not yet supported.
+        """
+        alarm_types = alarm_types or ["MetricAlarm"]
+        items = [
+            item
+            for item in self.alarm_history
+            if item.alarm_type in alarm_types
+            and (not alarm_name or item.alarm_name == alarm_name)
+            and (not history_item_type or item.history_item_type == history_item_type)
+            and (not start_date or item.timestamp >= start_date)
+            and (not end_date or item.timestamp <= end_date)
+        ]
+        if scan_by != "TimestampAscending":
+            items.reverse()
+        return items
 
     def enable_alarm_actions(self, alarm_names: list[str]) -> None:
         for alarm in self.get_alarms_by_alarm_names(alarm_names):
@@ -984,7 +1030,28 @@ class CloudWatchBackend(BaseBackend, TaggableResourcesMixin):
                 "Member must satisfy enum value set: [INSUFFICIENT_DATA, ALARM, OK]"
             )
 
-        self.alarms[alarm_name].update_state(reason, reason_data, state_value)
+        alarm = self.alarms[alarm_name]
+        if state_value != alarm.state_value:
+            new_state = {"stateValue": state_value, "stateReason": reason}
+            if reason_data is not None:
+                new_state["stateReasonData"] = json.loads(reason_data)
+            history_data = {
+                "version": "1.0",
+                "oldState": {
+                    "stateValue": alarm.state_value,
+                    "stateReason": alarm.state_reason,
+                },
+                "newState": new_state,
+            }
+            self.alarm_history.append(
+                AlarmHistoryItem(
+                    alarm,
+                    "StateUpdate",
+                    f"Alarm updated from {alarm.state_value} to {state_value}",
+                    json.dumps(history_data),
+                )
+            )
+        alarm.update_state(reason, reason_data, state_value)
 
     def list_metrics(
         self,

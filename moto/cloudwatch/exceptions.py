@@ -9,6 +9,13 @@ class InvalidFormat(CloudWatchException):
     code = "InvalidFormat"
 
 
+class InvalidNextToken(CloudWatchException):
+    code = "InvalidNextToken"
+
+    def __init__(self) -> None:
+        super().__init__("The next token specified is invalid.")
+
+
 class InvalidParameterValue(CloudWatchException):
     code = "InvalidParameterValue"
 

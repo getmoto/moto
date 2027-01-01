@@ -2103,7 +2103,7 @@
 
 ## cloudwatch
 <details>
-<summary>37% implemented</summary>
+<summary>38% implemented</summary>
 
 - [ ] associate_dataset_kms_key
 - [ ] create_resource_metrics_configuration
@@ -2116,7 +2116,7 @@
 - [ ] delete_metric_stream
 - [ ] delete_resource_metrics_configuration
 - [ ] describe_alarm_contributors
-- [ ] describe_alarm_history
+- [X] describe_alarm_history
 - [X] describe_alarms
 - [ ] describe_alarms_for_metric
 - [ ] describe_anomaly_detectors
