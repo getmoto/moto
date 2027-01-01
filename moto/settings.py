@@ -207,6 +207,10 @@ def get_cognito_idp_user_pool_enable_totp() -> bool:
     )
 
 
+def get_cognito_idp_issuer_base_url() -> str | None:
+    return os.environ.get("MOTO_COGNITO_IDP_ISSUER_BASE_URL")
+
+
 def enable_iso_regions() -> bool:
     return os.environ.get("MOTO_ENABLE_ISO_REGIONS", "false").lower() == "true"
 
