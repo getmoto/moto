@@ -21,6 +21,48 @@ from .utilities import (
 
 
 @mock_aws
+@pytest.mark.parametrize("weighted", [False, True])
+def test_delete_version_referenced_by_alias(weighted):
+    client = boto3.client("lambda", region_name="us-east-1")
+    function_name = str(uuid4())[0:6]
+    v1 = client.create_function(
+        FunctionName=function_name,
+        Runtime=PYTHON_VERSION,
+        Role=get_role_name(),
+        Handler="lambda_function.lambda_handler",
+        Code={"ZipFile": get_test_zip_file1()},
+        Publish=True,
+    )["Version"]
+    client.update_function_code(
+        FunctionName=function_name, ZipFile=get_test_zip_file2()
+    )
+    v2 = client.publish_version(FunctionName=function_name)["Version"]
+    routing = {"RoutingConfig": {"AdditionalVersionWeights": {v2: 0.5}}}
+    client.create_alias(
+        FunctionName=function_name,
+        Name="live",
+        FunctionVersion=v1,
+        **(routing if weighted else {}),
+    )
+    referenced = v2 if weighted else v1
+
+    with pytest.raises(ClientError) as exc:
+        client.delete_function(FunctionName=function_name, Qualifier=referenced)
+    assert exc.value.response["ResponseMetadata"]["HTTPStatusCode"] == 409
+    err = exc.value.response["Error"]
+    assert err["Code"] == "ResourceConflictException"
+    assert (
+        err["Message"]
+        == "Unable to delete version because the following aliases reference it: [live]"
+    )
+
+    client.delete_alias(FunctionName=function_name, Name="live")
+    client.delete_function(FunctionName=function_name, Qualifier=referenced)
+    versions = client.list_versions_by_function(FunctionName=function_name)["Versions"]
+    assert referenced not in [v["Version"] for v in versions]
+
+
+@mock_aws
 def test_create_alias():
     client = boto3.client("lambda", region_name="ap-southeast-1")
     function_name = str(uuid4())[0:6]
