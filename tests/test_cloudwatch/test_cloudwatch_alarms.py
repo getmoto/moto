@@ -398,4 +398,3 @@ def test_describe_alarms_combined_filters():
         StateValue="INSUFFICIENT_DATA",
     )
     assert resp["MetricAlarms"] == []
-    
