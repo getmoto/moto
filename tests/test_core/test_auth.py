@@ -1223,3 +1223,117 @@ def test_sts_assume_role_with_external_id_unsupported_operation_should_supress_e
         RoleSessionName="test-session",
         ExternalId=external_id,
     )
+
+
+@set_initial_no_auth_action_count(6)
+@mock_aws
+def test_s3_access_denied_not_resource() -> None:
+    user_name = "test-user"
+    bucket_name = str(uuid4())
+    s3_admin = boto3.client("s3", region_name="us-east-1")
+    s3_admin.create_bucket(Bucket=bucket_name)
+    s3_admin.put_object(Bucket=bucket_name, Key="public/hello.txt", Body=b"ok")
+    s3_admin.put_object(Bucket=bucket_name, Key="private/secret.txt", Body=b"secret")
+
+    inline_policy_document = {
+        "Version": "2012-10-17",
+        "Statement": [
+            {"Effect": "Allow", "Action": "s3:GetObject", "Resource": "*"},
+            {
+                "Effect": "Deny",
+                "Action": "s3:GetObject",
+                "NotResource": f"arn:aws:s3:::{bucket_name}/public/*",
+            },
+        ],
+    }
+    access_key = create_user_with_access_key_and_inline_policy(
+        user_name, inline_policy_document
+    )
+    client = boto3.client(
+        "s3",
+        region_name="us-east-1",
+        aws_access_key_id=access_key["AccessKeyId"],
+        aws_secret_access_key=access_key["SecretAccessKey"],
+    )
+    body = client.get_object(Bucket=bucket_name, Key="public/hello.txt")["Body"].read()
+    assert body == b"ok"
+
+    with pytest.raises(ClientError) as ex:
+        client.get_object(Bucket=bucket_name, Key="private/secret.txt")
+    assert ex.value.response["Error"]["Code"] == "AccessDenied"
+    assert ex.value.response["ResponseMetadata"]["HTTPStatusCode"] == 403
+    assert ex.value.response["Error"]["Message"] == "Access Denied"
+
+
+@set_initial_no_auth_action_count(6)
+@mock_aws
+def test_s3_not_resource_deny_without_allow_does_not_grant_access() -> None:
+    user_name = "test-user"
+    bucket_name = str(uuid4())
+    s3_admin = boto3.client("s3", region_name="us-east-1")
+    s3_admin.create_bucket(Bucket=bucket_name)
+    s3_admin.put_object(Bucket=bucket_name, Key="public/hello.txt", Body=b"ok")
+    s3_admin.put_object(Bucket=bucket_name, Key="private/secret.txt", Body=b"secret")
+
+    inline_policy_document = {
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+                "Effect": "Deny",
+                "Action": "s3:GetObject",
+                "NotResource": f"arn:aws:s3:::{bucket_name}/public/*",
+            }
+        ],
+    }
+    access_key = create_user_with_access_key_and_inline_policy(
+        user_name, inline_policy_document
+    )
+    client = boto3.client(
+        "s3",
+        region_name="us-east-1",
+        aws_access_key_id=access_key["AccessKeyId"],
+        aws_secret_access_key=access_key["SecretAccessKey"],
+    )
+    for key in ("public/hello.txt", "private/secret.txt"):
+        with pytest.raises(ClientError) as ex:
+            client.get_object(Bucket=bucket_name, Key=key)
+        assert ex.value.response["Error"]["Code"] == "AccessDenied"
+        assert ex.value.response["ResponseMetadata"]["HTTPStatusCode"] == 403
+
+
+@set_initial_no_auth_action_count(6)
+@mock_aws
+def test_s3_allow_not_resource() -> None:
+    user_name = "test-user"
+    bucket_name = str(uuid4())
+    s3_admin = boto3.client("s3", region_name="us-east-1")
+    s3_admin.create_bucket(Bucket=bucket_name)
+    s3_admin.put_object(Bucket=bucket_name, Key="public/hello.txt", Body=b"ok")
+    s3_admin.put_object(Bucket=bucket_name, Key="private/secret.txt", Body=b"secret")
+
+    inline_policy_document = {
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+                "Effect": "Allow",
+                "Action": "s3:GetObject",
+                "NotResource": [f"arn:aws:s3:::{bucket_name}/private/*"],
+            }
+        ],
+    }
+    access_key = create_user_with_access_key_and_inline_policy(
+        user_name, inline_policy_document
+    )
+    client = boto3.client(
+        "s3",
+        region_name="us-east-1",
+        aws_access_key_id=access_key["AccessKeyId"],
+        aws_secret_access_key=access_key["SecretAccessKey"],
+    )
+    body = client.get_object(Bucket=bucket_name, Key="public/hello.txt")["Body"].read()
+    assert body == b"ok"
+
+    with pytest.raises(ClientError) as ex:
+        client.get_object(Bucket=bucket_name, Key="private/secret.txt")
+    assert ex.value.response["Error"]["Code"] == "AccessDenied"
+    assert ex.value.response["ResponseMetadata"]["HTTPStatusCode"] == 403

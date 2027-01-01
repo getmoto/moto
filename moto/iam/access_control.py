@@ -493,15 +493,21 @@ class IAMPolicyStatement:
             if not self._check_conditions(incoming_condition_values):
                 return PermissionResult.DENIED
 
-            # For trust policies, which doesn't contain resource segments
-            # if the previous checks passed the actions is PERMITTED
-            if not self._statement.get("Resource"):
-                return PermissionResult.PERMITTED
+            # For trust policies, which do not contain Resource or NotResource segments
+            if "NotResource" in self._statement:
+                is_resource_concerned = not self._check_element_matches(
+                    "NotResource", resource
+                )
+            elif not self._statement.get("Resource"):
+                is_resource_concerned = True
+            else:
+                is_resource_concerned = self._check_element_matches(
+                    "Resource", resource
+                )
 
-            same_resource = self._check_element_matches("Resource", resource)
-            if not same_resource:
+            if not is_resource_concerned:
                 return PermissionResult.NEUTRAL
-            if self._statement["Effect"] == "Allow" and same_resource:
+            if self._statement["Effect"] == "Allow":
                 return PermissionResult.PERMITTED
             else:  # Deny
                 return PermissionResult.DENIED
