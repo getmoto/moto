@@ -5188,18 +5188,6 @@
   "Location": "us-west-2"
  },
  {
-  "InstanceType": "vt1.24xlarge",
-  "Location": "us-west-2"
- },
- {
-  "InstanceType": "vt1.3xlarge",
-  "Location": "us-west-2"
- },
- {
-  "InstanceType": "vt1.6xlarge",
-  "Location": "us-west-2"
- },
- {
   "InstanceType": "x1.16xlarge",
   "Location": "us-west-2"
  },

@@ -5164,18 +5164,6 @@
   "Location": "usw2-az1"
  },
  {
-  "InstanceType": "vt1.24xlarge",
-  "Location": "usw2-az1"
- },
- {
-  "InstanceType": "vt1.3xlarge",
-  "Location": "usw2-az1"
- },
- {
-  "InstanceType": "vt1.6xlarge",
-  "Location": "usw2-az1"
- },
- {
   "InstanceType": "x1.16xlarge",
   "Location": "usw2-az1"
  },
