@@ -290,3 +290,112 @@ def test_alarm_state():
     # Just for sanity
     resp = client.describe_alarms()
     assert len(resp["MetricAlarms"]) == 2
+
+
+@mock_aws
+def test_describe_alarms_combined_filters():
+    client = boto3.client("cloudwatch", region_name="us-east-1")
+
+    alarms_spec = [
+        (
+            "cpu-high",
+            [
+                "arn:aws:sns:us-east-1:123456789012:audit-log",
+                "arn:aws:sns:us-east-1:123456789012:ops-alerts",
+            ],
+            "ALARM",
+        ),
+        ("cpu-low", ["arn:aws:sns:us-east-1:123456789012:ops-alerts"], "OK"),
+        (
+            "cpu-nodata",
+            ["arn:aws:sns:us-east-1:123456789012:ops-alerts"],
+            "INSUFFICIENT_DATA",
+        ),
+        (
+            "cpu-other-action",
+            ["arn:aws:sns:us-east-1:123456789012:dev-alerts"],
+            "ALARM",
+        ),
+        ("mem-high", ["arn:aws:sns:us-east-1:123456789012:ops-alerts"], "ALARM"),
+    ]
+    for name, actions, state in alarms_spec:
+        client.put_metric_alarm(
+            AlarmName=name,
+            MetricName="CPUUtilization",
+            Namespace="AWS/EC2",
+            Statistic="Average",
+            Period=60,
+            EvaluationPeriods=1,
+            Threshold=80,
+            ComparisonOperator="GreaterThanThreshold",
+            AlarmActions=actions,
+        )
+        if state != "OK":
+            client.set_alarm_state(AlarmName=name, StateValue=state, StateReason="test")
+
+    # AlarmNamePrefix + StateValue (ALARM, OK, INSUFFICIENT_DATA)
+    resp = client.describe_alarms(AlarmNamePrefix="cpu", StateValue="ALARM")
+    assert {a["AlarmName"] for a in resp["MetricAlarms"]} == {
+        "cpu-high",
+        "cpu-other-action",
+    }
+
+    resp = client.describe_alarms(AlarmNamePrefix="cpu", StateValue="OK")
+    assert [a["AlarmName"] for a in resp["MetricAlarms"]] == ["cpu-low"]
+
+    resp = client.describe_alarms(AlarmNamePrefix="cpu", StateValue="INSUFFICIENT_DATA")
+    assert [a["AlarmName"] for a in resp["MetricAlarms"]] == ["cpu-nodata"]
+
+    # AlarmNames + StateValue
+    resp = client.describe_alarms(
+        AlarmNames=["cpu-high", "cpu-low", "mem-high"], StateValue="ALARM"
+    )
+    assert {a["AlarmName"] for a in resp["MetricAlarms"]} == {"cpu-high", "mem-high"}
+
+    # ActionPrefix + StateValue
+    resp = client.describe_alarms(
+        ActionPrefix="arn:aws:sns:us-east-1:123456789012:ops", StateValue="ALARM"
+    )
+    assert {a["AlarmName"] for a in resp["MetricAlarms"]} == {"cpu-high", "mem-high"}
+
+    # ActionPrefix + AlarmNamePrefix
+    resp = client.describe_alarms(
+        ActionPrefix="arn:aws:sns:us-east-1:123456789012:ops",
+        AlarmNamePrefix="cpu",
+    )
+    assert {a["AlarmName"] for a in resp["MetricAlarms"]} == {
+        "cpu-high",
+        "cpu-low",
+        "cpu-nodata",
+    }
+
+    # ActionPrefix + AlarmNames
+    resp = client.describe_alarms(
+        ActionPrefix="arn:aws:sns:us-east-1:123456789012:ops",
+        AlarmNames=["cpu-high", "cpu-other-action"],
+    )
+    assert [a["AlarmName"] for a in resp["MetricAlarms"]] == ["cpu-high"]
+
+    # ActionPrefix + AlarmNamePrefix + StateValue
+    resp = client.describe_alarms(
+        ActionPrefix="arn:aws:sns:us-east-1:123456789012:ops",
+        AlarmNamePrefix="cpu",
+        StateValue="ALARM",
+    )
+    assert [a["AlarmName"] for a in resp["MetricAlarms"]] == ["cpu-high"]
+
+    # ActionPrefix + AlarmNames + StateValue
+    resp = client.describe_alarms(
+        ActionPrefix="arn:aws:sns:us-east-1:123456789012:ops",
+        AlarmNames=["cpu-high", "cpu-low", "cpu-other-action"],
+        StateValue="ALARM",
+    )
+    assert [a["AlarmName"] for a in resp["MetricAlarms"]] == ["cpu-high"]
+
+    # Combined filters with no matching alarms
+    resp = client.describe_alarms(
+        AlarmNamePrefix="mem",
+        StateValue="INSUFFICIENT_DATA",
+    )
+    assert resp["MetricAlarms"] == []
+    
