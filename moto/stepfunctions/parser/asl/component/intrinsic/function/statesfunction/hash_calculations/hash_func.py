@@ -17,6 +17,7 @@ from moto.stepfunctions.parser.asl.component.intrinsic.functionname.states_funct
     StatesFunctionName,
 )
 from moto.stepfunctions.parser.asl.eval.environment import Environment
+from moto.utilities.utils import md5_hash
 
 
 class HashFunc(StatesFunction):
@@ -37,7 +38,7 @@ class HashFunc(StatesFunction):
         inp_enc = inp.encode()
         hash_inp = None
         if alg == HashAlgorithm.MD5:
-            hash_inp = hashlib.md5(inp_enc)
+            hash_inp = md5_hash(inp_enc)
         if alg == HashAlgorithm.SHA_1:
             hash_inp = hashlib.sha1(inp_enc)
         elif alg == HashAlgorithm.SHA_256:
