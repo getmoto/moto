@@ -12,6 +12,30 @@ from .models import LogsBackend, logs_backends
 
 
 REGEX_LOG_GROUP_NAME = r"[-._\/#A-Za-z0-9]+"
+VALID_RETENTION_IN_DAYS = [
+    1,
+    3,
+    5,
+    7,
+    14,
+    30,
+    60,
+    90,
+    120,
+    150,
+    180,
+    365,
+    400,
+    545,
+    731,
+    1096,
+    1827,
+    2192,
+    2557,
+    2922,
+    3288,
+    3653,
+]
 
 
 def validate_param(
@@ -356,6 +380,12 @@ class LogsResponse(BaseResponse):
     def put_retention_policy(self) -> str:
         log_group_name = self._get_param("logGroupName")
         retention_in_days = self._get_param("retentionInDays")
+        if retention_in_days not in VALID_RETENTION_IN_DAYS:
+            raise InvalidParameterException(
+                constraint=f"Member must satisfy enum value set: {VALID_RETENTION_IN_DAYS}",
+                parameter="retentionInDays",
+                value=retention_in_days,
+            )
         self.logs_backend.put_retention_policy(log_group_name, retention_in_days)
         return ""
 

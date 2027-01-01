@@ -360,6 +360,25 @@ def test_put_retention_policy():
     conn.delete_log_group(logGroupName=log_group_name)
 
 
+@pytest.mark.parametrize("retention_in_days", [0, 2, 4000])
+@mock_aws
+def test_put_retention_policy_invalid_value(retention_in_days):
+    conn = boto3.client("logs", TEST_REGION)
+    log_group_name = "dummy"
+    conn.create_log_group(logGroupName=log_group_name)
+
+    with pytest.raises(ClientError) as ex:
+        conn.put_retention_policy(
+            logGroupName=log_group_name, retentionInDays=retention_in_days
+        )
+    error = ex.value.response["Error"]
+    assert error["Code"] == "InvalidParameterException"
+    assert f"Value '{retention_in_days}' at 'retentionInDays'" in error["Message"]
+
+    response = conn.describe_log_groups(logGroupNamePrefix=log_group_name)
+    assert "retentionInDays" not in response["logGroups"][0]
+
+
 @mock_aws
 def test_delete_log_stream():
     logs = boto3.client("logs", TEST_REGION)
