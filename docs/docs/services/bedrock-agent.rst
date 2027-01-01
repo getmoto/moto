@@ -21,7 +21,12 @@ bedrock-agent
 - [X] create_agent
 - [ ] create_agent_action_group
 - [ ] create_agent_alias
-- [ ] create_data_source
+- [X] create_data_source
+
+        Stores connector configuration without accessing the external service.
+        Data sources are available immediately.
+
+
 - [ ] create_flow
 - [ ] create_flow_alias
 - [ ] create_flow_version
@@ -35,7 +40,7 @@ bedrock-agent
 - [ ] delete_agent_action_group
 - [ ] delete_agent_alias
 - [ ] delete_agent_version
-- [ ] delete_data_source
+- [X] delete_data_source
 - [ ] delete_flow
 - [ ] delete_flow_alias
 - [ ] delete_flow_version
@@ -53,11 +58,11 @@ bedrock-agent
 - [ ] get_agent_collaborator
 - [ ] get_agent_knowledge_base
 - [ ] get_agent_version
-- [ ] get_data_source
+- [X] get_data_source
 - [ ] get_flow
 - [ ] get_flow_alias
 - [ ] get_flow_version
-- [ ] get_ingestion_job
+- [X] get_ingestion_job
 - [X] get_knowledge_base
 - [ ] get_knowledge_base_documents
 - [ ] get_prompt
@@ -71,11 +76,11 @@ bedrock-agent
 - [ ] list_agent_knowledge_bases
 - [ ] list_agent_versions
 - [X] list_agents
-- [ ] list_data_sources
+- [X] list_data_sources
 - [ ] list_flow_aliases
 - [ ] list_flow_versions
 - [ ] list_flows
-- [ ] list_ingestion_jobs
+- [X] list_ingestion_jobs
 - [ ] list_knowledge_base_documents
 - [X] list_knowledge_bases
 - [ ] list_prompts
@@ -86,8 +91,15 @@ bedrock-agent
 - [ ] prepare_agent
 - [ ] prepare_flow
 - [ ] put_resource_policy
-- [ ] start_ingestion_job
-- [ ] stop_ingestion_job
+- [X] start_ingestion_job
+
+        Moto does not read documents or build an index. Statistics are zero.
+        By default a job starts in STARTING. Two get_ingestion_job calls move it
+        to IN_PROGRESS and COMPLETE. Configure bedrockagent::ingestion-job in
+        Moto's state manager to change this behavior.
+
+
+- [X] stop_ingestion_job
 - [X] tag_resource
 - [X] untag_resource
 - [ ] update_agent
@@ -95,11 +107,10 @@ bedrock-agent
 - [ ] update_agent_alias
 - [ ] update_agent_collaborator
 - [ ] update_agent_knowledge_base
-- [ ] update_data_source
+- [X] update_data_source
 - [ ] update_flow
 - [ ] update_flow_alias
 - [ ] update_knowledge_base
 - [ ] update_prompt
 - [ ] update_retrieval_instruction
 - [ ] validate_flow_definition
-
