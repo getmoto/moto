@@ -557,13 +557,19 @@ class LogGroup(CloudFormationModel):
         next_token: str | None,
         filter_pattern: str,
         interleaved: bool,
+        log_stream_name_prefix: str | None = None,
     ) -> tuple[list[dict[str, Any]], str | None, list[dict[str, Any]]]:
+        if log_stream_names and log_stream_name_prefix:
+            raise InvalidParameterException(
+                "The logStreamNamePrefix and logStreamNames parameters cannot be used together."
+            )
         if not limit:
             limit = 10000
         streams = [
             stream
             for name, stream in self.streams.items()
-            if not log_stream_names or name in log_stream_names
+            if (not log_stream_names or name in log_stream_names)
+            and (not log_stream_name_prefix or name.startswith(log_stream_name_prefix))
         ]
 
         events = []
@@ -1238,6 +1244,7 @@ class LogsBackend(BaseBackend, TaggableResourcesMixin):
         next_token: str | None,
         filter_pattern: str,
         interleaved: bool,
+        log_stream_name_prefix: str | None = None,
     ) -> tuple[list[dict[str, Any]], str | None, list[dict[str, Any]]]:
         """
         The following filter patterns are currently supported: Single Terms, Multiple Terms, Exact Phrases.
@@ -1261,6 +1268,7 @@ class LogsBackend(BaseBackend, TaggableResourcesMixin):
             next_token,
             filter_pattern,
             interleaved,
+            log_stream_name_prefix=log_stream_name_prefix,
         )
 
     def put_retention_policy(self, log_group_name: str, retention_in_days: str) -> None:

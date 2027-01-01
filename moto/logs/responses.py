@@ -309,6 +309,7 @@ class LogsResponse(BaseResponse):
     def filter_log_events(self) -> str:
         log_group_name = self._get_param("logGroupName")
         log_stream_names = self._get_param("logStreamNames", [])
+        log_stream_name_prefix = self._get_param("logStreamNamePrefix")
         start_time = self._get_param("startTime")
         # impl, see: http://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/FilterAndPatternSyntax.html
         filter_pattern = self._get_param("filterPattern")
@@ -326,6 +327,7 @@ class LogsResponse(BaseResponse):
             next_token,
             filter_pattern,
             interleaved,
+            log_stream_name_prefix=log_stream_name_prefix,
         )
         return json.dumps(
             {
