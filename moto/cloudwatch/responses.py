@@ -130,18 +130,12 @@ class CloudWatchResponse(BaseResponse):
         alarm_names = self._get_param("AlarmNames", [])
         state_value = self._get_param("StateValue")
 
-        if action_prefix:
-            alarms = self.cloudwatch_backend.get_alarms_by_action_prefix(action_prefix)
-        elif alarm_name_prefix:
-            alarms = self.cloudwatch_backend.get_alarms_by_alarm_name_prefix(
-                alarm_name_prefix
-            )
-        elif alarm_names:
-            alarms = self.cloudwatch_backend.get_alarms_by_alarm_names(alarm_names)
-        elif state_value:
-            alarms = self.cloudwatch_backend.get_alarms_by_state_value(state_value)
-        else:
-            alarms = self.cloudwatch_backend.describe_alarms()
+        alarms = self.cloudwatch_backend.describe_alarms(
+            action_prefix=action_prefix,
+            alarm_name_prefix=alarm_name_prefix,
+            alarm_names=alarm_names,
+            state_value=state_value,
+        )
 
         metric_alarms = [a for a in alarms if a.rule is None]
         composite_alarms = [a for a in alarms if a.rule is not None]
