@@ -40,6 +40,7 @@ from moto.iam.models import iam_backends
 from moto.kinesis.models import KinesisBackend, kinesis_backends
 from moto.logs.models import logs_backends
 from moto.moto_api._internal import mock_random as random
+from moto.moto_proxy.certificate_creator import CertificateCreator
 from moto.s3.exceptions import MissingBucket, MissingKey
 from moto.s3.models import FakeKey, s3_backends
 from moto.sqs.models import sqs_backends
@@ -47,7 +48,6 @@ from moto.utilities.docker_utilities import DockerModel
 from moto.utilities.utils import (
     ARN_PARTITION_REGEX,
     get_partition,
-    load_resource_as_bytes,
     load_resource_as_str,
 )
 
@@ -170,7 +170,7 @@ class _DockerDataVolumeContext:
                 with zip2tar(self._lambda_func.code_bytes) as stream:
                     container.put_archive(settings.LAMBDA_DATA_DIR, stream)
                 if settings.is_test_proxy_mode():
-                    ca_cert = load_resource_as_bytes("moto_proxy/ca.crt")
+                    ca_cert = CertificateCreator().get_ca_cert_bytes()
                     with file2tar(ca_cert, "ca.crt") as cert_stream:
                         container.put_archive(settings.LAMBDA_DATA_DIR, cert_stream)
             finally:

@@ -29,6 +29,9 @@ htmlcov/
 .coverage*
 docs/_build
 moto_recording
+moto/moto_proxy/ca.key
+moto/moto_proxy/ca.crt
+moto/moto_proxy/cert.key
 moto/moto_proxy/certs/*.crt
 moto/moto_proxy/certs/*.csr
 moto/moto_proxy/certs/*.conf

@@ -121,7 +121,7 @@ class ProxyRequestHandler(BaseHTTPRequestHandler):
 
         ssl_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ssl_context.load_cert_chain(
-            keyfile=CertificateCreator.certkey,
+            keyfile=self.cert_creator.certkey,
             certfile=certpath,
         )
         ssl_context.check_hostname = False

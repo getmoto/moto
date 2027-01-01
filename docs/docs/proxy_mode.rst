@@ -61,13 +61,15 @@ To use the MotoProxy while running your tests, the AWS SDK needs to know two thi
 
 To set the proxy endpoint, use the `HTTPS_PROXY`-environment variable.
 
-Because the proxy does not have an approved SSL certificate, the SDK will not trust the proxy by default. This means that the SDK has to be configured to either
+Because the proxy intercepts TLS using a self-signed certificate authority generated locally on first use (unique per installation), the SDK will not trust the proxy by default. This means that the SDK has to be configured to either
 
 1. Accept the proxy's custom certificate, by setting the `AWS_CA_BUNDLE`-environment variable
 2. Allow unverified SSL certificates
 
-The `AWS_CA_BUNDLE` needs to point to the location of the CA certificate that comes with Moto.  :raw-html:`<br />`
-You can run `moto_proxy --help` to get the exact location of this certificate, depending on where Moto is installed.
+The `AWS_CA_BUNDLE` needs to point to the locally generated CA certificate (`ca.crt`).  :raw-html:`<br />`
+You can run `moto_proxy --help` to get the exact path of this certificate depending on where Moto is installed (or override the storage location with ``MOTO_PROXY_CERT_DIR``).
+
+.. warning:: Moto's proxy CA is generated strictly for isolated local testing (`basicConstraints: CA:TRUE, pathlen:0`). **Never add this test CA certificate to system-wide or browser trust stores.**
 
 Environment Variables Configuration:
 -------------------------------------
