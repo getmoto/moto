@@ -1088,6 +1088,14 @@
   "Location": "eu-central-2"
  },
  {
+  "InstanceType": "p5.48xlarge",
+  "Location": "eu-central-2"
+ },
+ {
+  "InstanceType": "p5.4xlarge",
+  "Location": "eu-central-2"
+ },
+ {
   "InstanceType": "r5.12xlarge",
   "Location": "eu-central-2"
  },

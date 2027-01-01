@@ -1208,6 +1208,14 @@
   "Location": "eu-south-1"
  },
  {
+  "InstanceType": "p5.48xlarge",
+  "Location": "eu-south-1"
+ },
+ {
+  "InstanceType": "p5.4xlarge",
+  "Location": "eu-south-1"
+ },
+ {
   "InstanceType": "r5.12xlarge",
   "Location": "eu-south-1"
  },

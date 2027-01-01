@@ -1768,6 +1768,50 @@
   "Location": "use1-az1"
  },
  {
+  "InstanceType": "i8ge.12xlarge",
+  "Location": "use1-az1"
+ },
+ {
+  "InstanceType": "i8ge.18xlarge",
+  "Location": "use1-az1"
+ },
+ {
+  "InstanceType": "i8ge.24xlarge",
+  "Location": "use1-az1"
+ },
+ {
+  "InstanceType": "i8ge.2xlarge",
+  "Location": "use1-az1"
+ },
+ {
+  "InstanceType": "i8ge.3xlarge",
+  "Location": "use1-az1"
+ },
+ {
+  "InstanceType": "i8ge.48xlarge",
+  "Location": "use1-az1"
+ },
+ {
+  "InstanceType": "i8ge.6xlarge",
+  "Location": "use1-az1"
+ },
+ {
+  "InstanceType": "i8ge.large",
+  "Location": "use1-az1"
+ },
+ {
+  "InstanceType": "i8ge.metal-24xl",
+  "Location": "use1-az1"
+ },
+ {
+  "InstanceType": "i8ge.metal-48xl",
+  "Location": "use1-az1"
+ },
+ {
+  "InstanceType": "i8ge.xlarge",
+  "Location": "use1-az1"
+ },
+ {
   "InstanceType": "i9g.12xlarge",
   "Location": "use1-az1"
  },
@@ -3424,6 +3468,10 @@
   "Location": "use1-az1"
  },
  {
+  "InstanceType": "p5e.48xlarge",
+  "Location": "use1-az1"
+ },
+ {
   "InstanceType": "r4.16xlarge",
   "Location": "use1-az1"
  },
@@ -5021,18 +5069,6 @@
  },
  {
   "InstanceType": "u7in-32tb.224xlarge",
-  "Location": "use1-az1"
- },
- {
-  "InstanceType": "vt1.24xlarge",
-  "Location": "use1-az1"
- },
- {
-  "InstanceType": "vt1.3xlarge",
-  "Location": "use1-az1"
- },
- {
-  "InstanceType": "vt1.6xlarge",
   "Location": "use1-az1"
  },
  {
@@ -8884,6 +8920,10 @@
   "Location": "use1-az2"
  },
  {
+  "InstanceType": "p5e.48xlarge",
+  "Location": "use1-az2"
+ },
+ {
   "InstanceType": "p5en.48xlarge",
   "Location": "use1-az2"
  },
@@ -10508,18 +10548,6 @@
   "Location": "use1-az2"
  },
  {
-  "InstanceType": "vt1.24xlarge",
-  "Location": "use1-az2"
- },
- {
-  "InstanceType": "vt1.3xlarge",
-  "Location": "use1-az2"
- },
- {
-  "InstanceType": "vt1.6xlarge",
-  "Location": "use1-az2"
- },
- {
   "InstanceType": "x1.16xlarge",
   "Location": "use1-az2"
  },
@@ -11053,6 +11081,10 @@
  },
  {
   "InstanceType": "p5.4xlarge",
+  "Location": "use1-az3"
+ },
+ {
+  "InstanceType": "p5e.48xlarge",
   "Location": "use1-az3"
  },
  {
@@ -14765,6 +14797,10 @@
  },
  {
   "InstanceType": "p5.4xlarge",
+  "Location": "use1-az4"
+ },
+ {
+  "InstanceType": "p5e.48xlarge",
   "Location": "use1-az4"
  },
  {
@@ -19281,6 +19317,10 @@
  },
  {
   "InstanceType": "p5.4xlarge",
+  "Location": "use1-az5"
+ },
+ {
+  "InstanceType": "p5e.48xlarge",
   "Location": "use1-az5"
  },
  {
@@ -24321,6 +24361,10 @@
  },
  {
   "InstanceType": "p5.4xlarge",
+  "Location": "use1-az6"
+ },
+ {
+  "InstanceType": "p5e.48xlarge",
   "Location": "use1-az6"
  },
  {

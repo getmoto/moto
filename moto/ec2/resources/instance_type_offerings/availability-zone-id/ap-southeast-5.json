@@ -3616,6 +3616,58 @@
   "Location": "apse5-az2"
  },
  {
+  "InstanceType": "m8id.12xlarge",
+  "Location": "apse5-az2"
+ },
+ {
+  "InstanceType": "m8id.16xlarge",
+  "Location": "apse5-az2"
+ },
+ {
+  "InstanceType": "m8id.24xlarge",
+  "Location": "apse5-az2"
+ },
+ {
+  "InstanceType": "m8id.2xlarge",
+  "Location": "apse5-az2"
+ },
+ {
+  "InstanceType": "m8id.32xlarge",
+  "Location": "apse5-az2"
+ },
+ {
+  "InstanceType": "m8id.48xlarge",
+  "Location": "apse5-az2"
+ },
+ {
+  "InstanceType": "m8id.4xlarge",
+  "Location": "apse5-az2"
+ },
+ {
+  "InstanceType": "m8id.8xlarge",
+  "Location": "apse5-az2"
+ },
+ {
+  "InstanceType": "m8id.96xlarge",
+  "Location": "apse5-az2"
+ },
+ {
+  "InstanceType": "m8id.large",
+  "Location": "apse5-az2"
+ },
+ {
+  "InstanceType": "m8id.metal-48xl",
+  "Location": "apse5-az2"
+ },
+ {
+  "InstanceType": "m8id.metal-96xl",
+  "Location": "apse5-az2"
+ },
+ {
+  "InstanceType": "m8id.xlarge",
+  "Location": "apse5-az2"
+ },
+ {
   "InstanceType": "m9g.12xlarge",
   "Location": "apse5-az2"
  },

@@ -1196,6 +1196,14 @@
   "Location": "af-south-1a"
  },
  {
+  "InstanceType": "p5.48xlarge",
+  "Location": "af-south-1a"
+ },
+ {
+  "InstanceType": "p5.4xlarge",
+  "Location": "af-south-1a"
+ },
+ {
   "InstanceType": "r5.12xlarge",
   "Location": "af-south-1a"
  },
@@ -3096,6 +3104,14 @@
   "Location": "af-south-1b"
  },
  {
+  "InstanceType": "p5.48xlarge",
+  "Location": "af-south-1b"
+ },
+ {
+  "InstanceType": "p5.4xlarge",
+  "Location": "af-south-1b"
+ },
+ {
   "InstanceType": "r5.12xlarge",
   "Location": "af-south-1b"
  },
@@ -4965,6 +4981,14 @@
  },
  {
   "InstanceType": "m8i.xlarge",
+  "Location": "af-south-1c"
+ },
+ {
+  "InstanceType": "p5.48xlarge",
+  "Location": "af-south-1c"
+ },
+ {
+  "InstanceType": "p5.4xlarge",
   "Location": "af-south-1c"
  },
  {

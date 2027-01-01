@@ -1012,6 +1012,58 @@
   "Location": "eu-west-1"
  },
  {
+  "InstanceType": "c8id.12xlarge",
+  "Location": "eu-west-1"
+ },
+ {
+  "InstanceType": "c8id.16xlarge",
+  "Location": "eu-west-1"
+ },
+ {
+  "InstanceType": "c8id.24xlarge",
+  "Location": "eu-west-1"
+ },
+ {
+  "InstanceType": "c8id.2xlarge",
+  "Location": "eu-west-1"
+ },
+ {
+  "InstanceType": "c8id.32xlarge",
+  "Location": "eu-west-1"
+ },
+ {
+  "InstanceType": "c8id.48xlarge",
+  "Location": "eu-west-1"
+ },
+ {
+  "InstanceType": "c8id.4xlarge",
+  "Location": "eu-west-1"
+ },
+ {
+  "InstanceType": "c8id.8xlarge",
+  "Location": "eu-west-1"
+ },
+ {
+  "InstanceType": "c8id.96xlarge",
+  "Location": "eu-west-1"
+ },
+ {
+  "InstanceType": "c8id.large",
+  "Location": "eu-west-1"
+ },
+ {
+  "InstanceType": "c8id.metal-48xl",
+  "Location": "eu-west-1"
+ },
+ {
+  "InstanceType": "c8id.metal-96xl",
+  "Location": "eu-west-1"
+ },
+ {
+  "InstanceType": "c8id.xlarge",
+  "Location": "eu-west-1"
+ },
+ {
   "InstanceType": "c8in.12xlarge",
   "Location": "eu-west-1"
  },
@@ -4545,18 +4597,6 @@
  },
  {
   "InstanceType": "u7in-24tb.224xlarge",
-  "Location": "eu-west-1"
- },
- {
-  "InstanceType": "vt1.24xlarge",
-  "Location": "eu-west-1"
- },
- {
-  "InstanceType": "vt1.3xlarge",
-  "Location": "eu-west-1"
- },
- {
-  "InstanceType": "vt1.6xlarge",
   "Location": "eu-west-1"
  },
  {

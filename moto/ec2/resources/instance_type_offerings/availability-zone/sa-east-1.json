@@ -2172,6 +2172,10 @@
   "Location": "sa-east-1a"
  },
  {
+  "InstanceType": "p5e.48xlarge",
+  "Location": "sa-east-1a"
+ },
+ {
   "InstanceType": "r3.2xlarge",
   "Location": "sa-east-1a"
  },
