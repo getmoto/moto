@@ -18,6 +18,7 @@ class VPNConnection(TaggedEC2Resource):
         customer_gateway_id: str,
         vpn_gateway_id: str | None = None,
         transit_gateway_id: str | None = None,
+        static_routes_only: bool = False,
         tags: dict[str, str] | None = None,
     ):
         self.ec2_backend = ec2_backend
@@ -28,8 +29,8 @@ class VPNConnection(TaggedEC2Resource):
         self.vpn_gateway_id = vpn_gateway_id
         self.transit_gateway_id = transit_gateway_id
         self.tunnels = None
-        self.options = None
-        self.static_routes = None
+        self.options = {"StaticRoutesOnly": static_routes_only}
+        self.routes: list[dict[str, str]] = []
         self.add_tags(tags or {})
 
     @property
@@ -43,6 +44,12 @@ class VPNConnection(TaggedEC2Resource):
         )
 
     def get_filter_value(self, filter_name: str, method_name: str | None = None) -> Any:
+        if filter_name == "route.destination-cidr-block":
+            return [r["DestinationCidrBlock"] for r in self.routes]
+        if filter_name == "vpn-connection-id":
+            return self.id
+        if filter_name == "option.static-routes-only":
+            return self.options["StaticRoutesOnly"]
         return super().get_filter_value(filter_name, "DescribeVpnConnections")
 
 
@@ -56,6 +63,7 @@ class VPNConnectionBackend:
         customer_gateway_id: str,
         vpn_gateway_id: str | None = None,
         transit_gateway_id: str | None = None,
+        static_routes_only: bool = False,
         tags: dict[str, str] | None = None,
     ) -> VPNConnection:
         if vpn_gateway_id and transit_gateway_id:
@@ -77,6 +85,7 @@ class VPNConnectionBackend:
             customer_gateway_id=customer_gateway_id,
             vpn_gateway_id=vpn_gateway_id,
             transit_gateway_id=transit_gateway_id,
+            static_routes_only=static_routes_only,
             tags=tags,
         )
         self.vpn_connections[vpn_connection.id] = vpn_connection
@@ -109,6 +118,32 @@ class VPNConnectionBackend:
                 raise InvalidVpnConnectionIdError(invalid_id)
 
         return generic_filter(filters, vpn_connections)
+
+    def create_vpn_connection_route(
+        self, vpn_connection_id: str, destination_cidr_block: str
+    ) -> None:
+        vpn_connection = self.describe_vpn_connections([vpn_connection_id])[0]
+        if not any(
+            r["DestinationCidrBlock"] == destination_cidr_block
+            for r in vpn_connection.routes
+        ):
+            vpn_connection.routes.append(
+                {
+                    "DestinationCidrBlock": destination_cidr_block,
+                    "Source": "Static",
+                    "State": "available",
+                }
+            )
+
+    def delete_vpn_connection_route(
+        self, vpn_connection_id: str, destination_cidr_block: str
+    ) -> None:
+        vpn_connection = self.describe_vpn_connections([vpn_connection_id])[0]
+        vpn_connection.routes = [
+            r
+            for r in vpn_connection.routes
+            if r["DestinationCidrBlock"] != destination_cidr_block
+        ]
 
 
 _IPSEC_TUNNEL = """\

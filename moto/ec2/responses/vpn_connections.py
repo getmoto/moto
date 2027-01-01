@@ -10,12 +10,15 @@ class VPNConnections(EC2BaseResponse):
         cgw_id = self._get_param("CustomerGatewayId")
         vgw_id = self._get_param("VpnGatewayId")
         tgw_id = self._get_param("TransitGatewayId")
+        options = self._get_param("Options", {})
         tags = add_tag_specification(self._get_param("TagSpecifications", []))
         vpn_connection = self.ec2_backend.create_vpn_connection(
             vpn_conn_type,
             cgw_id,
             vpn_gateway_id=vgw_id,
             transit_gateway_id=tgw_id,
+            static_routes_only=str(options.get("StaticRoutesOnly", False)).lower()
+            == "true",
             tags=tags,
         )
         if vpn_connection.transit_gateway_id:
@@ -34,6 +37,20 @@ class VPNConnections(EC2BaseResponse):
             for attachment in transit_gateway_attachments:
                 if attachment.resource_id == vpn_connection.id:
                     attachment.state = "deleted"
+        return EmptyResult()
+
+    def create_vpn_connection_route(self) -> ActionResult:
+        self.ec2_backend.create_vpn_connection_route(
+            vpn_connection_id=self._get_param("VpnConnectionId"),
+            destination_cidr_block=self._get_param("DestinationCidrBlock"),
+        )
+        return EmptyResult()
+
+    def delete_vpn_connection_route(self) -> ActionResult:
+        self.ec2_backend.delete_vpn_connection_route(
+            vpn_connection_id=self._get_param("VpnConnectionId"),
+            destination_cidr_block=self._get_param("DestinationCidrBlock"),
+        )
         return EmptyResult()
 
     def describe_vpn_connections(self) -> ActionResult:
