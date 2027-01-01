@@ -1,8 +1,7 @@
 import re
-from datetime import datetime
 
 from moto.core.base_backend import BackendDict, BaseBackend
-from moto.core.utils import iso_8601_datetime_without_milliseconds
+from moto.core.utils import iso_8601_datetime_without_milliseconds, utcnow
 from moto.utilities.utils import get_partition
 
 from .exceptions import (
@@ -35,7 +34,7 @@ class DatasetGroup:
         domain: str,
         tags: list[dict[str, str]] | None = None,
     ):
-        self.creation_date = iso_8601_datetime_without_milliseconds(datetime.now())
+        self.creation_date = iso_8601_datetime_without_milliseconds(utcnow())
         self.modified_date = self.creation_date
 
         self.arn = f"arn:{get_partition(region_name)}:forecast:{region_name}:{account_id}:dataset-group/{dataset_group_name}"
@@ -47,7 +46,7 @@ class DatasetGroup:
 
     def update(self, dataset_arns: list[str]) -> None:
         self.dataset_arns = dataset_arns
-        self.last_modified_date = iso_8601_datetime_without_milliseconds(datetime.now())
+        self.last_modified_date = iso_8601_datetime_without_milliseconds(utcnow())
 
     def _validate(self) -> None:
         errors = []

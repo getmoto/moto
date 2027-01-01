@@ -30,7 +30,12 @@ from moto.core.base_backend import BackendDict, BaseBackend
 from moto.core.common_models import BaseModel, CloudFormationModel
 from moto.core.exceptions import JsonRESTError as RESTError
 from moto.core.resource_tagging import TaggableResourcesMixin, TaggedResource
-from moto.core.utils import iso_8601_datetime_with_nanoseconds, unix_time_millis, utcnow
+from moto.core.utils import (
+    iso_8601_datetime_with_nanoseconds,
+    unix_time,
+    unix_time_millis,
+    utcnow,
+)
 from moto.dynamodb import dynamodb_backends
 from moto.dynamodbstreams import dynamodbstreams_backends
 from moto.ecr.exceptions import ImageNotFoundException
@@ -1350,7 +1355,7 @@ class EventSourceMapping(CloudFormationModel):
         self.tumbling_window = spec.get("TumblingWindowInSeconds")
 
         self.function_arn: str = spec["FunctionArn"]
-        self.last_modified = time.mktime(utcnow().timetuple())
+        self.last_modified = unix_time()
 
     def _get_service_source_from_arn(self, event_source_arn: str | None = None) -> str:
         arn = event_source_arn or self.event_source_arn
@@ -2262,7 +2267,7 @@ class LambdaBackend(BaseBackend, TaggableResourcesMixin):
             elif key == "ProvisionedPollerConfig":
                 esm.poller_config = spec[key]
 
-        esm.last_modified = time.mktime(utcnow().timetuple())
+        esm.last_modified = unix_time()
         return esm
 
     def list_event_source_mappings(

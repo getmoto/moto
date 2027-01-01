@@ -1,10 +1,9 @@
 from collections.abc import Iterable
-from datetime import datetime
 from typing import Any
 
 from moto.core.base_backend import BackendDict, BaseBackend
 from moto.core.common_models import BaseModel
-from moto.core.utils import unix_time
+from moto.core.utils import unix_time, utcnow
 from moto.moto_api._internal import mock_random
 from moto.utilities.tagging_service import TaggingService
 from moto.utilities.utils import get_partition
@@ -54,11 +53,11 @@ class App(BaseModel):
 class AppSettings(BaseModel):
     def __init__(self) -> None:
         self.settings: dict[str, Any] = {}
-        self.last_modified = datetime.now().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+        self.last_modified = utcnow().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
     def update(self, settings: dict[str, Any]) -> None:
         self.settings = settings
-        self.last_modified = datetime.now().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+        self.last_modified = utcnow().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -76,7 +75,7 @@ class EventStream(BaseModel):
     def __init__(self, stream_arn: str, role_arn: str):
         self.stream_arn = stream_arn
         self.role_arn = role_arn
-        self.last_modified = datetime.now().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+        self.last_modified = utcnow().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
     def to_json(self) -> dict[str, Any]:
         return {

@@ -1,9 +1,9 @@
-import datetime
 from typing import Any
 from xml.etree import ElementTree as ET
 
 from moto.core.base_backend import BackendDict, BaseBackend
 from moto.core.common_models import BaseModel
+from moto.core.utils import unix_time
 
 from .exceptions import LexiconNotFoundException
 from .resources import VOICE_DATA
@@ -31,11 +31,7 @@ class Lexicon(BaseModel):
         try:
             root = ET.fromstring(self.content)
             self.size = len(self.content)
-            self.last_modified = int(  # type: ignore
-                (
-                    datetime.datetime.now() - datetime.datetime(1970, 1, 1)
-                ).total_seconds()
-            )
+            self.last_modified = int(unix_time())  # type: ignore
             self.lexemes_count = len(root.findall("."))
 
             for key, value in root.attrib.items():

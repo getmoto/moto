@@ -7,7 +7,7 @@ from typing import Any
 from moto.core.base_backend import BackendDict, BaseBackend
 from moto.core.common_models import BaseModel, CloudFormationModel
 from moto.core.resource_tagging import TaggableResourcesMixin, TaggedResource
-from moto.core.utils import unix_time_millis, utcnow
+from moto.core.utils import unix_time_millis, utcfromtimestamp, utcnow
 from moto.logs.exceptions import (
     ConflictException,
     InvalidParameterException,
@@ -1537,7 +1537,7 @@ class LogsBackend(BaseBackend, TaggableResourcesMixin):
                 )
                 raw_logs = "\n".join(
                     [
-                        f"{datetime.fromtimestamp(log['timestamp'] / 1000).strftime('%Y-%m-%dT%H:%M:%S.000Z')} {log['message']}"
+                        f"{utcfromtimestamp(log['timestamp'] // 1000).strftime('%Y-%m-%dT%H:%M:%S.000Z')} {log['message']}"
                         for log in logs
                     ]
                 )
