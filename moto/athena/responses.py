@@ -163,12 +163,12 @@ class AthenaResponse(BaseResponse):
         return ActionResult(
             {
                 "NamedQuery": {
-                    "Name": nq.name,  # type: ignore[union-attr]
-                    "Description": nq.description,  # type: ignore[union-attr]
-                    "Database": nq.database,  # type: ignore[union-attr]
-                    "QueryString": nq.query_string,  # type: ignore[union-attr]
-                    "NamedQueryId": nq.id,  # type: ignore[union-attr]
-                    "WorkGroup": nq.workgroup.name,  # type: ignore[union-attr]
+                    "Name": nq.name,
+                    "Description": nq.description,
+                    "Database": nq.database,
+                    "QueryString": nq.query_string,
+                    "NamedQueryId": nq.id,
+                    "WorkGroup": nq.workgroup.name,
                 }
             }
         )
@@ -280,11 +280,11 @@ class AthenaResponse(BaseResponse):
         return ActionResult(
             {
                 "PreparedStatement": {
-                    "StatementName": ps.statement_name,  # type: ignore[union-attr]
-                    "QueryStatement": ps.query_statement,  # type: ignore[union-attr]
-                    "WorkGroupName": ps.workgroup,  # type: ignore[union-attr]
-                    "Description": ps.description,  # type: ignore[union-attr]
-                    # "LastModifiedTime": ps.last_modified_time,  # type: ignore[union-attr]
+                    "StatementName": ps.statement_name,
+                    "QueryStatement": ps.query_statement,
+                    "WorkGroupName": ps.workgroup,
+                    "Description": ps.description,
+                    # "LastModifiedTime": ps.last_modified_time,
                 }
             }
         )
