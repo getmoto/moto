@@ -257,6 +257,9 @@ class AutoScalingResponse(BaseResponse):
             transition=self._get_param("LifecycleTransition"),
             timeout=self._get_int_param("HeartbeatTimeout"),
             result=self._get_param("DefaultResult"),
+            role_arn=self._get_param("RoleARN"),
+            notification_target_arn=self._get_param("NotificationTargetARN"),
+            notification_metadata=self._get_param("NotificationMetadata"),
         )
         return EmptyResult()
 
