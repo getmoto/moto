@@ -38,6 +38,7 @@ from moto.s3bucket_path.utils import (
 )
 from moto.utilities.utils import PARTITION_NAMES, get_partition
 
+from ..core.config import default_user_config
 from ..core.exceptions import SignatureDoesNotMatchError
 from .exceptions import (
     AccessForbidden,
@@ -386,6 +387,10 @@ class RangedResult(ActionResult):
             del result[member_name]
 
 
+def _bucket_quota() -> int:
+    return default_user_config.get("s3", {}).get("bucket_quota", 10000)
+
+
 class S3Response(BaseResponse):
     use_raw_body = True
 
@@ -495,6 +500,14 @@ class S3Response(BaseResponse):
                 "Argument max-buckets must be an integer between 1 and 10000",
                 "max-buckets",
                 str(max_buckets),
+            )
+        if max_buckets is None and _bucket_quota() > 10000:
+            raise InvalidArgumentError(
+                "Unpaginated ListBuckets requests are only supported for accounts "
+                "with the default general purpose bucket quota of 10,000. "
+                "Use the max-buckets parameter to paginate the request.",
+                "max-buckets",
+                "",
             )
         bucket_region = self._get_param("BucketRegion")
         # The global endpoint is in us-east-1

@@ -177,6 +177,7 @@ class MotoAPIBackend(BaseBackend):
         return {
             "batch": default_user_config["batch"],
             "lambda": default_user_config["lambda"],
+            "s3": default_user_config["s3"],
         }
 
     def set_config(self, config: dict[str, Any]) -> None:
@@ -186,6 +187,8 @@ class MotoAPIBackend(BaseBackend):
             default_user_config["lambda"] = config["lambda"]
         if "stepfunctions" in config:
             default_user_config["stepfunctions"] = config["stepfunctions"]
+        if "s3" in config:
+            default_user_config["s3"] = config["s3"]
 
 
 moto_api_backend = MotoAPIBackend(region_name="global", account_id=DEFAULT_ACCOUNT_ID)

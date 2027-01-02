@@ -18,6 +18,10 @@ class _core_config(TypedDict, total=False):
     service_whitelist: list[str] | None
 
 
+class _s3_config(TypedDict, total=False):
+    bucket_quota: int
+
+
 class _iam_config(TypedDict, total=False):
     load_aws_managed_policies: bool
 
@@ -39,6 +43,7 @@ DefaultConfig = TypedDict(
         "iam": _iam_config,
         "stepfunctions": _sfn_config,
         "iot": _iot_config,
+        "s3": _s3_config,
     },
     total=False,
 )
@@ -55,6 +60,7 @@ default_user_config: DefaultConfig = {
     "iam": {"load_aws_managed_policies": False},
     "stepfunctions": {"execute_state_machine": False},
     "iot": {"use_valid_cert": False},
+    "s3": {"bucket_quota": 10000},
 }
 
 
