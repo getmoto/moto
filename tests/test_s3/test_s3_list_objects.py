@@ -3,6 +3,7 @@ from uuid import uuid4
 
 import boto3
 import pytest
+from botocore.exceptions import ClientError
 
 from moto import mock_aws, settings
 
@@ -55,6 +56,58 @@ def test_s3_filter_with_manual_marker(bucket_name=None) -> None:
     assert pages[1] == ["key_05", "key_06", "key_07", "key_08", "key_09"]
     assert pages[2] == ["key_10", "key_11", "key_12", "key_13", "key_14"]
     assert pages[3] == ["key_15", "key_16"]
+
+
+LIST_OPERATIONS = [
+    ("list_objects", "Contents"),
+    ("list_objects_v2", "Contents"),
+    ("list_object_versions", "Versions"),
+]
+
+
+@mock_aws
+@pytest.mark.parametrize("operation,result_key", LIST_OPERATIONS)
+def test_list_returns_at_most_1000_keys(operation, result_key):
+    s3_client = boto3.client("s3", region_name="us-east-1")
+    bucket_name = str(uuid4())
+    s3_client.create_bucket(Bucket=bucket_name)
+    for i in range(1001):
+        s3_client.put_object(Bucket=bucket_name, Key=f"key_{i:04d}", Body=b"")
+
+    page = getattr(s3_client, operation)(Bucket=bucket_name, MaxKeys=2000)
+
+    assert len(page[result_key]) == 1000
+    assert page["IsTruncated"] is True
+
+
+@mock_aws
+@pytest.mark.parametrize("operation", [op for op, _ in LIST_OPERATIONS])
+def test_list_with_negative_max_keys(operation):
+    s3_client = boto3.client("s3", region_name="us-east-1")
+    bucket_name = str(uuid4())
+    s3_client.create_bucket(Bucket=bucket_name)
+    for key in ["a", "b"]:
+        s3_client.put_object(Bucket=bucket_name, Key=key, Body=b"")
+
+    with pytest.raises(ClientError) as exc:
+        getattr(s3_client, operation)(Bucket=bucket_name, MaxKeys=-1)
+
+    assert exc.value.response["Error"]["Code"] == "InvalidArgument"
+
+
+@mock_aws
+def test_list_objects_v2_with_unknown_continuation_token():
+    s3_client = boto3.client("s3", region_name="us-east-1")
+    bucket_name = str(uuid4())
+    s3_client.create_bucket(Bucket=bucket_name)
+    s3_client.put_object(Bucket=bucket_name, Key="key", Body=b"")
+
+    with pytest.raises(ClientError) as exc:
+        s3_client.list_objects_v2(Bucket=bucket_name, ContinuationToken="unknown")
+
+    err = exc.value.response["Error"]
+    assert err["Code"] == "InvalidArgument"
+    assert err["Message"] == "The continuation token provided is incorrect"
 
 
 @mock_aws
