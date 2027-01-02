@@ -445,6 +445,28 @@ def test_run_transcription_job_s3output_params():
     )
 
 
+@pytest.mark.parametrize("output_key", ["calls/2026", "calls/2026/"])
+@mock_aws
+def test_transcription_job_output_key_prefix(output_key):
+    client = boto3.client("transcribe", region_name="us-east-1")
+    job = {"TranscriptionJobName": "call-42"}
+    client.start_transcription_job(
+        **job,
+        LanguageCode="en-US",
+        Media={"MediaFileUri": "s3://input-bucket/call.wav"},
+        OutputBucketName="output-bucket",
+        OutputKey=output_key,
+        Subtitles={"Formats": ["srt", "vtt"]},
+    )
+    client.get_waiter("transcription_job_completed").wait(
+        **job, WaiterConfig={"Delay": 0, "MaxAttempts": 5}
+    )
+    result = client.get_transcription_job(**job)["TranscriptionJob"]
+    prefix = "https://s3.us-east-1.amazonaws.com/output-bucket/calls/2026/call-42"
+    assert result["Transcript"]["TranscriptFileUri"] == f"{prefix}.json"
+    assert result["Subtitles"]["SubtitleFileUris"] == [f"{prefix}.srt", f"{prefix}.vtt"]
+
+
 @mock_aws
 def test_run_transcription_job_identify_languages_params():
     region_name = "us-east-1"
