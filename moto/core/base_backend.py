@@ -213,8 +213,9 @@ class AccountSpecificBackend(dict[str, SERVICE_BACKEND]):
             self.regions.extend(self._generate_regions(service_name))
         self.regions.extend(additional_regions or [])
 
+    @classmethod
     @lru_cache
-    def _generate_regions(self, service_name: str) -> list[str]:
+    def _generate_regions(cls, service_name: str) -> list[str]:
         regions = []
         for (
             partition

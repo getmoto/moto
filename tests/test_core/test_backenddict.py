@@ -1,8 +1,11 @@
+import gc
 import random
 import time
+import weakref
 from threading import Thread
 from typing import Any
 
+import boto3
 import pytest
 
 from moto import mock_aws, settings
@@ -228,3 +231,16 @@ def test_reset_clears_backends_that_are_recreated_during_reset() -> None:
     # That should not leave a new EC2 backend behind, that a later reset does not know about
     assert DEFAULT_ACCOUNT_ID not in ec2_backends
     assert DEFAULT_ACCOUNT_ID not in autoscaling_backends
+
+
+def test_ec2_backend_is_released_after_mock_ends() -> None:
+    if not settings.TEST_DECORATOR_MODE:
+        pytest.skip("Backends live in a separate process in ServerMode/ProxyMode")
+    from moto.ec2.models import ec2_backends
+
+    with mock_aws():
+        boto3.client("ec2", region_name="us-east-1").describe_subnets()
+        backend = weakref.ref(ec2_backends[DEFAULT_ACCOUNT_ID]["us-east-1"])
+
+    gc.collect()
+    assert backend() is None
