@@ -381,18 +381,18 @@ class ManagedPolicy(Policy, CloudFormationModel):
             "configurationItemCaptureTime": str(self.create_date),
             "configurationItemStatus": "OK",
             "configurationStateId": str(int(unix_time())),
-            "arn": f"arn:{self.partition}:iam::{self.account_id}:policy/{self.name}",
+            "arn": self.arn,
             "resourceType": "AWS::IAM::Policy",
             "resourceId": self.id,
             "resourceName": self.name,
             "awsRegion": "global",
             "availabilityZone": "Not Applicable",
             "resourceCreationTime": str(self.create_date),
-            "tags": self.tags,
+            "tags": {tag["Key"]: tag["Value"] for tag in self.tags.values()},
             "configuration": {
                 "policyName": self.name,
                 "policyId": self.id,
-                "arn": f"arn:{self.partition}:iam::{self.account_id}:policy/{self.name}",
+                "arn": self.arn,
                 "path": self.path,
                 "defaultVersionId": self.default_version_id,
                 "attachmentCount": self.attachment_count,
@@ -402,7 +402,8 @@ class ManagedPolicy(Policy, CloudFormationModel):
                 "createDate": str(self.create_date.isoformat()),
                 "updateDate": str(self.create_date.isoformat()),
                 "tags": [
-                    {"key": key, "value": self.tags[key]["Value"]} for key in self.tags
+                    {"key": tag["Key"], "value": tag["Value"]}
+                    for tag in self.tags.values()
                 ],
                 "policyVersionList": [
                     {
@@ -867,16 +868,15 @@ class Role(CloudFormationModel):
         _instance_profiles = []
         backend = iam_backends[self.account_id][self.partition]
         for instance_profile in backend.instance_profiles.values():
-            for _ in instance_profile.roles:
+            if any(role.id == self.id for role in instance_profile.roles):
                 _instance_profiles.append(instance_profile.to_embedded_config_dict())
-                break
 
         config_dict = {
             "version": "1.3",
             "configurationItemCaptureTime": str(self.create_date),
             "configurationItemStatus": "ResourceDiscovered",
             "configurationStateId": str(int(unix_time())),
-            "arn": f"arn:{self.partition}:iam::{self.account_id}:role/{self.name}",
+            "arn": self.arn,
             "resourceType": "AWS::IAM::Role",
             "resourceId": self.name,
             "resourceName": self.name,
@@ -885,12 +885,12 @@ class Role(CloudFormationModel):
             "resourceCreationTime": str(self.create_date),
             "relatedEvents": [],
             "relationships": [],
-            "tags": self.tags,
+            "tags": {tag["Key"]: tag["Value"] for tag in self.tags},
             "configuration": {
                 "path": self.path,
                 "roleName": self.name,
                 "roleId": self.id,
-                "arn": f"arn:{self.partition}:iam::{self.account_id}:role/{self.name}",
+                "arn": self.arn,
                 "assumeRolePolicyDocument": parse.quote(
                     self.assume_role_policy_document
                 )
@@ -1038,7 +1038,7 @@ class InstanceProfile(CloudFormationModel):
                     "path": role.path,
                     "roleName": role.name,
                     "roleId": role.id,
-                    "arn": f"arn:{self.partition}:iam::{self.account_id}:role/{role.name}",
+                    "arn": role.arn,
                     "createDate": str(role.create_date),
                     "assumeRolePolicyDocument": parse.quote(
                         role.assume_role_policy_document
@@ -1055,7 +1055,7 @@ class InstanceProfile(CloudFormationModel):
             "path": self.path,
             "instanceProfileName": self.name,
             "instanceProfileId": self.id,
-            "arn": f"arn:{self.partition}:iam::{self.account_id}:instance-profile/{role.name}",
+            "arn": self.arn,
             "createDate": str(self.create_date),
             "roles": roles,
         }

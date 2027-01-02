@@ -4090,7 +4090,7 @@ def test_role_config_dict():
     assert plain_role_config["awsRegion"] == "global"
     assert plain_role_config["availabilityZone"] == "Not Applicable"
     assert plain_role_config["resourceCreationTime"] is not None
-    assert plain_role_config["tags"] == [{"Key": "foo", "Value": "bar"}]
+    assert plain_role_config["tags"] == {"foo": "bar"}
     assert plain_role_config["configuration"]["path"] == "/"
     assert plain_role_config["configuration"]["roleName"] == "plain_role"
     assert plain_role_config["configuration"]["roleId"] == plain_role["id"]
@@ -4176,6 +4176,68 @@ def test_role_config_dict():
             "policyDocument": parse.quote(json.dumps(basic_policy)),
         }
     ]
+
+
+@mock_aws
+def test_get_resource_config_history_for_role():
+    iam = boto3.client("iam", region_name="us-east-1")
+    config = boto3.client("config", region_name="us-east-1")
+    roles = {}
+    profiles = {}
+    for name in ["first", "second"]:
+        roles[name] = iam.create_role(
+            RoleName=f"{name}-role",
+            AssumeRolePolicyDocument="{}",
+            Path="/team/",
+            Tags=[{"Key": "Name", "Value": name}],
+        )["Role"]
+        profiles[name] = iam.create_instance_profile(
+            InstanceProfileName=f"{name}-profile", Path="/team/"
+        )["InstanceProfile"]
+        iam.add_role_to_instance_profile(
+            InstanceProfileName=f"{name}-profile", RoleName=f"{name}-role"
+        )
+
+    for name in ["first", "second"]:
+        item = config.get_resource_config_history(
+            resourceType="AWS::IAM::Role", resourceId=roles[name]["RoleId"]
+        )["configurationItems"][0]
+        configuration = json.loads(item["configuration"])
+
+        assert item["arn"] == roles[name]["Arn"]
+        assert item["tags"] == {"Name": name}
+        assert configuration["arn"] == roles[name]["Arn"]
+        assert configuration["tags"] == [{"key": "Name", "value": name}]
+
+        assert len(configuration["instanceProfileList"]) == 1
+        instance_profile = configuration["instanceProfileList"][0]
+        assert instance_profile["instanceProfileName"] == f"{name}-profile"
+        assert instance_profile["arn"] == profiles[name]["Arn"]
+        assert [role["arn"] for role in instance_profile["roles"]] == [
+            roles[name]["Arn"]
+        ]
+
+
+@mock_aws
+def test_get_resource_config_history_for_policy():
+    iam = boto3.client("iam", region_name="us-east-1")
+    config = boto3.client("config", region_name="us-east-1")
+    policy = iam.create_policy(
+        PolicyName="policy",
+        Path="/team/",
+        PolicyDocument=MOCK_POLICY,
+        Tags=[{"Key": "Name", "Value": "first"}],
+    )["Policy"]
+
+    item = config.get_resource_config_history(
+        resourceType="AWS::IAM::Policy", resourceId=policy["PolicyId"]
+    )["configurationItems"][0]
+    configuration = json.loads(item["configuration"])
+
+    assert item["arn"] == policy["Arn"]
+    assert item["tags"] == {"Name": "first"}
+    assert configuration["arn"] == policy["Arn"]
+    assert configuration["tags"] == [{"key": "Name", "value": "first"}]
 
 
 @mock_aws
