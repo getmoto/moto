@@ -1413,6 +1413,136 @@ def test_update_configuration(key, bucket_name=None, iam_role_arn=None):
     conn.delete_function(FunctionName=function_name)
 
 
+@mock_aws
+@pytest.mark.parametrize(
+    "setting,initial,updated",
+    [
+        ("EphemeralStorage", {"Size": 600}, {"Size": 1024}),
+        (
+            "KMSKeyArn",
+            "arn:aws:kms:us-west-2:123456789012:key/first",
+            "arn:aws:kms:us-west-2:123456789012:key/second",
+        ),
+        ("TracingConfig", {"Mode": "Active"}, {"Mode": "PassThrough"}),
+    ],
+)
+def test_update_configuration__optional_settings(setting, initial, updated):
+    if LooseVersion(boto3_version) < LooseVersion("1.29.0"):
+        raise SkipTest("Parameters only available in newer versions")
+    conn = boto3.client("lambda", _lambda_region)
+    function_name = str(uuid4())[0:6]
+    conn.create_function(
+        FunctionName=function_name,
+        Runtime=PYTHON_VERSION,
+        Role=get_role_name(),
+        Handler="lambda_function.lambda_handler",
+        Code={"ZipFile": get_test_zip_file1()},
+        Publish=True,
+        **{setting: initial},
+    )
+
+    response = conn.update_function_configuration(
+        FunctionName=function_name, **{setting: updated}
+    )
+    assert response[setting] == updated
+
+    latest = conn.get_function_configuration(FunctionName=function_name)
+    assert latest[setting] == updated
+
+    # The version that was published before the update does not change
+    published = conn.get_function_configuration(
+        FunctionName=function_name, Qualifier="1"
+    )
+    assert published[setting] == initial
+
+
+@mock_aws
+def test_update_configuration__remove_kms_key():
+    conn = boto3.client("lambda", _lambda_region)
+    function_name = str(uuid4())[0:6]
+    conn.create_function(
+        FunctionName=function_name,
+        Runtime=PYTHON_VERSION,
+        Role=get_role_name(),
+        Handler="lambda_function.lambda_handler",
+        Code={"ZipFile": get_test_zip_file1()},
+        KMSKeyArn="arn:aws:kms:us-west-2:123456789012:key/abc123",
+    )
+
+    response = conn.update_function_configuration(
+        FunctionName=function_name, KMSKeyArn=""
+    )
+    assert "KMSKeyArn" not in response
+
+    config = conn.get_function_configuration(FunctionName=function_name)
+    assert "KMSKeyArn" not in config
+
+
+@mock_aws
+def test_update_configuration__ephemeral_storage_too_big():
+    if LooseVersion(boto3_version) < LooseVersion("1.29.0"):
+        raise SkipTest("Parameters only available in newer versions")
+    conn = boto3.client("lambda", _lambda_region)
+    function_name = str(uuid4())[0:6]
+    conn.create_function(
+        FunctionName=function_name,
+        Runtime=PYTHON_VERSION,
+        Role=get_role_name(),
+        Handler="lambda_function.lambda_handler",
+        Code={"ZipFile": get_test_zip_file1()},
+        EphemeralStorage={"Size": 1024},
+    )
+
+    with pytest.raises(ClientError) as exc:
+        conn.update_function_configuration(
+            FunctionName=function_name, EphemeralStorage={"Size": 3000000}
+        )
+    err = exc.value.response["Error"]
+    assert err["Code"] == "ValidationException"
+    assert (
+        err["Message"]
+        == "1 validation error detected: Value '3000000' at 'ephemeralStorage.size' "
+        "failed to satisfy constraint: "
+        "Member must have value less than or equal to 10240"
+    )
+
+    config = conn.get_function_configuration(FunctionName=function_name)
+    assert config["EphemeralStorage"] == {"Size": 1024}
+
+
+@mock_aws
+def test_update_configuration__image_config():
+    if LooseVersion(boto3_version) < LooseVersion("1.29.0"):
+        raise SkipTest("Parameters only available in newer versions")
+    conn = boto3.client("lambda", _lambda_region)
+    function_name = str(uuid4())[0:6]
+    conn.create_function(
+        FunctionName=function_name,
+        Role=get_role_name(),
+        Code={
+            "ImageUri": f"{ACCOUNT_ID}.dkr.ecr.us-east-1.amazonaws.com/testlambdaecr:prod"
+        },
+        PackageType="Image",
+        ImageConfig={
+            "EntryPoint": ["python"],
+            "Command": ["/opt/app.py"],
+            "WorkingDirectory": "/opt",
+        },
+    )
+
+    # The new ImageConfig replaces the old one, instead of being merged into it
+    response = conn.update_function_configuration(
+        FunctionName=function_name, ImageConfig={"Command": ["/opt/other.py"]}
+    )
+    image_config = response["ImageConfigResponse"]["ImageConfig"]
+    assert image_config["Command"] == ["/opt/other.py"]
+    assert not image_config.get("EntryPoint")
+    assert "WorkingDirectory" not in image_config
+
+    config = conn.get_function_configuration(FunctionName=function_name)
+    assert config["ImageConfigResponse"]["ImageConfig"] == image_config
+
+
 @pytest.mark.aws_verified
 @pytest.mark.parametrize("key", ["FunctionName", "FunctionArn"])
 @lambda_aws_verified
