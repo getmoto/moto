@@ -504,8 +504,7 @@ def passes_igw_filter_dict(igw: Any, filter_dict: dict[str, Any]) -> bool:
                 return False
         else:
             raise NotImplementedError(
-                "Internet Gateway filter dicts have not been implemented in Moto for '%s' yet. Feel free to open an issue at https://github.com/getmoto/moto/issues",
-                filter_name,
+                f"Internet Gateway filter dicts have not been implemented in Moto for '{filter_name}' yet. Feel free to open an issue at https://github.com/getmoto/moto/issues"
             )
     return True
 

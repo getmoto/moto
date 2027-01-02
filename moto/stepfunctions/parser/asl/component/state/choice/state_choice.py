@@ -52,7 +52,7 @@ class StateChoice(CommonStateField):
                 return
 
         if self.default_state is None:
-            raise RuntimeError("No branching option reached in state %s", self.name)
+            raise RuntimeError(f"No branching option reached in state {self.name}")
         env.stack.append(self.default_state.state_name)
 
     def _eval_state_output(self, env: Environment) -> None:
