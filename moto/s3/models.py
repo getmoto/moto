@@ -43,7 +43,6 @@ from moto.s3.exceptions import (
     AccessDeniedByLock,
     BadRequest,
     BucketAlreadyExists,
-    BucketNeedsToBeNew,
     CopyObjectMustChangeSomething,
     CrossLocationLoggingProhibited,
     EntityTooSmall,
@@ -456,6 +455,9 @@ class FakeMultipart(BaseModel):
         acl: FakeAcl | None = None,
         sse_encryption: str | None = None,
         kms_key_id: str | None = None,
+        lock_mode: str | None = None,
+        lock_legal_status: str | None = None,
+        lock_until: str | None = None,
     ):
         self.key_name = key_name
         self.metadata = metadata
@@ -474,6 +476,9 @@ class FakeMultipart(BaseModel):
         )
         self.sse_encryption = sse_encryption
         self.kms_key_id = kms_key_id
+        self.lock_mode = lock_mode
+        self.lock_legal_status = lock_legal_status
+        self.lock_until = lock_until
 
     def complete(
         self, body: Iterator[tuple[int, str]]
@@ -2567,9 +2572,6 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
                 "Versioning must be 'Enabled' on the bucket to apply a Object Lock configuration"
             )
 
-        if bucket.keys.item_size() > 0:
-            raise BucketNeedsToBeNew
-
         if lock_enabled:
             bucket.object_lock_enabled = True
             bucket.versioning_status = "Enabled"
@@ -2693,6 +2695,9 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
         acl: FakeAcl | None,
         sse_encryption: str,
         kms_key_id: str,
+        lock_mode: str | None = None,
+        lock_legal_status: str | None = None,
+        lock_until: str | None = None,
     ) -> FakeMultipart:
         multipart = FakeMultipart(
             key_name,
@@ -2704,6 +2709,9 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
             acl=acl,
             sse_encryption=sse_encryption,
             kms_key_id=kms_key_id,
+            lock_mode=lock_mode,
+            lock_legal_status=lock_legal_status,
+            lock_until=lock_until,
         )
 
         bucket = self.get_bucket(bucket_name)
@@ -2731,6 +2739,9 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider, TaggableResourcesMixin):
             multipart=multipart,
             encryption=multipart.sse_encryption,
             kms_key_id=multipart.kms_key_id,
+            lock_mode=multipart.lock_mode,
+            lock_legal_status=multipart.lock_legal_status,
+            lock_until=multipart.lock_until,
         )
         key.set_metadata(multipart.metadata)
         key.website_redirect_location = multipart.metadata.get(
