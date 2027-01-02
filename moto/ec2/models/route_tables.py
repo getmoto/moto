@@ -32,6 +32,13 @@ from ..utils import (
 from .core import TaggedEC2Resource
 
 
+def _canonicalize_ipv4_cidr_block(cidr_block: str) -> str:
+    try:
+        return str(ipaddress.IPv4Network(cidr_block, strict=False))
+    except ValueError:
+        return cidr_block
+
+
 class RouteTable(TaggedEC2Resource, CloudFormationModel):
     def __init__(
         self, ec2_backend: Any, route_table_id: str, vpc_id: str, main: bool = False
@@ -491,7 +498,7 @@ class RouteBackend:
                     gateway = self.get_vpc_end_point(gateway_id)  # type: ignore[attr-defined]
 
             if destination_cidr_block:
-                self.__validate_destination_cidr_block(
+                destination_cidr_block = self.__validate_destination_cidr_block(
                     destination_cidr_block, route_table
                 )
 
@@ -543,7 +550,11 @@ class RouteBackend:
         interface_id: str | None = None,
         vpc_peering_connection_id: str | None = None,
     ) -> Route:
-        cidr = destination_cidr_block
+        cidr = (
+            _canonicalize_ipv4_cidr_block(destination_cidr_block)
+            if destination_cidr_block
+            else destination_cidr_block
+        )
         if destination_ipv6_cidr_block:
             cidr = destination_ipv6_cidr_block
         if destination_prefix_list_id:
@@ -599,7 +610,11 @@ class RouteBackend:
         destination_ipv6_cidr_block: str | None = None,
         destination_prefix_list_id: str | None = None,
     ) -> Route:
-        cidr = destination_cidr_block
+        cidr = (
+            _canonicalize_ipv4_cidr_block(destination_cidr_block)
+            if destination_cidr_block
+            else destination_cidr_block
+        )
         route_table = self.get_route_table(route_table_id)
         if destination_ipv6_cidr_block:
             cidr = destination_ipv6_cidr_block
@@ -613,10 +628,11 @@ class RouteBackend:
 
     def __validate_destination_cidr_block(
         self, destination_cidr_block: str, route_table: RouteTable
-    ) -> None:
+    ) -> str:
         """
         Utility function to check the destination CIDR block
         Will validate the format and check for overlap with existing routes
+        Returns the canonical form of the CIDR block, as AWS does
         """
         try:
             ip_v4_network = ipaddress.IPv4Network(
@@ -625,12 +641,14 @@ class RouteBackend:
         except ValueError:
             raise InvalidDestinationCIDRBlockParameterError(destination_cidr_block)
 
+        canonical = str(ip_v4_network)
         if not route_table._routes:
-            return
+            return canonical
         for route in route_table._routes.values():
             if not route.destination_cidr_block:
                 continue
             if not route.local and ip_v4_network == ipaddress.IPv4Network(
-                str(route.destination_cidr_block)
+                str(route.destination_cidr_block), strict=False
             ):
                 raise RouteAlreadyExistsError(destination_cidr_block)
+        return canonical

@@ -94,7 +94,7 @@ def test_route_tables_filters_standard():
     vpc2 = ec2.create_vpc(CidrBlock="10.0.0.0/16")
     route_table2 = ec2.create_route_table(VpcId=vpc2.id)
     igw = ec2.create_internet_gateway()
-    route_table2.create_route(DestinationCidrBlock="10.0.0.4/24", GatewayId=igw.id)
+    route_table2.create_route(DestinationCidrBlock="10.0.0.0/24", GatewayId=igw.id)
 
     all_route_tables = client.describe_route_tables()["RouteTables"]
     all_ids = [rt["RouteTableId"] for rt in all_route_tables]
@@ -149,12 +149,12 @@ def test_route_tables_filters_standard():
     # Filter by route destination CIDR block
     resp = client.describe_route_tables(
         Filters=[
-            {"Name": "route.destination-cidr-block", "Values": ["10.0.0.4/24"]},
+            {"Name": "route.destination-cidr-block", "Values": ["10.0.0.0/24"]},
         ]
     )["RouteTables"]
     assert any(route_table["RouteTableId"] == route_table2.id for route_table in resp)
     assert any(
-        route["DestinationCidrBlock"] == "10.0.0.4/24"
+        route["DestinationCidrBlock"] == "10.0.0.0/24"
         for table in resp
         for route in table["Routes"]
     )
@@ -227,7 +227,7 @@ def test_route_tables_filters_vpc_peering_connection():
         ]
     )["RouteTables"][0]["RouteTableId"]
     main_route_table = ec2.RouteTable(main_route_table_id)
-    ROUTE_CIDR = "10.0.0.4/24"
+    ROUTE_CIDR = "10.0.0.0/24"
 
     peer_vpc = ec2.create_vpc(CidrBlock="11.0.0.0/16")
     vpc_pcx = ec2.create_vpc_peering_connection(VpcId=vpc.id, PeerVpcId=peer_vpc.id)
@@ -549,7 +549,7 @@ def test_routes_additional():
 
     assert len(main_route_table.routes) == 1
     igw = ec2.create_internet_gateway()
-    ROUTE_CIDR = "10.0.0.4/24"
+    ROUTE_CIDR = "10.0.0.0/24"
 
     main_route_table.create_route(DestinationCidrBlock=ROUTE_CIDR, GatewayId=igw.id)
 
@@ -606,7 +606,7 @@ def test_routes_replace():
     main_route_table = ec2.RouteTable(main_route_table_id)
 
     # Various route sources
-    ROUTE_CIDR = "10.0.0.4/24"
+    ROUTE_CIDR = "10.0.0.0/24"
 
     prefix_list = client.create_managed_prefix_list(
         PrefixListName="examplelist", MaxEntries=2, AddressFamily="?"
@@ -781,7 +781,7 @@ def test_routes_not_supported():
         "RouteTableId"
     ]
 
-    ROUTE_CIDR = "10.0.0.4/24"
+    ROUTE_CIDR = "10.0.0.0/24"
 
     # Create
     with pytest.raises(ClientError) as ex:
@@ -807,7 +807,7 @@ def test_routes_vpc_peering_connection():
         ]
     )["RouteTables"][0]["RouteTableId"]
     main_route_table = ec2.RouteTable(main_route_table_id)
-    ROUTE_CIDR = "10.0.0.4/24"
+    ROUTE_CIDR = "10.0.0.0/24"
 
     peer_vpc = ec2.create_vpc(CidrBlock="11.0.0.0/16")
     vpc_pcx = ec2.create_vpc_peering_connection(VpcId=vpc.id, PeerVpcId=peer_vpc.id)
@@ -846,7 +846,7 @@ def test_routes_vpn_gateway():
         ]
     )["RouteTables"][0]["RouteTableId"]
     main_route_table = ec2.RouteTable(main_route_table_id)
-    ROUTE_CIDR = "10.0.0.4/24"
+    ROUTE_CIDR = "10.0.0.0/24"
 
     vpn_gw_id = client.create_vpn_gateway(Type="ipsec.1")["VpnGateway"]["VpnGatewayId"]
 
@@ -925,6 +925,46 @@ def test_create_route_with_invalid_destination_cidr_block_parameter():
     ]
     assert len(new_routes) == 1
     assert new_routes[0].route_table_id is not None
+
+
+@mock_aws
+def test_create_route_canonicalizes_ipv4_cidr_block():
+    ec2 = boto3.client("ec2", region_name="us-west-2")
+    vpc_id = ec2.create_vpc(CidrBlock="10.0.0.0/16")["Vpc"]["VpcId"]
+    igw_id = ec2.create_internet_gateway()["InternetGateway"]["InternetGatewayId"]
+    route_table_id = ec2.create_route_table(VpcId=vpc_id)["RouteTable"]["RouteTableId"]
+
+    ec2.create_route(
+        RouteTableId=route_table_id,
+        DestinationCidrBlock="172.16.5.5/16",
+        GatewayId=igw_id,
+    )
+    routes = ec2.describe_route_tables(RouteTableIds=[route_table_id])["RouteTables"][
+        0
+    ]["Routes"]
+    assert "172.16.0.0/16" in [route.get("DestinationCidrBlock") for route in routes]
+    assert "172.16.5.5/16" not in [
+        route.get("DestinationCidrBlock") for route in routes
+    ]
+
+    ec2.create_route(
+        RouteTableId=route_table_id,
+        DestinationCidrBlock="192.168.0.0/16",
+        GatewayId=igw_id,
+    )
+    ec2.replace_route(
+        RouteTableId=route_table_id,
+        DestinationCidrBlock="172.16.1.1/16",
+        GatewayId=igw_id,
+    )
+    ec2.delete_route(RouteTableId=route_table_id, DestinationCidrBlock="172.16.0.0/16")
+    routes = ec2.describe_route_tables(RouteTableIds=[route_table_id])["RouteTables"][
+        0
+    ]["Routes"]
+    assert "172.16.0.0/16" not in [
+        route.get("DestinationCidrBlock") for route in routes
+    ]
+    assert "192.168.0.0/16" in [route.get("DestinationCidrBlock") for route in routes]
 
 
 @mock_aws
