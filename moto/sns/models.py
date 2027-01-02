@@ -404,7 +404,7 @@ Notification
             "SignatureVersion": signature_version,
             "Signature": base64.b64encode(signature).decode("utf-8"),
             "SigningCertURL": f"https://sns.{region}.amazonaws.com/{key_name}",
-            "UnsubscribeURL": f"https://sns.us-east-1.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-east-1:{self.account_id}:{self.topic.name}:2bcfbf39-05c3-41de-beaa-fcfcc21c8f55",
+            "UnsubscribeURL": f"https://sns.{region}.amazonaws.com/?Action=Unsubscribe&SubscriptionArn={self.arn}",
         }
         if subject:
             post_data["Subject"] = subject
