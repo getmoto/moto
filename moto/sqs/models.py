@@ -55,6 +55,21 @@ MAXIMUM_MESSAGE_SIZE_ATTR_UPPER_BOUND = MAXIMUM_MESSAGE_LENGTH
 
 MAXIMUM_MESSAGE_DELAY = 900
 
+# The valid range for each integer attribute of a queue, as documented in the
+# CreateQueue and SetQueueAttributes API references. MessageRetentionPeriod is
+# deliberately not validated: its documented minimum of 60 seconds would break
+# the common practice of setting a very short period to test expiry.
+ATTRIBUTE_VALUE_RANGES = {
+    "DelaySeconds": (0, MAXIMUM_MESSAGE_DELAY),
+    "KmsDataKeyReusePeriodSeconds": (60, 86400),
+    "MaximumMessageSize": (
+        MAXIMUM_MESSAGE_SIZE_ATTR_LOWER_BOUND,
+        MAXIMUM_MESSAGE_SIZE_ATTR_UPPER_BOUND,
+    ),
+    "ReceiveMessageWaitTimeSeconds": (0, 20),
+    "VisibilityTimeout": (0, MAXIMUM_VISIBILITY_TIMEOUT),
+}
+
 TRANSPORT_TYPE_ENCODINGS = {
     "String": b"\x01",
     "Binary": b"\x02",
@@ -291,11 +306,6 @@ class Queue(CloudFormationModel):
         # Check some conditions
         if self.fifo_queue and not self.name.endswith(".fifo"):
             raise InvalidParameterValue("Queue name must end in .fifo for FIFO queues")
-        if (
-            self.maximum_message_size < MAXIMUM_MESSAGE_SIZE_ATTR_LOWER_BOUND  # type: ignore
-            or self.maximum_message_size > MAXIMUM_MESSAGE_SIZE_ATTR_UPPER_BOUND  # type: ignore
-        ):
-            raise InvalidAttributeValue("MaximumMessageSize")
 
     @property
     def name(self) -> str:
@@ -340,6 +350,12 @@ class Queue(CloudFormationModel):
             "VisibilityTimeout",
         )
         bool_fields = ("ContentBasedDeduplication", "FifoQueue")
+
+        for key, value in attributes.items():
+            if key in ATTRIBUTE_VALUE_RANGES and value is not None:
+                lower_bound, upper_bound = ATTRIBUTE_VALUE_RANGES[key]
+                if not lower_bound <= int(value) <= upper_bound:
+                    raise InvalidAttributeValue(key)
 
         for key, value in attributes.items():
             if key in integer_fields:
