@@ -998,13 +998,14 @@ class SQSBackend(BaseBackend, TaggableResourcesMixin):
         previous_result_count = len(result)
 
         polling_end = unix_time() + wait_seconds_timeout
-        currently_pending_groups = deepcopy(queue.pending_message_groups)
 
         # queue.messages only contains visible messages
         while True:
             if result or (wait_seconds_timeout and unix_time() > polling_end):
                 break
 
+            # Each poll can see new groups in flight, but one batch may include several messages from a group.
+            currently_pending_groups = queue.pending_message_groups
             messages_to_dlq: list[Message] = []
 
             for message in queue.messages:
@@ -1015,7 +1016,7 @@ class SQSBackend(BaseBackend, TaggableResourcesMixin):
                     # The message is pending but is visible again, so the
                     # consumer must have timed out.
                     queue.pending_messages.remove(message)
-                    currently_pending_groups = deepcopy(queue.pending_message_groups)
+                    currently_pending_groups = queue.pending_message_groups
 
                 if message.group_id and queue.fifo_queue:
                     if message.group_id in currently_pending_groups:
