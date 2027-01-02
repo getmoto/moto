@@ -336,6 +336,41 @@ def test_list_open_workflow_executions():
     assert open_workflow["executionStatus"] == "OPEN"
 
 
+@pytest.mark.parametrize(
+    "kwargs,expected",
+    [
+        ({}, ["wf-1", "wf-2", "wf-3", "wf-4"]),
+        ({"reverseOrder": True}, ["wf-4", "wf-3", "wf-2", "wf-1"]),
+        ({"reverseOrder": True, "maximumPageSize": 2}, ["wf-4", "wf-3"]),
+        ({"tagFilter": {"tag": "keep"}}, ["wf-1", "wf-4"]),
+        ({"tagFilter": {"tag": "unknown"}}, []),
+    ],
+)
+@mock_aws
+def test_list_open_workflow_executions_order_and_filters(kwargs, expected):
+    client = setup_swf_environment()
+    for workflow_id, tag in [
+        ("wf-1", "keep"),
+        ("wf-2", "other"),
+        ("wf-3", "other"),
+        ("wf-4", "keep"),
+    ]:
+        client.start_workflow_execution(
+            domain="test-domain",
+            workflowId=workflow_id,
+            workflowType={"name": "test-workflow", "version": "v1.0"},
+            tagList=[tag],
+        )
+
+    execution_infos = client.list_open_workflow_executions(
+        domain="test-domain",
+        startTimeFilter={"oldestDate": utcnow() - timedelta(days=1)},
+        **kwargs,
+    )["executionInfos"]
+
+    assert [info["execution"]["workflowId"] for info in execution_infos] == expected
+
+
 # ListClosedWorkflowExecutions endpoint
 @mock_aws
 def test_list_closed_workflow_executions():
@@ -376,6 +411,56 @@ def test_list_closed_workflow_executions():
     assert "runId" in open_workflow["execution"]
     assert open_workflow["cancelRequested"] is False
     assert open_workflow["executionStatus"] == "CLOSED"
+
+
+@pytest.mark.parametrize(
+    "kwargs,expected",
+    [
+        ({}, ["wf-1", "wf-2", "wf-3", "wf-4"]),
+        ({"reverseOrder": True}, ["wf-4", "wf-3", "wf-2", "wf-1"]),
+        ({"reverseOrder": True, "maximumPageSize": 2}, ["wf-4", "wf-3"]),
+        ({"tagFilter": {"tag": "keep"}}, ["wf-1", "wf-4"]),
+        ({"tagFilter": {"tag": "unknown"}}, []),
+        ({"closeStatusFilter": {"status": "COMPLETED"}}, ["wf-1"]),
+        ({"closeStatusFilter": {"status": "TERMINATED"}}, ["wf-2", "wf-3", "wf-4"]),
+        ({"closeStatusFilter": {"status": "FAILED"}}, []),
+    ],
+)
+@mock_aws
+def test_list_closed_workflow_executions_order_and_filters(kwargs, expected):
+    client = setup_swf_environment()
+    for workflow_id, tag in [
+        ("wf-1", "keep"),
+        ("wf-2", "other"),
+        ("wf-3", "other"),
+        ("wf-4", "keep"),
+    ]:
+        client.start_workflow_execution(
+            domain="test-domain",
+            workflowId=workflow_id,
+            workflowType={"name": "test-workflow", "version": "v1.0"},
+            tagList=[tag],
+        )
+        if workflow_id == "wf-1":
+            task = client.poll_for_decision_task(
+                domain="test-domain", taskList={"name": "queue"}
+            )
+            client.respond_decision_task_completed(
+                taskToken=task["taskToken"],
+                decisions=[{"decisionType": "CompleteWorkflowExecution"}],
+            )
+        else:
+            client.terminate_workflow_execution(
+                domain="test-domain", workflowId=workflow_id
+            )
+
+    execution_infos = client.list_closed_workflow_executions(
+        domain="test-domain",
+        startTimeFilter={"oldestDate": utcnow() - timedelta(days=1)},
+        **kwargs,
+    )["executionInfos"]
+
+    assert [info["execution"]["workflowId"] for info in execution_infos] == expected
 
 
 # TerminateWorkflowExecution endpoint
