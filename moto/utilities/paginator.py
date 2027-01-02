@@ -1,3 +1,4 @@
+import hashlib
 import inspect
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable
@@ -183,19 +184,28 @@ class Paginator:
                     raise self._fail_on_invalid_token()
             raise InvalidToken("Invalid token")
 
-    def _calculate_parameter_checksum(self) -> int:
+    def _calculate_parameter_checksum(self) -> str:
         def freeze(o: Any) -> Any:
-            if not o:
-                return None
             if isinstance(o, dict):
-                return frozenset({k: freeze(v) for k, v in o.items()}.items())
+                items = [(freeze(k), freeze(v)) for k, v in o.items()]
+                return ("dict", tuple(sorted(items, key=repr)))
 
-            if isinstance(o, (list, tuple, set)):
-                return tuple([freeze(v) for v in o])
+            if isinstance(o, (list, tuple)):
+                return (type(o).__name__, tuple(freeze(v) for v in o))
 
-            return o
+            if isinstance(o, (set, frozenset)):
+                return (
+                    type(o).__name__,
+                    tuple(sorted((freeze(v) for v in o), key=repr)),
+                )
 
-        return hash(freeze(self._param_values_to_check))
+            return (type(o).__name__, o)
+
+        # hash() is randomized per process for strings, so a token minted
+        # by one moto process (e.g. before a server restart) would fail
+        # validation in another. Use a stable digest of the frozen params.
+        frozen = freeze(self._param_values_to_check)
+        return hashlib.sha256(repr(frozen).encode("utf-8")).hexdigest()
 
     def _check_predicate(self, item: Any) -> bool:
         if self._parsed_token is None:

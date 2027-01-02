@@ -518,3 +518,29 @@ def test_paginator__opaque_marker():
     for invalid in ("b", "garbage", "eyJmb28iOiAiYmFyIn0="):
         with pytest.raises(InvalidToken):
             opaque(starting_token=invalid).paginate(unordered_results)
+
+
+def test_paginator__parameter_checksum_is_stable():
+    # The checksum must not depend on hash randomization or on the
+    # iteration order of dicts/sets: a token minted by one process has
+    # to validate in another (e.g. after a moto server restart).
+    params_a = {"service": "x", "tags": {"a", "b"}, "count": 0}
+    params_b = {"count": 0, "tags": {"b", "a"}, "service": "x"}
+    checksum_a = Paginator(
+        max_results=2, unique_attribute="id", param_values_to_check=params_a
+    )._param_checksum
+    checksum_b = Paginator(
+        max_results=2, unique_attribute="id", param_values_to_check=params_b
+    )._param_checksum
+    assert checksum_a == checksum_b
+
+    # Falsy values are distinct parameters, not all "missing".
+    checksums = {
+        Paginator(
+            max_results=2,
+            unique_attribute="id",
+            param_values_to_check={"count": value},
+        )._param_checksum
+        for value in (0, False, "", [], {})
+    }
+    assert len(checksums) == 5
