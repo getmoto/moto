@@ -88,3 +88,38 @@ def test_list_object_versions_with_custom_limit():
     )
     assert page2["MaxKeys"] == 5
     assert len(page2["Contents"]) == 3
+
+
+@mock_aws
+def test_list_objects_with_delimiter_paginates_common_prefixes() -> None:
+    s3_client = boto3.client("s3", "us-east-1")
+    bucket_name = str(uuid4())
+    s3_client.create_bucket(Bucket=bucket_name)
+    for key in ["a/1", "a/2", "b", "c/1", "d"]:
+        s3_client.put_object(Bucket=bucket_name, Key=key, Body=b"")
+
+    # CommonPrefixes count towards MaxKeys
+    page1 = s3_client.list_objects(Bucket=bucket_name, Delimiter="/", MaxKeys=2)
+    assert page1["IsTruncated"] is True
+    assert [p["Prefix"] for p in page1["CommonPrefixes"]] == ["a/"]
+    assert [k["Key"] for k in page1["Contents"]] == ["b"]
+
+    # CommonPrefixes before the Marker are not returned again
+    page2 = s3_client.list_objects(
+        Bucket=bucket_name, Delimiter="/", MaxKeys=2, Marker=page1["NextMarker"]
+    )
+    assert page2["IsTruncated"] is False
+    assert [p["Prefix"] for p in page2["CommonPrefixes"]] == ["c/"]
+    assert [k["Key"] for k in page2["Contents"]] == ["d"]
+
+    # The paginator returns every prefix exactly once
+    paginator = s3_client.get_paginator("list_objects")
+    prefixes = []
+    keys = []
+    for page in paginator.paginate(
+        Bucket=bucket_name, Delimiter="/", PaginationConfig={"PageSize": 1}
+    ):
+        prefixes.extend(p["Prefix"] for p in page.get("CommonPrefixes", []))
+        keys.extend(k["Key"] for k in page.get("Contents", []))
+    assert prefixes == ["a/", "c/"]
+    assert keys == ["b", "d"]
