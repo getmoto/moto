@@ -516,6 +516,31 @@ def test_publish_to_sqs_in_different_region():
 
 
 @mock_aws
+def test_publish_to_sqs_unsubscribe_url():
+    region = "eu-west-1"
+    conn = boto3.client("sns", region_name=region)
+    topic_arn = conn.create_topic(Name="some-topic")["TopicArn"]
+
+    sqs_conn = boto3.resource("sqs", region_name=region)
+    queue = sqs_conn.create_queue(QueueName="test-queue")
+
+    subscription_arn = conn.subscribe(
+        TopicArn=topic_arn,
+        Protocol="sqs",
+        Endpoint=queue.attributes["QueueArn"],
+    )["SubscriptionArn"]
+
+    conn.publish(TopicArn=topic_arn, Message="my message")
+
+    messages = queue.receive_messages(MaxNumberOfMessages=1)
+    acquired_message = json.loads(messages[0].body)
+    assert acquired_message["UnsubscribeURL"] == (
+        f"https://sns.{region}.amazonaws.com/"
+        f"?Action=Unsubscribe&SubscriptionArn={subscription_arn}"
+    )
+
+
+@mock_aws
 def test_publish_to_http():
     if settings.TEST_SERVER_MODE:
         raise SkipTest("Can't mock requests in ServerMode")
