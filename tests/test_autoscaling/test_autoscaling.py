@@ -1497,6 +1497,60 @@ def test_autoscaling_lifecyclehook():
     assert len(response["LifecycleHooks"]) == 0
 
 
+@mock_aws
+def test_autoscaling_lifecyclehook_notification_settings():
+    mocked_networking = setup_networking()
+    client = boto3.client("autoscaling", region_name="us-east-1")
+    client.create_launch_configuration(
+        LaunchConfigurationName="test_launch_configuration",
+        ImageId="ami-pytest",
+        InstanceType="t3.micro",
+        KeyName="foobar",
+    )
+    client.create_auto_scaling_group(
+        AutoScalingGroupName="test_asg",
+        LaunchConfigurationName="test_launch_configuration",
+        MinSize=0,
+        MaxSize=1,
+        VPCZoneIdentifier=mocked_networking["subnet1"],
+    )
+    role_arn = f"arn:aws:iam::{ACCOUNT_ID}:role/lifecycle-hook-role"
+    target_arn = f"arn:aws:sns:us-east-1:{ACCOUNT_ID}:lifecycle-hook-topic"
+    client.put_lifecycle_hook(
+        LifecycleHookName="with-target",
+        AutoScalingGroupName="test_asg",
+        LifecycleTransition="autoscaling:EC2_INSTANCE_LAUNCHING",
+        RoleARN=role_arn,
+        NotificationTargetARN=target_arn,
+        NotificationMetadata="some metadata",
+        HeartbeatTimeout=60,
+    )
+    client.put_lifecycle_hook(
+        LifecycleHookName="without-target",
+        AutoScalingGroupName="test_asg",
+        LifecycleTransition="autoscaling:EC2_INSTANCE_TERMINATING",
+    )
+
+    response = client.describe_lifecycle_hooks(AutoScalingGroupName="test_asg")
+    hooks = {hook["LifecycleHookName"]: hook for hook in response["LifecycleHooks"]}
+
+    with_target = hooks["with-target"]
+    assert with_target["RoleARN"] == role_arn
+    assert with_target["NotificationTargetARN"] == target_arn
+    assert with_target["NotificationMetadata"] == "some metadata"
+    assert with_target["HeartbeatTimeout"] == 60
+    # 100 times the HeartbeatTimeout
+    assert with_target["GlobalTimeout"] == 6000
+
+    without_target = hooks["without-target"]
+    assert "RoleARN" not in without_target
+    assert "NotificationTargetARN" not in without_target
+    assert "NotificationMetadata" not in without_target
+    assert without_target["HeartbeatTimeout"] == 3600
+    # Capped at 48 hours
+    assert without_target["GlobalTimeout"] == 172800
+
+
 @pytest.mark.parametrize("original,new", [(2, 1), (2, 3), (1, 5), (1, 1)])
 @mock_aws
 def test_set_desired_capacity_without_protection(original, new):

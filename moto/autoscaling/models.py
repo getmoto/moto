@@ -172,16 +172,20 @@ class LifecycleHook(BaseModel):
         transition: str | None,
         timeout: int | None,
         result: str | None,
+        role_arn: str | None = None,
+        notification_target_arn: str | None = None,
+        notification_metadata: str | None = None,
     ):
         self.name = name
         self.auto_scaling_group_name = as_name
         self.lifecycle_transition = transition
         self.heartbeat_timeout = timeout or 3600
         self.default_result = result or "ABANDON"
-        # TODO: These were hardcoded in the original XML template, but should be implemented properly.
-        self.role_arn = "arn:aws:iam::1234567890:role/my-auto-scaling-role"
-        self.notification_target_arn = "arn:aws:sqs:us-east-1:123456789012:my-queue"
-        self.global_timeout = 172800
+        self.role_arn = role_arn
+        self.notification_target_arn = notification_target_arn
+        self.notification_metadata = notification_metadata
+        # 48 hours or 100 times the heartbeat timeout, whichever is smaller
+        self.global_timeout = min(172800, 100 * self.heartbeat_timeout)
 
 
 class TargetTrackingConfiguration:
@@ -1646,8 +1650,20 @@ class AutoScalingBackend(BaseBackend, TaggableResourcesMixin):
         transition: str,
         timeout: int | None,
         result: str,
+        role_arn: str | None = None,
+        notification_target_arn: str | None = None,
+        notification_metadata: str | None = None,
     ) -> LifecycleHook:
-        lifecycle_hook = LifecycleHook(name, as_name, transition, timeout, result)
+        lifecycle_hook = LifecycleHook(
+            name,
+            as_name,
+            transition,
+            timeout,
+            result,
+            role_arn=role_arn,
+            notification_target_arn=notification_target_arn,
+            notification_metadata=notification_metadata,
+        )
 
         self.lifecycle_hooks[f"{as_name}_{name}"] = lifecycle_hook
         return lifecycle_hook
